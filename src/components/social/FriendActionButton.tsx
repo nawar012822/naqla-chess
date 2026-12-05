@@ -87,11 +87,11 @@ function CheckIcon() {
   );
 }
 
-function PersonCheckIcon() {
+function UsersIcon() {
   return (
     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
-      <path d="M9 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 9.5c3.3 0 6 1.6 6.4 3.7h-1.9l-2 2.1H2.5V17c0-2 2.9-3.5 6.5-3.5z" fill="currentColor" />
-      <path d="m16.4 15.2 1.4-1.4 2 2 4-4 1.4 1.4-5.4 5.4z" fill="currentColor" />
+      <path d="M8.5 4a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zm0 8.4c3.1 0 5.7 1.7 6 3.9H2.5c.3-2.2 2.9-3.9 6-3.9z" fill="currentColor" />
+      <path d="M16.2 5.6a2.9 2.9 0 1 1 0 5.8 2.9 2.9 0 0 1 0-5.8zm0 6.9c2.7 0 5 1.4 5.3 3.4h-4.3a5.6 5.6 0 0 0-2-3.3z" fill="currentColor" />
     </svg>
   );
 }
@@ -127,7 +127,7 @@ export function FriendActionButton({ authorId, className = "" }: { authorId: str
   if (isFriend) {
     return (
       <span className={`friend-chip is-friend ${className}`.trim()} title={t("social.alreadyFriends")} aria-label={t("social.alreadyFriends")} role="img">
-        <PersonCheckIcon />
+        <UsersIcon />
       </span>
     );
   }
