@@ -13,6 +13,14 @@ NAQLA is a browser-based chess application. It supports local two-player play an
 - PGN export is initiated by the user as a local download.
 - Do not paste private information into PGN headers.
 
+## Transport and headers
+
+`vercel.json` sets `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS and a Content Security Policy. The CSP ships in report-only mode until it has been verified in a real browser session, because a wrong policy silently breaks the WebAssembly engine. Enforce it only after that check.
+
+## Service worker
+
+`public/sw.js` caches the app shell. Navigation is network-first so a new deploy is picked up on the next visit; hashed assets are cache-first. The engine directory is never cached. The worker stores no user data.
+
 ## Development requirements
 
 - Never commit API keys, tokens, passwords, service-role keys, or private credentials.
@@ -24,3 +32,4 @@ NAQLA is a browser-based chess application. It supports local two-player play an
 ## Reporting
 
 Please report security concerns privately to the repository owner rather than publishing exploit details in an issue.
+

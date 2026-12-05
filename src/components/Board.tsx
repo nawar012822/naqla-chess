@@ -1,0 +1,66 @@
+import type { Square } from "chess.js";
+import { pieceSymbol } from "../lib/pieces.ts";
+
+type PieceView = { type: string; color: "w" | "b" } | null;
+
+const files = "abcdefgh";
+
+export type BoardProps = {
+  board: (PieceView)[][];
+  flipped: boolean;
+  selected: Square | null;
+  legalTargets: Square[];
+  lastMove: { from: Square; to: Square } | null;
+  disabled: boolean;
+  onSelect: (square: Square) => void;
+  label: string;
+};
+
+function squareAt(file: number, row: number): Square {
+  return `${files[file]}${8 - row}` as Square;
+}
+
+export function Board({ board, flipped, selected, legalTargets, lastMove, disabled, onSelect, label }: BoardProps) {
+  const order = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
+
+  return (
+    <div className="board-stage">
+      <div className="board-coordinates board-files">
+        {(flipped ? [...files].reverse() : [...files]).map((file) => <span key={file}>{file}</span>)}
+      </div>
+      <div className="board-with-ranks">
+        <div className="board-coordinates board-ranks">
+          {(flipped ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1]).map((rank) => <span key={rank}>{rank}</span>)}
+        </div>
+        <div className="chessboard" role="group" aria-label={label}>
+          {order.map((row) =>
+            order.map((file) => {
+              const square = squareAt(file, row);
+              const piece = board[row][file];
+              const isLight = (row + file) % 2 === 0;
+              const isSelected = selected === square;
+              const isTarget = legalTargets.includes(square);
+              const isLast = lastMove?.from === square || lastMove?.to === square;
+              return (
+                <button
+                  key={square}
+                  type="button"
+                  className={`square ${isLight ? "light-square" : "dark-square"} ${isSelected ? "selected-square" : ""} ${isLast ? "last-square" : ""} ${isTarget ? "legal-target" : ""}`}
+                  onClick={() => onSelect(square)}
+                  aria-label={piece ? `${square} ${piece.color === "w" ? "white" : "black"} ${piece.type}` : square}
+                  aria-pressed={isSelected}
+                  disabled={disabled}
+                >
+                  {piece && <span className={`chess-piece ${piece.color === "w" ? "white-piece" : "black-piece"}`}>{pieceSymbol(piece)}</span>}
+                  {isTarget && <span className={piece ? "target-ring" : "target-dot"} />}
+                </button>
+              );
+            }),
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+

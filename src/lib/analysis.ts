@@ -1,0 +1,60 @@
+import type { EngineAnalysis } from "./StockfishAnalyzer.ts";
+
+export type MoveCategory = "blunder" | "mistake" | "inaccuracy" | "good";
+
+/** Centipawn loss thresholds. Documented in the coach page so the labels are not a black box. */
+export const LOSS_THRESHOLDS = { inaccuracy: 60, mistake: 150, blunder: 300 } as const;
+
+/** A move within this many centipawns of the engine's best move counts as equivalent in practice. */
+export const EQUIVALENT_MOVE_CP = 40;
+
+const MATE_SCORE_BASE = 10000;
+
+/**
+ * Stockfish reports scores from the side-to-move perspective. This normalizes a
+ * position evaluation to White's perspective so comparisons between plies are valid.
+ * Mates are mapped to a large finite score that shrinks as the mate gets closer.
+ */
+export function scoreAsWhite(analysis: Pick<EngineAnalysis, "scoreCp" | "mate">, fen: string): number | null {
+  const sideToMove = fen.split(" ")[1] === "b" ? "b" : "w";
+  let score = analysis.scoreCp;
+  if (score === null && analysis.mate !== null) {
+    const distance = Math.min(900, Math.abs(analysis.mate));
+    score = Math.sign(analysis.mate) * (MATE_SCORE_BASE - distance * 10);
+  }
+  if (score === null) return null;
+  return sideToMove === "w" ? score : -score;
+}
+
+/** Convert an evaluation to the perspective of the player who is about to move. */
+export function scoreForMover(scoreWhite: number | null, color: "w" | "b"): number | null {
+  if (scoreWhite === null) return null;
+  return color === "w" ? scoreWhite : -scoreWhite;
+}
+
+/** Centipawns lost by the move that produced `after`, never negative. Unknown evaluations count as no loss. */
+export function evaluationLoss(before: number | null, after: number | null, color: "w" | "b"): number {
+  const beforeForMover = scoreForMover(before, color);
+  const afterForMover = scoreForMover(after, color);
+  if (beforeForMover === null || afterForMover === null) return 0;
+  return Math.max(0, Math.round(beforeForMover - afterForMover));
+}
+
+export function classify(lossCp: number): MoveCategory {
+  if (lossCp >= LOSS_THRESHOLDS.blunder) return "blunder";
+  if (lossCp >= LOSS_THRESHOLDS.mistake) return "mistake";
+  if (lossCp >= LOSS_THRESHOLDS.inaccuracy) return "inaccuracy";
+  return "good";
+}
+
+/** True when a move's evaluation is close enough to the engine's choice to count as an equally good answer. */
+export function isEquivalentMove(attemptScoreForMover: number | null, bestScoreForMover: number | null, tolerance = EQUIVALENT_MOVE_CP): boolean {
+  if (attemptScoreForMover === null || bestScoreForMover === null) return false;
+  if (attemptScoreForMover >= MATE_SCORE_BASE - 1000 && bestScoreForMover >= MATE_SCORE_BASE - 1000) return true;
+  return bestScoreForMover - attemptScoreForMover <= tolerance;
+}
+
+export function formatUciMove(move: string): string {
+  if (!move || move.length < 4) return "—";
+  return move.slice(0, 2) + " → " + move.slice(2, 4) + (move[4] ? "=" + move[4].toUpperCase() : "");
+}
