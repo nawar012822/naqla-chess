@@ -45,7 +45,8 @@ export function PublicProfileBlocks({ profile }: { profile: PublicProfile }) {
 
   return (
     <>
-      {profile.learning && publicLevel && (
+      {/* The RPC row is the source of truth: the panel shows whenever the database publishes a level. */}
+      {publicLevel && (
         <section className="learning-panel">
           <div className="card-heading">
             <div>
