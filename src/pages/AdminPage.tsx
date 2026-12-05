@@ -115,7 +115,7 @@ export function AdminPage() {
     return {
       overview: staff,
       alerts: moderate,
-      members: staff,
+      members: staff || moderate,
       reports: moderate,
       announcements: content,
       content,
@@ -144,8 +144,23 @@ export function AdminPage() {
 
   const refreshMembers = useCallback(async (search: string) => {
     const [nextUsers, nextModeration] = await Promise.all([loadManagedUsers(search), loadModeration()]);
-    setUsers(nextUsers);
     setModeration(nextModeration);
+    // A community moderator may not read the owner's user list, but mod_user_list is theirs;
+    // fall back to it so the moderation buttons still have rows to work on.
+    if (nextUsers.length > 0 || !nextModeration) {
+      setUsers(nextUsers);
+      return;
+    }
+    setUsers(nextModeration.users.map((row) => ({
+      id: row.id,
+      email: row.email,
+      role: row.role,
+      status: row.status,
+      suspendedUntil: row.suspended_until,
+      games: row.games,
+      createdAt: null,
+      lastSignInAt: null,
+    })));
   }, []);
 
   const refreshReports = useCallback(async (status: ReportStatus | "all") => {
