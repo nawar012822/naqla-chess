@@ -16,6 +16,10 @@ function checkSpecial(item, probe, played, label) {
     const dy = Math.abs(Number(a.square[1]) - Number(b.square[1]));
     assert.ok((dx === 0 && dy === 2) || (dy === 0 && dx === 2), label + ": kings must face each other with one square between");
   }
+  if (item.expect === "defend") {
+    assert.ok(!probe.isCheck(), label + ": a defence is not a check");
+    assert.ok(!mateInOne(probe.fen()), label + ": after " + played.san + " black must have no mate in one");
+  }
   if (item.expect === "mate2") {
     assert.ok(!probe.isCheckmate() && probe.moves().length > 0, label + ": a two-move mate is not mate yet");
     for (const reply of probe.moves()) {
@@ -230,4 +234,18 @@ test("the pawn fork forks, the rook reaches the seventh row, and the trade reall
   assert.ok(trade.moves().includes("Kxd8"), "black can take back");
   trade.move("Kxd8");
   assert.equal(trade.board().flat().filter((sq) => sq && sq.type === "q").length, 0, "both queens must be gone");
+});
+
+test("the queen fork checks the king and attacks the rook, and the luft lesson needs a real mate threat first", () => {
+  const fork = lessons.find((l) => l.id === "queenfork").practice;
+  const board = new Chess(fork.fen);
+  board.move(fork.solutions[0]);
+  assert.ok(board.isCheck());
+  assert.ok(board.attackers("c4", "w").includes("d5"), "the queen must attack the rook");
+  assert.ok(!board.attackers("d5", "b").length, "the queen must be safe");
+  const luft = lessons.find((l) => l.id === "luft").practice;
+  const before = new Chess(luft.fen);
+  const black = new Chess(luft.fen.replace(" w ", " b "));
+  assert.ok(mateInOne(black.fen()), "black really does threaten mate in one");
+  assert.ok(before.moves().length > 0);
 });

@@ -67,7 +67,7 @@ export type LessonPractice = {
   prompt: Localized;
   hint: Localized;
   /** What the move should achieve, checked by the tests. */
-  expect: "check" | "mate" | "any" | "promotion" | "enpassant" | "pin" | "approach" | "openfile" | "castle" | "sacrifice" | "opposition" | "mate2";
+  expect: "check" | "mate" | "any" | "promotion" | "enpassant" | "pin" | "approach" | "openfile" | "castle" | "sacrifice" | "opposition" | "mate2" | "defend";
   /** For expect: "pin", the square of the piece that must be left with no legal move. */
   pins?: string;
   /** For expect: "approach", the square the king must move closer to. */
@@ -869,6 +869,35 @@ export const lessons: Lesson[] = [
     },
   },
   {
+    id: "queenfork",
+    level: "intermediate",
+    index: "",
+    icon: "♕",
+    title: { "ar-EG": "شوكة الملكة: كش وهجوم", en: "The queen fork: check and attack" },
+    goal: { "ar-EG": "الملكة تعمل كش على الملك وتهاجم رخ في نفس الوقت.", en: "The queen gives check and attacks a rook at the same time." },
+    points: {
+      "ar-EG": [
+        "الملكة بتشوف في كل الاتجاهات، فبتعمل شوكة بسهولة.",
+        "لما الشوكة فيها كش، الخصم لازم يرد على الكش، وانت تاخد القطعة التانية.",
+        "اتأكد إن المربع اللي رايحاله مفيش حد بيهاجمه.",
+        "دور على قطعة من غير حماية على نفس القطري أو الصف.",
+      ],
+      en: [
+        "The queen sees in every direction, so forks come easily.",
+        "When the fork includes a check, the opponent must answer the check, and you take the other piece.",
+        "Make sure nothing attacks the square you are going to.",
+        "Look for an unprotected piece on the same diagonal or row.",
+      ],
+    },
+    practice: {
+      fen: "6k1/8/8/8/2r5/8/PP6/3Q2K1 w - - 0 1",
+      solutions: ["Qd5+"],
+      prompt: { "ar-EG": "دور الأبيض. حرّك الملكة بحيث تكش الملك وتهاجم الرخ الأسود مع بعض.", en: "White to move. Move the queen so that it checks the king and attacks the black rook together." },
+      hint: { "ar-EG": "الملكة تطلع على القطري اللي فيه الملك والرخ.", en: "The queen goes to the diagonal that reaches both the king and the rook." },
+      expect: "check",
+    },
+  },
+  {
     id: "backrank",
     level: "intermediate",
     index: "",
@@ -924,6 +953,35 @@ export const lessons: Lesson[] = [
       prompt: { "ar-EG": "دور الأبيض. حط رخ على الصف قبل الأخير عشان الملك ميعدّيش. بعدها الرخ التاني هيدّي كش مات.", en: "White to move. Put a rook on the second-to-last row so the king cannot cross. After that the other rook gives mate." },
       hint: { "ar-EG": "الرخ اللي تحت يطلع للصف السابع.", en: "The bottom rook goes up to the seventh row." },
       expect: "mate2",
+    },
+  },
+  {
+    id: "luft",
+    level: "intermediate",
+    index: "",
+    icon: "♔",
+    title: { "ar-EG": "اعمل شباك لملكك", en: "Make a window for your king" },
+    goal: { "ar-EG": "تشوف تهديد كش مات على ملكك وتفتحله مربع يهرب له.", en: "See a mate threat against your king and open a square for it to run to." },
+    points: {
+      "ar-EG": [
+        "قبل ما تهاجم، اسأل: الخصم بيهدد إيه؟",
+        "ملك محبوس ورا بيادقه ممكن يتكش مات من رخ في الصف الأخير.",
+        "حرّك بيدق واحد قدام الملك، فيطلع له مربع يمشي له.",
+        "الشباك أرخص حماية من كش المات في الصف الأخير.",
+      ],
+      en: [
+        "Before you attack, ask: what is the opponent threatening?",
+        "A king shut in behind its pawns can be mated by a rook on the last row.",
+        "Move one pawn in front of the king, and it gets a square to go to.",
+        "A window is the cheapest protection against mate on the last row.",
+      ],
+    },
+    practice: {
+      fen: "r5k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1",
+      solutions: ["h3", "g3", "f3", "h4", "g4", "f4"],
+      prompt: { "ar-EG": "دور الأبيض. الأسود بيهدد بكش مات في الصف الأخير. افتح لملكك مربع يهرب له.", en: "White to move. Black threatens mate on the last row. Open a square for your king." },
+      hint: { "ar-EG": "حرّك أي بيدق من الثلاثة اللي قدام الملك.", en: "Move any one of the three pawns in front of the king." },
+      expect: "defend",
     },
   },
   {
