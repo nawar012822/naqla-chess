@@ -1,0 +1,38 @@
+import { useI18n } from "../i18n/index.tsx";
+import { Link, useRouter } from "../lib/router.tsx";
+import { navRoutes } from "../lib/routes.ts";
+
+export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: () => void }) {
+  const { t, isRtl, toggleLocale } = useI18n();
+  const { path } = useRouter();
+
+  return (
+    <header className="topbar">
+      <Link className="brand" to="/" aria-label="NAQLA">
+        <span className="brand-mark">ن</span>
+        <span className="brand-copy"><strong>{t("brand.name")}</strong><small>{t("brand.sub")}</small></span>
+      </Link>
+      <nav className="main-nav nav-scroll" aria-label={t("nav.main")}>
+        {navRoutes.map((route) => (
+          <Link
+            key={route.id}
+            to={route.path}
+            className={path === route.path ? "nav-link active" : "nav-link"}
+            aria-current={path === route.path ? "page" : undefined}
+          >
+            {t(route.navKey!)}
+          </Link>
+        ))}
+      </nav>
+      <div className="top-actions">
+        <button type="button" className="icon-button language-button" onClick={toggleLocale} aria-label={t("nav.switchLanguage")}>
+          {isRtl ? "EN" : "عربي"}
+        </button>
+        <button type="button" className="icon-button" onClick={onToggleTheme} aria-label={t("common.appearance")}>
+          {dark ? "☼" : "☾"}
+        </button>
+        <Link className="settings-button" to="/settings">⚙ <span>{t("nav.settings")}</span></Link>
+      </div>
+    </header>
+  );
+}

@@ -7,6 +7,8 @@ An Arabic-first chess space built around learning, playing, and reviewing real g
 
 ## Current implementation
 
+- Routed React + TypeScript + Vite application with a real i18n layer.
+- Nine routed pages plus privacy, terms and licence pages.
 - Responsive React + TypeScript + Vite application.
 - Egyptian Arabic-first interface with English language option.
 - RTL/LTR interface direction, independent from board orientation.
@@ -18,8 +20,14 @@ An Arabic-first chess space built around learning, playing, and reviewing real g
 - PGN import, display, clipboard copy, and download.
 - Beginner chess principles page.
 - Light/dark theme and local interface preferences.
-- Automated tests for legal moves, castling, en passant, promotion, checkmate, and PGN round-trip.
+- Automated tests for legal moves, castling, en passant, promotion, checkmate, PGN round-trip, evaluation maths, piece glyphs, translation key parity and routing.
+- Per-page SEO metadata, `sitemap.xml`, `robots.txt`, installable PWA manifest and an offline app shell.
+- Security headers and a report-only Content Security Policy in `vercel.json`.
 - GitHub Actions checks for tests, TypeScript, and production build.
+
+## Project layout
+
+See [docs/architecture.md](docs/architecture.md). Messages live in `src/i18n/locales/`; `ar-EG.ts` is the key reference and every other locale must match it.
 
 ## Run locally
 
@@ -40,6 +48,10 @@ npm run build
 
 The build copies the browser Stockfish engine and its license notice to `public/engine/`.
 
+## Audit
+
+The 5 December 2026 audit in [docs/audit-2026-12-05.md](docs/audit-2026-12-05.md) records what was verified, including a production defect where the board rendered no pieces and a mirrored board under RTL. Both are fixed and covered by tests.
+
 ## Product roadmap
 
 Not yet implemented: online multiplayer, accounts, player profiles, friends, chat, tournaments, ratings, cloud-saved games, anti-cheat, and server-side administration. A standalone tactical-puzzle library, verified puzzle solutions, adaptive long-term training plans, AI-generated explanations, multiplayer, accounts, and cloud-synced coaching history are not part of this release.
@@ -55,3 +67,4 @@ See [SECURITY.md](SECURITY.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.
 ## Open-source engine
 
 The computer opponent uses Stockfish.js 19.0.1 under GPL-3.0. See [COPYING-Stockfish.txt](COPYING-Stockfish.txt) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Review the license implications before changing engine integration or redistribution.
+
