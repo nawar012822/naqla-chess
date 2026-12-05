@@ -71,6 +71,16 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
     setSelected(piece && piece.color === chess.turn() ? square : null);
   }
 
+  // A declined offer simply clears on the game row, so the player who offered only learns about
+  // it from the transition: watch for our own offer disappearing while the game is still live.
+  // Hooks run before the loading and error returns, so this state is derived from the row itself.
+  const offerState = drawOfferState(game?.draw_offered_by ?? null, userId, game?.status ?? "");
+  useEffect(() => {
+    if (lastOffer.current === "sent" && offerState === "none" && game?.status === "active") setNotice(t("online.drawDeclined"));
+    if (offerState === "sent") setNotice("");
+    lastOffer.current = offerState;
+  }, [offerState, game?.status, t]);
+
   if (loading) {
     return (
       <section className="content-page">
@@ -95,7 +105,7 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
     );
   }
 
-  const offer = drawOfferState(game.draw_offered_by, userId, game.status);
+  const offer = offerState;
   const actions = gameActions(game.status, offer);
   const statusLine = game.status === "finished"
     ? `${t("online.finished")} · ${game.result === "draw" ? t("online.draw") : game.result === "white" ? t("online.whiteWins") : t("online.blackWins")}`
@@ -103,14 +113,6 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
     : myTurn
       ? t("online.yourMove")
       : t("online.opponentMove");
-
-  // A declined offer simply clears on the game row, so the player who offered only learns about
-  // it from the transition: watch for our own offer disappearing while the game is still live.
-  useEffect(() => {
-    if (lastOffer.current === "sent" && offer === "none" && game?.status === "active") setNotice(t("online.drawDeclined"));
-    if (offer === "sent") setNotice("");
-    lastOffer.current = offer;
-  }, [offer, game?.status, t]);
 
   async function runAction(run: () => Promise<{ ok: boolean; error?: string }>) {
     setSending(true);
