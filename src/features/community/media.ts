@@ -67,3 +67,23 @@ export async function uploadCommunityImage(file: File): Promise<{ ok: true; imag
   if (error) return { ok: false, error: "failed" };
   return { ok: true, image: { path, url: communityImageUrl(path) } };
 }
+
+/**
+ * Pictures for a list of people, through the accounts RPC that applies each profile's own rule.
+ * A visitor gets nothing back, and the surfaces fall back to the first letter of the name.
+ */
+export async function loadAvatars(ids: string[]): Promise<Record<string, string>> {
+  const unique = [...new Set(ids.filter(Boolean))].slice(0, 60);
+  if (unique.length === 0) return {};
+  const client = await supabaseClient();
+  if (!client) return {};
+  const { data: auth } = await client.auth.getUser();
+  if (!auth.user) return {};
+  const { data, error } = await client.rpc("public_avatars", { ids: unique });
+  if (error) return {};
+  const map: Record<string, string> = {};
+  for (const row of (data ?? []) as { user_id: string; avatar_url: string | null }[]) {
+    if (row.avatar_url) map[row.user_id] = row.avatar_url;
+  }
+  return map;
+}
