@@ -66,6 +66,18 @@ export function ProfilePage() {
   }, []);
 
   useEffect(() => {
+    let alive = true;
+    if (!auth.userId) {
+      setAcademyLevel(null);
+      return;
+    }
+    loadLearningLevel(auth.userId)
+      .then((row) => { if (alive) setAcademyLevel(row); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [auth.userId]);
+
+  useEffect(() => {
     if (auth.status !== "signedIn") {
       setProfile(null);
       setLoading(false);
@@ -103,14 +115,6 @@ export function ProfilePage() {
   const levelNumber = learning.currentLevel ? learning.levelIndex + 1 : levels.length;
   // The Academy view counts levels completed; the pill shows the level the player is on.
   const shown = academyLevel ? shownLevel(academyLevel.completed, levels.length) : levelNumber;
-  useEffect(() => {
-    let alive = true;
-    if (!auth.userId) return;
-    loadLearningLevel(auth.userId)
-      .then((row) => { if (alive) setAcademyLevel(row); })
-      .catch(() => {});
-    return () => { alive = false; };
-  }, [auth.userId]);
   const displayName = profile?.display_name?.trim() || auth.email?.split("@")[0] || "NAQLA";
 
   return (
