@@ -221,6 +221,13 @@ export const en: Catalog = {
   "profile.planned3": "Recent games and games in progress",
   "profile.planned4": "Achievements and badges",
   "profile.depends": "Depends on: accounts and ratings.",
+  "profile.reviewsTitle": "Your saved reviews",
+  "profile.reviewsIntro": "Every review you finish while signed in is kept here, ready to reopen in the coach.",
+  "profile.reviewsLoading": "Loading your reviews...",
+  "profile.reviewsEmpty": "No saved reviews yet. Start on the coach page and review a game.",
+  "profile.reviewsError": "Your reviews could not be loaded. Try refreshing the page.",
+  "profile.reviewsMoves": "moves",
+  "profile.reviewsOpen": "Open in the coach",
   "profile.localTitle": "What is saved today",
   "profile.localBody": "In the current version this device stores your language, theme and a summary of recent game reviews. No data is uploaded to any server.",
 

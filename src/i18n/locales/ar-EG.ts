@@ -222,6 +222,13 @@ export const arEG = {
   "profile.planned3": "آخر المباريات والمباريات الجارية",
   "profile.planned4": "الإنجازات والشارات",
   "profile.depends": "بيعتمد على: الحسابات والتصنيف.",
+  "profile.reviewsTitle": "مراجعاتك المحفوظة",
+  "profile.reviewsIntro": "كل مراجعة خلصتها وانت مسجل دخول محفوظة هنا، تقدر ترجع تفتحها في المدرب.",
+  "profile.reviewsLoading": "بنحمّل مراجعاتك...",
+  "profile.reviewsEmpty": "مفيش مراجعات محفوظة لسه. ابدأ من صفحة المدرب وحلّل مباراة.",
+  "profile.reviewsError": "معرفناش نحمّل المراجعات. جرّب تحديث الصفحة.",
+  "profile.reviewsMoves": "نقلة",
+  "profile.reviewsOpen": "افتح في المدرب",
   "profile.localTitle": "اللي بيتحفظ دلوقتي",
   "profile.localBody": "في النسخة الحالية بيتحفظ على جهازك: اللغة، والمظهر، وملخص آخر مراجعات المباريات. مفيش بيانات بتترفع لأي خادم.",
 

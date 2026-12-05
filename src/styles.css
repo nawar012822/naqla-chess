@@ -486,3 +486,18 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .account-email { color: var(--ink) !important; font: 700 13px "DM Sans", sans-serif; }
 .account-note { border-top: 1px solid var(--line); padding-top: 9px; }
 .account-notice { color: var(--green) !important; font-weight: 700; }
+
+.saved-reviews { margin-top: 40px; }
+.saved-list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; }
+.saved-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.saved-main { display: grid; gap: 4px; min-width: 0; }
+.saved-main strong { font-size: 14px; }
+.saved-vs { color: var(--muted); }
+.saved-meta { color: var(--muted); font-size: 11px; }
+.saved-counts { display: flex; gap: 12px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.saved-note { margin: 16px 0 0; color: var(--muted); font-size: 12px; }
+.saved-note-error { color: #e0725f; }
+@media (max-width: 720px) {
+  .saved-row { grid-template-columns: 1fr; }
+  .saved-counts { flex-wrap: wrap; }
+}

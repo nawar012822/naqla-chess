@@ -132,6 +132,18 @@ create table if not exists public.reviews (
   created_at timestamptz not null default now()
 );
 
+-- one review per game: reviewing the same game again replaces the old review instead of adding one
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'reviews_one_per_game') then
+    delete from public.reviews old
+    using public.reviews newer
+    where old.game_id = newer.game_id and old.created_at < newer.created_at;
+    alter table public.reviews add constraint reviews_one_per_game unique (game_id);
+  end if;
+end;
+$$;
+
 create index if not exists reviews_owner_created_at_idx on public.reviews (owner_id, created_at desc);
 
 alter table public.reviews enable row level security;
@@ -147,6 +159,12 @@ create policy "reviews are inserted by their owner"
   with check (auth.uid() = owner_id and exists (
     select 1 from public.games g where g.id = game_id and g.owner_id = auth.uid()
   ));
+
+drop policy if exists "reviews are updated by their owner" on public.reviews;
+create policy "reviews are updated by their owner"
+  on public.reviews for update
+  using (auth.uid() = owner_id)
+  with check (auth.uid() = owner_id);
 
 drop policy if exists "reviews are deleted by their owner" on public.reviews;
 create policy "reviews are deleted by their owner"

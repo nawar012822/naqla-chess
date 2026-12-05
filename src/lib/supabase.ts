@@ -168,12 +168,16 @@ export async function saveReview(game: GameForSync, summary: ReviewSummary, move
     .single();
   if (gameError) throw gameError;
 
+  // One review per game: reviewing the same game again replaces the previous review.
   const { data: review, error: reviewError } = await client
     .from("reviews")
-    .insert(reviewRowFor(ownerId, savedGame.id, summary))
+    .upsert(reviewRowFor(ownerId, savedGame.id, summary), { onConflict: "game_id" })
     .select("id")
     .single();
   if (reviewError) throw reviewError;
+
+  const { error: clearError } = await client.from("review_moves").delete().eq("review_id", review.id);
+  if (clearError) throw clearError;
 
   const rows = moveRowsFor(ownerId, review.id, moves);
   if (rows.length > 0) {
@@ -183,7 +187,25 @@ export async function saveReview(game: GameForSync, summary: ReviewSummary, move
   return { gameId: savedGame.id as string, reviewId: review.id as string };
 }
 
-export async function listReviews(limit = 20) {
+export type SavedReviewRow = {
+  id: string;
+  created_at: string;
+  plies: number;
+  blunders: number;
+  mistakes: number;
+  inaccuracies: number;
+  truncated: boolean;
+  games: {
+    pgn: string;
+    white_name: string | null;
+    black_name: string | null;
+    result: string | null;
+    time_class: string | null;
+    played_at: string | null;
+  } | null;
+};
+
+export async function listReviews(limit = 20): Promise<SavedReviewRow[]> {
   const client = await requireClient();
   const { data, error } = await client
     .from("reviews")
@@ -191,7 +213,7 @@ export async function listReviews(limit = 20) {
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error) throw error;
-  return data ?? [];
+  return (data ?? []) as unknown as SavedReviewRow[];
 }
 
 const PGN_RESULTS = new Set(["1-0", "0-1", "1/2-1/2", "*"]);
