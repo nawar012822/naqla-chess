@@ -736,6 +736,8 @@ export const arEG = {
   "profile.reviewsEmpty": "مفيش مراجعات محفوظة لسه. ابدأ من صفحة المدرب وحلّل مباراة.",
   "profile.reviewsError": "معرفناش نحمّل المراجعات. جرّب تحديث الصفحة.",
   "profile.reviewsMoves": "نقلة",
+  "profile.reviewsShare": "شارك في المجتمع",
+  "profile.reviewsShareDraft": "حللت مباراة",
   "profile.reviewsOpen": "افتح في المدرب",
   "profile.localTitle": "اللي بيتحفظ دلوقتي",
   "profile.localBody": "من غير حساب، الإعدادات بتتحفظ على جهازك بس.",

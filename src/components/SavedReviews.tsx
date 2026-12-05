@@ -4,6 +4,7 @@ import { useGame } from "../features/game/GameProvider.tsx";
 import { useI18n } from "../i18n/index.tsx";
 import { useRouter } from "../lib/router.tsx";
 import { listReviews, type SavedReviewRow } from "../lib/supabase.ts";
+import { stashCommunityDraft } from "../features/community/draft.ts";
 
 type Phase = "loading" | "ready" | "error";
 
@@ -47,6 +48,19 @@ export function SavedReviews() {
     return Number.isNaN(date.getTime()) ? "" : dateFormat.format(date);
   };
 
+  /** Hand the review to the community page as a draft the person can edit before publishing. */
+  function share(row: SavedReviewRow) {
+    const white = row.games?.white_name || "?";
+    const black = row.games?.black_name || "?";
+    const bits = [row.games?.result, row.games?.time_class].filter(Boolean).join(" · ");
+    const text = [
+      `${t("profile.reviewsShareDraft")}: ${white} — ${black}${bits ? ` (${bits})` : ""}`,
+      `${row.blunders} ${t("coach.blunders")} · ${row.mistakes} ${t("coach.mistakes")}`,
+    ].join("\n");
+    stashCommunityDraft(text);
+    navigate("/community");
+  }
+
   function reopen(row: SavedReviewRow) {
     if (!row.games?.pgn) return;
     if (!game.loadPgnText(row.games.pgn)) return;
@@ -82,9 +96,14 @@ export function SavedReviews() {
                 <span>{row.blunders} {t("coach.blunders")}</span>
                 <span>{row.mistakes} {t("coach.mistakes")}</span>
               </div>
-              <button type="button" className="secondary-button" onClick={() => reopen(row)}>
-                {t("profile.reviewsOpen")}
-              </button>
+              <div className="saved-actions">
+                <button type="button" className="secondary-button" onClick={() => reopen(row)}>
+                  {t("profile.reviewsOpen")}
+                </button>
+                <button type="button" className="secondary-button" onClick={() => share(row)}>
+                  {t("profile.reviewsShare")}
+                </button>
+              </div>
             </li>
           ))}
         </ul>

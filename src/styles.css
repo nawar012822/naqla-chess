@@ -1635,3 +1635,6 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .avatar-pick { border: 0; background: none; padding: 0; cursor: pointer; line-height: 0; border-radius: 22px; }
 .avatar-pick:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
 .phone-menu-admin { font-weight: 800; color: var(--green-dark); }
+
+/* Two actions on a saved review: reopen it, or share it with the community as a draft. */
+.saved-actions { display: inline-flex; flex-wrap: wrap; gap: 8px; }
