@@ -14,7 +14,7 @@ export function AnalysisPage() {
         title={t("analysis.planned")}
         body={t("analysis.intro")}
         badge={t("common.inDevelopment")}
-        items={[t("analysis.planned1"), t("analysis.planned2"), t("analysis.planned3"), t("analysis.planned4")]}
+        items={[t("analysis.planned4")]}
       />
     </section>
   );

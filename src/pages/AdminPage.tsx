@@ -17,6 +17,7 @@ import {
   loadManagedUsers,
   loadModeration,
   loadOwnerStats,
+  loadReportedAccounts,
   loadReports,
   muteUser,
   removeAvatar,
@@ -46,13 +47,15 @@ import {
   type SettingKey,
   type TournamentRow,
   type Report,
+  type ReportedAccount,
   type ReportStatus,
   type StaffRole,
 } from "../features/admin/owner.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { lessons } from "../content/lessons.ts";
 import { puzzles } from "../content/puzzles.ts";
-import { catalogs, locales } from "../i18n/translate.ts";
+import { catalogs, locales, translationState } from "../i18n/translate.ts";
+import { localeMeta } from "../i18n/locales/registry.ts";
 import { useI18n } from "../i18n/index.tsx";
 import type { Locale } from "../i18n/translate.ts";
 
@@ -94,6 +97,7 @@ export function AdminPage() {
   const [appointEmail, setAppointEmail] = useState("");
   const [appointRole, setAppointRole] = useState<StaffRole>("moderator");
   const [reports, setReports] = useState<Report[]>([]);
+  const [reported, setReported] = useState<ReportedAccount[]>([]);
   const [reportFilter, setReportFilter] = useState<ReportStatus | "all">("open");
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [draft, setDraft] = useState<AnnouncementDraft>({ title: "", body: "", level: "info", active: true, pinned: false });
@@ -164,7 +168,9 @@ export function AdminPage() {
   }, []);
 
   const refreshReports = useCallback(async (status: ReportStatus | "all") => {
-    setReports(await loadReports(status));
+    const [nextReports, nextReported] = await Promise.all([loadReports(status), loadReportedAccounts()]);
+    setReports(nextReports);
+    setReported(nextReported);
   }, []);
 
   const refreshAnnouncements = useCallback(async () => {
@@ -300,6 +306,16 @@ export function AdminPage() {
     setBusy(false);
     if (result.ok) say("admin.settingSaved"); else sayFailure(result.reason);
     await refreshSettings();
+  }
+
+  async function openReportedAccount(account: ReportedAccount) {
+    const email = account.email ?? "";
+    setUserSearch(email);
+    setTab("members");
+    setBusy(true);
+    const next = await loadManagedUsers(email);
+    setBusy(false);
+    setUsers(next);
   }
 
   async function changeRole(user: ManagedUser, role: StaffRole) {
@@ -606,26 +622,39 @@ export function AdminPage() {
           <p className="account-note">{t("admin.langNote")}</p>
           <ul className="admin-mod-list">
             {locales.map((code) => {
-              const keys = Object.keys(catalogs[code]) as string[];
-              const base = Object.keys(catalogs["ar-EG"]) as string[];
-              const missing = base.filter((key) => !(key in catalogs[code]));
+              const meta = localeMeta(code);
+              const catalog = catalogs[code];
+              const base = catalogs["ar-EG"];
+              const baseKeys = base ? (Object.keys(base) as string[]) : [];
+              const keys = catalog ? (Object.keys(catalog) as string[]) : [];
+              const missing = catalog ? baseKeys.filter((key) => !(key in catalog)) : baseKeys;
+              const state = translationState(code);
               return (
                 <li key={code}>
                   <span className="role-pill role-content" dir="ltr">{code}</span>
-                  <b>{t(("admin.lang." + code) as never)}</b>
-                  <span className="admin-user-meta">{keys.length} {t("admin.langKeys")} · {missing.length} {t("admin.langMissing")}</span>
+                  <b dir={meta.dir}>{meta.label}</b>
+                  <span className={`role-pill ${state === "ready" ? "role-moderator" : state === "machine" ? "kind-chat_message" : "role-suspended"}`}>
+                    {t(("admin.langState." + state) as never)}
+                  </span>
+                  <span className="admin-user-meta">
+                    {catalog ? `${keys.length} ${t("admin.langKeys")} · ${missing.length} ${t("admin.langMissing")}` : t("admin.langNoCatalog")}
+                  </span>
                 </li>
               );
             })}
           </ul>
           <h2 className="admin-heading">{t("admin.langGaps")}</h2>
           {locales.map((code) => {
-            const base = Object.keys(catalogs["ar-EG"]) as string[];
-            const missing = base.filter((key) => !(key in catalogs[code]));
-            if (missing.length === 0) return <p key={code} className="account-note">{t(("admin.lang." + code) as never)}: {t("admin.langComplete")}</p>;
+            const catalog = catalogs[code];
+            if (!catalog) return null;
+            const base = catalogs["ar-EG"];
+            const baseKeys = base ? (Object.keys(base) as string[]) : [];
+            const missing = baseKeys.filter((key) => !(key in catalog));
+            const meta = localeMeta(code);
+            if (missing.length === 0) return <p key={code} className="account-note">{meta.label}: {t("admin.langComplete")}</p>;
             return (
               <details key={code} className="admin-lang-gaps">
-                <summary>{t(("admin.lang." + code) as never)} · {missing.length}</summary>
+                <summary>{meta.label} · {missing.length}</summary>
                 <ul>
                   {missing.map((key) => <li key={key} dir="ltr">{key}</li>)}
                 </ul>
@@ -788,6 +817,21 @@ export function AdminPage() {
 
       {tab === "reports" && canSee.reports && (
         <>
+          <h2 className="admin-heading">{t("admin.reportedTitle")}</h2>
+          <p className="account-note">{t("admin.reportedNote")}</p>
+          {reported.length === 0 ? <p className="account-note">{t("admin.reportedEmpty")}</p> : (
+            <ul className="admin-mod-list">
+              {reported.map((account) => (
+                <li key={account.user_id}>
+                  <span className="admin-user-email" dir="ltr">{account.email ?? account.user_id}</span>
+                  <span className="role-pill role-suspended">{account.open_count} {t("admin.reportedOpen")}</span>
+                  <span className="admin-user-meta">{account.total} {t("admin.reportedTotal")} · {account.reasons ?? "-"} · {stamp(locale, account.last_at)}</span>
+                  <button type="button" className="secondary-button" disabled={busy || !account.email} onClick={() => void openReportedAccount(account)}>{t("admin.reportedOpenRow")}</button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <h2 className="admin-heading">{t("admin.reportsTitle")}</h2>
           <div className="admin-chips">
             {REPORT_FILTERS.map((status) => (
               <button key={status} type="button" className={reportFilter === status ? "admin-chip is-active" : "admin-chip"} onClick={() => setReportFilter(status)}>

@@ -1,29 +1,44 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { readLocale, writeLocale } from "../lib/prefs.ts";
 import {
+  contentLocale,
   defaultLocale,
   dirFor,
   htmlLangFor,
+  isMachineTranslated,
+  translationState,
+  type TranslationState,
   translate,
   type Locale,
   type MessageKey,
   type TranslateVars,
+  type UiLocale,
 } from "./translate.ts";
+import { LOCALES, type LocaleMeta } from "./locales/registry.ts";
 
 export type I18nValue = {
+  /** The chosen interface language. */
+  uiLocale: UiLocale;
+  /** The language content (lessons, legal) is read in: the same, or English for a new language. */
   locale: Locale;
   dir: "rtl" | "ltr";
   lang: string;
   isRtl: boolean;
-  setLocale: (next: Locale) => void;
+  setLocale: (next: UiLocale) => void;
   toggleLocale: () => void;
+  /** True when this language's strings are machine translation, not a reviewed catalog. */
+  machineTranslated: boolean;
+  /** "ready", "machine" (awaiting review) or "pending" (no catalog, English shown). */
+  translationState: TranslationState;
+  /** Every language the picker offers, with its own name and direction. */
+  languages: readonly LocaleMeta[];
   t: (key: MessageKey, vars?: TranslateVars) => string;
 };
 
 const I18nContext = createContext<I18nValue | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(() => readLocale() ?? defaultLocale);
+  const [locale, setLocaleState] = useState<UiLocale>(() => readLocale() ?? defaultLocale);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -31,7 +46,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     root.dir = dirFor(locale);
   }, [locale]);
 
-  const setLocale = useCallback((next: Locale) => {
+  const setLocale = useCallback((next: UiLocale) => {
     setLocaleState(next);
     writeLocale(next);
   }, []);
@@ -39,12 +54,16 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const value = useMemo<I18nValue>(() => {
     const dir = dirFor(locale);
     return {
-      locale,
+      uiLocale: locale,
+      locale: contentLocale(locale),
       dir,
       lang: htmlLangFor(locale),
       isRtl: dir === "rtl",
       setLocale,
       toggleLocale: () => setLocale(locale === "ar-EG" ? "en" : "ar-EG"),
+      machineTranslated: isMachineTranslated(locale),
+      translationState: translationState(locale),
+      languages: LOCALES,
       t: (key, vars) => translate(locale, key, vars),
     };
   }, [locale, setLocale]);
@@ -58,4 +77,4 @@ export function useI18n(): I18nValue {
   return value;
 }
 
-export type { Locale, MessageKey };
+export type { Locale, UiLocale, MessageKey };

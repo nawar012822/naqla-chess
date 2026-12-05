@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useRouter } from "../lib/router.tsx";
 import { useI18n } from "../i18n/index.tsx";
 import { currentUserId, supabaseClient } from "../lib/supabase.ts";
+import { useGame } from "../features/game/GameProvider.tsx";
+import { SKILL_PRESETS } from "../features/game/useChessGame.ts";
 
 /**
  * The online lobby (spec 5.6): pick a time control, pick rated or casual, and find an opponent.
@@ -31,9 +33,13 @@ const CATEGORY_LABEL = {
   classical: "online.classical",
 } as const;
 
+/** Seconds of waiting before the lobby admits that nobody may be online and offers a way out. */
+const NO_OPPONENT_AFTER_SECONDS = 15;
+
 export function OnlineLobbyPage() {
   const { t } = useI18n();
   const { navigate } = useRouter();
+  const game = useGame();
   const [userId, setUserId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [control, setControl] = useState<TimeControl>(TIME_CONTROLS[3]);
@@ -204,6 +210,45 @@ export function OnlineLobbyPage() {
           <button type="button" className="primary-button online-find" onClick={() => void startSearch()}>
             {t("online.findOpponent")} · {control.label}
           </button>
+        )}
+
+        {phase === "searching" && seconds >= NO_OPPONENT_AFTER_SECONDS && (
+          <section className="online-empty-panel" aria-live="polite">
+            <h2>{t("online.noHumanTitle")}</h2>
+            <p>{t("online.noHumanBody")}</p>
+            <div className="online-empty-actions">
+              <button type="button" className="secondary-button" onClick={() => setSeconds(0)}>{t("online.keepWaiting")}</button>
+              <button type="button" className="secondary-button" onClick={() => void createInvite()}>{t("online.inviteCreate")}</button>
+            </div>
+            <h3>{t("online.vsComputer")}</h3>
+            <p className="online-lobby-note">{t("online.vsComputerNote")}</p>
+            <div className="online-mode-row" role="group" aria-label={t("online.vsComputer")}>
+              {([["easy", "play.difficultyEasy"], ["medium", "play.difficultyMedium"], ["hard", "play.difficultyHard"]] as const).map(([level, key]) => (
+                <button
+                  key={level}
+                  type="button"
+                  className="online-mode"
+                  onClick={() => {
+                    stopPolling();
+                    void call("queue-leave");
+                    game.startMode("computer");
+                    game.setSkillLevel(SKILL_PRESETS[level]);
+                    navigate("/play");
+                  }}
+                >
+                  {t(key)}
+                </button>
+              ))}
+            </div>
+            {inviteLink && (
+              <div className="online-invite-link">
+                <input readOnly value={inviteLink} aria-label={t("online.inviteCreate")} dir="ltr" />
+                <button type="button" className="secondary-button" onClick={() => void copyInvite()}>
+                  {copied ? t("online.inviteCopied") : t("online.inviteCopy")}
+                </button>
+              </div>
+            )}
+          </section>
         )}
 
         {phase === "failed" && <p className="error-message" role="alert">{t("online.searchFailed")}</p>}

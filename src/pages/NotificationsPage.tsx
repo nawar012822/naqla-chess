@@ -69,7 +69,7 @@ export function NotificationsPage() {
           ) : (
             <ul className="notif-list" aria-label={t("notif.title")}>
               {shown.map((item) => {
-                const text = renderNotification(item, t, (k) => k in catalogs["ar-EG"], locale);
+                const text = renderNotification(item, t, (k) => k in (catalogs["ar-EG"] ?? {}), locale);
                 const unread = !item.read_at;
                 return (
                   <li key={item.id} className={`notif-item ${unread ? "unread" : ""}`}>

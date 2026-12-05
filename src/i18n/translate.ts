@@ -1,27 +1,89 @@
 import { arEG, type Catalog, type MessageKey } from "./locales/ar-EG.ts";
 import { en } from "./locales/en.ts";
+import { fr } from "./locales/fr.ts";
+import { es } from "./locales/es.ts";
+import { de } from "./locales/de.ts";
+import { tr } from "./locales/tr.ts";
+import { ru } from "./locales/ru.ts";
+import { id } from "./locales/id.ts";
+import { pt } from "./locales/pt.ts";
+import { ur } from "./locales/ur.ts";
+import { LOCALE_CODES, localeMeta, isLocaleCode, type LocaleCode } from "./locales/registry.ts";
 
-export type { Catalog, MessageKey };
+export type { Catalog, MessageKey, LocaleCode };
+
+/**
+ * The languages the content files carry (lessons, legal documents). Content is written by hand
+ * per language, so it keeps the narrow two-language type until catalogs exist for the others.
+ */
 export type Locale = "ar-EG" | "en";
+/** Any language the interface can be shown in; every Locale is also a UiLocale. */
+export type UiLocale = LocaleCode;
 
-export const locales: Locale[] = ["ar-EG", "en"];
-export const defaultLocale: Locale = "ar-EG";
+/** Every language the picker offers, in the order the registry lists them. */
+export const locales: UiLocale[] = LOCALE_CODES;
+export const defaultLocale: UiLocale = "ar-EG";
+/** The language every catalog falls back to before the Egyptian Arabic one. */
+export const fallbackLocale: UiLocale = "en";
 
-export const catalogs: Record<Locale, Catalog> = {
+/**
+ * Catalogs that exist today. A language listed in the registry but not here is still selectable:
+ * it shows the English text and the picker says its translation is on the way, which is honest
+ * and keeps the app usable while a catalog is being written.
+ */
+export const catalogs: Partial<Record<UiLocale, Catalog>> = {
   "ar-EG": arEG as Catalog,
   en,
+  fr: fr as Catalog,
+  es: es as Catalog,
+  de: de as Catalog,
+  tr: tr as Catalog,
+  ru: ru as Catalog,
+  ur: ur as Catalog,
+  id: id as Catalog,
+  pt: pt as Catalog,
 };
 
-export function isLocale(value: unknown): value is Locale {
-  return value === "ar-EG" || value === "en";
+export { isLocaleCode as isLocale };
+
+export function dirFor(locale: UiLocale): "rtl" | "ltr" {
+  return localeMeta(locale).dir;
 }
 
-export function dirFor(locale: Locale): "rtl" | "ltr" {
-  return locale === "ar-EG" ? "rtl" : "ltr";
+export function htmlLangFor(locale: UiLocale): string {
+  return localeMeta(locale).intl;
 }
 
-export function htmlLangFor(locale: Locale): string {
-  return locale === "ar-EG" ? "ar" : "en";
+/**
+ * How complete a language's interface is: a hand-written catalog, a machine-made one waiting for
+ * a native reader, or no catalog yet (English is shown until it exists).
+ */
+export type TranslationState = "ready" | "machine" | "pending";
+
+export function translationState(locale: UiLocale): TranslationState {
+  if (locale === "ar-EG" || locale === "en") return "ready";
+  return catalogs[locale] ? "machine" : "pending";
+}
+
+/** True when the strings for this language were produced by machine and not yet reviewed. */
+export function isMachineTranslated(locale: UiLocale): boolean {
+  return localeMeta(locale).machineTranslated && catalogs[locale] !== undefined;
+}
+
+/**
+ * The content language to use for a UI language. Lessons and legal documents are written by hand
+ * per language, so until a catalog exists for a new language its reader gets English content.
+ */
+export function contentLocale(locale: UiLocale): Locale {
+  return locale === "ar-EG" ? "ar-EG" : "en";
+}
+
+/** The order a missing string is looked for in: the locale itself, English, then Egyptian Arabic. */
+export function fallbackChain(locale: UiLocale): UiLocale[] {
+  const chain: UiLocale[] = [locale];
+  if (locale !== fallbackLocale) chain.push(fallbackLocale);
+  if (locale !== defaultLocale) chain.push(defaultLocale);
+  return chain.filter((code) => catalogs[code] !== undefined);
 }
 
 export type TranslateVars = Record<string, string | number>;
@@ -35,24 +97,46 @@ export function interpolate(template: string, vars?: TranslateVars): string {
   });
 }
 
-export function translate(locale: Locale, key: MessageKey, vars?: TranslateVars): string {
-  const catalog = catalogs[locale] ?? catalogs[defaultLocale];
-  return interpolate(catalog[key] ?? catalogs[defaultLocale][key] ?? key, vars);
+export function translate(locale: UiLocale, key: MessageKey, vars?: TranslateVars): string {
+  for (const code of fallbackChain(locale)) {
+    const value = catalogs[code]?.[key];
+    if (typeof value === "string" && value.trim() !== "") return interpolate(value, vars);
+  }
+  return key;
 }
 
-const numberFormatCache = new Map<Locale, Intl.NumberFormat>();
+/**
+ * A count with the right plural form for the language. `forms` names the CLDR categories the
+ * language actually uses (English needs one/other, Arabic needs zero/one/two/few/many/other,
+ * Russian needs one/few/many/other); anything missing falls back to `other`.
+ */
+export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
 
-export function formatNumber(locale: Locale, value: number): string {
+const pluralRulesCache = new Map<UiLocale, Intl.PluralRules>();
+
+export function plural(locale: UiLocale, count: number, forms: PluralForms): string {
+  let rules = pluralRulesCache.get(locale);
+  if (!rules) {
+    rules = new Intl.PluralRules(localeMeta(locale).intl);
+    pluralRulesCache.set(locale, rules);
+  }
+  const category = rules.select(count);
+  return (forms[category] ?? forms.other).replace(/\{count\}/g, String(count));
+}
+
+const numberFormatCache = new Map<UiLocale, Intl.NumberFormat>();
+
+export function formatNumber(locale: UiLocale, value: number): string {
   let formatter = numberFormatCache.get(locale);
   if (!formatter) {
-    formatter = new Intl.NumberFormat(locale === "ar-EG" ? "ar-EG" : "en", { maximumFractionDigits: 0 });
+    formatter = new Intl.NumberFormat(localeMeta(locale).intl, { maximumFractionDigits: 0 });
     numberFormatCache.set(locale, formatter);
   }
   return formatter.format(value);
 }
 
-export function formatDate(locale: Locale, value: Date): string {
-  return new Intl.DateTimeFormat(locale === "ar-EG" ? "ar-EG" : "en", {
+export function formatDate(locale: UiLocale, value: Date): string {
+  return new Intl.DateTimeFormat(localeMeta(locale).intl, {
     year: "numeric",
     month: "long",
     day: "numeric",
