@@ -1,14 +1,13 @@
 import type { ReactNode } from "react";
 
 /** Honest "not available yet" block: states what is planned and what it depends on. Never pretends to be a feature. */
-export function DevelopmentNotice({ title, body, items, dependsOn, badge }: { title: string; body: string; items: string[]; dependsOn?: string; badge: string }) {
+export function DevelopmentNotice({ title, items, dependsOn, badge }: { title: string; body?: string; items: string[]; dependsOn?: string; badge: string }) {
   return (
     <section className="dev-notice" aria-live="polite">
       <div className="dev-notice-head">
         <span className="dev-notice-icon" aria-hidden="true">◌</span>
         <div>
           <strong>{title}</strong>
-          <p>{body}</p>
         </div>
         <span className="coming-tag">{badge}</span>
       </div>

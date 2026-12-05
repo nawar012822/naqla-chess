@@ -51,12 +51,6 @@ export function SettingsPage() {
           </div>
         </div>
       </div>
-      <div className="settings-card settings-note-card">
-        <div className="setting-row">
-          <div><strong>{t("settings.moreTitle")}</strong><small>{t("settings.moreBody")}</small></div>
-          <span className="coming-tag">{t("common.inDevelopment")}</span>
-        </div>
-      </div>
       <div className="privacy-note">
         <span>⌑</span>
         <div><strong>{t("settings.privacyTitle")}</strong><p>{t("settings.privacyBody")}</p></div>
