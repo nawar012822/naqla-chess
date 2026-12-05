@@ -1,0 +1,60 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { registrationState, tournamentErrorCode } from "../src/features/tournaments/api.ts";
+
+function row(overrides = {}) {
+  const now = Date.now();
+  return {
+    id: "t1",
+    name: "بطولة",
+    description: null,
+    format: "swiss",
+    time_control: "10+0",
+    max_players: 8,
+    rounds_planned: 4,
+    registration_opens_at: new Date(now - 60_000).toISOString(),
+    starts_at: new Date(now + 3_600_000).toISOString(),
+    status: "published",
+    cancel_reason: null,
+    players: 3,
+    my_entry: null,
+    can_manage: false,
+    created_at: new Date(now).toISOString(),
+    ...overrides,
+  };
+}
+
+test("registration is open only while it is published, inside the window, with room", () => {
+  assert.equal(registrationState(row(), true), "open");
+  assert.equal(registrationState(row(), false), "signIn");
+  assert.equal(registrationState(row({ players: 8 }), true), "full");
+  assert.equal(registrationState(row({ players: 8 }), false), "full", "a full field is full for visitors too");
+  assert.equal(registrationState(row({ registration_opens_at: new Date(Date.now() + 60_000).toISOString() }), true), "notOpen");
+  assert.equal(registrationState(row({ starts_at: new Date(Date.now() - 60_000).toISOString() }), true), "closed");
+  assert.equal(registrationState(row({ status: "running" }), true), "closed");
+  assert.equal(registrationState(row({ status: "finished" }), true), "closed");
+  assert.equal(registrationState(row({ status: "canceled" }), true), "closed");
+});
+
+test("an entry the person already holds wins over the clock", () => {
+  assert.equal(registrationState(row({ my_entry: "registered", players: 8 }), true), "registered");
+  assert.equal(registrationState(row({ my_entry: "removed" }), true), "removed");
+  assert.equal(registrationState(row({ my_entry: "withdrawn" }), true), "open");
+});
+
+test("database messages turn into the codes the page translates", () => {
+  assert.equal(tournamentErrorCode("permission denied for function register_for_tournament"), "notSignedIn");
+  assert.equal(tournamentErrorCode("sign in first"), "notSignedIn");
+  assert.equal(tournamentErrorCode("only the owner and admins can create tournaments"), "forbidden");
+  assert.equal(tournamentErrorCode("only the organizer can cancel this tournament"), "forbidden");
+  assert.equal(tournamentErrorCode("suspended accounts cannot register"), "suspended");
+  assert.equal(tournamentErrorCode("tournament is full"), "full");
+  assert.equal(tournamentErrorCode("registration is closed"), "closed");
+  assert.equal(tournamentErrorCode("registration has not opened yet"), "notOpen");
+  assert.equal(tournamentErrorCode("the tournament has started; ask the organizer to remove you"), "started");
+  assert.equal(tournamentErrorCode("you are not registered"), "notRegistered");
+  assert.equal(tournamentErrorCode("the organizer removed this entry"), "removed");
+  assert.equal(tournamentErrorCode("a knockout needs 2, 4, 8, 16, 32, 64 or 128 players"), "invalid");
+  assert.equal(tournamentErrorCode("no such tournament"), "invalid");
+  assert.equal(tournamentErrorCode("something unexpected"), "failed");
+});
