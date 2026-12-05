@@ -1,0 +1,318 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { Chess } from "chess.js";
+import { puzzles, themeLabels, themeOrder } from "../src/content/puzzles.ts";
+import { START_RATING, levelForRating, nextRating, puzzleLevels, scoreFor } from "../src/features/puzzles/rating.ts";
+import {
+  acceptedFirstMoves,
+  applyMove,
+  bestCaptureGain,
+  hintFor,
+  isParry,
+  solutionSan,
+  solverColor,
+  startSolve,
+} from "../src/features/puzzles/solve.ts";
+import { dailyPuzzle, dayKey, previousDay, streakFrom } from "../src/features/puzzles/daily.ts";
+import { emptyProgress, parseProgress, recordAttempt, solvedCount } from "../src/features/puzzles/progress.ts";
+
+const VALUE = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+
+function material(fen) {
+  let score = 0;
+  for (const square of new Chess(fen).board().flat()) {
+    if (square) score += (square.color === "w" ? 1 : -1) * VALUE[square.type];
+  }
+  return score;
+}
+
+function playLine(fen, line) {
+  let current = fen;
+  for (const uci of line) {
+    const game = new Chess(current);
+    game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), ...(uci.length > 4 ? { promotion: uci.slice(4, 5) } : {}) });
+    current = game.fen();
+  }
+  return current;
+}
+
+function flippedTurn(fen) {
+  const parts = fen.split(" ");
+  parts[1] = parts[1] === "w" ? "b" : "w";
+  parts[3] = "-";
+  return parts.join(" ");
+}
+
+function hasMateInOne(fen) {
+  const game = new Chess(fen);
+  return game.moves({ verbose: true }).some((move) => {
+    const probe = new Chess(fen);
+    probe.move({ from: move.from, to: move.to, ...(move.promotion ? { promotion: move.promotion } : {}) });
+    return probe.isCheckmate();
+  });
+}
+
+function safeSeventhRankPawn(fen, color) {
+  const game = new Chess(fen);
+  const rank = color === "w" ? "7" : "2";
+  const pawns = game
+    .board()
+    .flat()
+    .filter((square) => square && square.type === "p" && square.color === color && square.square[1] === rank)
+    .map((square) => square.square);
+  if (pawns.length === 0) return false;
+  return !game.moves({ verbose: true }).some((move) => move.captured && pawns.includes(move.to));
+}
+
+test("every puzzle is complete and filed under the level its rating belongs to", () => {
+  const ids = new Set();
+  for (const puzzle of puzzles) {
+    assert.ok(puzzle.id && !ids.has(puzzle.id), "duplicate or empty id: " + puzzle.id);
+    ids.add(puzzle.id);
+    assert.ok(themeOrder.includes(puzzle.theme), puzzle.id + ": unknown theme");
+    assert.ok(themeLabels[puzzle.theme]["ar-EG"] && themeLabels[puzzle.theme].en, puzzle.id + ": theme label missing");
+    assert.ok(puzzle.goal["ar-EG"].length > 3 && puzzle.goal.en.length > 3, puzzle.id + ": goal text missing");
+    assert.ok(puzzle.explain["ar-EG"].length > 10 && puzzle.explain.en.length > 10, puzzle.id + ": explanation missing");
+    assert.equal(puzzle.level, levelForRating(puzzle.rating), puzzle.id + ": level must follow its rating");
+    assert.ok(puzzle.line.length >= 1, puzzle.id + ": a line needs at least the solver's first move");
+    assert.ok(puzzle.line.filter((_, index) => index % 2 === 0).length >= 1, puzzle.id + ": the solver must move");
+  }
+  assert.equal(ids.size, puzzles.length);
+});
+
+test("every position is legal and the side to move is the solver", () => {
+  for (const puzzle of puzzles) {
+    const game = new Chess(puzzle.fen);
+    assert.ok(game.moves().length > 0, puzzle.id + ": no legal moves");
+    assert.equal(solverColor(puzzle), game.turn(), puzzle.id + ": solver colour");
+    assert.equal(game.isCheckmate(), false, puzzle.id + ": starts in mate");
+  }
+});
+
+test("every authored line is legal and reaches the goal it claims", () => {
+  for (const puzzle of puzzles) {
+    const solver = solverColor(puzzle);
+    const before = material(puzzle.fen) * (solver === "w" ? 1 : -1);
+    const finalFen = playLine(puzzle.fen, puzzle.line);
+    const finalGame = new Chess(finalFen);
+    const gained = material(finalFen) * (solver === "w" ? 1 : -1) - before;
+    const mate = finalGame.isCheckmate() && finalGame.turn() !== solver;
+    const promoted = puzzle.line.some((uci) => uci.length > 4);
+    if (puzzle.theme === "mate") {
+      assert.ok(mate, puzzle.id + ": the line must end in mate");
+    } else if (puzzle.theme === "defense") {
+      assert.ok(hasMateInOne(flippedTurn(puzzle.fen)), puzzle.id + ": there must be a mate-in-one threat to stop");
+      assert.equal(hasMateInOne(finalFen), false, puzzle.id + ": the threat must be gone");
+      assert.ok(bestCaptureGain(finalFen) <= 100, puzzle.id + ": the parry must not hand over a piece");
+    } else if (puzzle.theme === "endgame") {
+      assert.ok(mate || promoted || gained >= 200 || safeSeventhRankPawn(finalFen, solver), puzzle.id + ": endgame goal");
+    } else {
+      assert.ok(mate || gained >= 200, puzzle.id + ": the line must win material, got " + gained);
+    }
+  }
+});
+
+test("mate lines force every reply, so no side branch is hidden", () => {
+  for (const puzzle of puzzles.filter((item) => item.theme === "mate" && item.line.length > 1)) {
+    let fen = puzzle.fen;
+    puzzle.line.forEach((uci, index) => {
+      if (index % 2 === 1) {
+        assert.equal(new Chess(fen).moves().length, 1, puzzle.id + ": reply " + index + " must be forced");
+      }
+      fen = playLine(fen, [uci]);
+    });
+  }
+});
+
+test("a one-move puzzle accepts exactly the moves that win, and nothing else", () => {
+  for (const puzzle of puzzles.filter((item) => item.line.length === 1 && item.theme !== "defense")) {
+    const solver = solverColor(puzzle);
+    const before = material(puzzle.fen) * (solver === "w" ? 1 : -1);
+    const winners = [];
+    for (const move of new Chess(puzzle.fen).moves({ verbose: true })) {
+      const probe = new Chess(puzzle.fen);
+      const played = probe.move({ from: move.from, to: move.to, ...(move.promotion ? { promotion: move.promotion } : {}) });
+      const gained = material(probe.fen()) * (solver === "w" ? 1 : -1) - before;
+      const mate = probe.isCheckmate();
+      const wins =
+        puzzle.theme === "endgame"
+          ? mate || gained >= 200 || Boolean(played.promotion) || safeSeventhRankPawn(probe.fen(), solver)
+          : mate || gained >= 200;
+      if (wins) winners.push(move.san);
+    }
+    const authored = acceptedFirstMoves(puzzle).map((uci) => solutionSan({ ...puzzle, line: [uci] })[0]);
+    assert.deepEqual([...winners].sort(), [...authored].sort(), puzzle.id + ": accepted moves must match the winning moves");
+  }
+});
+
+test("hints point at a real piece and a real destination", () => {
+  for (const puzzle of puzzles) {
+    const hint = hintFor(puzzle, 2);
+    const game = new Chess(puzzle.fen);
+    const piece = game.get(hint.from);
+    assert.ok(piece, puzzle.id + ": the hint square must hold a piece");
+    assert.equal(piece.color, solverColor(puzzle), puzzle.id + ": the hint piece belongs to the solver");
+    const targets = game.moves({ square: hint.from, verbose: true }).map((move) => move.to);
+    assert.ok(targets.includes(hint.to), puzzle.id + ": the hint destination must be a legal move");
+    assert.equal(hintFor(puzzle, 1).showTarget, false);
+    assert.equal(hintFor(puzzle, 2).showTarget, true);
+  }
+});
+
+test("playing the authored moves solves the puzzle through the real solve path", () => {
+  for (const puzzle of puzzles) {
+    let state = startSolve(puzzle);
+    const solverMoves = puzzle.line.filter((_, index) => index % 2 === 0);
+    for (const uci of solverMoves) {
+      state = applyMove(puzzle, state, { from: uci.slice(0, 2), to: uci.slice(2, 4), ...(uci.length > 4 ? { promotion: uci.slice(4, 5) } : {}) });
+    }
+    assert.equal(state.status, "solved", puzzle.id + ": authored solution must solve");
+    assert.equal(state.rejected, 0, puzzle.id + ": no rejection on the right line");
+  }
+});
+
+test("a wrong move is rejected, the board does not move, and the attempt fails", () => {
+  for (const puzzle of puzzles) {
+    const state = startSolve(puzzle);
+    const legal = new Chess(puzzle.fen).moves({ verbose: true });
+    const accepted = acceptedFirstMoves(puzzle);
+    const wrong = legal.find((move) => !accepted.includes(move.from + move.to + (move.promotion ?? "")));
+    if (!wrong) continue; // a position where every legal move wins has nothing to reject.
+    const after = applyMove(puzzle, state, { from: wrong.from, to: wrong.to, ...(wrong.promotion ? { promotion: wrong.promotion } : {}) });
+    if (puzzle.theme === "defense" && isParry(puzzle.fen, playLine(puzzle.fen, [wrong.from + wrong.to + (wrong.promotion ?? "")]))) {
+      assert.equal(after.status, "solved", puzzle.id + ": a real parry counts as solved");
+      continue;
+    }
+    assert.equal(after.status, "failed", puzzle.id + ": a wrong move must fail");
+    assert.equal(after.fen, puzzle.fen, puzzle.id + ": a wrong move must not change the board");
+  }
+});
+
+test("every parry puzzle accepts any move that really stops the mate", () => {
+  for (const puzzle of puzzles.filter((item) => item.theme === "defense")) {
+    const [first] = puzzle.line;
+    const after = playLine(puzzle.fen, [first]);
+    assert.ok(isParry(puzzle.fen, after), puzzle.id + ": the authored parry must pass the shipped rule");
+  }
+});
+
+test("the rating moves up on a solve and down on a failure", () => {
+  const solved = nextRating({ rating: START_RATING, attempts: 0, puzzleRating: 800, score: scoreFor(true, 0) });
+  assert.ok(solved.rating > START_RATING, "a solve must raise the rating");
+  const failed = nextRating({ rating: START_RATING, attempts: 0, puzzleRating: 800, score: scoreFor(false, 0) });
+  assert.ok(failed.rating < START_RATING, "a failure must lower the rating");
+  const hinted = nextRating({ rating: START_RATING, attempts: 0, puzzleRating: 800, score: scoreFor(true, 1) });
+  assert.ok(hinted.delta < solved.delta && hinted.delta >= 0, "a hinted solve counts for less than a clean one");
+  const hintedHard = nextRating({ rating: START_RATING, attempts: 0, puzzleRating: 1000, score: scoreFor(true, 1) });
+  assert.ok(hintedHard.rating > START_RATING, "a hinted solve of a harder puzzle still raises the rating");
+  const hard = nextRating({ rating: START_RATING, attempts: 0, puzzleRating: 1500, score: 1 });
+  const easy = nextRating({ rating: START_RATING, attempts: 0, puzzleRating: 600, score: 1 });
+  assert.ok(hard.delta > easy.delta, "a harder puzzle is worth more");
+  const rookie = nextRating({ rating: 1200, attempts: 0, puzzleRating: 1200, score: 1 });
+  const veteran = nextRating({ rating: 1200, attempts: 50, puzzleRating: 1200, score: 1 });
+  assert.ok(rookie.delta > veteran.delta, "a settled rating moves less");
+});
+
+test("levels follow the rating bands", () => {
+  assert.equal(levelForRating(400), 1);
+  assert.equal(levelForRating(899), 1);
+  assert.equal(levelForRating(900), 2);
+  assert.equal(levelForRating(1150), 3);
+  assert.equal(levelForRating(1350), 4);
+  assert.equal(levelForRating(1600), 5);
+  assert.equal(levelForRating(2400), 5);
+  assert.deepEqual(puzzleLevels.map((level) => level.id), [1, 2, 3, 4, 5]);
+  for (const level of puzzleLevels) {
+    assert.ok(level.title["ar-EG"] && level.title.en, "level " + level.id + " needs both languages");
+  }
+});
+
+test("the daily challenge is the same for a day and moves on", () => {
+  const first = dailyPuzzle("2026-12-05", puzzles);
+  const again = dailyPuzzle("2026-12-05", puzzles);
+  assert.ok(first && again);
+  assert.equal(first.id, again.id);
+  const days = new Set();
+  for (let index = 0; index < 14; index += 1) {
+    const day = new Date(Date.UTC(2026, 11, 5 + index)).toISOString().slice(0, 10);
+    days.add(dailyPuzzle(day, puzzles).id);
+  }
+  assert.ok(days.size > 1, "different days should not all be the same puzzle");
+  assert.equal(dailyPuzzle("2026-12-05", []), null);
+  assert.equal(previousDay("2026-12-05"), "2026-12-04");
+  assert.equal(previousDay("2026-01-01"), "2025-12-31");
+});
+
+test("the streak counts consecutive days and stops at a gap", () => {
+  assert.equal(streakFrom([], "2026-12-05"), 0);
+  assert.equal(streakFrom(["2026-12-05"], "2026-12-05"), 1);
+  assert.equal(streakFrom(["2026-12-05", "2026-12-04", "2026-12-03"], "2026-12-05"), 3);
+  assert.equal(streakFrom(["2026-12-04", "2026-12-03"], "2026-12-05"), 2, "today still open keeps yesterday's streak");
+  assert.equal(streakFrom(["2026-12-05", "2026-12-02"], "2026-12-05"), 1);
+});
+
+test("the day key follows the Cairo calendar", () => {
+  assert.equal(dayKey(new Date("2026-12-05T21:30:00Z"), "Africa/Cairo"), "2026-12-05");
+  assert.equal(dayKey(new Date("2026-12-05T22:30:00Z"), "Africa/Cairo"), "2026-12-06");
+});
+
+test("attempts are saved, the rating follows them, and a daily solve extends the streak", () => {
+  const puzzle = puzzles[0];
+  let progress = emptyProgress();
+  assert.equal(progress.rating, START_RATING);
+  const first = recordAttempt(progress, puzzle, { solved: true, hints: 0, at: "2026-12-05T10:00:00Z", day: "2026-12-05" });
+  progress = first.progress;
+  assert.equal(progress.attempts, 1);
+  assert.equal(progress.solved, 1);
+  assert.ok(progress.rating > START_RATING);
+  assert.deepEqual(progress.dailyDays, ["2026-12-05"]);
+  assert.equal(solvedCount(progress), 1);
+  const second = recordAttempt(progress, puzzle, { solved: false, hints: 0, at: "2026-12-05T10:05:00Z", day: "2026-12-05" });
+  progress = second.progress;
+  assert.equal(progress.attempts, 2);
+  assert.equal(progress.solved, 1);
+  assert.ok(progress.rating < first.progress.rating, "the failed attempt lowers the rating");
+  assert.deepEqual(progress.dailyDays, ["2026-12-05"], "a day is recorded once");
+  assert.equal(progress.perPuzzle[puzzle.id].attempts, 2);
+  assert.equal(progress.perPuzzle[puzzle.id].solved, true);
+  assert.equal(progress.recent.length, 2);
+});
+
+test("saved progress survives a round trip and rejects junk", () => {
+  const puzzle = puzzles[0];
+  const { progress } = recordAttempt(emptyProgress(), puzzle, { solved: true, hints: 1 });
+  const restored = parseProgress(JSON.stringify(progress));
+  assert.equal(restored.rating, progress.rating);
+  assert.equal(restored.attempts, 1);
+  assert.equal(restored.perPuzzle[puzzle.id].bestHints, 1);
+  assert.equal(parseProgress("not json").rating, START_RATING);
+  assert.equal(parseProgress(null).rating, START_RATING);
+  assert.equal(parseProgress('{"rating":"high"}').rating, START_RATING);
+});
+
+test("recent attempts stay bounded", () => {
+  const puzzle = puzzles[0];
+  let progress = emptyProgress();
+  for (let index = 0; index < 45; index += 1) {
+    progress = recordAttempt(progress, puzzle, { solved: index % 2 === 0, hints: 0, at: "2026-12-05T10:00:00Z" }).progress;
+  }
+  assert.equal(progress.recent.length, 30);
+  assert.equal(progress.attempts, 45);
+});
+
+test("the SQL seed matches the shipped bank, so the database copy cannot drift", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const sql = await readFile(new URL("../docs/migrations/2026-12-05-puzzles.sql", import.meta.url), "utf8");
+  const rows = [...sql.matchAll(/\('([^']+)', '(\w+)', (\d), (\d+), '([^']+)', '(\[[^']*\])'::jsonb, true\)/g)];
+  assert.equal(rows.length, puzzles.length, "the migration must seed every puzzle");
+  const seeded = new Map(rows.map((row) => [row[1], row]));
+  for (const puzzle of puzzles) {
+    const row = seeded.get(puzzle.id);
+    assert.ok(row, puzzle.id + ": missing from the SQL seed");
+    assert.equal(row[2], puzzle.theme, puzzle.id + ": theme drifted");
+    assert.equal(Number(row[3]), puzzle.level, puzzle.id + ": level drifted");
+    assert.equal(Number(row[4]), puzzle.rating, puzzle.id + ": rating drifted");
+    assert.equal(row[5], puzzle.fen, puzzle.id + ": position drifted");
+    assert.deepEqual(JSON.parse(row[6]), puzzle.line, puzzle.id + ": solution drifted");
+  }
+});

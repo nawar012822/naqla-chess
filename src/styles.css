@@ -781,3 +781,51 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   100% { opacity: 0; transform: translate(var(--tx), var(--ty)); }
 }
 @media (prefers-reduced-motion: reduce) { .demo-ghost { animation: none; opacity: .75; transform: translate(var(--tx), var(--ty)); } .demo-from { animation: none; } }
+
+
+/* Puzzles: list, filters and the solving board. */
+.puzzle-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 4px 0 10px; }
+.puzzle-stat { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 12px 10px; display: grid; gap: 3px; text-align: center; }
+.puzzle-stat strong { font-size: 15px; line-height: 1.4; }
+.puzzle-stat span { color: var(--muted); font-size: 10px; }
+.puzzle-note { color: var(--muted); font-size: 12px; line-height: 1.85; margin: 0 0 18px; }
+.puzzle-daily { border: 1px solid var(--green); border-radius: 18px; background: var(--green-soft); padding: 16px; display: grid; gap: 12px; margin-bottom: 20px; }
+.puzzle-daily h2 { margin: 0 0 4px; font-size: 16px; }
+.puzzle-daily p { margin: 0; font-size: 12px; line-height: 1.8; color: var(--muted); }
+.puzzle-daily-meta { margin-top: 6px !important; font-weight: 700; }
+.puzzle-daily .primary-button { justify-self: start; }
+.puzzle-filters { display: grid; gap: 8px; margin-bottom: 18px; }
+.puzzle-filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.puzzle-filter-row::-webkit-scrollbar { display: none; }
+.puzzle-chip { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); color: var(--muted); padding: 7px 12px; font-size: 11px; font-weight: 800; }
+.puzzle-chip.chosen { border-color: var(--green); background: var(--green-soft); color: var(--green-dark); }
+.puzzle-empty { color: var(--muted); font-size: 13px; }
+.puzzle-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.puzzle-card { width: 100%; text-align: start; display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 14px; color: inherit; font: inherit; }
+.puzzle-card-done { border-color: var(--accent, #c9a227); }
+.puzzle-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.puzzle-theme { font-size: 10px; font-weight: 800; letter-spacing: .04em; color: var(--green); background: var(--green-soft); border-radius: 99px; padding: 3px 9px; }
+.puzzle-rating { font-size: 11px; font-weight: 800; color: var(--muted); }
+.puzzle-goal { font-size: 13px; line-height: 1.75; }
+.puzzle-card-bottom { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 10px; flex-wrap: wrap; }
+.puzzle-done { color: var(--accent, #c9a227); font-weight: 800; }
+.puzzle-solve { display: grid; gap: 12px; max-width: 520px; }
+.puzzle-solve-head { display: flex; align-items: center; gap: 8px; }
+.puzzle-daily-badge { font-size: 10px; font-weight: 800; border-radius: 99px; padding: 3px 9px; border: 1px solid var(--green); color: var(--green); }
+.puzzle-solve-goal { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.7; }
+.puzzle-board { max-width: 440px; width: 100%; margin: 0 auto; }
+.puzzle-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.puzzle-hint-note { margin: 0; color: var(--muted); font-size: 12px; }
+.puzzle-result { border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 10px; background: var(--surface); }
+.puzzle-result-ok { border-color: #2f7d4f; }
+.puzzle-result-bad { border-color: #c0563f; }
+.puzzle-result-line { margin: 0; font-size: 14px; font-weight: 800; }
+.puzzle-result-ok .puzzle-result-line { color: #2f7d4f; }
+.puzzle-result-bad .puzzle-result-line { color: #c0563f; }
+.puzzle-rating-line { margin: 0; font-size: 12px; color: var(--muted); }
+.puzzle-explain { margin: 0; font-size: 13px; line-height: 1.9; }
+.puzzle-solution { margin: 0; font-size: 13px; line-height: 1.9; }
+@media (max-width: 560px) {
+  .puzzle-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .puzzle-list { grid-template-columns: 1fr; }
+}
