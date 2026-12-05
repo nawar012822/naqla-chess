@@ -22,7 +22,7 @@ publish history and what had to be reviewed.
 ## 5. Required pages and systems
 | Item | Status | Evidence / gap |
 | --- | --- | --- |
-| 5.1 Home page | partial | hero, features, coach explainer, real numbers, footer done; tournaments strip and upcoming games missing |
+| 5.1 Home page | partial | hero, features, coach explainer, real numbers, footer done; tournaments strip done (real next open tournament or an honest empty line); upcoming games still missing |
 | 5.2 Accounts and sign-in | partial | sign up/in/out and sync verified; email confirmation still off, so no verify-email or password-reset flow |
 | 5.3 Player dashboard | partial | account and profile pages with real data; rating and result history need 5.6/5.7 |
 | 5.4 Local play | done | verified live with promotion, castling, en passant, check/mate/draw |
@@ -34,7 +34,7 @@ publish history and what had to be reviewed.
 | 5.10 Puzzles and challenges | missing | not built |
 | 5.11 Community | missing | in-development page only |
 | 5.12 Messages and notifications | missing | not built |
-| 5.13 Tournaments | missing | in-development page only |
+| 5.13 Tournaments | partial | verified locally: open/upcoming/running/past lists from the database, registration and withdrawal under published rules, organizer create and cancel for owner/admin, participants list, home strip. Not built yet: rounds, pairings, results, standings and tie-breaks |
 | 5.14 Profile and achievements | partial | profile with real account data; achievements not built |
 | 5.15 Achievements and motivation | missing | depends on 5.6/5.10 |
 | 5.16 Admin panel | partial | roles (owner/admin/moderator/coach), audit log, moderation, real counts done and verified; Academy/puzzle/tournament content management and service monitoring missing |
@@ -81,7 +81,7 @@ Missing: full screen-reader pass, reduced-motion verification across the app.
 11.3 online play: missing.
 11.4 coach: partial (analysis tests exist; best-line and exercise suites not written).
 11.5 academy and puzzles: done for lessons and quizzes (every position and answer proven).
-11.6 tournaments and community: missing.
+11.6 tournaments: rules, states and error mapping unit-tested, and every rule exercised against the real database (sign-out, full field, closed registration, wrong role, cancel); community: missing.
 11.7 technical: partial (unit tests, TypeScript, production build; no E2E suite, no dependency
 audit, no RLS test suite in CI).
 
