@@ -398,7 +398,7 @@ export const ur = {
   "coach.phase.opening": "کھلنا",
   "coach.phase.middlegame": "مڈل گیم",
   "coach.phase.endgame": "اینڈ گیم",
-  "coach.phaseMoves": "چالیں",
+  "coach.phaseMoves": "نصف چالیں",
   "coach.blunders": "غلطیاں",
   "coach.mistakes": "غلطیاں",
   "coach.inaccuracies": "غلطیاں",

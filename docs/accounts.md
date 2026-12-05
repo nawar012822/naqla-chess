@@ -70,5 +70,13 @@ game, the first coach review, five and twenty reviews, three and six finished le
 placement quiz, a first tournament entry, and activity on three days in a week. Calling it again
 grants nothing new, and the browser cannot insert an achievement row: there is no insert policy.
 
-Achievements that need online play (first win, win streak, rating improvement) are deliberately
-absent until online play and rating exist, because the document requires real recorded events.
+Online play, rating, puzzle and tournament achievements came later, once those events existed in the
+database: `first_win`, `wins_10`, `win_streak_3`, `win_streak_5`, `rating_up_100`, `rating_1400`,
+`rating_1600`, the puzzle counts, puzzle streaks and puzzle rating, the daily-lesson streaks, and the
+tournament podium and winner. Thirty in all, and every one is measured from a stored row, never from
+a number the browser sends.
+
+Each new grant also writes one in-app notification (`kind = 'achievement'`, learning category, dedupe
+key `achievement:<code>`), so the player is told instead of the badge appearing silently. The
+learning switch and the global mute are respected, and a second refresh never repeats a message.
+That insert lives in `docs/supabase-achievements-notify.sql`.

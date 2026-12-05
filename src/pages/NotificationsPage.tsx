@@ -74,7 +74,7 @@ export function NotificationsPage() {
                 return (
                   <li key={item.id} className={`notif-item ${unread ? "unread" : ""}`}>
                     <button type="button" className="notif-main" onClick={() => open(item)}>
-                      <span className="notif-icon" aria-hidden="true">{ICON[item.category]}</span>
+                      <span className="notif-icon" aria-hidden="true">{item.kind === "achievement" ? "★" : ICON[item.category]}</span>
                       <span className="notif-text">
                         <strong>{unread && <span className="notif-new">{t("notif.new")} · </span>}{text.title}</strong>
                         <span>{text.body}</span>

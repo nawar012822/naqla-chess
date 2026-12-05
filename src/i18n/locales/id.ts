@@ -398,7 +398,7 @@ export const id = {
   "coach.phase.opening": "Pembukaan",
   "coach.phase.middlegame": "permainan tengah",
   "coach.phase.endgame": "Permainan akhir",
-  "coach.phaseMoves": "bergerak",
+  "coach.phaseMoves": "setengah langkah",
   "coach.blunders": "kesalahan besar",
   "coach.mistakes": "kesalahan",
   "coach.inaccuracies": "ketidakakuratan",

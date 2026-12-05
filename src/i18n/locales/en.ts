@@ -403,7 +403,7 @@ export const en: Catalog = {
   "coach.phase.opening": "Opening",
   "coach.phase.middlegame": "Middlegame",
   "coach.phase.endgame": "Endgame",
-  "coach.phaseMoves": "moves",
+  "coach.phaseMoves": "half-moves",
   "coach.blunders": "blunders",
   "coach.mistakes": "mistakes",
   "coach.inaccuracies": "inaccuracies",
