@@ -2,10 +2,13 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
 import {
   handleTaken,
+  removeAvatar,
   saveMyProfile,
   uploadAvatar,
   type ProfileRow,
 } from "../lib/supabase.ts";
+import { Avatar } from "./Avatar.tsx";
+import { AvatarCropper } from "./AvatarCropper.tsx";
 import {
   readPrivacy,
   validateBio,
@@ -36,11 +39,13 @@ export function ProfileEditor({ profile, onSaved }: { profile: ProfileRow; onSav
   const [avatar, setAvatar] = useState<string | null>(profile.avatar_url);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [pending, setPending] = useState<File | null>(null);
   const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
   const [noticeKey, setNoticeKey] = useState<MessageKey | null>(null);
   const fileInput = useRef<HTMLInputElement | null>(null);
 
-  async function pickAvatar(event: ChangeEvent<HTMLInputElement>) {
+  /** Checks the file, then hands it to the cropper; nothing is uploaded before the crop. */
+  function pickAvatar(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
@@ -54,12 +59,33 @@ export function ProfileEditor({ profile, onSaved }: { profile: ProfileRow; onSav
       setErrorKey("profile.imageTooBig");
       return;
     }
+    setPending(file);
+  }
+
+  async function saveCropped(blob: Blob) {
     setUploading(true);
+    setErrorKey(null);
     try {
-      const result = await uploadAvatar(file);
+      const result = await uploadAvatar(blob);
       setAvatar(result.url);
       onSaved({ ...profile, avatar_url: result.url });
       setNoticeKey("profile.saved");
+      setPending(null);
+    } catch {
+      setErrorKey("profile.saveFailed");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function clearAvatar() {
+    setUploading(true);
+    setErrorKey(null);
+    try {
+      await removeAvatar();
+      setAvatar(null);
+      onSaved({ ...profile, avatar_url: null });
+      setNoticeKey("profile.avatarRemoved");
     } catch {
       setErrorKey("profile.saveFailed");
     } finally {
@@ -115,9 +141,7 @@ export function ProfileEditor({ profile, onSaved }: { profile: ProfileRow; onSav
   return (
     <form className="profile-editor" onSubmit={(event) => void submit(event)}>
       <div className="avatar-row">
-        <div className="avatar-large" aria-hidden="true">
-          {avatar ? <img src={avatar} alt="" /> : <span>{(displayName || "?").trim().charAt(0)}</span>}
-        </div>
+        <Avatar url={avatar} name={displayName} className="avatar-large profile-avatar" decorative={false} />
         <div className="avatar-controls">
           <strong>{t("profile.avatar")}</strong>
           <small>{t("profile.avatarHint")}</small>
@@ -130,12 +154,7 @@ export function ProfileEditor({ profile, onSaved }: { profile: ProfileRow; onSav
                 type="button"
                 className="text-button"
                 disabled={uploading}
-                onClick={() => {
-                  setAvatar(null);
-                  void saveMyProfile({ avatar_url: null }).then((saved) => {
-                    if (saved) onSaved(saved);
-                  });
-                }}
+                onClick={() => void clearAvatar()}
               >
                 {t("profile.avatarRemove")}
               </button>
@@ -184,6 +203,15 @@ export function ProfileEditor({ profile, onSaved }: { profile: ProfileRow; onSav
       </div>
       {errorKey && <p className="coach-error" role="alert">{t(errorKey)}</p>}
       {noticeKey && <p className="account-notice" role="status">{t(noticeKey)}</p>}
+
+      {pending && (
+        <AvatarCropper
+          file={pending}
+          busy={uploading}
+          onCancel={() => setPending(null)}
+          onReady={(blob) => void saveCropped(blob)}
+        />
+      )}
     </form>
   );
 }
