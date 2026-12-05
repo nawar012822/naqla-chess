@@ -4,6 +4,30 @@ import { Chess } from "chess.js";
 import { lessons, levels } from "../src/content/lessons.ts";
 import { quizzes } from "../src/content/quizzes.ts";
 
+function mateInOne(fen) {
+  const d = new Chess(fen);
+  return d.moves().some((m) => { const e = new Chess(fen); e.move(m); return e.isCheckmate(); });
+}
+function checkSpecial(item, probe, played, label) {
+  if (item.expect === "castle") assert.ok(played.flags.includes("k") || played.flags.includes("q"), label + ": should castle");
+  if (item.expect === "opposition") {
+    const [a, b] = probe.board().flat().filter((sq) => sq && sq.type === "k");
+    const dx = Math.abs(a.square.charCodeAt(0) - b.square.charCodeAt(0));
+    const dy = Math.abs(Number(a.square[1]) - Number(b.square[1]));
+    assert.ok((dx === 0 && dy === 2) || (dy === 0 && dx === 2), label + ": kings must face each other with one square between");
+  }
+  if (item.expect === "sacrifice") {
+    const replies = probe.moves({ verbose: true });
+    assert.ok(replies.some((m) => m.to === played.to), label + ": the sacrificed piece must be capturable");
+    assert.ok(replies.length > 0 && !probe.isCheckmate(), label + ": a sacrifice is not mate yet");
+    for (const reply of replies) {
+      const next = new Chess(probe.fen());
+      next.move(reply.san);
+      assert.ok(mateInOne(next.fen()), label + ": after " + reply.san + " there must be mate in one");
+    }
+  }
+}
+
 test("every lesson has an id, both languages and a practice position", () => {
   const ids = new Set();
   for (const lesson of lessons) {
@@ -39,6 +63,7 @@ test("every practice position is legal and every answer is the move it claims", 
         const pawns = probe.board().flat().filter((sq) => sq && sq.type === "p" && sq.square[0] === file);
         assert.equal(pawns.length, 0, lesson.id + ": the destination file must have no pawns on it");
       }
+      checkSpecial(lesson.practice, probe, played, lesson.id);
       if (lesson.practice.expect === "pin") {
         assert.ok(lesson.practice.pins, lesson.id + ": a pin lesson must name the pinned square");
         assert.equal(probe.moves({ square: lesson.practice.pins }).length, 0, lesson.id + ": the piece on " + lesson.practice.pins + " must be frozen");
@@ -105,6 +130,7 @@ test("every placement quiz question is legal and its answer does what the questi
         assert.equal(played.san.replace(/[+#]/g, ""), solution.replace(/[+#]/g, ""), quiz.level + ": " + solution);
         if (question.expect === "check") assert.ok(probe.isCheck(), quiz.level + ": " + solution + " must check");
         if (question.expect === "mate") assert.ok(probe.isCheckmate(), quiz.level + ": " + solution + " must mate");
+        checkSpecial(question, probe, played, quiz.level);
         if (question.expect === "pin") assert.equal(probe.moves({ square: question.pins }).length, 0, quiz.level + ": " + question.pins + " must be frozen");
         if (question.expect === "approach") assert.ok(cheb(played.to, question.target) < cheb(played.from, question.target), quiz.level + ": king must get closer");
         if (question.expect === "openfile") {
