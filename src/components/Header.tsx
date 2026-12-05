@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useI18n } from "../i18n/index.tsx";
 import { Link, useRouter } from "../lib/router.tsx";
 import { navRoutes } from "../lib/routes.ts";
@@ -8,6 +9,11 @@ export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: 
   const { path } = useRouter();
   const auth = useAuth();
   const accountLabel = auth.status === "signedIn" ? t("nav.accountIn") : t("nav.account");
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [path]);
 
   return (
     <header className="topbar">
@@ -15,6 +21,16 @@ export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: 
         <span className="brand-mark">ن</span>
         <span className="brand-copy"><strong>{t("brand.name")}</strong><small>{t("brand.sub")}</small></span>
       </Link>
+      <button
+        type="button"
+        className="menu-toggle"
+        aria-expanded={menuOpen}
+        aria-controls="phone-menu"
+        aria-label={t("nav.menu")}
+        onClick={() => setMenuOpen((open) => !open)}
+      >
+        <span aria-hidden="true">{menuOpen ? "✕" : "☰"}</span>
+      </button>
       <nav className="main-nav nav-scroll" aria-label={t("nav.main")}>
         {navRoutes.map((route) => (
           <Link
@@ -41,6 +57,22 @@ export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: 
         </Link>
         <Link className="settings-button" to="/settings">⚙ <span>{t("nav.settings")}</span></Link>
       </div>
+      {menuOpen && (
+        <div className="phone-menu" id="phone-menu">
+          <nav className="phone-menu-nav" aria-label={t("nav.main")}>
+            {navRoutes.map((route) => (
+              <Link key={route.id} to={route.path} className={path === route.path ? "phone-menu-link active" : "phone-menu-link"}>
+                {t(route.navKey!)}
+              </Link>
+            ))}
+          </nav>
+          <div className="phone-menu-actions">
+            <Link to="/account" className="phone-menu-link">{accountLabel}</Link>
+            <button type="button" className="phone-menu-link" onClick={toggleLocale}>{t("nav.switchLanguage")}</button>
+            <button type="button" className="phone-menu-link" onClick={onToggleTheme}>{dark ? t("common.light") : t("common.dark")}</button>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
