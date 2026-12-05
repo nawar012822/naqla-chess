@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Chess } from "chess.js";
+import { Chess, type Square } from "chess.js";
 import { StockfishAnalyzer, type EngineAnalysis } from "../lib/StockfishAnalyzer";
 
 type Locale = "ar-EG" | "en";
@@ -12,6 +12,8 @@ type ReviewedMove = {
   bestMove: string;
   lossCp: number;
   category: Category;
+  fen: string;
+  bestMoveUci: string;
 };
 type SavedReview = {
   date: string;
@@ -22,6 +24,11 @@ type SavedReview = {
 };
 
 const STORAGE_KEY = "naqla-coach-review-history-v1";
+const BOARD_FILES = "abcdefgh";
+const PIECE_SYMBOLS: Record<string, string> = {
+  wk: "♔", wq: "♕", wr: "♖", wb: "♗", wn: "♘", wp: "♙",
+  bk: "♚", bq: "♛", br: "♜", bb: "♝", bn: "♞", bp: "♟",
+};
 
 function readSavedReviews(): SavedReview[] {
   try {
@@ -64,6 +71,9 @@ export function GameReview({ pgn, locale }: { pgn: string; locale: Locale }) {
   const [savedReviews, setSavedReviews] = useState<SavedReview[]>(readSavedReviews);
   const [error, setError] = useState("");
   const [truncated, setTruncated] = useState(false);
+  const [trainingMove, setTrainingMove] = useState<ReviewedMove | null>(null);
+  const [trainingSelection, setTrainingSelection] = useState<Square | null>(null);
+  const [trainingMessage, setTrainingMessage] = useState("");
   const runId = useRef(0);
   const analyzerRef = useRef<StockfishAnalyzer | null>(null);
   const ar = locale === "ar-EG";
@@ -102,6 +112,14 @@ export function GameReview({ pgn, locale }: { pgn: string; locale: Locale }) {
         retry: "إعادة التحليل",
         firstPart: "تم تحليل أول 100 نقلة فقط لتجنب تعليق المتصفح في المباريات الطويلة.",
         engineError: "محرك التحليل ما اشتغلش. حدّث الصفحة وجرب تاني.",
+        practice: "اتدرّب على الموقف",
+        puzzleTitle: "حلّ الموقف بنفسك",
+        puzzleIntro: "العب النقلة الأقوى من الوضعية دي. المحرك اختارها بعد مراجعة المباراة.",
+        puzzleHint: "اختار القطعة وبعدها المربع اللي عايز تتحرك له.",
+        puzzleCorrect: "ممتاز! دي النقلة اللي اختارها المحرك. حاول تشرح لنفسك ليه هي أقوى.",
+        puzzleTryAgain: "النقلة قانونية، بس مش هي اختيار المحرك الأفضل. جرّب تاني.",
+        puzzleReset: "إعادة المحاولة",
+        puzzleClose: "إغلاق التمرين",
         empty: "ابدأ بمباراة جديدة أو استورد PGN، وبعدها ارجع هنا لتحليلها.",
       }
     : {
@@ -131,6 +149,14 @@ export function GameReview({ pgn, locale }: { pgn: string; locale: Locale }) {
         retry: "Analyze again",
         firstPart: "Only the first 100 plies were analyzed to keep long games from blocking the browser.",
         engineError: "The analysis engine could not start. Refresh and try again.",
+        practice: "Practice this position",
+        puzzleTitle: "Solve the position yourself",
+        puzzleIntro: "Find the strongest move in this position. The engine selected it during the game review.",
+        puzzleHint: "Select a piece, then choose its destination square.",
+        puzzleCorrect: "Excellent! That is the engine preferred move. Try to explain why it is stronger.",
+        puzzleTryAgain: "That move is legal, but it is not the engine top choice. Try again.",
+        puzzleReset: "Try again",
+        puzzleClose: "Close exercise",
         empty: "Start a game or import a PGN, then return here to review it.",
       };
 
@@ -209,6 +235,8 @@ export function GameReview({ pgn, locale }: { pgn: string; locale: Locale }) {
           bestMove: best && best !== actual ? formatBestMove(best) : "—",
           lossCp,
           category: classify(lossCp),
+          fen: fens[index],
+          bestMoveUci: best,
         };
       });
 
@@ -245,6 +273,33 @@ export function GameReview({ pgn, locale }: { pgn: string; locale: Locale }) {
   const criticalMoves = moves
     .filter((move) => move.category !== "good")
     .sort((a, b) => b.lossCp - a.lossCp);
+  const puzzleGame = trainingMove ? new Chess(trainingMove.fen) : null;
+  const puzzleBoard = puzzleGame ? puzzleGame.board() : [];
+  const puzzleTargets = puzzleGame && trainingSelection
+    ? puzzleGame.moves({ square: trainingSelection, verbose: true }).map((move) => move.to)
+    : [];
+
+  function selectTrainingSquare(square: Square) {
+    if (!trainingMove || !puzzleGame || trainingMessage === labels.puzzleCorrect) return;
+    if (trainingSelection) {
+      const candidates = puzzleGame.moves({ square: trainingSelection, verbose: true }).filter((move) => move.to === square);
+      if (candidates.length > 0) {
+        const expectedPromotion = trainingMove.bestMoveUci[4] || "";
+        const chosen = candidates.find((move) => (move.promotion || "") === expectedPromotion);
+        const attempted = chosen ? chosen.from + chosen.to + (chosen.promotion || "") : "";
+        setTrainingMessage(attempted === trainingMove.bestMoveUci ? labels.puzzleCorrect : labels.puzzleTryAgain);
+        setTrainingSelection(null);
+        return;
+      }
+    }
+    const piece = puzzleGame.get(square);
+    setTrainingSelection(piece && piece.color === puzzleGame.turn() ? square : null);
+  }
+
+  function resetTraining() {
+    setTrainingSelection(null);
+    setTrainingMessage("");
+  }
 
   return (
     <section className="content-page coach-page">
@@ -305,9 +360,38 @@ export function GameReview({ pgn, locale }: { pgn: string; locale: Locale }) {
                     <span>{labels.loss}: {(move.lossCp / 100).toFixed(2)} {ar ? "بيدق" : "pawns"}</span>
                     {move.bestMove !== "—" && <strong>{labels.best}: {move.bestMove}</strong>}
                   </div>
+                  {move.bestMoveUci && move.bestMove !== "—" && (
+                    <button className="secondary-button coach-practice-button" onClick={() => { setTrainingMove(move); resetTraining(); }}>
+                      ♞ {labels.practice}
+                    </button>
+                  )}
                 </article>
               ))}
             </div>
+          )}
+          {trainingMove && puzzleGame && (
+            <section className="coach-puzzle-panel">
+              <div className="coach-puzzle-heading">
+                <div><span className="card-kicker">MISTAKE REPLAY / PRACTICE</span><h2>{labels.puzzleTitle}</h2><p>{labels.puzzleIntro} · {trainingMove.moveNumber}{trainingMove.color === "w" ? "." : "..."} {trainingMove.san}</p></div>
+                <button className="text-button" onClick={() => { setTrainingMove(null); resetTraining(); }}>{labels.puzzleClose}</button>
+              </div>
+              <div className="coach-puzzle-board" role="group" aria-label={labels.puzzleTitle}>
+                {puzzleBoard.map((row, rowIndex) => row.map((piece, fileIndex) => {
+                  const square = (BOARD_FILES[fileIndex] + (8 - rowIndex)) as Square;
+                  const light = (rowIndex + fileIndex) % 2 === 0;
+                  const selected = trainingSelection === square;
+                  const target = puzzleTargets.includes(square);
+                  return (
+                    <button key={square} className={"coach-square " + (light ? "coach-square-light" : "coach-square-dark") + (selected ? " coach-square-selected" : "") + (target ? " coach-square-target" : "")} onClick={() => selectTrainingSquare(square)} aria-label={square}>
+                      {piece && <span className={"coach-puzzle-piece " + (piece.color === "w" ? "coach-puzzle-white" : "coach-puzzle-black")}>{PIECE_SYMBOLS[piece.color + piece.type]}</span>}
+                      {target && <span className={piece ? "coach-puzzle-ring" : "coach-puzzle-dot"} />}
+                    </button>
+                  );
+                }))}
+              </div>
+              <div className={"coach-puzzle-message " + (trainingMessage === labels.puzzleCorrect ? "coach-puzzle-success" : "")} role="status">{trainingMessage || labels.puzzleHint}</div>
+              <button className="secondary-button" onClick={resetTraining}>{labels.puzzleReset}</button>
+            </section>
           )}
           <div className="coach-training">
             <span className="coach-training-icon">♞</span>
