@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { Board } from "../components/Board.tsx";
 import { PageHeading } from "../components/PageHeading.tsx";
@@ -30,6 +30,8 @@ export function PuzzlesPage() {
   const { t, locale } = useI18n();
   const auth = useAuth();
   const [progress, setProgress] = useState<PuzzleProgress>(readProgress);
+  /** Puzzles already rated in this visit; a retry of one of them is recorded without moving the rating. */
+  const ratedThisVisit = useRef<Set<string>>(new Set());
   const [review, setReview] = useState<ReviewState>(readReview);
   const [sync, setSync] = useState<"off" | "pending" | "on" | "failed">("off");
   const [filter, setFilter] = useState<Filter>({ level: "all", theme: "all", tag: "all" });
@@ -114,11 +116,20 @@ export function PuzzlesPage() {
   const open = openId ? puzzles.find((puzzle) => puzzle.id === openId) ?? null : null;
   const level = levelInfo(levelForRating(progress.rating));
 
-  /** Records one attempt and returns the rating it produced, so the puzzle view can show it. */
-  function saveAttempt(puzzle: Puzzle, solved: boolean, hints: number): { rating: number; delta: number } {
+  /**
+   * Records one attempt and returns the rating it produced, so the puzzle view can show it.
+   *
+   * The first attempt at a puzzle in this visit is rated; retries of the same puzzle in the same
+   * visit are recorded but cost nothing, so trying again is never punished twice for one puzzle.
+   * Coming back to the puzzle in a later visit is a fresh attempt and is rated again.
+   */
+  function saveAttempt(puzzle: Puzzle, solved: boolean, hints: number): { rating: number; delta: number; rated: boolean } {
+    const rated = !ratedThisVisit.current.has(puzzle.id);
+    ratedThisVisit.current.add(puzzle.id);
     const result = recordAttempt(progress, puzzle, {
       solved,
       hints,
+      rate: rated,
       day: daily && puzzle.id === daily.id ? today : undefined,
     });
     writeProgress(result.progress);
@@ -128,7 +139,7 @@ export function PuzzlesPage() {
       writeReview(next);
       return next;
     });
-    if (auth.status === "signedIn") {
+    if (auth.status === "signedIn" && rated) {
       setSync("pending");
       void sendAttemptV2({ puzzleId: puzzle.id, solved, hints, day: daily && puzzle.id === daily.id ? today : undefined }).then((saved) => {
         if (!saved) {
@@ -149,7 +160,7 @@ export function PuzzlesPage() {
         });
       });
     }
-    return { rating: result.progress.rating, delta: result.delta };
+    return { rating: result.progress.rating, delta: result.delta, rated };
   }
 
   function openPuzzle(id: string) {
@@ -360,7 +371,7 @@ function SolveView({
   rating: number;
   isDaily: boolean;
   next: Puzzle | null;
-  onAttempt: (solved: boolean, hints: number) => { rating: number; delta: number };
+  onAttempt: (solved: boolean, hints: number) => { rating: number; delta: number; rated: boolean };
   onBack: () => void;
   onNext: (puzzle: Puzzle) => void;
 }) {
@@ -370,7 +381,7 @@ function SolveView({
   const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0);
   const [recorded, setRecorded] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
-  const [outcome, setOutcome] = useState<{ before: number; after: number; delta: number } | null>(null);
+  const [outcome, setOutcome] = useState<{ before: number; after: number; delta: number; rated: boolean } | null>(null);
   const game = useMemo(() => new Chess(state.fen), [state.fen]);
   const hint = hintLevel === 0 || state.status !== "solving" ? null : hintFor(puzzle, hintLevel === 1 ? 1 : 2);
 
@@ -385,7 +396,7 @@ function SolveView({
     setRecorded(true);
     const before = rating;
     const result = onAttempt(solved, hintsUsed);
-    setOutcome({ before, after: result.rating, delta: result.delta });
+    setOutcome({ before, after: result.rating, delta: result.delta, rated: result.rated });
   }
 
   useEffect(() => {
@@ -469,7 +480,7 @@ function SolveView({
           <p className="puzzle-result-line">{t("puzzles.correct")}</p>
           <p className="puzzle-rating-line">
             {t("puzzles.ratingNow")}: {outcome ? outcome.before : rating}
-            {outcome ? ` → ${outcome.after} (${outcome.delta > 0 ? "+" : ""}${outcome.delta})` : ""}
+            {outcome && outcome.rated ? ` → ${outcome.after} (${outcome.delta > 0 ? "+" : ""}${outcome.delta})` : ""}
           </p>
           <p className="puzzle-explain">{puzzle.explain[locale]}</p>
           <div className="puzzle-actions">
@@ -484,7 +495,7 @@ function SolveView({
           <p className="puzzle-result-line">{t("puzzles.wrong")}</p>
           <p className="puzzle-rating-line">
             {t("puzzles.ratingNow")}: {outcome ? outcome.before : rating}
-            {outcome ? ` → ${outcome.after} (${outcome.delta > 0 ? "+" : ""}${outcome.delta})` : ""}
+            {outcome && outcome.rated ? ` → ${outcome.after} (${outcome.delta > 0 ? "+" : ""}${outcome.delta})` : ""}
           </p>
           {showSolution ? (
             <p className="puzzle-solution">{t("puzzles.solution")}: <strong>{solutionText(puzzle)}</strong></p>

@@ -293,6 +293,24 @@ test("attempts are saved, the rating follows them, and a daily solve extends the
   assert.equal(progress.recent.length, 2);
 });
 
+test("a retry in the same visit is recorded without moving the rating", () => {
+  const puzzle = puzzles[0];
+  let progress = emptyProgress();
+  const first = recordAttempt(progress, puzzle, { solved: false, hints: 0, rate: true, at: "2026-12-05T10:00:00Z" });
+  progress = first.progress;
+  assert.ok(first.delta < 0, "the first wrong attempt is measured");
+  const rated = progress.rating;
+  const retry = recordAttempt(progress, puzzle, { solved: false, hints: 0, rate: false, at: "2026-12-05T10:01:00Z" });
+  progress = retry.progress;
+  assert.equal(retry.delta, 0, "the retry costs nothing");
+  assert.equal(progress.rating, rated, "the rating is unchanged by a retry");
+  assert.equal(progress.attempts, 2, "the retry is still recorded as an attempt");
+  assert.equal(progress.recent.length, 2);
+  const third = recordAttempt(progress, puzzle, { solved: false, hints: 0, rate: false, at: "2026-12-05T10:02:00Z" });
+  assert.equal(third.progress.rating, rated, "a third try in the same visit is free too");
+  assert.equal(third.delta, 0);
+});
+
 test("saved progress survives a round trip and rejects junk", () => {
   const puzzle = puzzles[0];
   const { progress } = recordAttempt(emptyProgress(), puzzle, { solved: true, hints: 1 });
