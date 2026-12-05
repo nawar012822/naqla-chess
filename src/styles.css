@@ -1396,4 +1396,5 @@ D
 @media (min-width: 520px) { .admin-appoint .admin-inline { grid-template-columns: 1.4fr 1fr auto; align-items: center; } }
 .admin-appoint .import-input { min-width: 0; }
 .role-pill.kind-post, .role-pill.kind-comment { background: var(--green-soft); color: var(--green-dark); border-color: #c7d7c4; }
-.role-pill.kind-chat { background: #efe6d6; color: #6b4a24; border-color: #ddcdb4; }
+.role-pill.kind-chat_message { background: #efe6d6; color: #6b4a24; border-color: #ddcdb4; }
+.role-pill.role-muted { background: #f3e6d8; color: #7a4a1d; border-color: #e2cfb6; }

@@ -173,49 +173,66 @@ export async function setUserRole(email: string, role: StaffRole): Promise<Resul
 // ---------------------------------------------------------------------------
 // moderation (games and reviews, account status)
 // ---------------------------------------------------------------------------
-export type ModKind = "game" | "review" | "post" | "comment" | "chat";
+export type ModKind = "game" | "review" | "post" | "comment" | "chat_message";
 
 export type ModContent = { kind: ModKind; id: string; owner_email: string | null; label: string; created_at: string; hidden: boolean; reason: string | null };
 export type ModUser = { id: string; email: string; role: StaffRole; status: string; suspended_until: string | null; games: number };
+export type ModWarning = { id: string; target_email: string | null; message: string; actor_email: string | null; created_at: string };
 
-export async function loadModeration(): Promise<{ content: ModContent[]; users: ModUser[] } | null> {
-  const [content, community, users] = await Promise.all([
-    call<ModContent[]>("mod_content_list", { max_rows: 20 }),
-    call<ModContent[]>("admin_community_list", { p_limit: 30 }),
+export type Moderation = {
+  content: ModContent[];
+  users: ModUser[];
+  /** email (lowercase) -> ISO time the chat mute ends */
+  muted: Record<string, string>;
+  warnings: ModWarning[];
+};
+
+export async function loadModeration(): Promise<Moderation | null> {
+  const [content, users, muted, warnings] = await Promise.all([
+    call<ModContent[]>("mod_content_list", { max_rows: 30 }),
     call<ModUser[]>("mod_user_list", { max_rows: 30 }),
+    call<{ email: string; muted_until: string }[]>("admin_muted_users", { p_limit: 50 }),
+    call<ModWarning[]>("mod_warnings_list", { max_rows: 20 }),
   ]);
   if (content.error || users.error) return null;
-  const rows = [...(content.data ?? []), ...(community.data ?? [])]
+  const rows = (content.data ?? [])
     .map((row) => ({ ...row, hidden: Boolean(row.hidden) }))
-    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
-    .slice(0, 40);
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  const mutedMap: Record<string, string> = {};
+  for (const row of muted.data ?? []) {
+    if (row?.email && row.muted_until) mutedMap[String(row.email).toLowerCase()] = row.muted_until;
+  }
   return {
     content: rows,
     users: (users.data ?? []).map((row) => ({ ...row, games: num(row.games) })),
+    muted: mutedMap,
+    warnings: warnings.data ?? [],
   };
 }
 
-/** Posts and comments are hidden through their own function; everything else through mod_set_content_hidden. */
+/** Every kind (game, review, post, comment, chat_message) goes through mod_set_content_hidden; hide=false restores. */
 export async function setContentHidden(kind: string, id: string, hide: boolean, note?: string): Promise<Result> {
-  const args = kind === "post" || kind === "comment"
-    ? { p_kind: kind, p_id: id, p_hidden: hide, p_note: note ?? null }
-    : { target_kind: kind, target_id: id, hide, note: note ?? null };
-  const { error } = await call(kind === "post" || kind === "comment" ? "mod_set_community_hidden" : "mod_set_content_hidden", args);
+  const { error } = await call("mod_set_content_hidden", { target_kind: kind, target_id: id, hide, note: note ?? null });
   return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
 }
 
-/** Mute: the player keeps reading but cannot post, comment or chat for the given minutes. */
+/** Chat mute: the player keeps reading but cannot send chat messages until the mute ends. */
 export async function muteUser(email: string, minutes: number, note?: string): Promise<Result<{ until?: string | null }>> {
-  const { data, error } = await call<{ until?: string | null; muted_until?: string | null }>("mod_mute_user", {
+  const { data, error } = await call<string | null>("mod_mute_user", {
     p_email: email,
     p_minutes: Math.round(minutes),
     p_note: note ?? null,
   });
   if (error) return { ok: false, reason: reasonFor(error) };
-  return { ok: true, value: { until: data?.until ?? data?.muted_until ?? null } };
+  return { ok: true, value: { until: typeof data === "string" ? data : null } };
 }
 
-/** A written warning the player sees in their own session, kept for the moderation record. */
+export async function unmuteUser(email: string): Promise<Result> {
+  const { error } = await call("mod_unmute_user", { p_email: email });
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+/** A written warning the player sees in their own notifications, kept for the moderation record. */
 export async function warnUser(email: string, message: string): Promise<Result> {
   const { error } = await call("mod_warn_user", { p_email: email, p_message: message });
   return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };

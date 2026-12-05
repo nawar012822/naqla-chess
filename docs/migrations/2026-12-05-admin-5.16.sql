@@ -511,3 +511,29 @@ begin
 end $$;
 revoke all on function public.mod_set_community_hidden(text, uuid, boolean, text) from public;
 grant execute on function public.mod_set_community_hidden(text, uuid, boolean, text) to authenticated;
+
+-- notifications.kind was missing the moderation kinds that mod_mute_user and
+-- mod_warn_user insert, so those calls failed with a check-constraint error.
+-- Additive: the list is the old one plus the new kinds.
+alter table public.notifications drop constraint if exists notifications_kind_check;
+alter table public.notifications add constraint notifications_kind_check check (kind = any (array[
+  'friend_request','friend_accepted','challenge','message',
+  'tournament_started','tournament_reminder','tournament_result',
+  'learning_reminder','lesson_unlocked','achievement',
+  'moderation_action','appeal_result','welcome','announcement',
+  'moderation_mute','moderation_warning','moderation_ban','moderation_hide']::text[]));
+
+-- Read side for the admin panel: who is muted right now.
+create or replace function public.admin_muted_users(p_limit int default 50)
+returns table(email text, muted_until timestamptz)
+language plpgsql stable security definer set search_path to 'public' as $$
+begin
+  if not public.can_moderate() then raise exception 'forbidden' using errcode='42501'; end if;
+  return query
+    select u.email::text, p.chat_muted_until
+    from public.profiles p join auth.users u on u.id = p.id
+    where p.chat_muted_until is not null and p.chat_muted_until > now()
+    order by p.chat_muted_until desc
+    limit greatest(1, least(coalesce(p_limit,50), 200));
+end $$;
+grant execute on function public.admin_muted_users(int) to authenticated;
