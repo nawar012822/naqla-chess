@@ -1580,5 +1580,6 @@ export const id = {
   "profile.lessonCount.few": "{count} lessons",
   "profile.lessonCount.many": "{count} lessons",
   "profile.lessonCount.other": "{count} lessons",
+  "online.reviewGame": "Tinjau permainan Anda",
 } as const;
 

@@ -6,6 +6,10 @@ import { useI18n } from "../i18n/index.tsx";
 import { currentUserId, refreshAchievementsSoon } from "../lib/supabase.ts";
 import { useOnlineGame } from "../features/online/useOnlineGame.ts";
 import { drawOfferState, gameActions } from "../features/online/draw.ts";
+import { canOfferGameReview } from "../features/online/game-over-actions.ts";
+import { ShareToCommunity } from "../components/social/ShareToCommunity.tsx";
+import { Link } from "../lib/router.tsx";
+import { loadGameForReview } from "../lib/supabase.ts";
 
 function formatClock(ms: number): string {
   const total = Math.max(0, Math.round(ms / 1000));
@@ -107,6 +111,19 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
 
   const offer = offerState;
   const actions = gameActions(game.status, offer);
+  // The review and share entries act on a public.games row; ask for it before offering them.
+  const [reviewable, setReviewable] = useState(false);
+  useEffect(() => {
+    setReviewable(false);
+    if (game?.status !== "finished" || !myColor) return;
+    let cancelled = false;
+    void (async () => {
+      const saved = await loadGameForReview(gameId).catch(() => null);
+      if (!cancelled) setReviewable(Boolean(saved));
+    })();
+    return () => { cancelled = true; };
+  }, [game?.status, myColor, gameId]);
+
   const statusLine = game.status === "finished"
     ? `${t("online.finished")} · ${game.result === "draw" ? t("online.draw") : game.result === "white" ? t("online.whiteWins") : t("online.blackWins")}`
       + (game.result_reason === "resignation" ? " · " + t("online.byResignation") : game.result_reason === "draw_agreed" ? " · " + t("online.byAgreement") : "")
@@ -174,6 +191,12 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
           {offer === "sent" && <p className="online-meta" role="status">{t("online.drawPending")}</p>}
           {offer === "none" && notice && <p className="online-meta" role="status">{notice}</p>}
           {message && <p className="error-message" role="alert">{message}</p>}
+          {canOfferGameReview(game.status === "finished", myColor, reviewable) && (
+            <div className="online-game-over-actions">
+              <Link className="primary-button" to={`/analysis?game=${gameId}`}>{t("online.reviewGame")}</Link>
+              <ShareToCommunity kind="game" id={gameId} />
+            </div>
+          )}
         </div>
 
         <aside className="online-game-side">

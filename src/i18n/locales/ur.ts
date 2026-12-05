@@ -1580,5 +1580,6 @@ export const ur = {
   "profile.lessonCount.few": "{count} lessons",
   "profile.lessonCount.many": "{count} lessons",
   "profile.lessonCount.other": "{count} lessons",
+  "online.reviewGame": "اپنی بازی کا جائزہ لیں",
 } as const;
 

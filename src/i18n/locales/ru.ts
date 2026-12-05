@@ -1580,5 +1580,6 @@ export const ru = {
   "profile.lessonCount.few": "{count} lessons",
   "profile.lessonCount.many": "{count} lessons",
   "profile.lessonCount.other": "{count} lessons",
+  "online.reviewGame": "Разберите свою партию",
 } as const;
 
