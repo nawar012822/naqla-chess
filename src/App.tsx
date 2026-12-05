@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { StockfishClient } from "./lib/StockfishClient";
+import { GameReview } from "./components/GameReview";
 
-type Tab = "play" | "learn" | "pgn" | "settings";
+type Tab = "play" | "coach" | "learn" | "pgn" | "settings";
 type GameMode = "local" | "computer";
 type Locale = "ar-EG" | "en";
 type PromotionChoice = "q" | "r" | "b" | "n";
@@ -19,6 +20,7 @@ const text = {
     tagline: "كل نقلة ليها حكاية.",
     subtitle: "مساحتك العربية للعب الشطرنج، وفهم أفكارك، والتعلّم من كل مباراة.",
     play: "العب دلوقتي",
+    coach: "المدرب الذكي",
     learn: "اتعلّم",
     pgn: "استورد مباراة",
     settings: "الإعدادات",
@@ -96,6 +98,7 @@ const text = {
     tagline: "Every move tells a story.",
     subtitle: "An Arabic-first space to play chess, understand your ideas, and learn from every game.",
     play: "Play now",
+    coach: "Personal coach",
     learn: "Learn",
     pgn: "Import a game",
     settings: "Settings",
@@ -390,6 +393,7 @@ function App() {
         </button>
         <nav className="main-nav" aria-label={locale === "ar-EG" ? "القائمة الرئيسية" : "Main navigation"}>
           <button className={tab === "play" ? "nav-link active" : "nav-link"} onClick={() => setTab("play")}>{t.play}</button>
+          <button className={tab === "coach" ? "nav-link active" : "nav-link"} onClick={() => setTab("coach")}>{t.coach}</button>
           <button className={tab === "learn" ? "nav-link active" : "nav-link"} onClick={() => setTab("learn")}>{t.learn}</button>
           <button className={tab === "pgn" ? "nav-link active" : "nav-link"} onClick={() => setTab("pgn")}>{t.pgn}</button>
         </nav>
@@ -559,6 +563,8 @@ function App() {
             <div className="learning-footer"><span>♟</span><div><strong>{locale === "ar-EG" ? "التدريب التفاعلي قيد التطوير" : "Interactive training is in development"}</strong><p>{locale === "ar-EG" ? "هنضيف دروسًا بأمثلة قابلة للعب وألغازًا بحلول يمكن التحقق منها." : "Interactive lessons with playable examples and verifiable puzzle solutions are planned."}</p></div><span className="coming-tag">{t.comingSoon}</span></div>
           </section>
         )}
+
+        {tab === "coach" && <GameReview pgn={game.pgn({ maxWidth: 80, newline: "\n" })} locale={locale} />}
 
         {tab === "pgn" && (
           <section className="content-page pgn-page">
