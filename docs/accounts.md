@@ -80,3 +80,23 @@ Each new grant also writes one in-app notification (`kind = 'achievement'`, lear
 key `achievement:<code>`), so the player is told instead of the badge appearing silently. The
 learning switch and the global mute are respected, and a second refresh never repeats a message.
 That insert lives in `docs/supabase-achievements-notify.sql`.
+
+## The achievements side of the admin panel
+
+The product grants achievements only from stored events, so the admin surface is deliberately small:
+correcting a record. `docs/supabase-admin-achievements.sql` adds the functions, all security definer
+and all guarded by `has_role(array['owner','admin'])` inside the database:
+
+- `admin_achievement_search(p_query, p_limit)` — players by handle or display name, with how many
+  achievements each holds.
+- `admin_achievement_of(p_user)` — the codes one player holds.
+- `admin_achievement_grant(p_user, p_code, p_reason)` and `admin_achievement_revoke(...)` — one
+  achievement at a time, with a written reason. A grant that changes nothing reports `changed: false`
+  and writes no notice; a real grant writes one notification so the player sees it. A revoke is
+  silent to the player and audited like the grant.
+- `admin_achievement_history(p_limit)` — the last achievement changes from `audit_log`.
+
+Every change lands in `audit_log` with the actor, the target and the reason. The client side is
+`src/features/admin/achievements.ts` and `src/components/admin/AchievementsAdminPanel.tsx`; the
+admin shell only has to mount `<AchievementsAdminPanel />` in a tab. Verified locally at 390 px:
+search, select, grant, revoke, history, and a signed-in non-admin being refused.
