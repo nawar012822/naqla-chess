@@ -37,9 +37,10 @@ import {
   type RequestRow,
 } from "../features/social/api.ts";
 import { isOnline, loadFriendsPresence } from "../features/social/presence.ts";
+import { FollowingFeed } from "../components/social/FollowingFeed.tsx";
 import type { MessageKey } from "../i18n/translate.ts";
 
-type Tab = "friends" | "requests" | "challenges" | "board" | "search" | "privacy";
+type Tab = "friends" | "requests" | "challenges" | "board" | "search" | "following" | "privacy";
 
 const CATEGORY_KEY = {
   bullet: "social.categoryBullet",
@@ -203,6 +204,7 @@ export function FriendsPage() {
               ["challenges", "social.tabChallenges", incomingChallenges.length],
               ["board", "social.tabBoard", 0],
               ["search", "social.tabSearch", 0],
+              ["following", "social.tabFollowing", 0],
               ["privacy", "social.tabPrivacy", 0],
             ] as [Tab, MessageKey, number][]).map(([id, key, count]) => (
               <button
@@ -219,6 +221,7 @@ export function FriendsPage() {
             ))}
           </div>
 
+          {tab === "following" ? <FollowingFeed /> : null}
           {errorKey ? <p className="error-message" role="alert">{t(errorKey)}</p> : null}
           {notice ? <p className="social-ok" role="status">{notice}</p> : null}
 
