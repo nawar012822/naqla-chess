@@ -8,7 +8,7 @@ import { renderNotification, safeLink } from "../features/notifications/format.t
 import { categories, type AppNotification, type NotificationCategory } from "../features/notifications/types.ts";
 import { catalogs, type MessageKey } from "../i18n/translate.ts";
 
-const KIND_ICON: Partial<Record<string, string>> = { achievement: "★", comment: "✉", reaction: "♥", challenge_accepted: "✓", challenge_declined: "✗" };
+const KIND_ICON: Partial<Record<string, string>> = { achievement: "★", comment: "💬", reaction: "♥", challenge_accepted: "✓", challenge_declined: "✗" };
 const ICON: Record<NotificationCategory, string> = { social: "☺", tournament: "♜", learning: "✎", moderation: "⚑", system: "✦" };
 
 function ago(locale: string, iso: string): string {
