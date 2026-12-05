@@ -65,17 +65,21 @@ export function PlayPage() {
             <small className="side-hint clock-note">{t("play.clockNote")}</small>
           </div>
 
-          <div className="difficulty-row board-row">
+          <div className="play-board-controls">
+            <div className="difficulty-row">
             <span>{t("settings.pieceSet")}</span>
             <div className="difficulty-options" role="group" aria-label={t("settings.pieceSet")}>
               <button type="button" className={pieceSet === "classic" ? "chosen" : ""} onClick={() => setPieceSet("classic")}>{t("settings.setClassic")}</button>
               <button type="button" className={pieceSet === "outline" ? "chosen" : ""} onClick={() => setPieceSet("outline")}>{t("settings.setOutline")}</button>
               <button type="button" className={pieceSet === "solid" ? "chosen" : ""} onClick={() => setPieceSet("solid")}>{t("settings.setSolid")}</button>
             </div>
+            </div>
+            <div className="difficulty-row">
             <span>{t("settings.display")}</span>
             <div className="difficulty-options" role="group" aria-label={t("settings.display")}>
               <button type="button" className={boardStyle === "2d" ? "chosen" : ""} onClick={() => setBoardStyle("2d")}>{t("settings.display2d")}</button>
               <button type="button" className={boardStyle === "3d" ? "chosen" : ""} onClick={() => setBoardStyle("3d")}>{t("settings.display3d")}</button>
+            </div>
             </div>
           </div>
 
