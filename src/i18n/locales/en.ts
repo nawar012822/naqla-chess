@@ -229,7 +229,7 @@ export const en: Catalog = {
   "profile.reviewsMoves": "moves",
   "profile.reviewsOpen": "Open in the coach",
   "profile.localTitle": "What is saved today",
-  "profile.localBody": "In the current version this device stores your language, theme and a summary of recent game reviews. No data is uploaded to any server.",
+  "profile.localBody": "Signed out, this device stores your language, theme and a summary of recent reviews. Signed in, your games and reviews are saved to your account, and only you can read them.",
 
   "settings.eyebrow": "Your space",
   "settings.title": "Make NAQLA yours",
