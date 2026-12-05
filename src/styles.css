@@ -259,3 +259,55 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   .avatar { width: 25px; height: 25px; font-size: 19px; }
   .status-pill { padding: 6px 8px; }
 }
+
+/* Personal coach and game-review workspace */
+.coach-page { max-width: 1040px; }
+.coach-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 18px; }
+.coach-stat { display: grid; gap: 5px; min-height: 88px; padding: 15px 17px; border: 1px solid var(--line); border-radius: 15px; background: var(--paper); box-shadow: var(--shadow); }
+.coach-stat span { color: var(--muted); font-size: 10px; font-weight: 700; }
+.coach-stat strong { color: var(--ink); font: 800 25px/1.1 "DM Sans", "Cairo", sans-serif; }
+.coach-review-panel { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px 20px; padding: 22px; border: 1px solid var(--line); border-radius: 19px; background: var(--paper); box-shadow: var(--shadow); }
+.coach-review-copy h2 { margin: 5px 0 4px; font-size: 19px; }
+.coach-review-copy p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.9; }
+.coach-progress { grid-column: 1 / -1; display: grid; gap: 7px; }
+.coach-progress-top { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 10px; }
+.coach-progress-top strong { color: var(--green); font-family: "DM Sans", sans-serif; }
+.coach-progress progress { width: 100%; height: 8px; overflow: hidden; border: 0; border-radius: 99px; background: var(--paper-soft); accent-color: var(--green); }
+.coach-progress progress::-webkit-progress-bar { background: var(--paper-soft); border-radius: 99px; }
+.coach-progress progress::-webkit-progress-value { background: var(--green); border-radius: 99px; }
+.coach-progress progress::-moz-progress-bar { background: var(--green); border-radius: 99px; }
+.coach-progress small, .coach-note { color: var(--muted); font-size: 10px; }
+.coach-error { grid-column: 1 / -1; margin: 0; color: #c16b52; font-size: 11px; }
+.coach-note { grid-column: 1 / -1; margin: 0; line-height: 1.8; }
+.coach-results-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 25px 0 12px; }
+.coach-results-heading h2 { margin: 4px 0 0; font-size: 18px; }
+.coach-mistake-list { display: grid; gap: 9px; }
+.coach-mistake { padding: 13px 15px; border: 1px solid var(--line); border-inline-start: 4px solid var(--muted); border-radius: 13px; background: var(--paper); }
+.coach-mistake[data-category="inaccuracy"] { border-inline-start-color: #b98a46; }
+.coach-mistake[data-category="mistake"] { border-inline-start-color: #c87843; }
+.coach-mistake[data-category="blunder"] { border-inline-start-color: #bd5953; }
+.coach-mistake-main { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.coach-move-number { color: var(--muted); font: 700 10px "DM Sans", sans-serif; }
+.coach-san { min-width: 42px; font: 800 14px "DM Sans", sans-serif; }
+.coach-classification { padding: 4px 8px; border-radius: 99px; background: var(--paper-soft); color: var(--muted); font-size: 9px; font-weight: 800; }
+.coach-loss { margin-inline-start: auto; color: #bd5953; font: 800 12px "DM Sans", sans-serif; }
+.coach-mistake-detail { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; color: var(--muted); font-size: 10px; }
+.coach-mistake-detail strong { color: var(--green); }
+.coach-empty { display: grid; justify-items: center; gap: 7px; padding: 27px 16px; border: 1px solid var(--line); border-radius: 15px; background: var(--paper); text-align: center; }
+.coach-empty strong { color: var(--green); font-size: 29px; }
+.coach-empty p { margin: 0; color: var(--muted); font-size: 11px; }
+.coach-training { display: flex; align-items: flex-start; gap: 13px; margin-top: 15px; padding: 17px; border-radius: 15px; background: var(--green-soft); }
+.coach-training-icon { color: var(--green); font-size: 28px; line-height: 1; }
+.coach-training strong { font-size: 12px; }
+.coach-training p { margin: 4px 0 0; color: var(--muted); font-size: 10px; line-height: 1.9; }
+.coach-privacy { margin-top: 15px; }
+
+@media (max-width: 720px) {
+  .coach-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .coach-stat { min-height: 78px; padding: 12px; }
+  .coach-review-panel { grid-template-columns: 1fr; padding: 17px; }
+  .coach-review-panel > button { width: 100%; }
+  .coach-results-heading { margin-top: 20px; }
+  .coach-mistake { padding: 12px; }
+  .coach-mistake-detail { display: grid; }
+}
