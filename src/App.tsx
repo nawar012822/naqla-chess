@@ -1,7 +1,9 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
+import { StockfishClient } from "./lib/StockfishClient";
 
 type Tab = "play" | "learn" | "pgn" | "settings";
+type GameMode = "local" | "computer";
 type Locale = "ar-EG" | "en";
 type PromotionChoice = "q" | "r" | "b" | "n";
 type PieceView = { type: string; color: "w" | "b" } | null;
@@ -21,6 +23,15 @@ const text = {
     pgn: "استورد مباراة",
     settings: "الإعدادات",
     local: "لعب محلي",
+    localMode: "لاعبان على نفس الجهاز",
+    computerMode: "العب ضد الكمبيوتر",
+    computerName: "Stockfish",
+    computerThinking: "الكمبيوتر بيفكر...",
+    computerDifficulty: "مستوى الكمبيوتر",
+    difficultyEasy: "سهل",
+    difficultyMedium: "متوسط",
+    difficultyHard: "صعب",
+    engineError: "تعذر تشغيل محرك الشطرنج. حدّث الصفحة وحاول مرة تانية.",
     localHint: "لاعبان على نفس الجهاز",
     white: "الأبيض",
     black: "الأسود",
@@ -89,6 +100,15 @@ const text = {
     pgn: "Import a game",
     settings: "Settings",
     local: "Local game",
+    localMode: "Two players, one device",
+    computerMode: "Play against computer",
+    computerName: "Stockfish",
+    computerThinking: "Computer is thinking...",
+    computerDifficulty: "Computer strength",
+    difficultyEasy: "Easy",
+    difficultyMedium: "Medium",
+    difficultyHard: "Hard",
+    engineError: "The chess engine could not start. Refresh and try again.",
     localHint: "Two players, one device",
     white: "White",
     black: "Black",
@@ -165,8 +185,14 @@ function getStatus(game: Chess, locale: Locale): string {
 
 function App() {
   const gameRef = useRef(new Chess());
+  const engineRef = useRef<StockfishClient | null>(null);
+  const gameSessionRef = useRef(0);
   const [, setRevision] = useState(0);
   const [tab, setTab] = useState<Tab>("play");
+  const [gameMode, setGameMode] = useState<GameMode>("local");
+  const [skillLevel, setSkillLevel] = useState(4);
+  const [engineThinking, setEngineThinking] = useState(false);
+  const [engineError, setEngineError] = useState("");
   const [selected, setSelected] = useState<Square | null>(null);
   const [promotion, setPromotion] = useState<{ from: Square; to: Square } | null>(null);
   const [flipped, setFlipped] = useState(false);
@@ -185,39 +211,91 @@ function App() {
     [game, selected, game.fen()],
   );
   const lastMove = history.length ? history[history.length - 1] : null;
-  const status = getStatus(game, locale);
+  const status = engineThinking ? t.computerThinking : getStatus(game, locale);
   const ended = game.isGameOver();
 
   const refresh = () => setRevision((value) => value + 1);
 
-  function resetGame() {
+  useEffect(() => () => engineRef.current?.terminate(), []);
+
+  async function requestComputerMove() {
+    if (gameMode !== "computer" || game.isGameOver() || game.turn() !== "b" || engineThinking) return;
+    const session = gameSessionRef.current;
+    const position = game.fen();
+    setEngineThinking(true);
+    setEngineError("");
+    refresh();
+    try {
+      if (!engineRef.current) engineRef.current = new StockfishClient();
+      const best = await engineRef.current.bestMove(position, skillLevel, skillLevel <= 3 ? 450 : skillLevel <= 9 ? 800 : 1200);
+      if (session !== gameSessionRef.current || game.fen() !== position) return;
+      if (!best) throw new Error("Stockfish returned no legal move.");
+      game.move({
+        from: best.slice(0, 2) as Square,
+        to: best.slice(2, 4) as Square,
+        ...(best[4] ? { promotion: best[4] as PromotionChoice } : {}),
+      });
+    } catch {
+      if (session === gameSessionRef.current) setEngineError(t.engineError);
+    } finally {
+      if (session === gameSessionRef.current) {
+        setEngineThinking(false);
+        refresh();
+      }
+    }
+  }
+
+  function startMode(mode: GameMode) {
+    gameSessionRef.current += 1;
     game.reset();
+    setGameMode(mode);
+    setEngineThinking(false);
+    setEngineError("");
     setSelected(null);
     setPromotion(null);
     refresh();
   }
 
+  function resetGame() {
+    gameSessionRef.current += 1;
+    engineRef.current?.stop();
+    game.reset();
+    setSelected(null);
+    setPromotion(null);
+    setEngineThinking(false);
+    setEngineError("");
+    refresh();
+  }
+
   function undoMove() {
-    if (game.undo()) {
+    if (engineThinking) return;
+    const count = gameMode === "computer" && game.turn() === "w" && game.history().length >= 2 ? 2 : 1;
+    let changed = false;
+    for (let i = 0; i < count; i += 1) changed = Boolean(game.undo()) || changed;
+    if (changed) {
+      gameSessionRef.current += 1;
       setSelected(null);
       setPromotion(null);
+      setEngineError("");
       refresh();
     }
   }
 
   function makeMove(from: Square, to: Square, choice?: PromotionChoice) {
     try {
+      if (gameMode === "computer" && game.turn() !== "w") return;
       game.move({ from, to, ...(choice ? { promotion: choice } : {}) });
       setSelected(null);
       setPromotion(null);
       refresh();
+      if (gameMode === "computer" && game.turn() === "b" && !game.isGameOver()) void requestComputerMove();
     } catch {
       setSelected(null);
     }
   }
 
   function chooseSquare(square: Square) {
-    if (ended || promotion) return;
+    if (ended || promotion || engineThinking || (gameMode === "computer" && game.turn() !== "w")) return;
     const piece = game.get(square) as PieceView;
     if (selected) {
       const candidates = game.moves({ square: selected, verbose: true }).filter((move) => move.to === square);
@@ -241,7 +319,10 @@ function App() {
     try {
       const candidate = new Chess();
       candidate.loadPgn(pgnInput.trim());
+      gameSessionRef.current += 1;
       gameRef.current = candidate;
+      setGameMode("local");
+      setEngineThinking(false);
       setSelected(null);
       setPromotion(null);
       setPgnMessage(t.importSuccess);
@@ -321,7 +402,7 @@ function App() {
           <>
             <section className="intro-row">
               <div>
-                <div className="eyebrow"><span className="eyebrow-dot" /> {t.local}</div>
+                <div className="eyebrow"><span className="eyebrow-dot" /> {gameMode === "computer" ? t.computerMode : t.local}</div>
                 <h1>{t.tagline}</h1>
                 <p>{t.subtitle}</p>
               </div>
@@ -334,18 +415,32 @@ function App() {
             <section className="play-layout">
               <div className="board-panel">
                 <div className="board-panel-head">
-                  <div className="game-mode"><span className="mode-icon">♟</span><span><strong>{t.local}</strong><small>{t.live}</small></span></div>
+                  <div className="game-mode"><span className="mode-icon">♟</span><span><strong>{gameMode === "computer" ? t.computerMode : t.local}</strong><small>{gameMode === "computer" ? t.computerName : t.live}</small></span></div>
                   <span className={ended ? "status-pill ended" : "status-pill"}><i />{status}</span>
                 </div>
+                <div className="game-mode-switch" role="group" aria-label={isArabic ? "نوع المباراة" : "Game mode"}>
+                  <button className={gameMode === "local" ? "chosen" : ""} onClick={() => startMode("local")}>{t.local}</button>
+                  <button className={gameMode === "computer" ? "chosen" : ""} onClick={() => startMode("computer")}>♞ {t.computerMode}</button>
+                </div>
+                {gameMode === "computer" && (
+                  <div className="difficulty-row">
+                    <span>{t.computerDifficulty}</span>
+                    <div className="difficulty-options">
+                      <button className={skillLevel === 2 ? "chosen" : ""} onClick={() => setSkillLevel(2)}>{t.difficultyEasy}</button>
+                      <button className={skillLevel === 8 ? "chosen" : ""} onClick={() => setSkillLevel(8)}>{t.difficultyMedium}</button>
+                      <button className={skillLevel === 14 ? "chosen" : ""} onClick={() => setSkillLevel(14)}>{t.difficultyHard}</button>
+                    </div>
+                  </div>
+                )}
                 <div className="players-row">
                   <div className={game.turn() === "b" && !ended ? "player-card active-player" : "player-card"}>
                     <span className="avatar black-avatar">♚</span>
-                    <span><strong>{t.black}</strong><small>{locale === "ar-EG" ? "القطع الداكنة" : "Dark pieces"}</small></span>
+                    <span><strong>{gameMode === "computer" ? t.computerName : t.black}</strong><small>{gameMode === "computer" ? "Stockfish 19 · " + t.black : (locale === "ar-EG" ? "القطع الداكنة" : "Dark pieces")}</small></span>
                     <span className="player-turn">{game.turn() === "b" && !ended ? "●" : ""}</span>
                   </div>
                   <div className={game.turn() === "w" && !ended ? "player-card active-player" : "player-card"}>
                     <span className="avatar white-avatar">♔</span>
-                    <span><strong>{t.white}</strong><small>{locale === "ar-EG" ? "القطع الفاتحة" : "Light pieces"}</small></span>
+                    <span><strong>{gameMode === "computer" ? (isArabic ? "أنت" : "You") : t.white}</strong><small>{locale === "ar-EG" ? "القطع الفاتحة" : "Light pieces"}</small></span>
                     <span className="player-turn">{game.turn() === "w" && !ended ? "●" : ""}</span>
                   </div>
                 </div>
@@ -373,7 +468,7 @@ function App() {
                               className={`square ${isLight ? "light-square" : "dark-square"} ${isSelected ? "selected-square" : ""} ${isLast ? "last-square" : ""} ${isTarget ? "legal-target" : ""}`}
                               onClick={() => chooseSquare(square)}
                               aria-label={`${square}${piece ? " " + piece.type : ""}`}
-                              disabled={ended || !!promotion}
+                              disabled={ended || !!promotion || engineThinking || (gameMode === "computer" && game.turn() !== "w")}
                             >
                               {piece && <span className={`chess-piece ${piece.color === "w" ? "white-piece" : "black-piece"}`}>{symbols[piece.color + piece.type]}</span>}
                               {isTarget && <span className={piece ? "target-ring" : "target-dot"} />}
@@ -400,10 +495,10 @@ function App() {
                   </div>
                 )}
 
-                <p className="board-hint">{ended ? t.gameOver : t.boardHint}</p>
+                <p className="board-hint">{engineError || (ended ? t.gameOver : engineThinking ? t.computerThinking : t.boardHint)}</p>
                 <div className="board-controls">
                   <button className="primary-button" onClick={resetGame}><span>＋</span>{t.newGame}</button>
-                  <button className="secondary-button" onClick={undoMove} disabled={history.length === 0}>↶ {t.undo}</button>
+                  <button className="secondary-button" onClick={undoMove} disabled={history.length === 0 || engineThinking}>↶ {t.undo}</button>
                   <button className="secondary-button" onClick={() => setFlipped(!flipped)}>⇅ {t.flip}</button>
                   <button className="secondary-button export-button" onClick={downloadPgn}>↓ {t.export}</button>
                 </div>
