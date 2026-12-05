@@ -1478,3 +1478,33 @@ D
 .online-opponent-text { display: grid; gap: 2px; min-width: 0; }
 .online-opponent-text strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .online-opponent-text small { font-size: 10px; color: var(--muted); }
+/* Admin 5.16: alerts, tournaments, platform settings, puzzle bank */
+.maintenance-banner { display: grid; gap: 2px; margin: 10px auto 0; max-width: 960px; padding: 12px 16px; border: 1px solid #e0c9a4; border-radius: 14px; background: #fdf3e2; color: #6b4a24; font-size: 12px; }
+.maintenance-banner strong { font-size: 12px; }
+.section-off { display: grid; gap: 10px; padding: 26px 20px; border: 1px dashed var(--line); border-radius: 18px; background: var(--paper); }
+.section-off h1 { margin: 0; font-size: 18px; }
+.section-off p { margin: 0; font-size: 13px; color: var(--muted); }
+.admin-alert-list { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
+.admin-alert-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.admin-alert-list li.is-warn { border-color: #e2bda0; background: #fdf1e8; }
+.admin-alert-list li b { font-size: 13px; }
+.admin-form { display: grid; gap: 10px; margin: 0 0 18px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+.admin-field { display: grid; gap: 5px; min-width: 0; }
+.admin-field > span { font-size: 10px; font-weight: 800; color: var(--muted); }
+.admin-field .import-input { min-width: 0; width: 100%; }
+.admin-inline-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.admin-form .primary-button { justify-self: start; }
+.admin-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.admin-filters button { min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); color: var(--muted); font-size: 11px; font-weight: 800; }
+.admin-filters button.chosen { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+.admin-switch-list { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
+.admin-switch-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.admin-switch-list b { font-size: 13px; }
+.admin-switch { min-height: 38px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper-soft); color: var(--muted); font: 800 12px "DM Sans", "Cairo", sans-serif; }
+.admin-switch.is-on { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+.role-pill.tour-published { background: var(--green-soft); color: var(--green-dark); border-color: #c7d7c4; }
+.role-pill.tour-running { background: #e6eefb; color: #26456b; border-color: #c3d4ec; }
+.role-pill.tour-canceled { background: #f7e4df; color: #8a3b2a; border-color: #e6c8c0; }
+.role-pill.tour-finished { background: var(--paper-soft); color: var(--muted); }
+.role-pill.role-tournament { background: #ece7f7; color: #4b3b74; border-color: #d6cdee; }
+@media (max-width: 420px) { .admin-inline-fields { grid-template-columns: 1fr; } }

@@ -5,6 +5,8 @@ import { usePageMeta } from "./lib/seo.ts";
 import { Header } from "./components/Header.tsx";
 import { EmailVerifyBanner } from "./components/EmailVerifyBanner.tsx";
 import { AnnouncementBanner } from "./components/AnnouncementBanner.tsx";
+import { MaintenanceBanner } from "./components/MaintenanceBanner.tsx";
+import { usePublicSettings, isOn } from "./features/settings/public.ts";
 import { Footer } from "./components/Footer.tsx";
 import { Toast } from "./components/Toast.tsx";
 import { useGame } from "./features/game/GameProvider.tsx";
@@ -35,16 +37,30 @@ import type { RouteId } from "./lib/routes.ts";
 
 export const BUILD_VERSION = "0.3.0";
 
+function SectionOff({ nameKey }: { nameKey: string }) {
+  const { t } = useI18n();
+  const name = t(nameKey as never);
+  return (
+    <section className="content-page">
+      <div className="section-off">
+        <h1>{t("settings.sectionOffTitle", { name }) as string}</h1>
+        <p>{t("settings.sectionOffBody")}</p>
+      </div>
+    </section>
+  );
+}
+
 function RouteView({ id, params }: { id: RouteId; params: Record<string, string> }) {
+  const settings = usePublicSettings();
   switch (id) {
     case "home": return <HomePage />;
     case "play": return <PlayPage />;
     case "coach": return <CoachPage />;
     case "analysis": return <AnalysisPage />;
-    case "academy": return <AcademyPage />;
-    case "puzzles": return <PuzzlesPage />;
-    case "tournaments": return <TournamentsPage />;
-    case "community": return <CommunityPage />;
+    case "academy": return isOn(settings, "academy_enabled") ? <AcademyPage /> : <SectionOff nameKey="nav.academy" />;
+    case "puzzles": return isOn(settings, "puzzles_enabled") ? <PuzzlesPage /> : <SectionOff nameKey="puzzles.title" />;
+    case "tournaments": return isOn(settings, "tournaments_enabled") ? <TournamentsPage /> : <SectionOff nameKey="nav.tournaments" />;
+    case "community": return isOn(settings, "community_enabled") ? <CommunityPage /> : <SectionOff nameKey="nav.community" />;
     case "friends": return <FriendsPage />;
     case "leaderboard": return <LeaderboardPage />;
     case "playerById": return <PlayerPage playerId={params.id ?? ""} />;
@@ -78,6 +94,7 @@ export default function App() {
       <a className="skip-link" href="#main-content">{t("a11y.skipToContent")}</a>
       <Header dark={dark} onToggleTheme={toggleTheme} />
       <EmailVerifyBanner />
+      <MaintenanceBanner />
       <AnnouncementBanner />
       <main className="page-wrap" id="main-content" tabIndex={-1}>
         <RouteView id={route.id} params={params} />

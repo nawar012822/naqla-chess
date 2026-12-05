@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PageHeading } from "../components/PageHeading.tsx";
 import {
+  createTournament,
   deleteAnnouncement,
+  loadAlerts,
+  loadSettings,
+  loadTournaments,
+  saveSetting,
+  setTournamentState,
+  SETTING_KEYS,
   loadAnnouncements,
   loadAudit,
   loadCapabilities,
@@ -21,6 +28,7 @@ import {
   unmuteUser,
   warnUser,
   STAFF_ROLES,
+  type AdminAlert,
   type Announcement,
   type AnnouncementDraft,
   type AnnouncementLevel,
@@ -33,16 +41,20 @@ import {
   type ModContent,
   type Moderation,
   type OwnerStats,
+  type PlatformSetting,
+  type SettingKey,
+  type TournamentRow,
   type Report,
   type ReportStatus,
   type StaffRole,
 } from "../features/admin/owner.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { lessons } from "../content/lessons.ts";
+import { puzzles } from "../content/puzzles.ts";
 import { useI18n } from "../i18n/index.tsx";
 import type { Locale } from "../i18n/translate.ts";
 
-type Tab = "overview" | "members" | "reports" | "announcements" | "content" | "audit";
+type Tab = "overview" | "alerts" | "members" | "reports" | "announcements" | "content" | "tournaments" | "settings" | "audit";
 
 const REPORT_FILTERS: (ReportStatus | "all")[] = ["open", "reviewing", "resolved", "dismissed", "all"];
 
@@ -85,6 +97,13 @@ export function AdminPage() {
   const [draft, setDraft] = useState<AnnouncementDraft>({ title: "", body: "", level: "info", active: true, pinned: false });
   const [overrides, setOverrides] = useState<ContentOverride[]>([]);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
+  const [alerts, setAlerts] = useState<AdminAlert[] | null>(null);
+  const [tournaments, setTournaments] = useState<TournamentRow[]>([]);
+  const [settings, setSettings] = useState<PlatformSetting[]>([]);
+  const [settingDraft, setSettingDraft] = useState<{ key: SettingKey; value: string; note: string }>({ key: "maintenance_message", value: "", note: "" });
+  const [tournamentDraft, setTournamentDraft] = useState({ name: "", startsAt: "", maxPlayers: 16, rounds: 5, format: "swiss", timeControl: "10+0", description: "" });
+  const [puzzleLevel, setPuzzleLevel] = useState<number | "all">("all");
+  const [puzzleOverrides, setPuzzleOverrides] = useState<ContentOverride[]>([]);
   const [busy, setBusy] = useState(false);
 
   const canSee = useMemo(() => {
@@ -93,15 +112,18 @@ export function AdminPage() {
     const content = Boolean(caps?.canManageContent);
     return {
       overview: staff,
+      alerts: moderate,
       members: staff,
       reports: moderate,
       announcements: content,
       content,
+      tournaments: Boolean(caps?.canOrganize) || staff,
+      settings: staff,
       audit: moderate,
     } as Record<Tab, boolean>;
   }, [caps]);
 
-  const tabs = useMemo(() => (["overview", "members", "reports", "announcements", "content", "audit"] as Tab[]).filter((id) => canSee[id]), [canSee]);
+  const tabs = useMemo(() => (["overview", "alerts", "members", "reports", "announcements", "content", "tournaments", "settings", "audit"] as Tab[]).filter((id) => canSee[id]), [canSee]);
 
   const say = useCallback((key: string, vars?: Record<string, string | number>) => {
     setMessage(t(key as never, vars));
@@ -132,7 +154,21 @@ export function AdminPage() {
   }, []);
 
   const refreshOverrides = useCallback(async () => {
-    setOverrides(await loadContentOverrides("lesson"));
+    const [lessonsNext, puzzlesNext] = await Promise.all([loadContentOverrides("lesson"), loadContentOverrides("puzzle")]);
+    setOverrides(lessonsNext);
+    setPuzzleOverrides(puzzlesNext);
+  }, []);
+
+  const refreshAlerts = useCallback(async () => {
+    setAlerts(await loadAlerts());
+  }, []);
+
+  const refreshTournaments = useCallback(async () => {
+    setTournaments(await loadTournaments());
+  }, []);
+
+  const refreshSettings = useCallback(async () => {
+    setSettings(await loadSettings());
   }, []);
 
   const refreshAudit = useCallback(async () => {
@@ -162,9 +198,85 @@ export function AdminPage() {
     if (tab === "reports" && canSee.reports) void refreshReports(reportFilter);
     if (tab === "announcements" && canSee.announcements) void refreshAnnouncements();
     if (tab === "content" && canSee.content) void refreshOverrides();
+    if (tab === "alerts" && canSee.alerts) void refreshAlerts();
+    if (tab === "tournaments" && canSee.tournaments) void refreshTournaments();
+    if (tab === "settings" && canSee.settings) void refreshSettings();
     if (tab === "audit" && canSee.audit) void refreshAudit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, caps, reportFilter, canSee.overview, canSee.members, canSee.reports, canSee.announcements, canSee.content, canSee.audit, refreshOverview, refreshReports, refreshAnnouncements, refreshOverrides, refreshAudit]);
+  }, [tab, caps, reportFilter, canSee.overview, canSee.alerts, canSee.members, canSee.reports, canSee.announcements, canSee.content, canSee.tournaments, canSee.settings, canSee.audit, refreshOverview, refreshReports, refreshAnnouncements, refreshOverrides, refreshAlerts, refreshTournaments, refreshSettings, refreshAudit]);
+
+  async function togglePuzzle(id: string, hidden: boolean) {
+    setBusy(true);
+    const result = await setContentOverride("puzzle", id, hidden);
+    setBusy(false);
+    if (result.ok) say("admin.modOk"); else sayFailure(result.reason);
+    await refreshOverrides();
+  }
+
+  async function submitTournament(event: React.FormEvent) {
+    event.preventDefault();
+    const name = tournamentDraft.name.trim();
+    const startsAt = tournamentDraft.startsAt ? new Date(tournamentDraft.startsAt) : null;
+    if (name.length < 3 || !startsAt || Number.isNaN(startsAt.getTime())) {
+      say("admin.tourInvalid");
+      return;
+    }
+    setBusy(true);
+    const result = await createTournament({
+      name,
+      format: tournamentDraft.format,
+      timeControl: tournamentDraft.timeControl,
+      maxPlayers: Math.max(2, Math.min(256, Number(tournamentDraft.maxPlayers) || 16)),
+      startsAt: startsAt.toISOString(),
+      rounds: Math.max(1, Math.min(15, Number(tournamentDraft.rounds) || 5)),
+      description: tournamentDraft.description.trim(),
+    });
+    setBusy(false);
+    if (result.ok) {
+      say("admin.tourCreated", { name });
+      setTournamentDraft({ name: "", startsAt: "", maxPlayers: 16, rounds: 5, format: "swiss", timeControl: "10+0", description: "" });
+      await refreshTournaments();
+    } else {
+      sayFailure(result.reason);
+    }
+  }
+
+  async function tournamentAction(row: TournamentRow, action: "start" | "finish" | "cancel") {
+    let reason: string | undefined;
+    if (action === "cancel") {
+      if (!window.confirm(t("admin.tourCancelConfirm", { name: row.name }))) return;
+      reason = window.prompt(t("admin.tourCancelReason")) ?? undefined;
+    } else if (!window.confirm(t("admin.tourConfirm", { name: row.name }))) {
+      return;
+    }
+    setBusy(true);
+    const result = await setTournamentState(row.id, action, reason);
+    setBusy(false);
+    if (result.ok) say("admin.modOk"); else sayFailure(result.reason);
+    await refreshTournaments();
+  }
+
+  function settingValue(key: SettingKey): unknown {
+    return settings.find((row) => row.key === key)?.value ?? null;
+  }
+
+  async function toggleSwitch(key: SettingKey) {
+    setBusy(true);
+    const result = await saveSetting(key, settingValue(key) === false);
+    setBusy(false);
+    if (result.ok) say("admin.settingSaved"); else sayFailure(result.reason);
+    await refreshSettings();
+  }
+
+  async function submitSetting(event: React.FormEvent) {
+    event.preventDefault();
+    const value = settingDraft.key === "maintenance_message" ? settingDraft.value.trim() : settingDraft.value.trim() === "true";
+    setBusy(true);
+    const result = await saveSetting(settingDraft.key, value, settingDraft.note.trim() || undefined);
+    setBusy(false);
+    if (result.ok) say("admin.settingSaved"); else sayFailure(result.reason);
+    await refreshSettings();
+  }
 
   async function changeRole(user: ManagedUser, role: StaffRole) {
     setBusy(true);
@@ -375,6 +487,130 @@ export function AdminPage() {
               <p className="account-note">{t("admin.healthNote")}</p>
             </>
           ) : <p className="account-note">{t("admin.loading")}</p>}
+        </>
+      )}
+
+      {tab === "alerts" && canSee.alerts && (
+        <>
+          <p className="account-note">{t("admin.alertsNote")}</p>
+          {alerts === null ? <p className="account-note">{t("admin.loading")}</p> : alerts.length === 0 ? (
+            <p className="account-note">{t("admin.alertsEmpty")}</p>
+          ) : (
+            <ul className="admin-alert-list">
+              {alerts.map((alert) => (
+                <li key={alert.code} className={alert.level === "warn" ? "is-warn" : "is-info"}>
+                  <span className={`role-pill ${alert.level === "warn" ? "role-suspended" : "role-moderator"}`}>{alert.level === "warn" ? t("admin.alertWarn") : t("admin.alertInfo")}</span>
+                  <b>{t(("admin.alert." + alert.code) as never)}</b>
+                  <span className="admin-user-meta">{alert.total > 0 ? `${alert.total} · ` : ""}{alert.detail}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+
+      {tab === "tournaments" && canSee.tournaments && (
+        <>
+          <p className="account-note">{t("admin.tourNote")}</p>
+          <form className="admin-form" onSubmit={(event) => void submitTournament(event)}>
+            <label className="admin-field"><span>{t("admin.tourName")}</span>
+              <input className="import-input" value={tournamentDraft.name} onChange={(event) => setTournamentDraft({ ...tournamentDraft, name: event.target.value })} required minLength={3} maxLength={80} />
+            </label>
+            <label className="admin-field"><span>{t("admin.tourStarts")}</span>
+              <input className="import-input" type="datetime-local" value={tournamentDraft.startsAt} onChange={(event) => setTournamentDraft({ ...tournamentDraft, startsAt: event.target.value })} required />
+            </label>
+            <div className="admin-inline-fields">
+              <label className="admin-field"><span>{t("admin.tourPlayers")}</span>
+                <input className="import-input" type="number" min={2} max={256} value={tournamentDraft.maxPlayers} onChange={(event) => setTournamentDraft({ ...tournamentDraft, maxPlayers: Number(event.target.value) })} />
+              </label>
+              <label className="admin-field"><span>{t("admin.tourRounds")}</span>
+                <input className="import-input" type="number" min={1} max={15} value={tournamentDraft.rounds} onChange={(event) => setTournamentDraft({ ...tournamentDraft, rounds: Number(event.target.value) })} />
+              </label>
+              <label className="admin-field"><span>{t("admin.tourFormat")}</span>
+                <select className="import-input" value={tournamentDraft.format} onChange={(event) => setTournamentDraft({ ...tournamentDraft, format: event.target.value })}>
+                  <option value="swiss">swiss</option>
+                  <option value="arena">arena</option>
+                  <option value="knockout">knockout</option>
+                </select>
+              </label>
+              <label className="admin-field"><span>{t("admin.tourTime")}</span>
+                <input className="import-input" value={tournamentDraft.timeControl} onChange={(event) => setTournamentDraft({ ...tournamentDraft, timeControl: event.target.value })} />
+              </label>
+            </div>
+            <label className="admin-field"><span>{t("admin.tourDescription")}</span>
+              <textarea className="import-input" rows={2} value={tournamentDraft.description} onChange={(event) => setTournamentDraft({ ...tournamentDraft, description: event.target.value })} />
+            </label>
+            <button type="submit" className="primary-button" disabled={busy}>{t("admin.tourCreate")}</button>
+          </form>
+          {tournaments.length === 0 ? <p className="account-note">{t("admin.tourEmpty")}</p> : (
+            <ul className="admin-mod-list">
+              {tournaments.map((row) => (
+                <li key={row.id}>
+                  <span className={`role-pill tour-${row.status}`}>{t(("admin.tourStatus." + row.status) as never)}</span>
+                  <span className="admin-user-email">{row.name}</span>
+                  <span className="admin-user-meta">{stamp(locale, row.starts_at)} · {row.players}/{row.max_players}</span>
+                  <span className="admin-user-actions">
+                    {row.can_manage && row.status === "published" && (
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void tournamentAction(row, "start")}>{t("admin.tourStart")}</button>
+                    )}
+                    {row.can_manage && row.status === "running" && (
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void tournamentAction(row, "finish")}>{t("admin.tourFinish")}</button>
+                    )}
+                    {row.can_manage && (row.status === "published" || row.status === "running") && (
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void tournamentAction(row, "cancel")}>{t("admin.tourCancel")}</button>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+
+      {tab === "settings" && canSee.settings && (
+        <>
+          <p className="account-note">{t("admin.settingsNote")}</p>
+          <ul className="admin-switch-list">
+            {SETTING_KEYS.filter((key) => key !== "maintenance_message").map((key) => (
+              <li key={key}>
+                <b>{t(("admin.setting." + key) as never)}</b>
+                <button
+                  type="button"
+                  className={`admin-switch ${settingValue(key) !== false ? "is-on" : ""}`}
+                  disabled={busy}
+                  aria-pressed={settingValue(key) !== false}
+                  onClick={() => void toggleSwitch(key)}
+                >
+                  {settingValue(key) !== false ? t("admin.setOn") : t("admin.setOff")}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <form className="admin-form" onSubmit={(event) => void submitSetting(event)}>
+            <label className="admin-field"><span>{t("admin.settingPick")}</span>
+              <select className="import-input" value={settingDraft.key} onChange={(event) => setSettingDraft({ ...settingDraft, key: event.target.value as SettingKey })}>
+                <option value="maintenance_message">{t("admin.setting.maintenance_message")}</option>
+                <option value="maintenance_mode">{t("admin.setting.maintenance_mode")}</option>
+              </select>
+            </label>
+            <label className="admin-field"><span>{t("admin.settingValue")}</span>
+              <input className="import-input" value={settingDraft.value} onChange={(event) => setSettingDraft({ ...settingDraft, value: event.target.value })} />
+            </label>
+            <label className="admin-field"><span>{t("admin.settingNote")}</span>
+              <input className="import-input" value={settingDraft.note} onChange={(event) => setSettingDraft({ ...settingDraft, note: event.target.value })} />
+            </label>
+            <button type="submit" className="primary-button" disabled={busy}>{t("admin.settingSave")}</button>
+          </form>
+          <p className="account-note">{t("admin.settingsSavedList")}</p>
+          <ul className="admin-mod-list">
+            {settings.map((row) => (
+              <li key={row.key}>
+                <span className="admin-user-email" dir="ltr">{row.key}</span>
+                <span className="mod-label" dir="ltr">{JSON.stringify(row.value)}</span>
+                <span className="admin-user-meta">{row.updated_at ? stamp(locale, row.updated_at) : "-"} · {row.updated_by_email ?? "-"}</span>
+              </li>
+            ))}
+          </ul>
         </>
       )}
 
@@ -598,7 +834,30 @@ export function AdminPage() {
               );
             })}
           </ul>
+          <h2 className="admin-heading">{t("admin.puzzlesTitle")}</h2>
           <p className="account-note">{t("admin.contentPuzzlesNote")}</p>
+          <div className="admin-filters">
+            {(["all", 1, 2, 3, 4, 5] as (number | "all")[]).map((level) => (
+              <button key={String(level)} type="button" className={puzzleLevel === level ? "chosen" : ""} onClick={() => setPuzzleLevel(level)}>
+                {level === "all" ? t("admin.puzzleAll") : `${t("admin.puzzleLevel")} ${level}`}
+              </button>
+            ))}
+          </div>
+          <ul className="admin-content-list">
+            {puzzles.filter((puzzle) => puzzleLevel === "all" || puzzle.level === puzzleLevel).map((puzzle) => {
+              const hidden = Boolean(puzzleOverrides.find((row) => row.key === puzzle.id)?.hidden);
+              return (
+                <li key={puzzle.id} className={hidden ? "is-off" : ""}>
+                  <span className="admin-user-email" dir="ltr">{puzzle.id}</span>
+                  <span className="admin-user-meta">{puzzle.goal[locale]} · {puzzle.rating}</span>
+                  {hidden && <span className="role-pill role-suspended">{t("admin.contentHiddenTag")}</span>}
+                  <button type="button" className="secondary-button" disabled={busy} onClick={() => void togglePuzzle(puzzle.id, !hidden)}>
+                    {hidden ? t("admin.contentPublish") : t("admin.contentUnpublish")}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </>
       )}
 

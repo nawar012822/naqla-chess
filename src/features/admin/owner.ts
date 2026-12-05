@@ -6,9 +6,9 @@ import { supabaseClient } from "../../lib/supabase.ts";
  * and the rest refuse the caller in the database, and the error codes below are that
  * refusal arriving in the browser.
  */
-export type StaffRole = "owner" | "admin" | "moderator" | "content" | "coach" | "user";
+export type StaffRole = "owner" | "admin" | "moderator" | "content" | "tournament" | "coach" | "user";
 
-export const STAFF_ROLES: StaffRole[] = ["user", "coach", "moderator", "content", "admin", "owner"];
+export const STAFF_ROLES: StaffRole[] = ["user", "coach", "moderator", "content", "tournament", "admin", "owner"];
 
 export type FailReason = "forbidden" | "invalid" | "notFound" | "rateLimited" | "failed" | "offline";
 export type Result<T = null> = { ok: true; value: T } | { ok: false; reason: FailReason };
@@ -369,6 +369,103 @@ export async function loadContentOverrides(kind: "lesson" | "puzzle"): Promise<C
 export async function setContentOverride(kind: "lesson" | "puzzle", key: string, hidden: boolean, sortOrder?: number | null, note?: string): Promise<Result> {
   const { error } = await call("content_override_set", { p_kind: kind, p_key: key, p_hidden: hidden, p_sort_order: sortOrder ?? null, p_note: note ?? null });
   return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+
+// ---------------------------------------------------------------------------
+// tournaments (the tournaments track owns the data; these are its functions)
+// ---------------------------------------------------------------------------
+export type TournamentRow = {
+  id: string;
+  name: string;
+  format: string;
+  time_control: string;
+  max_players: number;
+  rounds_planned: number;
+  registration_opens_at: string;
+  starts_at: string;
+  status: string;
+  cancel_reason: string | null;
+  players: number;
+  can_manage: boolean;
+  created_at: string;
+};
+
+export async function loadTournaments(): Promise<TournamentRow[]> {
+  const { data } = await call<TournamentRow[]>("tournament_list", { p_scope: "all" });
+  return Array.isArray(data) ? data.map((row) => ({ ...row, players: num(row.players), rounds_planned: num(row.rounds_planned) })) : [];
+}
+
+export type TournamentDraft = {
+  name: string;
+  format: string;
+  timeControl: string;
+  maxPlayers: number;
+  startsAt: string;
+  rounds: number;
+  description: string;
+};
+
+export async function createTournament(draft: TournamentDraft): Promise<Result> {
+  const { error } = await call("create_tournament", {
+    p_name: draft.name,
+    p_format: draft.format,
+    p_time_control: draft.timeControl,
+    p_max_players: draft.maxPlayers,
+    p_starts_at: draft.startsAt,
+    p_rounds: draft.rounds,
+    p_description: draft.description,
+    p_registration_opens_at: new Date().toISOString(),
+  });
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+export async function setTournamentState(id: string, action: "start" | "finish" | "cancel", reason?: string): Promise<Result> {
+  const name = action === "start" ? "start_tournament" : action === "finish" ? "finish_tournament" : "cancel_tournament";
+  const args = action === "cancel" ? { p_tournament_id: id, p_reason: reason ?? null } : { p_tournament_id: id };
+  const { error } = await call(name, args);
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+// ---------------------------------------------------------------------------
+// platform settings
+// ---------------------------------------------------------------------------
+export type SettingKey = "maintenance_mode" | "maintenance_message" | "community_enabled" | "puzzles_enabled" | "academy_enabled" | "tournaments_enabled";
+export type PlatformSetting = { key: SettingKey; value: unknown; note: string | null; updated_at: string | null; updated_by_email: string | null };
+
+export const SETTING_KEYS: SettingKey[] = [
+  "maintenance_mode",
+  "maintenance_message",
+  "community_enabled",
+  "puzzles_enabled",
+  "academy_enabled",
+  "tournaments_enabled",
+];
+
+export async function loadSettings(): Promise<PlatformSetting[]> {
+  const { data } = await call<PlatformSetting[]>("admin_settings_list", {});
+  return Array.isArray(data) ? data : [];
+}
+
+export async function saveSetting(key: SettingKey, value: unknown, note?: string): Promise<Result> {
+  const { error } = await call("admin_setting_save", { p_key: key, p_value: value, p_note: note ?? null });
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+/** The switches every visitor may read. */
+export async function loadPublicSettings(): Promise<Record<string, unknown>> {
+  const { data } = await call<Record<string, unknown>>("platform_settings_public", {});
+  return data && typeof data === "object" ? data : {};
+}
+
+// ---------------------------------------------------------------------------
+// alerts
+// ---------------------------------------------------------------------------
+export type AdminAlert = { code: string; level: "warn" | "info" | string; total: number; detail: string };
+
+export async function loadAlerts(): Promise<AdminAlert[]> {
+  const { data } = await call<AdminAlert[]>("admin_alerts", {});
+  return Array.isArray(data) ? data.map((row) => ({ ...row, total: num(row.total) })) : [];
 }
 
 // ---------------------------------------------------------------------------
