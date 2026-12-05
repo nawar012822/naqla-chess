@@ -72,3 +72,34 @@ end $$;
 drop trigger if exists post_reactions_notify_after on public.post_reactions;
 create trigger post_reactions_notify_after after insert on public.post_reactions
 for each row execute function public.post_reactions_notify();
+
+-- Challenge responses: the challenger hears accept or decline, once per challenge.
+-- (The kind check and notification_category above were widened again for these two kinds.)
+
+create or replace function public.game_challenges_responded()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare v_name text; v_link text;
+begin
+  if old.status = 'pending' and new.status in ('accepted', 'declined') then
+    if exists (select 1 from public.user_blocks b
+               where (b.blocker_id = new.challenger_id and b.blocked_id = new.opponent_id)
+                  or (b.blocker_id = new.opponent_id and b.blocked_id = new.challenger_id)) then
+      return new;
+    end if;
+    select coalesce(nullif(p.display_name, ''), 'لاعب') into v_name from public.profiles p where p.id = new.opponent_id;
+    v_link := case when new.status = 'accepted' and new.game_id is not null
+                   then '/play/online/' || new.game_id::text else '/friends' end;
+    perform public.notify_internal(
+      new.challenger_id,
+      case when new.status = 'accepted' then 'challenge_accepted' else 'challenge_declined' end,
+      jsonb_build_object('name', coalesce(v_name, 'لاعب')),
+      v_link,
+      'challenge-response:' || new.id::text || ':' || new.status,
+      new.opponent_id);
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists game_challenges_responded_after on public.game_challenges;
+create trigger game_challenges_responded_after after update of status on public.game_challenges
+for each row execute function public.game_challenges_responded();
