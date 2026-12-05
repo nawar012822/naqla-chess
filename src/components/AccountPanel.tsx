@@ -129,7 +129,7 @@ export function AccountPanel() {
           dir="ltr"
           autoComplete={mode === "signUp" ? "new-password" : "current-password"}
           required
-          minLength={6}
+          minLength={8}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
