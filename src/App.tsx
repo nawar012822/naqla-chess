@@ -586,7 +586,7 @@ function App() {
         )}
       </main>
 
-      <footer className="site-footer"><span>نَقْلة <b>✦</b> NAQLA</span><p>{t.footer}</p><span className="footer-version">BUILD 0.1</span></footer>
+      <footer className="site-footer"><span>نَقْلة <b>✦</b> NAQLA</span><p>{t.footer}</p><a className="footer-license" href="/engine/NOTICE.txt" target="_blank" rel="noreferrer">{locale === "ar-EG" ? "تراخيص البرمجيات" : "Open-source notices"}</a><span className="footer-version">BUILD 0.2</span></footer>
       {toast && <div className="toast-message" role="status">{toast}</div>}
     </div>
   );
