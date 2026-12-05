@@ -17,7 +17,7 @@ export function SettingsPage() {
 
   return (
     <section className="content-page settings-page">
-      <PageHeading eyebrow={t("settings.eyebrow")} title={t("settings.title")} intro={t("settings.intro")} />
+      <PageHeading eyebrow={t("settings.eyebrow")} title={t("settings.title")} intro={auth.status === "signedIn" ? t("settings.introSignedIn") : t("settings.intro")} />
       <div className="settings-card">
         <div className="setting-row">
           <div><strong>{t("settings.language")}</strong><small>{t("settings.languageHint")}</small></div>
@@ -62,7 +62,10 @@ export function SettingsPage() {
       <NotificationSettings />
       <div className="privacy-note">
         <span>⌑</span>
-        <div><strong>{t("settings.privacyTitle")}</strong><p>{t("settings.privacyBody")}</p></div>
+        <div>
+          <strong>{t("settings.privacyTitle")}</strong>
+          <p>{auth.status === "signedIn" ? t("settings.privacyBodySignedIn") : t("settings.privacyBody")}</p>
+        </div>
       </div>
       {auth.status === "signedIn" ? (
         <>
