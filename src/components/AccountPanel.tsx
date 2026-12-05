@@ -10,6 +10,8 @@ export function authMessageKey(message: string): MessageKey {
   if (text.includes("password should be at least") || text.includes("password is too short")) return "account.weakPassword";
   if (text.includes("email not confirmed")) return "account.needsConfirm";
   if (text.includes("invalid format") || text.includes("unable to validate email")) return "account.badEmail";
+  if (text.includes("email rate limit") || text.includes("over_email_send_rate_limit")) return "account.emailRateLimited";
+  if (text.includes("error sending") || text.includes("sending confirmation") || text.includes("smtp")) return "account.emailFailed";
   if (text.includes("rate limit") || text.includes("too many")) return "account.rateLimited";
   return "account.error";
 }

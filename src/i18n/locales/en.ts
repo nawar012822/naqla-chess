@@ -311,6 +311,8 @@ export const en: Catalog = {
   "account.weakPassword": "The password needs at least six characters.",
   "account.needsConfirm": "Confirm your email first. Check your inbox and activate the account.",
   "account.badEmail": "That email address does not look valid.",
+  "account.emailRateLimited": "Confirmation emails have hit the hourly send limit. Wait an hour and try again, or sign in if you already have an account.",
+  "account.emailFailed": "The account was not created because the confirmation email could not be sent. Try again in a little while.",
   "account.rateLimited": "Too many attempts in a short time. Wait a moment and try again.",
   "account.error": "Something went wrong. Try again.",
   "account.checkEmail": "We sent a confirmation email. Activate the account, then sign in.",
