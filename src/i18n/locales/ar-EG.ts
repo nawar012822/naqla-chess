@@ -998,7 +998,7 @@ export const arEG = {
   "puzzles.wrong": "مش الحل الصح.",
   "puzzles.ratingNow": "تقييمك",
   "puzzles.solution": "الحل",
-  "puzzles.showSolution": "شوف الحل",
+  "puzzles.showSolution": "شوف الحل واتعلم منه",
   "puzzles.tryAgain": "جرّب تاني",
   "puzzles.next": "اللغز الجاي",
 

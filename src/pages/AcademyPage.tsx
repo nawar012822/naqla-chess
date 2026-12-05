@@ -149,7 +149,7 @@ export function AcademyPage() {
                     <h2 id={`level-${level.id}`}>{level.title[locale]}</h2>
                     <p>{level.goal[locale]}</p>
                   </div>
-                  <span className="level-count">{doneInLevel} / {inLevel.length}</span>
+                  <span className="level-count" dir="ltr">{doneInLevel} / {inLevel.length}</span>
                   {isLevelReady(level.id) && <span className="lesson-badge level-ready">{t("academy.quizReady")}</span>}
                   {!isLevelReady(level.id) && (
                     <button type="button" className="text-button level-quiz-button" onClick={() => setQuizLevel(level.id)}>
@@ -247,7 +247,7 @@ function QuizView({ quiz, onPass, onBack, locale, continueLabel, daily }: { dail
         </div>
       ) : (
         <>
-          <p className="quiz-step">{t("academy.quizQuestion")} {step + 1} / {quiz.questions.length}</p>
+          <p className="quiz-step">{t("academy.quizQuestion")} <span dir="ltr">{step + 1} / {quiz.questions.length}</span></p>
           <div className="lesson-practice">
             <p>{question.prompt[locale]}</p>
             <div className="lesson-board">
