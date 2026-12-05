@@ -242,5 +242,17 @@ shows no ratings, no stats and no join date to a visitor; proven by turning an a
 watching the visitor's page lose the ratings section, and by the function returning null.
 Interface re-checked on the merged build at 320px: friends, standings, player page and the challenge
 sheet all render with no horizontal overflow and no console errors.
-Open: the live board page still belongs to the online-play track, so accepting a challenge says the
-game is ready rather than opening a board.
+The live board page now exists (`/play/online/<game_id>`), so accepting a challenge opens the board.
+Direct messages between friends (schema in `docs/social-dm-schema.sql`): a thread list with unread
+counts at `/messages`, one conversation with the other player, sending, hiding a message and reporting
+it into the moderation queue. Only the two participants can read or write, only friends can open a
+thread, and a block in either direction stops both sides; `dm_send` also writes the notification row
+that the bell counts. Proven with real accounts at 390 and 320 on the live site (send, receive, unread
+badge, reply) and with direct API calls for the negative cases: a non-friend opening a thread gets 403,
+a third player reading it gets nothing, a third player sending into it gets 403, and a blocked player
+cannot open or send in either direction.
+Other people's names in the community (posts, comments, chat rooms) and in the standings now carry a
+small person-plus icon (`src/components/social/FriendActionButton.tsx`) that sends a friend request on
+one tap and becomes a check once it is sent, with no text label. It never renders for your own rows, for
+a blocked player, or while signed out.
+Open: nothing on this track that the owner has asked for.
