@@ -198,7 +198,8 @@ export function useChessGame() {
   }
 
   function undoMove() {
-    if (engineThinking) return;
+    // A finished offline game (checkmate, draw or a fallen flag) is not undoable: start a new game.
+    if (engineThinking || ended) return;
     const count = gameMode === "computer" && game.turn() === playerColor && game.history().length >= 2 ? 2 : 1;
     let changed = false;
     for (let index = 0; index < count; index += 1) changed = Boolean(game.undo()) || changed;

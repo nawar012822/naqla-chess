@@ -126,7 +126,7 @@ export function PlayPage() {
 
           <div className="board-controls">
             <button type="button" className="primary-button" onClick={game.resetGame}><span>＋</span>{t("play.newGame")}</button>
-            <button type="button" className="secondary-button" onClick={game.undoMove} disabled={game.history.length === 0 || game.engineThinking}>↶ {t("play.undo")}</button>
+            <button type="button" className="secondary-button" onClick={game.undoMove} disabled={game.history.length === 0 || game.engineThinking || game.ended}>↶ {t("play.undo")}</button>
             <button type="button" className="secondary-button" onClick={() => game.setFlipped(!game.flipped)}>⇅ {t("play.flip")}</button>
             <button type="button" className="secondary-button export-button" onClick={game.downloadPgn}>↓ {t("play.export")}</button>
           </div>
