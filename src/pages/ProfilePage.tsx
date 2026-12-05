@@ -4,6 +4,7 @@ import { Avatar } from "../components/Avatar.tsx";
 import { AchievementsPanel, achievementTitle } from "../components/AchievementsPanel.tsx";
 import { PlayerDashboard } from "../components/PlayerDashboard.tsx";
 import { BadgesBlock } from "../components/profile/BadgesBlock.tsx";
+import { loadLearningLevel, shownLevel } from "../features/profile/learningLevel.ts";
 import { PrivacyPanel } from "../components/PrivacyPanel.tsx";
 import { ProfileEditor } from "../components/ProfileEditor.tsx";
 import { RoleBadge } from "../components/RoleBadge.tsx";
@@ -38,6 +39,7 @@ export function ProfilePage() {
   const { t, locale } = useI18n();
   const auth = useAuth();
   const [profile, setProfile] = useState<ProfileRow | null>(null);
+  const [academyLevel, setAcademyLevel] = useState<{ completed: number; lessons: number } | null>(null);
   const [activity, setActivity] = useState<ActivitySummary>(EMPTY_ACTIVITY);
   const [earned, setEarned] = useState<string[]>([]);
   const [newAchievement, setNewAchievement] = useState<string | null>(null);
@@ -99,6 +101,16 @@ export function ProfilePage() {
 
   const learning = learningSummary(activity.progress, levels, lessons);
   const levelNumber = learning.currentLevel ? learning.levelIndex + 1 : levels.length;
+  // The Academy view counts levels completed; the pill shows the level the player is on.
+  const shown = academyLevel ? shownLevel(academyLevel.completed, levels.length) : levelNumber;
+  useEffect(() => {
+    let alive = true;
+    if (!auth.userId) return;
+    loadLearningLevel(auth.userId)
+      .then((row) => { if (alive) setAcademyLevel(row); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [auth.userId]);
   const displayName = profile?.display_name?.trim() || auth.email?.split("@")[0] || "NAQLA";
 
   return (
@@ -154,7 +166,7 @@ export function ProfilePage() {
             <span className="card-kicker">NAQLA / LEARNING</span>
             <h2 id="learning-title">{t("profile.learningTitle")}</h2>
           </div>
-          <span className="level-pill">{t("profile.learningLevel", { n: levelNumber })}</span>
+          <span className="level-pill">{t("profile.learningLevel", { n: shown })}</span>
         </div>
         <p className="panel-intro">
           {learning.currentLevel
