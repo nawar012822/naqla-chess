@@ -237,6 +237,8 @@ export const en: Catalog = {
   "analysis.planned3": "Exporting the review as a report file",
   "analysis.planned4": "Deeper analysis with control over time and depth",
 
+  "academy.locked": "Locked",
+  "academy.lockedNote": "This lesson is locked. Finish the lessons before it in order, or pass the placement quiz that covers them.",
   "academy.eyebrow": "Academy",
   "academy.title": "Learn chess, one step at a time",
   "academy.intro": "Short principles to help you understand your decisions. This is learning material, not an automated rating of your level.",

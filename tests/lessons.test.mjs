@@ -115,3 +115,30 @@ test("every placement quiz question is legal and its answer does what the questi
     }
   }
 });
+
+test("each placement quiz covers the levels before it, not only its own", () => {
+  const byLevel = new Map(quizzes.map((quiz) => [quiz.level, quiz]));
+  const kinds = (quiz) => new Set(quiz.questions.map((question) => question.expect));
+  const level2 = kinds(byLevel.get("intermediate"));
+  assert.ok(level2.has("promotion"), "level 2 quiz must cover promotion from level 1");
+  assert.ok(level2.has("enpassant"), "level 2 quiz must cover en passant from level 1");
+  assert.ok(level2.has("mate"), "level 2 quiz must cover mate from level 1");
+  const level3 = kinds(byLevel.get("advanced"));
+  assert.ok(level3.has("mate"), "level 3 quiz must still cover the basics from level 1");
+  assert.ok(level3.has("pin"), "level 3 quiz must cover the pin taught in level 2");
+  for (const quiz of quizzes) {
+    assert.ok(quiz.questions.length >= 5, quiz.level + " quiz must have at least five questions to cover earlier levels");
+  }
+});
+
+test("promotion and en passant answers really do what they claim", () => {
+  for (const quiz of quizzes) {
+    for (const question of quiz.questions) {
+      if (question.expect !== "promotion" && question.expect !== "enpassant") continue;
+      const probe = new Chess(question.fen);
+      const played = probe.move(question.solutions[0]);
+      if (question.expect === "promotion") assert.equal(played.promotion, "q", quiz.level + ": must promote to a queen");
+      if (question.expect === "enpassant") assert.equal(played.flags.includes("e"), true, quiz.level + ": must be an en passant capture");
+    }
+  }
+});
