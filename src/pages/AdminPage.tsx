@@ -11,12 +11,14 @@ import {
   loadModeration,
   loadOwnerStats,
   loadReports,
+  muteUser,
   saveAnnouncement,
   setContentHidden,
   setContentOverride,
   setReportStatus,
   setUserRole,
   setUserStatus,
+  warnUser,
   STAFF_ROLES,
   type Announcement,
   type AnnouncementDraft,
@@ -74,6 +76,8 @@ export function AdminPage() {
   const [moderation, setModeration] = useState<{ content: ModContent[]; users: ModUser[] } | null>(null);
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [userSearch, setUserSearch] = useState("");
+  const [appointEmail, setAppointEmail] = useState("");
+  const [appointRole, setAppointRole] = useState<StaffRole>("moderator");
   const [reports, setReports] = useState<Report[]>([]);
   const [reportFilter, setReportFilter] = useState<ReportStatus | "all">("open");
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
@@ -176,15 +180,61 @@ export function AdminPage() {
   async function toggleSuspension(user: ManagedUser) {
     const suspended = user.status === "suspended";
     let reason: string | undefined;
+    let untilAt: string | null = null;
     if (!suspended) {
       if (!window.confirm(t("admin.modConfirmBan"))) return;
       reason = window.prompt(t("admin.modReason")) ?? undefined;
+      const days = window.prompt(t("admin.banDays"), "0");
+      if (days === null) return;
+      const count = Number(days);
+      if (Number.isFinite(count) && count > 0) untilAt = new Date(Date.now() + Math.min(count, 3650) * 86400000).toISOString();
     }
     setBusy(true);
-    const result = await setUserStatus(user.email, suspended ? "active" : "suspended", reason);
+    const result = await setUserStatus(user.email, suspended ? "active" : "suspended", reason, untilAt);
     setBusy(false);
     if (result.ok) say("admin.modOk"); else sayFailure(result.reason);
     await refreshMembers(userSearch);
+  }
+
+  async function mute(user: ManagedUser) {
+    const raw = window.prompt(t("admin.mutePrompt"), "60");
+    if (raw === null) return;
+    const minutes = Number(raw);
+    if (!Number.isFinite(minutes) || minutes < 5 || minutes > 43200) {
+      say("admin.muteInvalid");
+      return;
+    }
+    const note = window.prompt(t("admin.muteNote")) ?? undefined;
+    setBusy(true);
+    const result = await muteUser(user.email, minutes, note);
+    setBusy(false);
+    if (result.ok) say("admin.muteOk", { email: user.email, minutes }); else sayFailure(result.reason);
+    await refreshMembers(userSearch);
+  }
+
+  async function warn(user: ManagedUser) {
+    const message = window.prompt(t("admin.warnPrompt"));
+    if (!message || !message.trim()) return;
+    setBusy(true);
+    const result = await warnUser(user.email, message.trim());
+    setBusy(false);
+    if (result.ok) say("admin.warnOk", { email: user.email }); else sayFailure(result.reason);
+  }
+
+  async function appoint(event: React.FormEvent) {
+    event.preventDefault();
+    const email = appointEmail.trim();
+    if (!email) return;
+    setBusy(true);
+    const result = await setUserRole(email, appointRole);
+    setBusy(false);
+    if (result.ok) {
+      say("admin.roleSaved", { email, role: t(("admin.role." + result.value.role) as never) });
+      setAppointEmail("");
+      await refreshMembers(userSearch);
+    } else {
+      sayFailure(result.reason);
+    }
   }
 
   async function toggleContent(item: ModContent) {
@@ -314,6 +364,19 @@ export function AdminPage() {
 
       {tab === "members" && canSee.members && (
         <>
+          {caps.isOwner && (
+            <form className="admin-appoint" onSubmit={(event) => void appoint(event)}>
+              <b>{t("admin.appointTitle")}</b>
+              <p className="account-note">{t("admin.appointNote")}</p>
+              <div className="admin-inline">
+                <input className="import-input" type="email" dir="ltr" value={appointEmail} onChange={(event) => setAppointEmail(event.target.value)} placeholder={t("admin.roleEmail")} aria-label={t("admin.roleEmail")} required />
+                <select className="import-input" value={appointRole} onChange={(event) => setAppointRole(event.target.value as StaffRole)} aria-label={t("admin.rolePick")}>
+                  {STAFF_ROLES.filter((role) => role !== "user").map((role) => <option key={role} value={role}>{t(("admin.role." + role) as never)}</option>)}
+                </select>
+                <button type="submit" className="primary-button" disabled={busy}>{t("admin.appoint")}</button>
+              </div>
+            </form>
+          )}
           <form className="admin-search" onSubmit={(event) => { event.preventDefault(); void refreshMembers(userSearch); }}>
             <input className="import-input" type="search" value={userSearch} onChange={(event) => setUserSearch(event.target.value)} placeholder={t("admin.searchPlaceholder")} aria-label={t("admin.searchPlaceholder")} />
             <button type="submit" className="secondary-button">{t("admin.search")}</button>
@@ -344,9 +407,13 @@ export function AdminPage() {
                     </select>
                   )}
                   {caps.canModerate && (
-                    <button type="button" className="secondary-button" disabled={busy} onClick={() => void toggleSuspension(user)}>
-                      {user.status === "suspended" ? t("admin.modUnban") : t("admin.modBan")}
-                    </button>
+                    <>
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void toggleSuspension(user)}>
+                        {user.status === "suspended" ? t("admin.modUnban") : t("admin.modBan")}
+                      </button>
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void mute(user)}>{t("admin.mute")}</button>
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void warn(user)}>{t("admin.warn")}</button>
+                    </>
                   )}
                 </span>
               </li>
@@ -358,10 +425,12 @@ export function AdminPage() {
             <>
               <h2 className="admin-heading">{t("admin.modTitle")}</h2>
               <p className="account-note">{t("admin.modNote")}</p>
+              <p className="account-note">{t("admin.modKinds")}</p>
               {moderation.content.length === 0 ? <p className="account-note">{t("admin.modEmpty")}</p> : (
                 <ul className="admin-mod-list">
                   {moderation.content.map((item) => (
                     <li key={item.kind + item.id} className={item.hidden ? "mod-hidden" : ""}>
+                      <span className={`role-pill kind-${item.kind}`}>{t(("admin.kind." + item.kind) as never)}</span>
                       <span className="admin-user-email" dir="ltr">{item.owner_email ?? "-"}</span>
                       <span className="mod-label">{item.label}</span>
                       {item.hidden && <span className="role-pill role-moderator">{t("admin.modHiddenTag")}</span>}

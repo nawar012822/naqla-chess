@@ -173,23 +173,51 @@ export async function setUserRole(email: string, role: StaffRole): Promise<Resul
 // ---------------------------------------------------------------------------
 // moderation (games and reviews, account status)
 // ---------------------------------------------------------------------------
-export type ModContent = { kind: "game" | "review"; id: string; owner_email: string | null; label: string; created_at: string; hidden: boolean; reason: string | null };
+export type ModKind = "game" | "review" | "post" | "comment" | "chat";
+
+export type ModContent = { kind: ModKind; id: string; owner_email: string | null; label: string; created_at: string; hidden: boolean; reason: string | null };
 export type ModUser = { id: string; email: string; role: StaffRole; status: string; suspended_until: string | null; games: number };
 
 export async function loadModeration(): Promise<{ content: ModContent[]; users: ModUser[] } | null> {
-  const [content, users] = await Promise.all([
+  const [content, community, users] = await Promise.all([
     call<ModContent[]>("mod_content_list", { max_rows: 20 }),
+    call<ModContent[]>("admin_community_list", { p_limit: 30 }),
     call<ModUser[]>("mod_user_list", { max_rows: 30 }),
   ]);
   if (content.error || users.error) return null;
+  const rows = [...(content.data ?? []), ...(community.data ?? [])]
+    .map((row) => ({ ...row, hidden: Boolean(row.hidden) }))
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+    .slice(0, 40);
   return {
-    content: (content.data ?? []).map((row) => ({ ...row, hidden: Boolean(row.hidden) })),
+    content: rows,
     users: (users.data ?? []).map((row) => ({ ...row, games: num(row.games) })),
   };
 }
 
+/** Posts and comments are hidden through their own function; everything else through mod_set_content_hidden. */
 export async function setContentHidden(kind: string, id: string, hide: boolean, note?: string): Promise<Result> {
-  const { error } = await call("mod_set_content_hidden", { target_kind: kind, target_id: id, hide, note: note ?? null });
+  const args = kind === "post" || kind === "comment"
+    ? { p_kind: kind, p_id: id, p_hidden: hide, p_note: note ?? null }
+    : { target_kind: kind, target_id: id, hide, note: note ?? null };
+  const { error } = await call(kind === "post" || kind === "comment" ? "mod_set_community_hidden" : "mod_set_content_hidden", args);
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+/** Mute: the player keeps reading but cannot post, comment or chat for the given minutes. */
+export async function muteUser(email: string, minutes: number, note?: string): Promise<Result<{ until?: string | null }>> {
+  const { data, error } = await call<{ until?: string | null; muted_until?: string | null }>("mod_mute_user", {
+    p_email: email,
+    p_minutes: Math.round(minutes),
+    p_note: note ?? null,
+  });
+  if (error) return { ok: false, reason: reasonFor(error) };
+  return { ok: true, value: { until: data?.until ?? data?.muted_until ?? null } };
+}
+
+/** A written warning the player sees in their own session, kept for the moderation record. */
+export async function warnUser(email: string, message: string): Promise<Result> {
+  const { error } = await call("mod_warn_user", { p_email: email, p_message: message });
   return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
 }
 

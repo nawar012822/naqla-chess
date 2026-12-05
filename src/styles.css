@@ -1389,3 +1389,11 @@ D
 .notif-toast-main strong { font-size: 13px; }
 .notif-toast-main span { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .notif-toast-close { width: 46px; border: 0; border-inline-start: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 14px; }
+/* Community moderation controls inside the admin members tab */
+.admin-appoint { display: grid; gap: 4px; margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 13px; background: var(--paper); }
+.admin-appoint b { font-size: 13px; }
+.admin-appoint .admin-inline { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 6px; }
+@media (min-width: 520px) { .admin-appoint .admin-inline { grid-template-columns: 1.4fr 1fr auto; align-items: center; } }
+.admin-appoint .import-input { min-width: 0; }
+.role-pill.kind-post, .role-pill.kind-comment { background: var(--green-soft); color: var(--green-dark); border-color: #c7d7c4; }
+.role-pill.kind-chat { background: #efe6d6; color: #6b4a24; border-color: #ddcdb4; }
