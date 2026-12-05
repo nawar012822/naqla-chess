@@ -1503,7 +1503,21 @@ export const arEG = {
   "play.youPlayWhite": "أنت تلعب بالأبيض",
   "play.youPlayBlack": "أنت تلعب بالأسود",
   "play.sideNote": "يُطبَّق في المباراة القادمة؛ اتجاه الرقعة وترتيب الأدوار يتبعان لونك.",
+  "profile.badgesMore": "+{n} كمان",
+  "profile.badge.firstRated": "أول تصنيف",
+  "profile.badge.games10": "10 مباريات",
+  "profile.badge.games50": "50 مباراة",
+  "profile.badge.games100": "100 مباراة",
+  "profile.badge.rating1200": "تصنيف 1200",
+  "profile.badge.rating1500": "تصنيف 1500",
+  "profile.badge.rating1800": "تصنيف 1800",
+  "profile.badge.firstWin": "أول فوز",
+  "profile.badge.allCategories": "بليتز وبلتز سريع وسريع",
+  "profile.badge.firstTournament": "أول بطولة",
+  "profile.badge.tournaments3": "3 بطولات",
+  "profile.badgesTitle": "الشارات",
 } as const;
 
 export type MessageKey = keyof typeof arEG;
 export type Catalog = Record<MessageKey, string>;
+

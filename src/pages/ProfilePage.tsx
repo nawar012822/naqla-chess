@@ -3,6 +3,7 @@ import { AccountPanel } from "../components/AccountPanel.tsx";
 import { Avatar } from "../components/Avatar.tsx";
 import { AchievementsPanel, achievementTitle } from "../components/AchievementsPanel.tsx";
 import { PlayerDashboard } from "../components/PlayerDashboard.tsx";
+import { BadgesBlock } from "../components/profile/BadgesBlock.tsx";
 import { PrivacyPanel } from "../components/PrivacyPanel.tsx";
 import { ProfileEditor } from "../components/ProfileEditor.tsx";
 import { RoleBadge } from "../components/RoleBadge.tsx";
@@ -144,6 +145,8 @@ export function ProfilePage() {
       </section>
 
       {auth.userId && <PlayerDashboard userId={auth.userId} />}
+
+      {auth.userId && <BadgesBlock userId={auth.userId} />}
 
       <section className="learning-panel" aria-labelledby="learning-title">
         <div className="card-heading">

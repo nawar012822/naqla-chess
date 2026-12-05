@@ -1745,3 +1745,10 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 /* Share a game or an analysis into the community feed. */
 .share-box { display: grid; gap: 8px; }
 .share-sheet { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+
+/* Profile badges (5.14): a compact strip, at most six plus a fold. */
+.badges-block { display: grid; gap: 8px; }
+.badge-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font-size: 11px; line-height: 1.2; }
+.badge-icon { display: inline-flex; align-items: center; justify-content: center; min-width: 16px; font-weight: 700; color: var(--accent, #c9a227); }
+.badge-more { color: var(--muted); }
