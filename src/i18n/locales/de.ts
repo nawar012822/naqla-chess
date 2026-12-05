@@ -542,7 +542,7 @@ export const de = {
   "analysis.jumpForward": "Ein Zug vor",
   "analysis.depth": "Engine-Tiefe",
   "analysis.localEngine": "Eine Analyse mit einer lokalen Engine, kein menschlicher Trainer.",
-  "analysis.accuracy": "Züge ohne Markierung der Engine",
+  "analysis.accuracy": "Genauigkeit",
   "analysis.tooShort": "Die Partie ist zu kurz für eine Bewertung.",
   "analysis.moves": "Züge",
   "analysis.moveList": "Züge",

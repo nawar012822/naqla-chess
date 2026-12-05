@@ -542,7 +542,7 @@ export const pt = {
   "analysis.jumpForward": "Um lance à frente",
   "analysis.depth": "Profundidade do motor",
   "analysis.localEngine": "É uma análise com um motor local, não um treinador humano.",
-  "analysis.accuracy": "Lances que o motor não assinalou",
+  "analysis.accuracy": "Precisão",
   "analysis.tooShort": "O jogo é curto demais para ser avaliado.",
   "analysis.moves": "lances",
   "analysis.moveList": "Lances",

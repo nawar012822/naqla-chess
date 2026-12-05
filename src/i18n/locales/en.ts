@@ -575,7 +575,7 @@ export const en: Catalog = {
   "analysis.jumpForward": "One move forward",
   "analysis.depth": "Engine depth",
   "analysis.localEngine": "This is a local chess engine review, not a human coach.",
-  "analysis.accuracy": "Moves the engine left unflagged",
+  "analysis.accuracy": "Accuracy",
   "analysis.tooShort": "This game is too short to rate.",
   "analysis.moves": "moves",
   "analysis.moveList": "Moves",

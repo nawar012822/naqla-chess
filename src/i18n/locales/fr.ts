@@ -542,7 +542,7 @@ export const fr = {
   "analysis.jumpForward": "Un coup en avant",
   "analysis.depth": "Profondeur du moteur",
   "analysis.localEngine": "Analyse par un moteur local, pas par un entraîneur humain.",
-  "analysis.accuracy": "Coups non signalés par le moteur",
+  "analysis.accuracy": "Précision",
   "analysis.tooShort": "Partie trop courte pour être notée.",
   "analysis.moves": "coups",
   "analysis.moveList": "Coups",

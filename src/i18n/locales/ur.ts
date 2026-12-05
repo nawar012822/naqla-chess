@@ -542,7 +542,7 @@ export const ur = {
   "analysis.jumpForward": "ایک چال آگے",
   "analysis.depth": "انجن کی گہرائی",
   "analysis.localEngine": "یہ مقامی شطرنج انجن کا جائزہ ہے، کسی انسانی کوچ کا نہیں۔",
-  "analysis.accuracy": "وہ چالیں جن پر انجن نے نشان نہیں لگایا",
+  "analysis.accuracy": "درستگی",
   "analysis.tooShort": "کھیل نمبر دینے کے لیے بہت مختصر ہے۔",
   "analysis.moves": "چالیں",
   "analysis.moveList": "چالیں",

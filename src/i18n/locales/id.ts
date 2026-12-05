@@ -542,7 +542,7 @@ export const id = {
   "analysis.jumpForward": "Satu langkah maju",
   "analysis.depth": "Kedalaman mesin",
   "analysis.localEngine": "Ini ulasan mesin catur lokal, bukan pelatih manusia.",
-  "analysis.accuracy": "Langkah yang tidak ditandai mesin",
+  "analysis.accuracy": "Akurasi",
   "analysis.tooShort": "Permainan terlalu pendek untuk dinilai.",
   "analysis.moves": "langkah",
   "analysis.moveList": "Langkah",

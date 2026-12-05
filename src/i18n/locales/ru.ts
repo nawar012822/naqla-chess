@@ -542,7 +542,7 @@ export const ru = {
   "analysis.jumpForward": "На ход вперёд",
   "analysis.depth": "Глубина движка",
   "analysis.localEngine": "Это разбор локальным движком, а не тренером.",
-  "analysis.accuracy": "Ходы без замечаний движка",
+  "analysis.accuracy": "Точность",
   "analysis.tooShort": "Партия слишком короткая для оценки.",
   "analysis.moves": "ходов",
   "analysis.moveList": "Ходы",

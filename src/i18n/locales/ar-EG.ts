@@ -576,7 +576,7 @@ export const arEG = {
   "analysis.jumpForward": "نقلة لقدام",
   "analysis.depth": "عمق المحرك",
   "analysis.localEngine": "دي مراجعة بمحرك شطرنج محلي على جهازك، مش مدرب.",
-  "analysis.accuracy": "نسبة النقلات اللي المحرك حسبها",
+  "analysis.accuracy": "الدقة",
   "analysis.tooShort": "اللعبة قصيرة أوي على تقييم رقمي.",
   "analysis.moves": "نقلة",
   "analysis.moveList": "النقلات",

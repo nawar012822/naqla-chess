@@ -542,7 +542,7 @@ export const es = {
   "analysis.jumpForward": "Un movimiento adelante",
   "analysis.depth": "Profundidad del motor",
   "analysis.localEngine": "Es un análisis con un motor local, no un entrenador humano.",
-  "analysis.accuracy": "Jugadas que el motor no marcó",
+  "analysis.accuracy": "Precisión",
   "analysis.tooShort": "La partida es demasiado corta para puntuarla.",
   "analysis.moves": "jugadas",
   "analysis.moveList": "Jugadas",

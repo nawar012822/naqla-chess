@@ -542,7 +542,7 @@ export const tr = {
   "analysis.jumpForward": "Bir hamle ileri",
   "analysis.depth": "Motor derinliği",
   "analysis.localEngine": "Bu, yerel bir satranç motoru analizi; insan antrenör değil.",
-  "analysis.accuracy": "Motorun işaretlemediği hamleler",
+  "analysis.accuracy": "Doğruluk",
   "analysis.tooShort": "Maç puanlamak için çok kısa.",
   "analysis.moves": "hamle",
   "analysis.moveList": "Hamleler",
