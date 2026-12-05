@@ -162,7 +162,7 @@ export function ChatRooms() {
         {messages.map((message) => (
           <li key={message.id} className={`chat-bubble${message.mine ? " is-mine" : ""}${message.hidden ? " is-hidden" : ""}`}>
             <div className="chat-meta">
-              <b>{message.author_name}</b>
+              <b data-author-id={message.author_id}>{message.author_name}</b>
               <time dateTime={message.created_at}>{clockTime(locale, message.created_at)}</time>
               {message.can_manage && (
                 <button type="button" className="chat-delete" onClick={() => void remove(message)} aria-label={t("community.delete")}>×</button>

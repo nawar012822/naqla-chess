@@ -269,7 +269,7 @@ export function CommunityPage() {
         {(posts ?? []).map((post) => (
           <li className="post-card" key={post.id}>
             <div className="post-head">
-              <span className="post-author">{post.author_name}</span>
+              <span className="post-author" data-author-id={post.author_id}>{post.author_name}</span>
               <span className="post-meta">
                 <span className={`post-vis vis-${post.visibility}`}>{t(visibilityKey[post.visibility])}</span>
                 <time dateTime={post.created_at}>{timeAgo(locale, post.created_at)}</time>
@@ -300,7 +300,7 @@ export function CommunityPage() {
                   <ul className="comment-list">
                     {(comments[post.id] ?? []).map((comment) => (
                       <li key={comment.id}>
-                        <b>{comment.author_name}</b>
+                        <b data-author-id={comment.author_id}>{comment.author_name}</b>
                         <span>
                           {comment.body}
                           <MediaView imagePath={comment.image_path} sticker={comment.sticker} compact />
