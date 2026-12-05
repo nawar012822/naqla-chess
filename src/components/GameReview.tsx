@@ -114,12 +114,12 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
       setSaveState("off");
       return;
     }
+    setSaveState("saving");
     try {
       if (!(await withTimeout(currentUserId(), 8000))) {
         setSaveState("signin");
         return;
       }
-      setSaveState("saving");
       await withTimeout(saveReview(
         gameForSave(origin, headers, pgn),
         {

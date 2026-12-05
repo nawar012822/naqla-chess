@@ -195,3 +195,17 @@ create policy "review moves are deleted by their owner"
 -- ---------------------------------------------------------------------------
 -- select tablename, rowsecurity from pg_tables where schemaname = 'public' order by tablename;
 -- select tablename, policyname, cmd from pg_policies where schemaname = 'public' order by tablename, policyname;
+
+-- ---------------------------------------------------------------------------
+-- table privileges
+-- Row level security decides which rows; these grants decide whether the role may touch the table
+-- at all. Signed-out visitors get read only, and the policies return them nothing.
+-- ---------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+
+grant select, insert, update, delete on public.profiles to authenticated;
+grant select, insert, update, delete on public.games to authenticated;
+grant select, insert, update, delete on public.reviews to authenticated;
+grant select, insert, update, delete on public.review_moves to authenticated;
+
+grant select on public.profiles, public.games, public.reviews, public.review_moves to anon;
