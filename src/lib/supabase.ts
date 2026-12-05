@@ -680,6 +680,15 @@ export async function loadPublicProfile(handle: string): Promise<PublicProfile |
   return data as unknown as PublicProfile;
 }
 
+/** The staff badge for a profile reached by handle. Null when the owner has not made it public. */
+export async function loadPublicBadges(handle: string): Promise<{ handle: string; roles: string[] } | null> {
+  const client = await supabaseClient();
+  if (!client) return null;
+  const { data, error } = await client.rpc("public_profile_badges", { handle_input: handle });
+  if (error || !data) return null;
+  return data as unknown as { handle: string; roles: string[] };
+}
+
 export type SavedReviewStatsRow = {
   created_at: string;
   plies: number;
