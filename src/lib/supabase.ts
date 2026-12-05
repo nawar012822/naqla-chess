@@ -518,6 +518,21 @@ export async function refreshAchievements(): Promise<string[]> {
   return Array.isArray(data) ? data.filter((code): code is string => typeof code === "string") : [];
 }
 
+let achievementTimer: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * Ask for a refresh a moment after something that can earn an achievement (a solved puzzle, a
+ * finished game, a lesson). Calls close together collapse into one request, a failure is silent,
+ * and signed-out visitors cost nothing. The database still decides what is granted.
+ */
+export function refreshAchievementsSoon(delayMs = 1500): void {
+  if (achievementTimer !== null) clearTimeout(achievementTimer);
+  achievementTimer = setTimeout(() => {
+    achievementTimer = null;
+    void refreshAchievements().catch(() => undefined);
+  }, delayMs);
+}
+
 export async function loadEarnedAchievements(): Promise<EarnedAchievement[]> {
   const client = await supabaseClient();
   if (!client) return [];

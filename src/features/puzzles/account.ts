@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { supabaseClient } from "../../lib/supabase.ts";
+import { refreshAchievementsSoon, supabaseClient } from "../../lib/supabase.ts";
 import { START_RATING } from "./rating.ts";
 import type { PuzzleAttempt, PuzzleProgress } from "./progress.ts";
 import type { ReviewState } from "./review.ts";
@@ -77,6 +77,7 @@ export async function sendAttempt(input: { puzzleId: string; solved: boolean; hi
       | { rating?: number; delta?: number; attempts?: number; solved?: number; daily_days?: string[] }
       | null;
     if (!row || typeof row.rating !== "number") return null;
+    refreshAchievementsSoon();
     return {
       rating: row.rating,
       delta: typeof row.delta === "number" ? row.delta : 0,
@@ -149,6 +150,7 @@ export async function sendAttemptV2(input: { puzzleId: string; solved: boolean; 
       p_day: input.day ?? null,
     });
     if (error || !data) return null;
+    refreshAchievementsSoon();
     const row = data as {
       rating: number;
       delta: number;

@@ -1,4 +1,4 @@
-import { currentUserId, supabaseClient } from "../../lib/supabase.ts";
+import { currentUserId, refreshAchievementsSoon, supabaseClient } from "../../lib/supabase.ts";
 
 const KEY = "naqla-academy-v1";
 
@@ -29,6 +29,7 @@ export async function saveCompletedToAccount(ids: string[]): Promise<void> {
     const userId = await currentUserId();
     if (!userId) return;
     await client.from("profiles").update({ academy_progress: ids }).eq("id", userId);
+    refreshAchievementsSoon();
   } catch {
     // A failed sync never blocks finishing a lesson on this device.
   }

@@ -3,7 +3,7 @@ import { Chess, type Square } from "chess.js";
 import { Board } from "../components/Board.tsx";
 import { MoveList } from "../components/MoveList.tsx";
 import { useI18n } from "../i18n/index.tsx";
-import { currentUserId } from "../lib/supabase.ts";
+import { currentUserId, refreshAchievementsSoon } from "../lib/supabase.ts";
 import { useOnlineGame } from "../features/online/useOnlineGame.ts";
 
 function formatClock(ms: number): string {
@@ -28,6 +28,11 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
   }, []);
 
   const { loading, error, game, moves, fen, clockMs, myColor, offline, opponent, sendMove } = useOnlineGame(gameId, userId);
+
+  const finished = game?.status === "finished";
+  useEffect(() => {
+    if (finished && myColor) refreshAchievementsSoon();
+  }, [finished, myColor]);
 
   const chess = useMemo(() => {
     try {
