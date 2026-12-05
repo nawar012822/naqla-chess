@@ -23,6 +23,7 @@ import { TournamentsPage } from "./pages/TournamentsPage.tsx";
 import { CommunityPage } from "./pages/CommunityPage.tsx";
 import { FriendsPage } from "./pages/FriendsPage.tsx";
 import { LeaderboardPage } from "./pages/LeaderboardPage.tsx";
+import { MessagesPage } from "./pages/MessagesPage.tsx";
 import { PlayerPage } from "./pages/PlayerPage.tsx";
 import { PublicProfilePage } from "./pages/PublicProfilePage.tsx";
 import { ProfilePage } from "./pages/ProfilePage.tsx";
@@ -64,6 +65,7 @@ function RouteView({ id, params }: { id: RouteId; params: Record<string, string>
     case "community": return isOn(settings, "community_enabled") ? <CommunityPage /> : <SectionOff nameKey="nav.community" />;
     case "friends": return <FriendsPage />;
     case "leaderboard": return <LeaderboardPage />;
+    case "messages": return <MessagesPage />;
     case "playerById": return <PlayerPage playerId={params.id ?? ""} />;
     case "onlineLobby": return <OnlineLobbyPage />;
     case "onlineInvite": return <OnlineInvitePage code={params.code ?? ""} />;

@@ -96,6 +96,7 @@ export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: 
           <div className="phone-menu-actions">
             <Link to="/account" className="phone-menu-link">{accountLabel}</Link>
             {auth.status === "signedIn" && <Link to="/notifications" className="phone-menu-link">{t("nav.notifications")}</Link>}
+            {auth.status === "signedIn" && <Link to="/messages" className="phone-menu-link">{t("social.dmTitle")}</Link>}
             <button type="button" className="phone-menu-link" onClick={toggleLocale}>{t("nav.switchLanguage")}</button>
             <button type="button" className="phone-menu-link" onClick={onToggleTheme}>{dark ? t("common.light") : t("common.dark")}</button>
           </div>

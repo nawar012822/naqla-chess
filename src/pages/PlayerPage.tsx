@@ -184,6 +184,9 @@ export function PlayerPage({ playerId }: { playerId: string }) {
               <button type="button" className="primary-button" disabled={busy} onClick={() => setShowChallenge(true)}>
                 {t("social.challenge")}
               </button>
+              <Link className="secondary-button" to={`/messages?with=${playerId}`}>
+                {t("social.dmOpen")}
+              </Link>
               <button
                 type="button"
                 className="text-button"

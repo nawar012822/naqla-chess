@@ -10,6 +10,7 @@ export type RouteId =
   | "tournaments"
   | "community"
   | "friends"
+  | "messages"
   | "leaderboard"
   | "player"
   | "account"
@@ -58,6 +59,7 @@ export const routes: RouteDef[] = [
   { id: "tournaments", path: "/tournaments", titleKey: "tournaments.title", descriptionKey: "tournaments.intro", navKey: "nav.tournaments", public: true },
   { id: "community", path: "/community", titleKey: "community.title", descriptionKey: "community.intro", navKey: "nav.community", public: true },
   { id: "friends", path: "/friends", titleKey: "social.title", descriptionKey: "social.intro", navKey: "nav.friends", public: true },
+  { id: "messages", path: "/messages", titleKey: "social.dmTitle", descriptionKey: "social.dmIntro", public: false },
   { id: "leaderboard", path: "/leaderboard", titleKey: "social.boardTitle", descriptionKey: "social.boardIntro", public: true },
   { id: "account", path: "/account", titleKey: "account.pageTitle", descriptionKey: "account.pageIntro", public: true },
   { id: "forgotPassword", path: "/forgot-password", titleKey: "forgot.title", descriptionKey: "forgot.intro", public: true },
