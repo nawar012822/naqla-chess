@@ -185,6 +185,8 @@ export const en: Catalog = {
   "admin.reportsTitle": "All reports",
   "admin.tab.announcements": "Announcements",
   "admin.tab.content": "Content",
+  "admin.tab.achievements": "Achievements",
+  "admin.tab.puzzles": "Puzzles",
   "admin.tab.errors": "Errors",
   "admin.errorsNote": "Errors that happened in visitors' browsers. No email or personal data is stored.",
   "admin.errorsEmpty": "No errors recorded.",

@@ -186,6 +186,8 @@ export const arEG = {
   "admin.reportsTitle": "كل البلاغات",
   "admin.tab.announcements": "الإعلانات",
   "admin.tab.content": "المحتوى",
+  "admin.tab.achievements": "الإنجازات",
+  "admin.tab.puzzles": "الألغاز",
   "admin.tab.errors": "الأخطاء",
   "admin.errorsNote": "أخطاء حصلت في متصفحات الزوار. مفيش إيميل ولا بيانات شخصية متسجلة.",
   "admin.errorsEmpty": "مفيش أخطاء متسجلة.",

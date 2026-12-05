@@ -1,3 +1,5 @@
+import { PuzzleAdmin } from "../features/puzzles/admin/PuzzleAdmin.tsx";
+import { AchievementsAdminPanel } from "../components/admin/AchievementsAdminPanel.tsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PageHeading } from "../components/PageHeading.tsx";
 import {
@@ -62,7 +64,7 @@ import { localeMeta } from "../i18n/locales/registry.ts";
 import { useI18n } from "../i18n/index.tsx";
 import type { Locale } from "../i18n/translate.ts";
 
-type Tab = "overview" | "alerts" | "members" | "reports" | "announcements" | "content" | "tournaments" | "languages" | "settings" | "errors" | "audit";
+type Tab = "overview" | "alerts" | "members" | "reports" | "announcements" | "content" | "puzzles" | "tournaments" | "languages" | "settings" | "errors" | "achievements" | "audit";
 
 const REPORT_FILTERS: (ReportStatus | "all")[] = ["open", "reviewing", "resolved", "dismissed", "all"];
 
@@ -127,15 +129,17 @@ export function AdminPage() {
       reports: moderate,
       announcements: content,
       content,
+      puzzles: content,
       tournaments: Boolean(caps?.canOrganize) || staff,
       languages: content,
       settings: staff,
       errors: staff,
+      achievements: staff,
       audit: moderate,
     } as Record<Tab, boolean>;
   }, [caps]);
 
-  const tabs = useMemo(() => (["overview", "alerts", "members", "reports", "announcements", "content", "tournaments", "languages", "settings", "errors", "audit"] as Tab[]).filter((id) => canSee[id]), [canSee]);
+  const tabs = useMemo(() => (["overview", "alerts", "members", "reports", "announcements", "content", "puzzles", "tournaments", "languages", "settings", "errors", "achievements", "audit"] as Tab[]).filter((id) => canSee[id]), [canSee]);
 
   const say = useCallback((key: string, vars?: Record<string, string | number>) => {
     setMessage(t(key as never, vars));
@@ -1019,6 +1023,10 @@ export function AdminPage() {
           )}
         </>
       )}
+
+      {tab === "puzzles" && canSee.puzzles && <PuzzleAdmin />}
+
+      {tab === "achievements" && canSee.achievements && <AchievementsAdminPanel />}
 
       {tab === "audit" && canSee.audit && (
         <>
