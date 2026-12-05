@@ -54,6 +54,16 @@ function readSavedReviews(): SavedReview[] {
 
 type SaveState = "off" | "saving" | "saved" | "signin" | "failed";
 
+/** A stalled network must not leave the panel saying "saving" forever. */
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    work,
+    new Promise<T>((_, reject) => {
+      window.setTimeout(() => reject(new Error("timeout")), ms);
+    }),
+  ]);
+}
+
 export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; autoStart?: boolean; origin?: GameForSync }) {
   const { t } = useI18n();
   const [phase, setPhase] = useState<"idle" | "loading" | "done" | "error">("idle");
@@ -105,12 +115,12 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
       return;
     }
     try {
-      if (!(await currentUserId())) {
+      if (!(await withTimeout(currentUserId(), 8000))) {
         setSaveState("signin");
         return;
       }
       setSaveState("saving");
-      await saveReview(
+      await withTimeout(saveReview(
         gameForSave(origin, headers, pgn),
         {
           plies: reviewed.length,
@@ -128,7 +138,7 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
           lossCp: move.lossCp,
           category: move.category,
         })),
-      );
+      ), 20000);
       setSaveState("saved");
     } catch {
       setSaveState("failed");
