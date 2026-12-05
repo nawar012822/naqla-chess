@@ -1372,6 +1372,11 @@ export const arEG = {
   "lang.machineNote": "الترجمة دي آلية لحد ما يمر عليها متحدث أصلي. لو لقيت صياغة غريبة، اكتبلنا.",
   "lang.pick": "اللغة",
   "lang.pending": "الترجمة لسه مش جاهزة للغة دي، بنعرض الإنجليزي مؤقتًا لحد ما تجهز.",
+  "online.noHumanTitle": "مفيش لاعب متاح دلوقتي",
+  "online.noHumanBody": "الموقع لسه جديد، وممكن ميكونش فيه حد مستني في نفس اللحظة. سيب البحث شغال، أو ابعت دعوة لصاحبك، أو العب ضد الكمبيوتر.",
+  "online.keepWaiting": "استمر في الانتظار",
+  "online.vsComputer": "العب ضد الكمبيوتر",
+  "online.vsComputerNote": "مباراة محلية ضد المحرك بمستوى تختاره — مش مباراة أونلاين، ومش بتتحسب في التصنيف.",
 } as const;
 
 export type MessageKey = keyof typeof arEG;

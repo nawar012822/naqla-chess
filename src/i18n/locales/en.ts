@@ -1371,4 +1371,9 @@ export const en: Catalog = {
   "lang.machineNote": "This translation is machine-made until a native speaker reviews it. Tell us if something reads oddly.",
   "lang.pick": "Language",
   "lang.pending": "This language is not translated yet, so English is shown for now.",
+  "online.noHumanTitle": "No one is waiting right now",
+  "online.noHumanBody": "The site is new, so there may be nobody in the queue at this moment. Keep searching, send a friend an invite, or play the computer.",
+  "online.keepWaiting": "Keep waiting",
+  "online.vsComputer": "Play the computer",
+  "online.vsComputerNote": "A local game against the engine at a strength you pick - not an online game, and it does not count for rating.",
 };
