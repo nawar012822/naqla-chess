@@ -348,6 +348,16 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   .coach-mistake-detail { display: grid; }
 }
 
+.coach-explain { display: grid; gap: 7px; margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--line); }
+.coach-explain-button { justify-self: start; font-size: 10px; color: var(--green); }
+.coach-explain-button:disabled { color: var(--muted); }
+.coach-explain-note { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.9; }
+.coach-explain-body { display: grid; gap: 6px; padding: 11px 12px; border-radius: 12px; background: var(--paper-soft); }
+.coach-explain-body p { margin: 0; font-size: 11px; line-height: 2; white-space: pre-wrap; }
+.coach-explain-source { color: var(--green); font: 700 9px "DM Sans", sans-serif; }
+.coach-explain-muted { color: var(--muted); }
+.coach-explain-muted strong { color: var(--text); font-size: 10px; }
+
 .coach-practice-button { margin-top: 10px; min-height: 33px; font-size: 10px; }
 .coach-puzzle-panel { display: grid; justify-items: center; gap: 13px; margin-top: 16px; padding: 19px; border: 1px solid var(--line); border-radius: 17px; background: var(--paper); box-shadow: var(--shadow); }
 .coach-puzzle-heading { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }

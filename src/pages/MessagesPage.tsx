@@ -71,6 +71,7 @@ export function MessagesPage() {
         if (cancelled) return;
         setMessages(list);
         await markThreadRead(activeId);
+        if (!cancelled) setThreads(await loadThreads());
       })
       .catch(() => { if (!cancelled) setErrorKey("social.dmNotFriends"); });
     return () => { cancelled = true; };
