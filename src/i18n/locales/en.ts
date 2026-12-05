@@ -62,6 +62,8 @@ export const en: Catalog = {
   "admin.modReason": "Reason for suspending (optional)",
   "admin.modFail": "That did not go through.",
   "admin.modOk": "Done.",
+  "account.pageTitleIn": "Your NAQLA account",
+  "account.pageIntroIn": "Everything about your account lives here: your profile, your reviews, and signing out.",
   "account.pageEyebrow": "ACCOUNT",
   "account.pageTitle": "Sign in or create an account",
   "account.pageIntro": "Sign in or create an account here. You can play without one, but an account keeps your games and coach reviews.",

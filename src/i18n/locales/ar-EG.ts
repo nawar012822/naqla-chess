@@ -63,6 +63,8 @@ export const arEG = {
   "admin.modReason": "سبب الإيقاف (اختياري)",
   "admin.modFail": "العملية ما تمتش.",
   "admin.modOk": "تم.",
+  "account.pageTitleIn": "حسابك في نقلة",
+  "account.pageIntroIn": "من هنا تدير حسابك: ملفك، مراجعاتك، وخروجك من الجهاز.",
   "account.pageEyebrow": "الحساب",
   "account.pageTitle": "دخول أو حساب جديد",
   "account.pageIntro": "سجّل دخول أو اعمل حساب جديد من هنا. تقدر تلعب من غير حساب، لكن الحساب بيحفظ مبارياتك ومراجعات المدرب.",
