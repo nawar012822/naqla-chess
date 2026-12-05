@@ -7,6 +7,8 @@ import { EmailVerifyBanner } from "./components/EmailVerifyBanner.tsx";
 import { AnnouncementBanner } from "./components/AnnouncementBanner.tsx";
 import { MaintenanceBanner } from "./components/MaintenanceBanner.tsx";
 import { usePublicSettings, isOn } from "./features/settings/public.ts";
+import { useAuth } from "./features/auth/useAuth.ts";
+import { startPresenceHeartbeat } from "./features/social/presence.ts";
 import { Footer } from "./components/Footer.tsx";
 import { Toast } from "./components/Toast.tsx";
 import { useGame } from "./features/game/GameProvider.tsx";
@@ -36,6 +38,7 @@ import { AdminPage } from "./pages/AdminPage.tsx";
 import { LegalPage } from "./pages/LegalPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
 import type { RouteId } from "./lib/routes.ts";
+import { useEffect } from "react";
 
 export const BUILD_VERSION = "0.3.0";
 
@@ -90,8 +93,15 @@ export default function App() {
   const { locale, dir, t } = useI18n();
   const { dark, toggleTheme } = useTheme();
   const { toast } = useGame();
+  const auth = useAuth();
 
   usePageMeta(route, locale);
+
+  // Keep this player's "last seen" fresh while they are on the site.
+  useEffect(() => {
+    if (auth.status !== "signedIn") return;
+    return startPresenceHeartbeat();
+  }, [auth.status]);
 
   return (
     <div className={`app-shell ${dark ? "theme-dark" : "theme-light"}`} dir={dir}>

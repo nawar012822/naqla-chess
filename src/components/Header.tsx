@@ -13,7 +13,7 @@ import { useStaffAccess } from "../features/admin/access.ts";
 const DESKTOP_NAV_IDS = ["home", "play", "coach", "analysis", "academy", "puzzles", "tournaments"];
 
 export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: () => void }) {
-  const { t, isRtl, toggleLocale } = useI18n();
+  const { t, uiLocale, setLocale, languages, translationState } = useI18n();
   const { path } = useRouter();
   const auth = useAuth();
   const accountLabel = auth.status === "signedIn" ? t("nav.accountIn") : t("nav.account");
@@ -73,9 +73,18 @@ export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: 
         ))}
       </nav>
       <div className="top-actions">
-        <button type="button" className="icon-button language-button" onClick={toggleLocale} aria-label={t("nav.switchLanguage")}>
-          {isRtl ? "EN" : "عربي"}
-        </button>
+        <label className="language-picker" title={t("nav.switchLanguage")}>
+          <select
+            className="language-select"
+            value={uiLocale}
+            onChange={(event) => setLocale(event.target.value as typeof uiLocale)}
+            aria-label={t("nav.switchLanguage")}
+          >
+            {languages.map((entry) => (
+              <option key={entry.code} value={entry.code}>{entry.label}</option>
+            ))}
+          </select>
+        </label>
         <button type="button" className="icon-button theme-button" onClick={onToggleTheme} aria-label={t("common.appearance")}>
           {dark ? "☼" : "☾"}
         </button>
@@ -101,7 +110,21 @@ export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: 
             {auth.status === "signedIn" && <Link to="/notifications" className="phone-menu-link">{t("nav.notifications")}</Link>}
             {auth.status === "signedIn" && <Link to="/messages" className="phone-menu-link">{t("social.dmTitle")}</Link>}
             {staff && <Link to="/admin" className="phone-menu-link phone-menu-admin">{t("nav.admin")}</Link>}
-            <button type="button" className="phone-menu-link" onClick={toggleLocale}>{t("nav.switchLanguage")}</button>
+            <label className="phone-menu-language">
+              <span>{t("nav.switchLanguage")}</span>
+              <select
+                className="language-select"
+                value={uiLocale}
+                onChange={(event) => setLocale(event.target.value as typeof uiLocale)}
+                aria-label={t("nav.switchLanguage")}
+              >
+                {languages.map((entry) => (
+                  <option key={entry.code} value={entry.code}>{entry.label}</option>
+                ))}
+              </select>
+            </label>
+            {translationState === "machine" && <p className="phone-menu-note">{t("lang.machineNote")}</p>}
+            {translationState === "pending" && <p className="phone-menu-note">{t("lang.pending")}</p>}
             <button type="button" className="phone-menu-link" onClick={onToggleTheme}>{dark ? t("common.light") : t("common.dark")}</button>
           </div>
         </div>

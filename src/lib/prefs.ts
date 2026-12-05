@@ -1,4 +1,4 @@
-import { isLocale, type Locale } from "../i18n/translate.ts";
+import { isLocale, type UiLocale } from "../i18n/translate.ts";
 
 const LOCALE_KEY = "naqla-locale";
 const THEME_KEY = "naqla-theme";
@@ -21,12 +21,12 @@ function write(key: string, value: string) {
   }
 }
 
-export function readLocale(): Locale | null {
+export function readLocale(): UiLocale | null {
   const stored = read(LOCALE_KEY);
   return isLocale(stored) ? stored : null;
 }
 
-export function writeLocale(locale: Locale) {
+export function writeLocale(locale: UiLocale) {
   write(LOCALE_KEY, locale);
 }
 
