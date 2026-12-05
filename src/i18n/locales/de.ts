@@ -800,8 +800,6 @@ export const de = {
   "settings.whiteBottom": "Unten weiß",
   "settings.blackBottom": "Unten schwarz",
   "settings.privacyTitle": "Datenschutz in dieser Version",
-  "settings.introSignedIn": "Geräteeinstellungen werden hier gespeichert; Ihre Kontodaten sind in Ihrem Konto hinterlegt.",
-  "settings.privacyBodySignedIn": "Ihre Sprach- und Board-Auswahl bleibt auf diesem Gerät. Ihr Konto, Ihre Spiele und Erfolge sind in Ihrem Konto gespeichert und können auf der Kontoseite gelöscht werden.",
   "settings.privacyBody": "Abgemeldet, alles bleibt auf diesem Gerät.",
   "settings.moreTitle": "Kontoeinstellungen",
   "settings.moreBody": "Sobald die Konten aktiviert sind, können Sie Ihren Namen, Ihr Foto und Ihr Passwort ändern und Ihr Konto löschen.",

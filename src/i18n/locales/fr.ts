@@ -800,8 +800,6 @@ export const fr = {
   "settings.whiteBottom": "Blanc en bas",
   "settings.blackBottom": "Noir en bas",
   "settings.privacyTitle": "Confidentialité dans cette version",
-  "settings.introSignedIn": "Les paramètres de l'appareil sont enregistrés ici ; les détails de votre compte sont en direct dans votre compte.",
-  "settings.privacyBodySignedIn": "Vos choix de langue et de forum restent sur cet appareil. Votre compte, vos jeux et vos réalisations résident dans votre compte et vous pouvez les supprimer depuis la page du compte.",
   "settings.privacyBody": "Déconnecté, tout reste sur cet appareil.",
   "settings.moreTitle": "Paramètres du compte",
   "settings.moreBody": "La modification de votre nom, de votre photo et de votre mot de passe, ainsi que la suppression de votre compte, s'ouvriront une fois les comptes activés.",

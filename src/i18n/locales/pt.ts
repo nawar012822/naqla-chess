@@ -800,8 +800,6 @@ export const pt = {
   "settings.whiteBottom": "Branco na parte inferior",
   "settings.blackBottom": "Preto na parte inferior",
   "settings.privacyTitle": "Privacidade nesta versão",
-  "settings.introSignedIn": "As configurações do dispositivo são salvas aqui; os detalhes da sua conta ficam na sua conta.",
-  "settings.privacyBodySignedIn": "Suas opções de idioma e placa permanecem neste dispositivo. Sua conta, jogos e conquistas ficam na sua conta e você pode excluí-los na página da conta.",
   "settings.privacyBody": "Desconectado, tudo permanece neste dispositivo.",
   "settings.moreTitle": "Configurações de Conta",
   "settings.moreBody": "Alterar seu nome, foto e senha, e excluir sua conta, será aberto assim que as contas forem habilitadas.",

@@ -800,8 +800,6 @@ export const tr = {
   "settings.whiteBottom": "Alt kısımdaki beyaz",
   "settings.blackBottom": "Alt kısım siyah",
   "settings.privacyTitle": "Bu sürümde gizlilik",
-  "settings.introSignedIn": "Cihaz ayarları buraya kaydedilir; hesap bilgileriniz hesabınızda bulunur.",
-  "settings.privacyBodySignedIn": "Dil ve pano seçimleriniz bu cihazda kalır. Hesabınız, oyunlarınız ve başarılarınız hesabınızda yaşamaktadır ve bunları hesap sayfasından silebilirsiniz.",
   "settings.privacyBody": "Oturum kapatıldığında her şey bu cihazda kalır.",
   "settings.moreTitle": "Hesap ayarları",
   "settings.moreBody": "Adınızı, fotoğrafınızı ve şifrenizi değiştirmek ve hesabınızı silmek, hesaplar etkinleştirildiğinde açılacaktır.",

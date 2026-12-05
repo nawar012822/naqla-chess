@@ -800,8 +800,6 @@ export const id = {
   "settings.whiteBottom": "Putih di bagian bawah",
   "settings.blackBottom": "Hitam di bagian bawah",
   "settings.privacyTitle": "Privasi dalam versi ini",
-  "settings.introSignedIn": "Pengaturan perangkat disimpan di sini; detail akun Anda ada di akun Anda.",
-  "settings.privacyBodySignedIn": "Pilihan bahasa dan papan Anda tetap ada di perangkat ini. Akun, permainan, dan pencapaian Anda ada di akun Anda, dan Anda dapat menghapusnya dari halaman akun.",
   "settings.privacyBody": "Setelah logout, semuanya tetap ada di perangkat ini.",
   "settings.moreTitle": "Pengaturan akun",
   "settings.moreBody": "Mengubah nama, foto dan kata sandi Anda, serta menghapus akun Anda, akan terbuka setelah akun diaktifkan.",
