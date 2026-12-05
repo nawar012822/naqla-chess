@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "../../i18n/index.tsx";
+import { Avatar } from "../Avatar.tsx";
+import { loadPublicAvatars } from "../../lib/supabase.ts";
 import { Link } from "../../lib/router.tsx";
 import {
   formatDelta,
@@ -37,6 +39,23 @@ export function LeaderboardPanel({ signedIn, userId }: { signedIn: boolean; user
   const [rows, setRows] = useState<Row[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [friendIds, setFriendIds] = useState<string[]>([]);
+  const [avatars, setAvatars] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    const ids = rows.map((row) => row.user_id).filter(Boolean);
+    if (ids.length === 0) return;
+    let cancelled = false;
+    void loadPublicAvatars(ids)
+      .then((map) => {
+        if (!cancelled) setAvatars(map);
+      })
+      .catch(() => {
+        if (!cancelled) setAvatars({});
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [rows]);
 
   useEffect(() => {
     if (!signedIn || !userId) {
@@ -141,6 +160,7 @@ export function LeaderboardPanel({ signedIn, userId }: { signedIn: boolean; user
             <li key={`${row.user_id}-${index}`} className={row.user_id === userId ? "board-row me" : "board-row"}>
               <span className="board-rank">{index + 1}</span>
               <Link className="board-name" to={`/players/${row.user_id}`}>
+                <Avatar url={avatars[row.user_id]} name={row.display_name} className="board-avatar" />
                 {row.display_name?.trim() || t("social.unnamed")}
               </Link>
               <span className="board-games">
