@@ -260,3 +260,24 @@ test("the safe-capture lesson has a tempting protected capture that is only a tr
   const played = trap.move("Nxd5");
   assert.ok(trap.moves({ verbose: true }).some((m) => m.to === played.to), "Nxd5 must be recapturable");
 });
+
+test("the sacrifice lesson is Legal's mate: Nxe5 and if the queen is taken, mate follows by force", () => {
+  const lesson = lessons.find((l) => l.id === "sacrifice").practice;
+  const game = new Chess(lesson.fen);
+  game.move("Nxe5");
+  const line = ["Bxd1", "Bxf7+", "Ke7", "Nd5#"];
+  for (const san of line) game.move(san);
+  assert.ok(game.isCheckmate(), "the line must end in mate");
+  const decline = new Chess(lesson.fen);
+  decline.move("Nxe5");
+  decline.move("dxe5");
+  assert.ok(decline.moves().includes("Qxg4"), "if he declines, the queen takes the bishop");
+});
+
+test("the values lesson trades a knight for a rook", () => {
+  const lesson = lessons.find((l) => l.id === "values").practice;
+  const game = new Chess(lesson.fen);
+  const played = game.move("Nxd5");
+  assert.equal(played.captured, "r");
+  assert.ok(game.moves().includes("exd5"), "the pawn takes the knight back");
+});
