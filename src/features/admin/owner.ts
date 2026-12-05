@@ -501,3 +501,26 @@ export async function loadAudit(limit = 30, beforeId?: number | null): Promise<A
   const { data } = await call<AuditEntry[]>("audit_list", { p_limit: limit, p_before_id: beforeId ?? null });
   return Array.isArray(data) ? data.map((row) => ({ ...row, id: Number(row.id) })) : [];
 }
+
+export type ClientErrorRow = {
+  id: number;
+  first_seen: string;
+  last_seen: string;
+  seen_count: number;
+  route: string;
+  message: string;
+  stack: string | null;
+  build: string | null;
+  user_agent: string | null;
+};
+
+/** Browser errors reported by visitors. The function returns an empty list for anyone who is not owner or admin. */
+export async function loadClientErrors(maxRows = 50): Promise<ClientErrorRow[]> {
+  const { data } = await call<ClientErrorRow[]>("admin_client_errors", { max_rows: maxRows });
+  return Array.isArray(data) ? data.map((row) => ({ ...row, id: Number(row.id), seen_count: Number(row.seen_count) })) : [];
+}
+
+export async function clearClientErrors(): Promise<Result> {
+  const { error } = await call("admin_clear_client_errors", {});
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}

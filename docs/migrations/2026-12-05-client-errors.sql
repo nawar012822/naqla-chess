@@ -73,7 +73,7 @@ returns integer language plpgsql security definer set search_path = public as $$
 declare n integer;
 begin
   if not public.has_role(array['owner','admin']) then return 0; end if;
-  delete from public.client_errors;
+  delete from public.client_errors where true;
   get diagnostics n = row_count;
   return n;
 end;
