@@ -18,6 +18,51 @@ export type Quiz = {
  */
 export const quizzes: Quiz[] = [
   {
+    level: "beginner",
+    title: { "ar-EG": "اختبار المستوى الأول", en: "Level 1 comprehensive quiz" },
+    intro: {
+      "ar-EG": "خمس مواقف من كل دروس المستوى الأول. لو حليتهم كلهم، دروس المستوى الأول كلها تفتح وتتحسب خلصت.",
+      en: "Five positions from every lesson in level 1. Solve them all and all of level 1 opens for you, counted as done.",
+    },
+    questions: [
+      {
+        fen: "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+        solutions: ["O-O"],
+        prompt: { "ar-EG": "دور الأبيض. أمّن ملكك بالتبييت.", en: "White to move. Make the king safe by castling." },
+        hint: { "ar-EG": "الملك والرخ على ناحية الملك بينهم مربع فاضي.", en: "The king and the rook on the king side have only empty squares between them." },
+        expect: "any",
+      },
+      {
+        fen: "4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1",
+        solutions: ["Rxd5"],
+        prompt: { "ar-EG": "دور الأبيض. فيه قطعة تقيلة متساب. خدها.", en: "White to move. A heavy piece is hanging. Take it." },
+        hint: { "ar-EG": "الرخ على d1 والوزير على نفس العمود.", en: "The rook is on d1 and the queen is on the same file." },
+        expect: "any",
+      },
+      {
+        fen: "7k/6pp/8/8/8/8/8/R5K1 w - - 0 1",
+        solutions: ["Ra8#"],
+        prompt: { "ar-EG": "دور الأبيض. كش مات في نقلة.", en: "White to move. Mate in one." },
+        hint: { "ar-EG": "ملك الأسود محبوس ورا بيادقه في الركن.", en: "The black king is boxed in behind its pawns in the corner." },
+        expect: "mate",
+      },
+      {
+        fen: "7k/4P3/8/8/8/8/8/K7 w - - 0 1",
+        solutions: ["e8=Q+"],
+        prompt: { "ar-EG": "دور الأبيض. رقّي البيدق لوزير.", en: "White to move. Promote the pawn to a queen." },
+        hint: { "ar-EG": "البيدق على e7 وخطوة واحدة تخليه يترقى.", en: "The pawn is on e7, one step from promotion." },
+        expect: "promotion",
+      },
+      {
+        fen: "4k3/8/8/8/3pP3/8/8/4K3 b - e3 0 1",
+        solutions: ["dxe3"],
+        prompt: { "ar-EG": "دور الأسود. الأبيض لسه لعب البيدق نقلتين. خد بالتجاوز.", en: "Black to move. White just pushed that pawn two squares. Capture en passant." },
+        hint: { "ar-EG": "البيدق الأسود على d4 بياخد على e3.", en: "The black pawn on d4 captures onto e3." },
+        expect: "enpassant",
+      },
+    ],
+  },
+  {
     level: "intermediate",
     title: { "ar-EG": "اختبار المستوى التاني", en: "Level 2 placement quiz" },
     intro: {

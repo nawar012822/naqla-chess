@@ -17,6 +17,7 @@ export function AcademyPage() {
   const [completed, setCompleted] = useState<string[]>(readCompleted);
   const [openId, setOpenId] = useState<string | null>(null);
   const [quizLevel, setQuizLevel] = useState<string | null>(null);
+  const [pendingLessonId, setPendingLessonId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,14 +64,27 @@ export function AcademyPage() {
   return (
     <section className="content-page academy-page">
       <PageHeading eyebrow={t("academy.eyebrow")} title={t("academy.title")} intro={t("academy.intro")} />
-      <div className="academy-progress" role="status">
-        <strong>{completed.filter((id) => lessons.some((lesson) => lesson.id === id)).length}</strong>
-        <span>{t("academy.progressOf")} {lessons.length}</span>
-      </div>
-      <p className="academy-growing">{t("academy.growing")}</p>
-      {requested && !open && !quizOpen && <p className="account-note">{t("academy.lockedNote")}</p>}
+      {!quizOpen && !open && (
+        <>
+          <div className="academy-progress" role="status">
+            <strong>{completed.filter((id) => lessons.some((lesson) => lesson.id === id)).length}</strong>
+            <span>{t("academy.progressOf")} {lessons.length}</span>
+          </div>
+          <p className="academy-growing">{t("academy.growing")}</p>
+        </>
+      )}
+      {requested && !open && !quizOpen && (
+        <div className="account-note locked-panel" role="alert">
+          <p><strong>{requested.title[locale]}</strong> 🔒</p>
+          <p>{t("academy.lockedNote")}</p>
+          <div className="lesson-actions">
+            <button type="button" className="primary-button" onClick={() => { setPendingLessonId(requested.id); setQuizLevel(requested.level); }}>{t("academy.takeQuiz")}</button>
+            <button type="button" className="text-button" onClick={() => setOpenId(null)}>{t("academy.back")}</button>
+          </div>
+        </div>
+      )}
       {quizOpen ? (
-        <QuizView quiz={quizOpen} onPass={() => passQuiz(quizOpen.level)} onBack={() => setQuizLevel(null)} locale={locale} />
+        <QuizView quiz={quizOpen} onPass={() => passQuiz(quizOpen.level)} onBack={() => { setQuizLevel(null); setPendingLessonId(null); }} locale={locale} continueLabel={pendingLessonId ? t("academy.quizContinue") : undefined} />
       ) : open ? (
         <LessonView lesson={open} done={completed.includes(open.id)} onFinish={() => finish(open.id)} onBack={() => setOpenId(null)} locale={locale} />
       ) : (
@@ -90,7 +104,7 @@ export function AcademyPage() {
                   </div>
                   <span className="level-count">{doneInLevel} / {inLevel.length}</span>
                   {isLevelReady(level.id) && <span className="lesson-badge level-ready">{t("academy.quizReady")}</span>}
-                  {!isLevelReady(level.id) && level.id !== "beginner" && (
+                  {!isLevelReady(level.id) && (
                     <button type="button" className="text-button level-quiz-button" onClick={() => setQuizLevel(level.id)}>
                       {t("academy.quizStart")}
                     </button>
@@ -115,7 +129,7 @@ export function AcademyPage() {
                             {done ? t("academy.review") : t("academy.start")} <span aria-hidden="true">&#8599;</span>
                           </button>
                         ) : (
-                          <button type="button" className="primary-button lesson-locked" disabled>
+                          <button type="button" className="primary-button lesson-locked" onClick={() => setOpenId(lesson.id)}>
                             {t("academy.locked")} <span aria-hidden="true">🔒</span>
                           </button>
                         )}
@@ -132,7 +146,7 @@ export function AcademyPage() {
   );
 }
 
-function QuizView({ quiz, onPass, onBack, locale }: { quiz: Quiz; onPass: () => void; onBack: () => void; locale: "ar-EG" | "en" }) {
+function QuizView({ quiz, onPass, onBack, locale, continueLabel }: { quiz: Quiz; onPass: () => void; onBack: () => void; locale: "ar-EG" | "en"; continueLabel?: string }) {
   const { t } = useI18n();
   const [step, setStep] = useState(0);
   const [fen, setFen] = useState(quiz.questions[0].fen);
@@ -182,7 +196,7 @@ function QuizView({ quiz, onPass, onBack, locale }: { quiz: Quiz; onPass: () => 
       {finished ? (
         <div className="quiz-done">
           <p className="lesson-result lesson-ok">{t("academy.quizPassed")}</p>
-          <button type="button" className="primary-button" onClick={onBack}>{t("academy.back")}</button>
+          <button type="button" className="primary-button" onClick={onBack}>{continueLabel ?? t("academy.back")}</button>
         </div>
       ) : (
         <>

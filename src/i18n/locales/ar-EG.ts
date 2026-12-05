@@ -262,6 +262,8 @@ export const arEG = {
   "academy.completed": "خلصته",
   "academy.start": "ابدأ الدرس",
   "academy.review": "راجع الدرس",
+  "academy.takeQuiz": "اعمل الاختبار الشامل لفتحه",
+  "academy.quizContinue": "كمّل للدرس",
   "academy.back": "رجوع للدروس",
   "academy.points": "النقط الأساسية",
   "academy.practice": "جرّب بنفسك",

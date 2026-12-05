@@ -142,3 +142,9 @@ test("promotion and en passant answers really do what they claim", () => {
     }
   }
 });
+
+test("every level has a comprehensive quiz, so a locked lesson always has a way to unlock", () => {
+  for (const level of levels) {
+    assert.ok(quizzes.some((quiz) => quiz.level === level.id), "no quiz for level " + level.id);
+  }
+});
