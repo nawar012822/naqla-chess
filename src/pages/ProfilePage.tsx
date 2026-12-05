@@ -16,13 +16,16 @@ import {
   EMPTY_ACTIVITY,
   learningSummary,
   readActivity,
+  summariseReviews,
   type ActivitySummary,
+  type ReviewStats,
 } from "../features/account/profile.ts";
 import {
   isConfigured,
   loadActivitySummary,
   loadEarnedAchievements,
   loadMyProfile,
+  loadReviewStats,
   refreshAchievements,
   type ProfileRow,
 } from "../lib/supabase.ts";
@@ -35,6 +38,7 @@ export function ProfilePage() {
   const [activity, setActivity] = useState<ActivitySummary>(EMPTY_ACTIVITY);
   const [earned, setEarned] = useState<string[]>([]);
   const [newAchievement, setNewAchievement] = useState<string | null>(null);
+  const [reviewStats, setReviewStats] = useState<ReviewStats | null>(null);
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -42,11 +46,13 @@ export function ProfilePage() {
     setLoading(true);
     // Grant whatever the stored events already prove, then read the result.
     const fresh = await refreshAchievements();
-    const [row, summary, earnedRows] = await Promise.all([
+    const [row, summary, earnedRows, reviews] = await Promise.all([
       loadMyProfile(),
       loadActivitySummary(),
       loadEarnedAchievements(),
+      loadReviewStats(),
     ]);
+    setReviewStats(summariseReviews(reviews));
     setProfile(row);
     setActivity(readActivity(summary));
     setEarned(earnedRows.map((item) => item.code));
@@ -164,6 +170,36 @@ export function ProfilePage() {
         <div className="account-actions">
           <Link className="secondary-button" to="/academy">{t("profile.learningGo")}</Link>
         </div>
+      </section>
+
+      <section className="performance-panel" aria-labelledby="performance-title">
+        <div className="card-heading">
+          <div>
+            <span className="card-kicker">NAQLA / PERFORMANCE</span>
+            <h2 id="performance-title">{t("perf.title")}</h2>
+          </div>
+        </div>
+        {reviewStats && reviewStats.games > 0 ? (
+          <>
+            <p className="panel-intro">{t("perf.intro", { count: reviewStats.games })}</p>
+            <div className="profile-stats performance-stats">
+              <div className="profile-stat"><strong>{reviewStats.games}</strong><span>{t("perf.games")}</span></div>
+              <div className="profile-stat"><strong>{reviewStats.blundersPerGame}</strong><span>{t("perf.blunders")}</span></div>
+              <div className="profile-stat"><strong>{reviewStats.flaggedPerGame}</strong><span>{t("perf.flagged")}</span></div>
+            </div>
+            <p className="field-hint">
+              {reviewStats.trend === "better"
+                ? t("perf.better")
+                : reviewStats.trend === "worse"
+                  ? t("perf.worse")
+                  : reviewStats.trend === "steady"
+                    ? t("perf.steady")
+                    : t("perf.unknown")}
+            </p>
+          </>
+        ) : (
+          <p className="panel-empty">{t("perf.empty")}</p>
+        )}
       </section>
 
       <AchievementsPanel activity={activity} earned={earned} />

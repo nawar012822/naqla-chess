@@ -968,11 +968,11 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .profile-stat strong { font: 800 24px/1.1 "DM Sans", "Cairo", sans-serif; color: var(--green); }
 .profile-stat span { color: var(--muted); font-size: 10px; font-weight: 700; }
 
-.learning-panel, .achievements-panel, .privacy-panel, .public-games {
+.learning-panel, .achievements-panel, .privacy-panel, .public-games, .performance-panel {
   display: grid; gap: 10px; padding: 20px; margin-bottom: 16px;
   border: 1px solid var(--line); border-radius: 19px; background: var(--paper); box-shadow: var(--shadow);
 }
-.learning-panel h2, .achievements-panel h2, .privacy-panel h2, .public-games h2 { margin: 4px 0 0; font-size: 18px; }
+.learning-panel h2, .achievements-panel h2, .privacy-panel h2, .public-games h2, .performance-panel h2 { margin: 4px 0 0; font-size: 18px; }
 .panel-intro { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.9; }
 .panel-empty { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.9; }
 .level-pill { padding: 6px 11px; border-radius: 999px; background: var(--green-soft); color: var(--green); font-size: 11px; font-weight: 800; white-space: nowrap; }
@@ -1059,7 +1059,7 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   .profile-identity h2 { font-size: 19px; }
   .profile-edit-toggle { width: 100%; }
   .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .learning-panel, .achievements-panel, .privacy-panel, .public-games, .profile-editor { padding: 16px; }
+  .learning-panel, .achievements-panel, .privacy-panel, .public-games, .performance-panel, .profile-editor { padding: 16px; }
   .achievement-grid { grid-template-columns: 1fr; }
   .security-card { padding: 16px; }
   .privacy-url { font-size: 10px; }
@@ -1150,6 +1150,7 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   background: transparent; color: var(--ink); font-size: 11px; font-weight: 800; cursor: pointer;
 }
 .ghost-button:hover:not(:disabled) { background: var(--paper-soft); }
+<<<<<<< HEAD
 
 /* ------------------------------------------------------------------ */
 /* Admin dashboard (5.16): tabs, members, reports, announcements, audit */
@@ -1213,3 +1214,7 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .report-form { display: grid; gap: 10px; margin-top: 6px; }
 .report-form .primary-button { justify-self: start; }
 .report-error { color: #8a3b2a; }
+=======
+.performance-stats { margin: 4px 0 0; }
+.performance-stats .profile-stat { box-shadow: none; background: var(--paper-soft); }
+>>>>>>> d566cd3 (Profile: performance stats from saved reviews, and docs for accounts and deletion policy)

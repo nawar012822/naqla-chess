@@ -23,7 +23,7 @@ publish history and what had to be reviewed.
 | Item | Status | Evidence / gap |
 | --- | --- | --- |
 | 5.1 Home page | partial | hero, features, coach explainer, real numbers, footer done; tournaments strip done (real next open tournament or an honest empty line); upcoming games still missing |
-| 5.2 Accounts and sign-in | partial | sign up/in/out and sync verified; email confirmation still off, so no verify-email or password-reset flow |
+| 5.2 Accounts and sign-in | done except email delivery | sign up/in/out, verify-email banner and resend, password reset and change, profile name/username/bio/picture, privacy switches, sign out other devices, account deletion behind a typed email. Verified locally end to end (24 browser checks, 390x844). The emailed reset link cannot be tested until the owner adds SMTP; Supabase Auth Site URL and Redirect URLs still need setting |
 | 5.3 Player dashboard | partial | account and profile pages with real data; rating and result history need 5.6/5.7 |
 | 5.4 Local play | done | verified live with promotion, castling, en passant, check/mate/draw |
 | 5.5 Play vs computer | done | engine with difficulty levels verified live |
@@ -35,8 +35,8 @@ publish history and what had to be reviewed.
 | 5.11 Community | partial | friends, friend requests, blocks, player search and public player pages done and verified; posts, comments and reactions belong to the community track |
 | 5.12 Messages and notifications | missing | not built |
 | 5.13 Tournaments | done | verified locally: open/upcoming/running/past lists, registration and withdrawal under published rules, organizer create and cancel, rounds and pairings for round robin, Swiss and knockout, result reporting with opponent confirmation, standings with Buchholz, home strip. Missing: automated start on the clock, invitations and prizes |
-| 5.14 Profile and achievements | partial | public player page with rating, join date and friend count, plus privacy controls; achievements not built |
-| 5.15 Achievements and motivation | missing | depends on 5.6/5.10 |
+| 5.14 Profile and achievements | partial | own profile with picture, name, username, bio, join date, learning level and progress, real stats, performance stats from saved reviews, achievements grid and privacy switches; a privacy-driven public page at /player?u=<handle> that shows only what was published; and a social page at /players/:id with rating and friend count. Ratings and tournament history still wait on 5.6/5.7/5.13, and the two public pages need to become one |
+| 5.15 Achievements and motivation | partial | nine achievements granted from stored events (saved game, first review, 5 and 20 reviews, 3 and 6 lessons, placement quiz, first tournament, active week) with a new-achievement banner. Win, streak and rating achievements wait on 5.6/5.7 |
 | 5.16 Admin panel | partial | roles (owner/admin/moderator/coach), audit log, moderation, real counts done and verified; Academy/puzzle/tournament content management and service monitoring missing |
 
 ## 6. Language and translation - done

@@ -116,3 +116,29 @@ test("achievement progress is measured against the real counts and caps at the g
   // A granted code that is not in the catalogue is ignored, not rendered.
   assert.equal(achievementProgress(activity, ["unknown_code"]).length, ACHIEVEMENTS.length);
 });
+
+test("review stats add up the real rows and only compare when there is enough to compare", async () => {
+  const { summariseReviews } = await import("../src/features/account/profile.ts");
+  const empty = summariseReviews([]);
+  assert.equal(empty.games, 0);
+  assert.equal(empty.blundersPerGame, 0);
+  assert.equal(empty.trend, "unknown");
+
+  const row = (blunders) => ({ created_at: "2026-12-05", plies: 40, blunders, mistakes: 1, inaccuracies: 2 });
+  const two = summariseReviews([row(3), row(1)]);
+  assert.equal(two.games, 2);
+  assert.equal(two.blunders, 4);
+  assert.equal(two.mistakes, 2);
+  assert.equal(two.inaccuracies, 4);
+  assert.equal(two.blundersPerGame, 2);
+  assert.equal(two.flaggedPerGame, 5);
+  assert.equal(two.trend, "unknown");
+
+  // newest first: fewer blunders now than before reads as better
+  const better = summariseReviews([row(1), row(1), row(1), row(4), row(4), row(4)]);
+  assert.equal(better.trend, "better");
+  const worse = summariseReviews([row(5), row(5), row(5), row(1), row(1), row(1)]);
+  assert.equal(worse.trend, "worse");
+  const steady = summariseReviews([row(2), row(2), row(2), row(2), row(2), row(2)]);
+  assert.equal(steady.trend, "steady");
+});

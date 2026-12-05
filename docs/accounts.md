@@ -1,0 +1,66 @@
+# Accounts, profile, privacy and deletion
+
+Written 5 December 2026 with the accounts batch (commit `db78c5a` and the profile performance
+follow-up). It answers the questions the commissioning document asks for: what is stored, what is
+public, what deletion removes, and which parts still need the owner.
+
+## What an account stores
+
+| Where | What |
+| --- | --- |
+| Supabase `auth.users` | email, password hash (never a plain password), confirmation and last-sign-in times, refresh tokens per device |
+| `public.profiles` | display name, username (handle), bio, avatar URL, locale, board preferences, academy progress, privacy switches |
+| `public.games`, `public.reviews`, `public.review_moves` | saved PGNs, the coach review of each, and the flagged moves |
+| `public.user_achievements` | which achievements were granted, and when |
+| Storage `avatars/` | the uploaded picture, one file per person under `<user id>/` |
+
+The browser only ever holds the publishable key. Every row is protected by row level security, and
+anything that needs to see more than one row (handle availability, a public profile, deleting an
+account) runs in a security-definer function that checks `auth.uid()` itself.
+
+## What is public
+
+Nothing, by default. A profile is only reachable at `/player?u=<handle>` when the owner turns
+"public profile" on, and even then each block is switched separately: bio, join date, learning
+level, achievements, numbers, and published games (last ten). A private profile answers exactly
+like a missing one, so it cannot be probed for existence.
+
+## What deletion removes
+
+The person deletes their own account from Settings, after typing their own email. The database
+function `delete_own_account` checks the typed email against the account's email and then deletes
+the `auth.users` row, which cascades to:
+
+- the profile,
+- every saved game, its review and its flagged moves,
+- every granted achievement,
+- every refresh token, so every device is signed out.
+
+Nothing of the account remains afterwards; there is no soft delete and no copy kept elsewhere.
+The only exception is what any web server keeps outside the database: request logs held by Vercel
+and Supabase under their own retention periods, which this project does not control and does not
+read. That is worth stating in the privacy page before launch.
+
+## Email confirmation and password reset
+
+Both are built and work when the project has them on. They need three settings the owner controls
+in Supabase (Authentication → URL Configuration, and Authentication → Emails → SMTP Settings):
+
+1. Site URL: `https://naqla-chess.vercel.app`
+2. Redirect URLs: `https://naqla-chess.vercel.app/**`
+3. SMTP credentials before turning "Confirm email" back on.
+
+Until SMTP is configured, Supabase's built-in sender is heavily rate limited and its recovery
+endpoint refuses addresses it considers undeliverable (for example `example.com`), so a reset email
+cannot be delivered. The pages handle that honestly: they say the request was refused instead of
+pretending it was sent.
+
+## Achievements
+
+Nine achievements, granted only by `refresh_my_achievements()` from events already stored: a saved
+game, the first coach review, five and twenty reviews, three and six finished lessons, a passed
+placement quiz, a first tournament entry, and activity on three days in a week. Calling it again
+grants nothing new, and the browser cannot insert an achievement row: there is no insert policy.
+
+Achievements that need online play (first win, win streak, rating improvement) are deliberately
+absent until online play and rating exist, because the document requires real recorded events.

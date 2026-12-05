@@ -243,3 +243,54 @@ export function achievementProgress(activity: ActivitySummary, earnedCodes: stri
     earned: earned.has(def.code),
   }));
 }
+
+export type ReviewRow = {
+  created_at: string;
+  plies: number;
+  blunders: number;
+  mistakes: number;
+  inaccuracies: number;
+};
+
+export type ReviewStats = {
+  games: number;
+  blunders: number;
+  mistakes: number;
+  inaccuracies: number;
+  /** Flagged moves per game, one decimal place: a real average, not a rounded guess. */
+  blundersPerGame: number;
+  flaggedPerGame: number;
+  /** The newest half against the older half, when there are enough games to compare. */
+  trend: "better" | "worse" | "steady" | "unknown";
+};
+
+/** Turn the saved reviews into the numbers the profile shows. Nothing is invented. */
+export function summariseReviews(rows: ReviewRow[]): ReviewStats {
+  const games = rows.length;
+  const sum = (pick: (row: ReviewRow) => number) => rows.reduce((total, row) => total + Math.max(0, pick(row) || 0), 0);
+  const blunders = sum((row) => row.blunders);
+  const mistakes = sum((row) => row.mistakes);
+  const inaccuracies = sum((row) => row.inaccuracies);
+  const flagged = blunders + mistakes + inaccuracies;
+
+  let trend: ReviewStats["trend"] = "unknown";
+  if (games >= 6) {
+    // rows are newest first
+    const half = Math.floor(games / 2);
+    const recent = rows.slice(0, half);
+    const older = rows.slice(half);
+    const average = (list: ReviewRow[]) => list.reduce((total, row) => total + row.blunders, 0) / Math.max(1, list.length);
+    const change = average(recent) - average(older);
+    trend = change <= -0.5 ? "better" : change >= 0.5 ? "worse" : "steady";
+  }
+
+  return {
+    games,
+    blunders,
+    mistakes,
+    inaccuracies,
+    blundersPerGame: games ? Math.round((blunders / games) * 10) / 10 : 0,
+    flaggedPerGame: games ? Math.round((flagged / games) * 10) / 10 : 0,
+    trend,
+  };
+}

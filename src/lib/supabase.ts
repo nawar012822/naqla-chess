@@ -523,3 +523,24 @@ export async function loadPublicProfile(handle: string): Promise<PublicProfile |
   if (error || !data) return null;
   return data as unknown as PublicProfile;
 }
+
+export type SavedReviewStatsRow = {
+  created_at: string;
+  plies: number;
+  blunders: number;
+  mistakes: number;
+  inaccuracies: number;
+};
+
+/** The newest saved reviews, for the performance panel. Returns an empty list, never throws. */
+export async function loadReviewStats(limit = 20): Promise<SavedReviewStatsRow[]> {
+  const client = await supabaseClient();
+  if (!client) return [];
+  const { data, error } = await client
+    .from("reviews")
+    .select("created_at, plies, blunders, mistakes, inaccuracies")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error || !data) return [];
+  return data as unknown as SavedReviewStatsRow[];
+}
