@@ -2,6 +2,8 @@ import { isLocale, type Locale } from "../i18n/translate.ts";
 
 const LOCALE_KEY = "naqla-locale";
 const THEME_KEY = "naqla-theme";
+const PIECE_SET_KEY = "naqla-piece-set";
+const BOARD_STYLE_KEY = "naqla-board-style";
 
 function read(key: string): string | null {
   try {
@@ -34,4 +36,26 @@ export function readTheme(): "dark" | "light" {
 
 export function writeTheme(theme: "dark" | "light") {
   write(THEME_KEY, theme);
+}
+
+export type PieceSet = "classic" | "outline" | "solid";
+export type BoardStyle = "2d" | "3d";
+
+const PIECE_SETS: PieceSet[] = ["classic", "outline", "solid"];
+
+export function readPieceSet(): PieceSet {
+  const stored = read(PIECE_SET_KEY);
+  return PIECE_SETS.includes(stored as PieceSet) ? (stored as PieceSet) : "classic";
+}
+
+export function writePieceSet(set: PieceSet) {
+  write(PIECE_SET_KEY, set);
+}
+
+export function readBoardStyle(): BoardStyle {
+  return read(BOARD_STYLE_KEY) === "3d" ? "3d" : "2d";
+}
+
+export function writeBoardStyle(style: BoardStyle) {
+  write(BOARD_STYLE_KEY, style);
 }

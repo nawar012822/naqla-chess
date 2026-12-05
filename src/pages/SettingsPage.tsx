@@ -1,11 +1,13 @@
 import { useI18n } from "../i18n/index.tsx";
 import { useTheme } from "../lib/theme.tsx";
+import { useBoardStyle } from "../lib/boardStyle.tsx";
 import { useGame } from "../features/game/GameProvider.tsx";
 import { PageHeading } from "../components/PageHeading.tsx";
 
 export function SettingsPage() {
   const { t, isRtl, locale, setLocale } = useI18n();
   const { dark, setTheme } = useTheme();
+  const { pieceSet, boardStyle, setPieceSet, setBoardStyle } = useBoardStyle();
   const game = useGame();
 
   return (
@@ -24,6 +26,21 @@ export function SettingsPage() {
           <div className="segmented-control">
             <button type="button" className={!dark ? "chosen" : ""} onClick={() => setTheme("light")}>☼ {t("common.light")}</button>
             <button type="button" className={dark ? "chosen" : ""} onClick={() => setTheme("dark")}>☾ {t("common.dark")}</button>
+          </div>
+        </div>
+        <div className="setting-row">
+          <div><strong>{t("settings.pieceSet")}</strong><small>{t("settings.pieceSetHint")}</small></div>
+          <div className="segmented-control">
+            <button type="button" className={pieceSet === "classic" ? "chosen" : ""} onClick={() => setPieceSet("classic")}>{t("settings.setClassic")}</button>
+            <button type="button" className={pieceSet === "outline" ? "chosen" : ""} onClick={() => setPieceSet("outline")}>{t("settings.setOutline")}</button>
+            <button type="button" className={pieceSet === "solid" ? "chosen" : ""} onClick={() => setPieceSet("solid")}>{t("settings.setSolid")}</button>
+          </div>
+        </div>
+        <div className="setting-row">
+          <div><strong>{t("settings.display")}</strong><small>{t("settings.displayHint")}</small></div>
+          <div className="segmented-control">
+            <button type="button" className={boardStyle === "2d" ? "chosen" : ""} onClick={() => setBoardStyle("2d")}>{t("settings.display2d")}</button>
+            <button type="button" className={boardStyle === "3d" ? "chosen" : ""} onClick={() => setBoardStyle("3d")}>{t("settings.display3d")}</button>
           </div>
         </div>
         <div className="setting-row">
