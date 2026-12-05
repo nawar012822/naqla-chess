@@ -6,7 +6,6 @@ import { formatDate } from "../i18n/translate.ts";
 
 type LegalKind = "privacy" | "terms" | "licenses";
 
-const REPO_URL = "https://github.com/nawar012822/naqla-chess";
 
 export function LegalPage({ kind }: { kind: LegalKind }) {
   const { t, locale } = useI18n();
@@ -49,7 +48,6 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
         <Link to="/privacy">{t("legal.privacy")}</Link>
         <Link to="/terms">{t("legal.terms")}</Link>
         <Link to="/licenses">{t("legal.licenses")}</Link>
-        <a href={REPO_URL} target="_blank" rel="noreferrer">{t("footer.rights")}</a>
       </nav>
     </section>
   );

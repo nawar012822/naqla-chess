@@ -315,8 +315,6 @@ export const en: Catalog = {
   "legal.licensesIntro": "NAQLA is built on open-source libraries. This list shows each library and its license; the Stockfish engine has its own notice shipped with the site.",
 
   "footer.tagline": "Every move tells a story.",
-  "footer.status": "NAQLA is an independent project in development. Accounts and online play are not available in this phase.",
-  "footer.rights": "Open source on GitHub",
   "footer.version": "BUILD",
 
   "meta.privacy": "What data NAQLA collects, where it is stored, and how to request deletion.",
