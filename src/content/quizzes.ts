@@ -210,6 +210,59 @@ export const quizzes: Quiz[] = [
       },
     ],
   },
+  {
+    level: "expert",
+    title: { "ar-EG": "الاختبار الشامل للمستوى الخامس", en: "Level 5 comprehensive quiz" },
+    intro: {
+      "ar-EG": "ست مواقف بتغطي كل اللي اتعلمته قبل المستوى الخامس. لو حليتهم كلهم، المستوى الخامس يفتح وكل الدروس اللي قبله تتحسب خلصت.",
+      en: "Six positions covering everything you learned before level 5. Solve them all and level 5 opens, with every earlier lesson counted as done.",
+    },
+    questions: [
+      {
+        fen: "4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1",
+        solutions: ["O-O"],
+        prompt: { "ar-EG": "دور الأبيض. بيّت الملك ناحية اليمين.", en: "White to move. Castle the king to the right." },
+        hint: { "ar-EG": "الملك يتحرك خطوتين ناحية الرخ.", en: "The king steps two squares toward the rook." },
+        expect: "castle",
+      },
+      {
+        fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+        solutions: ["Rd8#"],
+        prompt: { "ar-EG": "دور الأبيض. كش مات في نقلة.", en: "White to move. Mate in one." },
+        hint: { "ar-EG": "ملك الأسود محبوس ورا بيادقه.", en: "The black king is shut in behind its pawns." },
+        expect: "mate",
+      },
+      {
+        fen: "3k4/3n4/8/8/8/8/8/R5K1 w - - 0 1",
+        solutions: ["Rd1"],
+        prompt: { "ar-EG": "دور الأبيض. ثبّت الحصان على الملك.", en: "White to move. Pin the knight to the king." },
+        hint: { "ar-EG": "الحصان والملك على عمود d.", en: "The knight and king share the d-file." },
+        expect: "pin",
+        pins: "d7",
+      },
+      {
+        fen: "3r4/8/8/8/3k4/8/8/R5K1 w - - 0 1",
+        solutions: ["Rd1+"],
+        prompt: { "ar-EG": "دور الأبيض. اعمل كش من تحت، والرخ اللي وراه يتاخد.", en: "White to move. Check from below, so the rook behind falls." },
+        hint: { "ar-EG": "الرخ ينزل على عمود d.", en: "The rook goes to the d-file." },
+        expect: "check",
+      },
+      {
+        fen: "6k1/5ppp/8/6b1/8/8/5PPP/3RR1K1 w - - 0 1",
+        solutions: ["Rd8+"],
+        prompt: { "ar-EG": "دور الأبيض. اضحّي بالرخ بكش، وبعدها كش مات.", en: "White to move. Sacrifice a rook with check, then give mate." },
+        hint: { "ar-EG": "الرخ على d8، والفيل لازم ياخده.", en: "The rook goes to d8, and the bishop has to take it." },
+        expect: "sacrifice",
+      },
+      {
+        fen: "8/8/8/4k3/8/3K4/8/8 w - - 0 1",
+        solutions: ["Ke3"],
+        prompt: { "ar-EG": "دور الأبيض. حط ملكك قدام الأسود بمربع واحد بينهم.", en: "White to move. Face the black king with one square between." },
+        hint: { "ar-EG": "الملك يروح تحت الملك الأسود.", en: "The king goes right below the black king." },
+        expect: "opposition",
+      },
+    ],
+  },
 ];
 
 export function quizForLevel(level: string): Quiz | undefined {

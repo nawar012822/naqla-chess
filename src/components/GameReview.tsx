@@ -4,7 +4,8 @@ import { StockfishAnalyzer, type EngineAnalysis } from "../lib/StockfishAnalyzer
 import { classify, evaluationLoss, formatLossPawns, isEquivalentMove, isMateLoss, scoreAsWhite, scoreForMover, type MoveCategory } from "../lib/analysis.ts";
 import { EvalGraph, type EvalPoint } from "./EvalGraph.tsx";
 import { sanLine, sanMove } from "../features/coach/san.ts";
-import { buildReportText, summarizePhases } from "../features/coach/report.ts";
+import { buildReportText, phaseOfPly, summarizePhases } from "../features/coach/report.ts";
+import { CoachExplain } from "./CoachExplain.tsx";
 import { currentUserId, gameForSave, isConfigured, saveReview, type GameForSync } from "../lib/supabase.ts";
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
 
@@ -73,7 +74,7 @@ function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
 }
 
 export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; autoStart?: boolean; origin?: GameForSync }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [phase, setPhase] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [saveState, setSaveState] = useState<SaveState>("off");
   const [progress, setProgress] = useState({ done: 0, total: 0 });
@@ -527,6 +528,20 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
                       ↺ {t("coach.showPosition")}
                     </button>
                   </div>
+                  <CoachExplain
+                    facts={{
+                      fen: move.fen,
+                      side: move.color,
+                      moveNumber: move.moveNumber,
+                      playedSan: move.san,
+                      bestSan: move.bestMove !== "—" ? move.bestMove : undefined,
+                      lossCp: isMateLoss(move.lossCp) ? null : move.lossCp,
+                      mateLoss: isMateLoss(move.lossCp),
+                      category: move.category,
+                      phase: phaseOfPly(move.ply),
+                      locale,
+                    }}
+                  />
                   {move.bestMoveUci && move.bestMove !== "—" && (
                     <button type="button" className="secondary-button coach-practice-button" onClick={() => { setTrainingMove(move); resetTraining(); }}>
                       ♞ {t("coach.practice")}

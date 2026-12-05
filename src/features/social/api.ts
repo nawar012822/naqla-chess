@@ -505,6 +505,18 @@ export async function loadFriendState(targetId: string): Promise<FriendState> {
   };
 }
 
+export async function reportMessage(messageId: string, label: string, reason: string, details: string): Promise<void> {
+  const client = await requireClient();
+  const { error } = await client.rpc("submit_report", {
+    p_target_kind: "message",
+    p_target_id: messageId,
+    p_target_label: label.slice(0, 200),
+    p_reason: reason,
+    p_details: details,
+  });
+  if (error) throw error;
+}
+
 export async function reportPlayer(targetId: string, label: string, reason: string, details: string): Promise<void> {
   const client = await requireClient();
   const { error } = await client.rpc("submit_report", {

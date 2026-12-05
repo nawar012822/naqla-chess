@@ -15,6 +15,8 @@ export type Privacy = {
   showAchievements: boolean;
   showGames: boolean;
   showStats: boolean;
+  showRatings: boolean;
+  showTournaments: boolean;
 };
 
 /** Private by default: nothing is published until the owner turns it on. */
@@ -26,6 +28,8 @@ export const DEFAULT_PRIVACY: Privacy = {
   showAchievements: true,
   showGames: false,
   showStats: true,
+  showRatings: true,
+  showTournaments: true,
 };
 
 const PRIVACY_KEYS: (keyof Privacy)[] = [
@@ -36,6 +40,8 @@ const PRIVACY_KEYS: (keyof Privacy)[] = [
   "showAchievements",
   "showGames",
   "showStats",
+  "showRatings",
+  "showTournaments",
 ];
 
 /** Merge a stored jsonb value with the defaults, ignoring anything that is not a boolean. */

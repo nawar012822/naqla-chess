@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { PageHeading } from "../components/PageHeading.tsx";
+import { Avatar } from "../components/Avatar.tsx";
 import { ChallengeDialog } from "../components/social/ChallengeDialog.tsx";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n } from "../i18n/index.tsx";
@@ -134,7 +135,7 @@ export function PlayerPage({ playerId }: { playerId: string }) {
   return (
     <section className="content-page player-page">
       <div className="player-hero">
-        <span className="player-avatar large" aria-hidden="true">{name.slice(0, 1)}</span>
+        <Avatar url={ownerProfile?.avatar_url} name={name} className="player-avatar large" />
         <div>
           <h1>{name}</h1>
           <p className="social-muted">
@@ -173,138 +174,142 @@ export function PlayerPage({ playerId }: { playerId: string }) {
             </ul>
           )}
 
-          {signedIn && !isMe ? (
-            <div className="player-social-actions">
-              {friendState?.friends ? (
-                <>
-                  <button type="button" className="primary-button" disabled={busy} onClick={() => setShowChallenge(true)}>
-                    {t("social.challenge")}
-                  </button>
-                  <button
-                    type="button"
-                    className="text-button"
-                    disabled={busy}
-                    onClick={() => {
-                      if (!window.confirm(t("social.removeConfirm", { name }))) return;
-                      void act(() => removeFriend(playerId), t("social.removed"));
-                    }}
-                  >
-                    {t("social.remove")}
-                  </button>
-                </>
-              ) : friendState?.incomingRequestId ? (
-                <>
-                  <button
-                    type="button"
-                    className="primary-button"
-                    disabled={busy}
-                    onClick={() => void act(async () => { await respondToRequest(friendState.incomingRequestId!, true); }, t("social.accepted"))}
-                  >
-                    {t("social.accept")}
-                  </button>
-                  <button
-                    type="button"
-                    className="text-button"
-                    disabled={busy}
-                    onClick={() => void act(async () => { await respondToRequest(friendState.incomingRequestId!, false); }, t("social.declined"))}
-                  >
-                    {t("social.decline")}
-                  </button>
-                </>
-              ) : friendState?.outgoingRequestId ? (
-                <button
-                  type="button"
-                  className="secondary-button"
-                  disabled={busy}
-                  onClick={() => void act(async () => { await cancelRequest(friendState.outgoingRequestId!); }, t("social.canceled"))}
-                >
-                  {t("social.requestPending")}
-                </button>
-              ) : (
-                <div className="social-add-form">
-                  <input
-                    type="text"
-                    value={message}
-                    maxLength={200}
-                    placeholder={t("social.requestMessageHint")}
-                    aria-label={t("social.requestMessage")}
-                    onChange={(event) => setMessage(event.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="primary-button"
-                    disabled={busy}
-                    onClick={() => void act(async () => { await sendFriendRequest(playerId, message); setMessage(""); }, t("social.requestSent"))}
-                  >
-                    {t("social.addFriend")}
-                  </button>
-                </div>
-              )}
-
-              {friendState?.blocked ? (
-                <button type="button" className="text-button" disabled={busy} onClick={() => void act(() => unblockPlayer(playerId), t("social.unblocked"))}>
-                  {t("social.unblock")}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="text-button danger"
-                  disabled={busy}
-                  onClick={() => {
-                    if (!window.confirm(t("social.blockConfirm", { name }))) return;
-                    void act(() => blockPlayer(playerId), t("social.blocked"));
-                  }}
-                >
-                  {t("social.block")}
-                </button>
-              )}
-
-              <button type="button" className="text-button" onClick={() => setReportOpen((open) => !open)}>
-                {t("social.report")}
-              </button>
-            </div>
-          ) : null}
-
-          {isMe ? (
-            <p className="social-muted">
-              {t("social.thisIsYou")} <Link to="/friends">{t("social.manageFriends")}</Link>
-            </p>
-          ) : null}
-
-          {reportOpen ? (
-            <form
-              className="social-panel report-form"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void act(async () => {
-                  await reportPlayer(playerId, name, reason, details);
-                  setDetails("");
-                  setReportOpen(false);
-                }, t("social.reportSent"));
-              }}
-            >
-              <label className="field">
-                <span>{t("social.reportReason")}</span>
-                <select value={reason} onChange={(event) => setReason(event.target.value as (typeof REASONS)[number])}>
-                  {REASONS.map((value) => (
-                    <option key={value} value={value}>
-                      {t(`social.reason_${value}` as MessageKey)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                <span>{t("social.reportDetails")}</span>
-                <textarea value={details} required maxLength={2000} rows={3} onChange={(event) => setDetails(event.target.value)} />
-              </label>
-              <div className="social-sheet-actions">
-                <button type="button" className="secondary-button" onClick={() => setReportOpen(false)}>{t("common.cancel")}</button>
-                <button type="submit" className="primary-button" disabled={busy}>{t("social.reportSend")}</button>
-              </div>
-            </form>
-          ) : null}
         </>
       )}
+
+      {signedIn && !isMe ? (
+        <div className="player-social-actions">
+          {friendState?.friends ? (
+            <>
+              <button type="button" className="primary-button" disabled={busy} onClick={() => setShowChallenge(true)}>
+                {t("social.challenge")}
+              </button>
+              <Link className="secondary-button" to={`/messages?with=${playerId}`}>
+                {t("social.dmOpen")}
+              </Link>
+              <button
+                type="button"
+                className="text-button"
+                disabled={busy}
+                onClick={() => {
+                  if (!window.confirm(t("social.removeConfirm", { name }))) return;
+                  void act(() => removeFriend(playerId), t("social.removed"));
+                }}
+              >
+                {t("social.remove")}
+              </button>
+            </>
+          ) : friendState?.incomingRequestId ? (
+            <>
+              <button
+                type="button"
+                className="primary-button"
+                disabled={busy}
+                onClick={() => void act(async () => { await respondToRequest(friendState.incomingRequestId!, true); }, t("social.accepted"))}
+              >
+                {t("social.accept")}
+              </button>
+              <button
+                type="button"
+                className="text-button"
+                disabled={busy}
+                onClick={() => void act(async () => { await respondToRequest(friendState.incomingRequestId!, false); }, t("social.declined"))}
+              >
+                {t("social.decline")}
+              </button>
+            </>
+          ) : friendState?.outgoingRequestId ? (
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={busy}
+              onClick={() => void act(async () => { await cancelRequest(friendState.outgoingRequestId!); }, t("social.canceled"))}
+            >
+              {t("social.requestPending")}
+            </button>
+          ) : (
+            <div className="social-add-form">
+              <input
+                type="text"
+                value={message}
+                maxLength={200}
+                placeholder={t("social.requestMessageHint")}
+                aria-label={t("social.requestMessage")}
+                onChange={(event) => setMessage(event.target.value)}
+              />
+              <button
+                type="button"
+                className="primary-button"
+                disabled={busy}
+                onClick={() => void act(async () => { await sendFriendRequest(playerId, message); setMessage(""); }, t("social.requestSent"))}
+              >
+                {t("social.addFriend")}
+              </button>
+            </div>
+          )}
+
+          {friendState?.blocked ? (
+            <button type="button" className="text-button" disabled={busy} onClick={() => void act(() => unblockPlayer(playerId), t("social.unblocked"))}>
+              {t("social.unblock")}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="text-button danger"
+              disabled={busy}
+              onClick={() => {
+                if (!window.confirm(t("social.blockConfirm", { name }))) return;
+                void act(() => blockPlayer(playerId), t("social.blocked"));
+              }}
+            >
+              {t("social.block")}
+            </button>
+          )}
+
+          <button type="button" className="text-button" onClick={() => setReportOpen((open) => !open)}>
+            {t("social.report")}
+          </button>
+        </div>
+      ) : null}
+
+      {isMe ? (
+        <p className="social-muted">
+          {t("social.thisIsYou")} <Link to="/friends">{t("social.manageFriends")}</Link>
+        </p>
+      ) : null}
+
+      {reportOpen ? (
+        <form
+          className="social-panel report-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void act(async () => {
+              await reportPlayer(playerId, name, reason, details);
+              setDetails("");
+              setReportOpen(false);
+            }, t("social.reportSent"));
+          }}
+        >
+          <label className="field">
+            <span>{t("social.reportReason")}</span>
+            <select value={reason} onChange={(event) => setReason(event.target.value as (typeof REASONS)[number])}>
+              {REASONS.map((value) => (
+                <option key={value} value={value}>
+                  {t(`social.reason_${value}` as MessageKey)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>{t("social.reportDetails")}</span>
+            <textarea value={details} required maxLength={2000} rows={3} onChange={(event) => setDetails(event.target.value)} />
+          </label>
+          <div className="social-sheet-actions">
+            <button type="button" className="secondary-button" onClick={() => setReportOpen(false)}>{t("common.cancel")}</button>
+            <button type="submit" className="primary-button" disabled={busy}>{t("social.reportSend")}</button>
+          </div>
+        </form>
+      ) : null}
 
       {showChallenge && userId ? (
         <ChallengeDialog

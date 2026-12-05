@@ -22,8 +22,14 @@ account) runs in a security-definer function that checks `auth.uid()` itself.
 
 Nothing, by default. A profile is only reachable at `/player?u=<handle>` when the owner turns
 "public profile" on, and even then each block is switched separately: bio, join date, learning
-level, achievements, numbers, and published games (last ten). A private profile answers exactly
-like a missing one, so it cannot be probed for existence.
+level, achievements (shown as the badge grid), numbers, ratings, tournament record, and published
+games (last ten). A private profile answers exactly like a missing one, so it cannot be probed for
+existence, and the social page at `/players/<id>` asks the same function before it prints anything.
+
+Ratings come from `user_ratings` and only for categories the person has played. The tournament
+record comes from `tournament_entries`, skips canceled tournaments and skips entries the organiser
+removed. Both blocks are read through `public_profile`, so the switches are enforced in the
+database rather than in the page.
 
 ## What deletion removes
 
@@ -46,8 +52,10 @@ read. That is worth stating in the privacy page before launch.
 Both are built and work when the project has them on. They need three settings the owner controls
 in Supabase (Authentication → URL Configuration, and Authentication → Emails → SMTP Settings):
 
-1. Site URL: `https://naqla-chess.vercel.app`
-2. Redirect URLs: `https://naqla-chess.vercel.app/**`
+1. Site URL: `https://naqla-chess.vercel.app` (set, was `http://localhost:3000`)
+2. Redirect URLs: `https://naqla-chess.vercel.app/**`, `http://localhost:5173/**`,
+   `http://localhost:4173/**` (set; the two localhost entries exist only so a developer can test a
+   reset link against a local build, and can be removed when that is no longer needed)
 3. SMTP credentials before turning "Confirm email" back on.
 
 Until SMTP is configured, Supabase's built-in sender is heavily rate limited and its recovery

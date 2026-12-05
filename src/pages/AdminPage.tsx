@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PageHeading } from "../components/PageHeading.tsx";
 import {
+  createTournament,
   deleteAnnouncement,
+  loadAlerts,
+  loadSettings,
+  loadTournaments,
+  saveSetting,
+  setTournamentState,
+  SETTING_KEYS,
   loadAnnouncements,
   loadAudit,
   loadCapabilities,
@@ -11,13 +18,18 @@ import {
   loadModeration,
   loadOwnerStats,
   loadReports,
+  muteUser,
+  removeAvatar,
   saveAnnouncement,
   setContentHidden,
   setContentOverride,
   setReportStatus,
   setUserRole,
   setUserStatus,
+  unmuteUser,
+  warnUser,
   STAFF_ROLES,
+  type AdminAlert,
   type Announcement,
   type AnnouncementDraft,
   type AnnouncementLevel,
@@ -28,18 +40,23 @@ import {
   type Health,
   type ManagedUser,
   type ModContent,
-  type ModUser,
+  type Moderation,
   type OwnerStats,
+  type PlatformSetting,
+  type SettingKey,
+  type TournamentRow,
   type Report,
   type ReportStatus,
   type StaffRole,
 } from "../features/admin/owner.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { lessons } from "../content/lessons.ts";
+import { puzzles } from "../content/puzzles.ts";
+import { catalogs, locales } from "../i18n/translate.ts";
 import { useI18n } from "../i18n/index.tsx";
 import type { Locale } from "../i18n/translate.ts";
 
-type Tab = "overview" | "members" | "reports" | "announcements" | "content" | "audit";
+type Tab = "overview" | "alerts" | "members" | "reports" | "announcements" | "content" | "tournaments" | "languages" | "settings" | "audit";
 
 const REPORT_FILTERS: (ReportStatus | "all")[] = ["open", "reviewing", "resolved", "dismissed", "all"];
 
@@ -71,15 +88,24 @@ export function AdminPage() {
 
   const [stats, setStats] = useState<OwnerStats | null>(null);
   const [health, setHealth] = useState<Health | null>(null);
-  const [moderation, setModeration] = useState<{ content: ModContent[]; users: ModUser[] } | null>(null);
+  const [moderation, setModeration] = useState<Moderation | null>(null);
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [userSearch, setUserSearch] = useState("");
+  const [appointEmail, setAppointEmail] = useState("");
+  const [appointRole, setAppointRole] = useState<StaffRole>("moderator");
   const [reports, setReports] = useState<Report[]>([]);
   const [reportFilter, setReportFilter] = useState<ReportStatus | "all">("open");
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [draft, setDraft] = useState<AnnouncementDraft>({ title: "", body: "", level: "info", active: true, pinned: false });
   const [overrides, setOverrides] = useState<ContentOverride[]>([]);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
+  const [alerts, setAlerts] = useState<AdminAlert[] | null>(null);
+  const [tournaments, setTournaments] = useState<TournamentRow[]>([]);
+  const [settings, setSettings] = useState<PlatformSetting[]>([]);
+  const [settingDraft, setSettingDraft] = useState<{ key: SettingKey; value: string; note: string }>({ key: "maintenance_message", value: "", note: "" });
+  const [tournamentDraft, setTournamentDraft] = useState({ name: "", startsAt: "", maxPlayers: 16, rounds: 5, format: "swiss", timeControl: "10+0", description: "" });
+  const [puzzleLevel, setPuzzleLevel] = useState<number | "all">("all");
+  const [puzzleOverrides, setPuzzleOverrides] = useState<ContentOverride[]>([]);
   const [busy, setBusy] = useState(false);
 
   const canSee = useMemo(() => {
@@ -88,15 +114,19 @@ export function AdminPage() {
     const content = Boolean(caps?.canManageContent);
     return {
       overview: staff,
+      alerts: moderate,
       members: staff,
       reports: moderate,
       announcements: content,
       content,
+      tournaments: Boolean(caps?.canOrganize) || staff,
+      languages: content,
+      settings: staff,
       audit: moderate,
     } as Record<Tab, boolean>;
   }, [caps]);
 
-  const tabs = useMemo(() => (["overview", "members", "reports", "announcements", "content", "audit"] as Tab[]).filter((id) => canSee[id]), [canSee]);
+  const tabs = useMemo(() => (["overview", "alerts", "members", "reports", "announcements", "content", "tournaments", "languages", "settings", "audit"] as Tab[]).filter((id) => canSee[id]), [canSee]);
 
   const say = useCallback((key: string, vars?: Record<string, string | number>) => {
     setMessage(t(key as never, vars));
@@ -127,7 +157,21 @@ export function AdminPage() {
   }, []);
 
   const refreshOverrides = useCallback(async () => {
-    setOverrides(await loadContentOverrides("lesson"));
+    const [lessonsNext, puzzlesNext] = await Promise.all([loadContentOverrides("lesson"), loadContentOverrides("puzzle")]);
+    setOverrides(lessonsNext);
+    setPuzzleOverrides(puzzlesNext);
+  }, []);
+
+  const refreshAlerts = useCallback(async () => {
+    setAlerts(await loadAlerts());
+  }, []);
+
+  const refreshTournaments = useCallback(async () => {
+    setTournaments(await loadTournaments());
+  }, []);
+
+  const refreshSettings = useCallback(async () => {
+    setSettings(await loadSettings());
   }, []);
 
   const refreshAudit = useCallback(async () => {
@@ -157,9 +201,91 @@ export function AdminPage() {
     if (tab === "reports" && canSee.reports) void refreshReports(reportFilter);
     if (tab === "announcements" && canSee.announcements) void refreshAnnouncements();
     if (tab === "content" && canSee.content) void refreshOverrides();
+    if (tab === "alerts" && canSee.alerts) void refreshAlerts();
+    if (tab === "tournaments" && canSee.tournaments) void refreshTournaments();
+    if (tab === "settings" && canSee.settings) void refreshSettings();
     if (tab === "audit" && canSee.audit) void refreshAudit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, caps, reportFilter, canSee.overview, canSee.members, canSee.reports, canSee.announcements, canSee.content, canSee.audit, refreshOverview, refreshReports, refreshAnnouncements, refreshOverrides, refreshAudit]);
+  }, [tab, caps, reportFilter, canSee.overview, canSee.alerts, canSee.members, canSee.reports, canSee.announcements, canSee.content, canSee.tournaments, canSee.settings, canSee.audit, refreshOverview, refreshReports, refreshAnnouncements, refreshOverrides, refreshAlerts, refreshTournaments, refreshSettings, refreshAudit]);
+
+  async function togglePuzzle(id: string, hidden: boolean) {
+    setBusy(true);
+    const result = await setContentOverride("puzzle", id, hidden);
+    setBusy(false);
+    if (result.ok) say("admin.modOk"); else sayFailure(result.reason);
+    await refreshOverrides();
+  }
+
+  async function submitTournament(event: React.FormEvent) {
+    event.preventDefault();
+    const name = tournamentDraft.name.trim();
+    const startsAt = tournamentDraft.startsAt ? new Date(tournamentDraft.startsAt) : null;
+    if (name.length < 3 || !startsAt || Number.isNaN(startsAt.getTime())) {
+      say("admin.tourInvalid");
+      return;
+    }
+    setBusy(true);
+    const result = await createTournament({
+      name,
+      format: tournamentDraft.format,
+      timeControl: tournamentDraft.timeControl,
+      maxPlayers: Math.max(2, Math.min(256, Number(tournamentDraft.maxPlayers) || 16)),
+      startsAt: startsAt.toISOString(),
+      rounds: Math.max(1, Math.min(15, Number(tournamentDraft.rounds) || 5)),
+      description: tournamentDraft.description.trim(),
+    });
+    setBusy(false);
+    if (result.ok) {
+      say("admin.tourCreated", { name });
+      setTournamentDraft({ name: "", startsAt: "", maxPlayers: 16, rounds: 5, format: "swiss", timeControl: "10+0", description: "" });
+      await refreshTournaments();
+    } else {
+      sayFailure(result.reason);
+    }
+  }
+
+  async function tournamentAction(row: TournamentRow, action: "start" | "finish" | "cancel") {
+    let reason: string | undefined;
+    if (action === "cancel") {
+      if (!window.confirm(t("admin.tourCancelConfirm", { name: row.name }))) return;
+      reason = window.prompt(t("admin.tourCancelReason")) ?? undefined;
+    } else if (!window.confirm(t("admin.tourConfirm", { name: row.name }))) {
+      return;
+    }
+    setBusy(true);
+    const result = await setTournamentState(row.id, action, reason);
+    setBusy(false);
+    if (result.ok) say("admin.modOk"); else sayFailure(result.reason);
+    await refreshTournaments();
+  }
+
+  function settingValue(key: SettingKey): unknown {
+    return settings.find((row) => row.key === key)?.value ?? null;
+  }
+
+  /** Maintenance is off unless it is explicitly on; every other switch is on unless explicitly off. */
+  function switchOn(key: SettingKey): boolean {
+    const value = settingValue(key);
+    return key === "maintenance_mode" ? value === true : value !== false;
+  }
+
+  async function toggleSwitch(key: SettingKey) {
+    setBusy(true);
+    const result = await saveSetting(key, !switchOn(key));
+    setBusy(false);
+    if (result.ok) say("admin.settingSaved"); else sayFailure(result.reason);
+    await refreshSettings();
+  }
+
+  async function submitSetting(event: React.FormEvent) {
+    event.preventDefault();
+    const value = settingDraft.key === "maintenance_message" ? settingDraft.value.trim() : settingDraft.value.trim() === "true";
+    setBusy(true);
+    const result = await saveSetting(settingDraft.key, value, settingDraft.note.trim() || undefined);
+    setBusy(false);
+    if (result.ok) say("admin.settingSaved"); else sayFailure(result.reason);
+    await refreshSettings();
+  }
 
   async function changeRole(user: ManagedUser, role: StaffRole) {
     setBusy(true);
@@ -176,15 +302,86 @@ export function AdminPage() {
   async function toggleSuspension(user: ManagedUser) {
     const suspended = user.status === "suspended";
     let reason: string | undefined;
+    let untilAt: string | null = null;
     if (!suspended) {
       if (!window.confirm(t("admin.modConfirmBan"))) return;
       reason = window.prompt(t("admin.modReason")) ?? undefined;
+      const days = window.prompt(t("admin.banDays"), "0");
+      if (days === null) return;
+      const count = Number(days);
+      if (Number.isFinite(count) && count > 0) untilAt = new Date(Date.now() + Math.min(count, 3650) * 86400000).toISOString();
     }
     setBusy(true);
-    const result = await setUserStatus(user.email, suspended ? "active" : "suspended", reason);
+    const result = await setUserStatus(user.email, suspended ? "active" : "suspended", reason, untilAt);
     setBusy(false);
     if (result.ok) say("admin.modOk"); else sayFailure(result.reason);
     await refreshMembers(userSearch);
+  }
+
+  async function mute(user: ManagedUser) {
+    const raw = window.prompt(t("admin.mutePrompt"), "60");
+    if (raw === null) return;
+    const minutes = Number(raw);
+    if (!Number.isFinite(minutes) || minutes < 5 || minutes > 43200) {
+      say("admin.muteInvalid");
+      return;
+    }
+    const note = window.prompt(t("admin.muteNote")) ?? undefined;
+    setBusy(true);
+    const result = await muteUser(user.email, minutes, note);
+    setBusy(false);
+    if (result.ok) say("admin.muteOk", { email: user.email, minutes }); else sayFailure(result.reason);
+    await refreshMembers(userSearch);
+  }
+
+  async function unmute(user: ManagedUser) {
+    if (!window.confirm(t("admin.unmuteConfirm", { email: user.email }))) return;
+    setBusy(true);
+    const result = await unmuteUser(user.email);
+    setBusy(false);
+    if (result.ok) say("admin.unmuteOk", { email: user.email }); else sayFailure(result.reason);
+    await refreshMembers(userSearch);
+  }
+
+  function mutedUntil(email: string): string | null {
+    const until = moderation?.muted[email.toLowerCase()];
+    if (!until) return null;
+    return new Date(until).getTime() > Date.now() ? until : null;
+  }
+
+  async function clearAvatar(user: ManagedUser) {
+    if (!window.confirm(t("admin.avatarConfirm", { email: user.email }))) return;
+    const reason = window.prompt(t("admin.avatarReason")) ?? undefined;
+    setBusy(true);
+    const result = await removeAvatar(user.id, reason);
+    setBusy(false);
+    if (result.ok) say("admin.avatarOk", { email: user.email, count: result.value.files.length }); else sayFailure(result.reason);
+    await refreshMembers(userSearch);
+  }
+
+  async function warn(user: ManagedUser) {
+    const message = window.prompt(t("admin.warnPrompt"));
+    if (!message || !message.trim()) return;
+    setBusy(true);
+    const result = await warnUser(user.email, message.trim());
+    setBusy(false);
+    if (result.ok) say("admin.warnOk", { email: user.email }); else sayFailure(result.reason);
+  }
+
+  async function appoint(event: React.FormEvent) {
+    event.preventDefault();
+    const email = appointEmail.trim();
+    if (!email) return;
+    setBusy(true);
+    const result = await setUserRole(email, appointRole);
+    setBusy(false);
+    if (result.ok) {
+      say("admin.roleSaved", { email, role: t(("admin.role." + result.value.role) as never) });
+      setAppointEmail("");
+      await refreshMembers(userSearch);
+    } else {
+      sayFailure(result.reason);
+    }
   }
 
   async function toggleContent(item: ModContent) {
@@ -312,8 +509,179 @@ export function AdminPage() {
         </>
       )}
 
+      {tab === "alerts" && canSee.alerts && (
+        <>
+          <p className="account-note">{t("admin.alertsNote")}</p>
+          {alerts === null ? <p className="account-note">{t("admin.loading")}</p> : alerts.length === 0 ? (
+            <p className="account-note">{t("admin.alertsEmpty")}</p>
+          ) : (
+            <ul className="admin-alert-list">
+              {alerts.map((alert) => (
+                <li key={alert.code} className={alert.level === "warn" ? "is-warn" : "is-info"}>
+                  <span className={`role-pill ${alert.level === "warn" ? "role-suspended" : "role-moderator"}`}>{alert.level === "warn" ? t("admin.alertWarn") : t("admin.alertInfo")}</span>
+                  <b>{t(("admin.alert." + alert.code) as never)}</b>
+                  <span className="admin-user-meta">{alert.total > 0 ? `${alert.total} · ` : ""}{alert.detail}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+
+      {tab === "tournaments" && canSee.tournaments && (
+        <>
+          <p className="account-note">{t("admin.tourNote")}</p>
+          <form className="admin-form" onSubmit={(event) => void submitTournament(event)}>
+            <label className="admin-field"><span>{t("admin.tourName")}</span>
+              <input className="import-input" value={tournamentDraft.name} onChange={(event) => setTournamentDraft({ ...tournamentDraft, name: event.target.value })} required minLength={3} maxLength={80} />
+            </label>
+            <label className="admin-field"><span>{t("admin.tourStarts")}</span>
+              <input className="import-input" type="datetime-local" value={tournamentDraft.startsAt} onChange={(event) => setTournamentDraft({ ...tournamentDraft, startsAt: event.target.value })} required />
+            </label>
+            <div className="admin-inline-fields">
+              <label className="admin-field"><span>{t("admin.tourPlayers")}</span>
+                <input className="import-input" type="number" min={2} max={256} value={tournamentDraft.maxPlayers} onChange={(event) => setTournamentDraft({ ...tournamentDraft, maxPlayers: Number(event.target.value) })} />
+              </label>
+              <label className="admin-field"><span>{t("admin.tourRounds")}</span>
+                <input className="import-input" type="number" min={1} max={15} value={tournamentDraft.rounds} onChange={(event) => setTournamentDraft({ ...tournamentDraft, rounds: Number(event.target.value) })} />
+              </label>
+              <label className="admin-field"><span>{t("admin.tourFormat")}</span>
+                <select className="import-input" value={tournamentDraft.format} onChange={(event) => setTournamentDraft({ ...tournamentDraft, format: event.target.value })}>
+                  <option value="swiss">swiss</option>
+                  <option value="arena">arena</option>
+                  <option value="knockout">knockout</option>
+                </select>
+              </label>
+              <label className="admin-field"><span>{t("admin.tourTime")}</span>
+                <input className="import-input" value={tournamentDraft.timeControl} onChange={(event) => setTournamentDraft({ ...tournamentDraft, timeControl: event.target.value })} />
+              </label>
+            </div>
+            <label className="admin-field"><span>{t("admin.tourDescription")}</span>
+              <textarea className="import-input" rows={2} value={tournamentDraft.description} onChange={(event) => setTournamentDraft({ ...tournamentDraft, description: event.target.value })} />
+            </label>
+            <button type="submit" className="primary-button" disabled={busy}>{t("admin.tourCreate")}</button>
+          </form>
+          {tournaments.length === 0 ? <p className="account-note">{t("admin.tourEmpty")}</p> : (
+            <ul className="admin-mod-list">
+              {tournaments.map((row) => (
+                <li key={row.id}>
+                  <span className={`role-pill tour-${row.status}`}>{t(("admin.tourStatus." + row.status) as never)}</span>
+                  <span className="admin-user-email">{row.name}</span>
+                  <span className="admin-user-meta">{stamp(locale, row.starts_at)} · {row.players}/{row.max_players}</span>
+                  <span className="admin-user-actions">
+                    {row.can_manage && row.status === "published" && (
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void tournamentAction(row, "start")}>{t("admin.tourStart")}</button>
+                    )}
+                    {row.can_manage && row.status === "running" && (
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void tournamentAction(row, "finish")}>{t("admin.tourFinish")}</button>
+                    )}
+                    {row.can_manage && (row.status === "published" || row.status === "running") && (
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void tournamentAction(row, "cancel")}>{t("admin.tourCancel")}</button>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+
+      {tab === "languages" && canSee.languages && (
+        <>
+          <p className="account-note">{t("admin.langNote")}</p>
+          <ul className="admin-mod-list">
+            {locales.map((code) => {
+              const keys = Object.keys(catalogs[code]) as string[];
+              const base = Object.keys(catalogs["ar-EG"]) as string[];
+              const missing = base.filter((key) => !(key in catalogs[code]));
+              return (
+                <li key={code}>
+                  <span className="role-pill role-content" dir="ltr">{code}</span>
+                  <b>{t(("admin.lang." + code) as never)}</b>
+                  <span className="admin-user-meta">{keys.length} {t("admin.langKeys")} · {missing.length} {t("admin.langMissing")}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <h2 className="admin-heading">{t("admin.langGaps")}</h2>
+          {locales.map((code) => {
+            const base = Object.keys(catalogs["ar-EG"]) as string[];
+            const missing = base.filter((key) => !(key in catalogs[code]));
+            if (missing.length === 0) return <p key={code} className="account-note">{t(("admin.lang." + code) as never)}: {t("admin.langComplete")}</p>;
+            return (
+              <details key={code} className="admin-lang-gaps">
+                <summary>{t(("admin.lang." + code) as never)} · {missing.length}</summary>
+                <ul>
+                  {missing.map((key) => <li key={key} dir="ltr">{key}</li>)}
+                </ul>
+              </details>
+            );
+          })}
+        </>
+      )}
+
+      {tab === "settings" && canSee.settings && (
+        <>
+          <p className="account-note">{t("admin.settingsNote")}</p>
+          <ul className="admin-switch-list">
+            {SETTING_KEYS.filter((key) => key !== "maintenance_message").map((key) => (
+              <li key={key}>
+                <b>{t(("admin.setting." + key) as never)}</b>
+                <button
+                  type="button"
+                  className={`admin-switch ${switchOn(key) ? "is-on" : ""}`}
+                  disabled={busy}
+                  aria-pressed={switchOn(key)}
+                  onClick={() => void toggleSwitch(key)}
+                >
+                  {switchOn(key) ? t("admin.setOn") : t("admin.setOff")}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <form className="admin-form" onSubmit={(event) => void submitSetting(event)}>
+            <label className="admin-field"><span>{t("admin.settingPick")}</span>
+              <select className="import-input" value={settingDraft.key} onChange={(event) => setSettingDraft({ ...settingDraft, key: event.target.value as SettingKey })}>
+                <option value="maintenance_message">{t("admin.setting.maintenance_message")}</option>
+                <option value="maintenance_mode">{t("admin.setting.maintenance_mode")}</option>
+              </select>
+            </label>
+            <label className="admin-field"><span>{t("admin.settingValue")}</span>
+              <input className="import-input" value={settingDraft.value} onChange={(event) => setSettingDraft({ ...settingDraft, value: event.target.value })} />
+            </label>
+            <label className="admin-field"><span>{t("admin.settingNote")}</span>
+              <input className="import-input" value={settingDraft.note} onChange={(event) => setSettingDraft({ ...settingDraft, note: event.target.value })} />
+            </label>
+            <button type="submit" className="primary-button" disabled={busy}>{t("admin.settingSave")}</button>
+          </form>
+          <p className="account-note">{t("admin.settingsSavedList")}</p>
+          <ul className="admin-mod-list">
+            {settings.map((row) => (
+              <li key={row.key}>
+                <span className="admin-user-email" dir="ltr">{row.key}</span>
+                <span className="mod-label" dir="ltr">{JSON.stringify(row.value)}</span>
+                <span className="admin-user-meta">{row.updated_at ? stamp(locale, row.updated_at) : "-"} · {row.updated_by_email ?? "-"}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
       {tab === "members" && canSee.members && (
         <>
+          {caps.isOwner && (
+            <form className="admin-appoint" onSubmit={(event) => void appoint(event)}>
+              <b>{t("admin.appointTitle")}</b>
+              <p className="account-note">{t("admin.appointNote")}</p>
+              <div className="admin-inline">
+                <input className="import-input" type="email" dir="ltr" value={appointEmail} onChange={(event) => setAppointEmail(event.target.value)} placeholder={t("admin.roleEmail")} aria-label={t("admin.roleEmail")} required />
+                <select className="import-input" value={appointRole} onChange={(event) => setAppointRole(event.target.value as StaffRole)} aria-label={t("admin.rolePick")}>
+                  {STAFF_ROLES.filter((role) => role !== "user").map((role) => <option key={role} value={role}>{t(("admin.role." + role) as never)}</option>)}
+                </select>
+                <button type="submit" className="primary-button" disabled={busy}>{t("admin.appoint")}</button>
+              </div>
+            </form>
+          )}
           <form className="admin-search" onSubmit={(event) => { event.preventDefault(); void refreshMembers(userSearch); }}>
             <input className="import-input" type="search" value={userSearch} onChange={(event) => setUserSearch(event.target.value)} placeholder={t("admin.searchPlaceholder")} aria-label={t("admin.searchPlaceholder")} />
             <button type="submit" className="secondary-button">{t("admin.search")}</button>
@@ -329,6 +697,7 @@ export function AdminPage() {
                 <span className="admin-user-email" dir="ltr">{user.email}</span>
                 <span className={`role-pill role-${user.role}`}>{t(("admin.role." + user.role) as never)}</span>
                 {user.status === "suspended" && <span className="role-pill role-suspended">{t("admin.modSuspendedTag")}</span>}
+                {mutedUntil(user.email) && <span className="role-pill role-muted">{t("admin.mutedTag", { until: stamp(locale, mutedUntil(user.email) as string) })}</span>}
                 <span className="admin-user-meta">{user.games} {t("admin.gamesShort")}</span>
                 {user.lastSignInAt && <span className="admin-user-meta">{t("admin.lastSeen")}: {stamp(locale, user.lastSignInAt)}</span>}
                 <span className="admin-user-actions">
@@ -344,9 +713,18 @@ export function AdminPage() {
                     </select>
                   )}
                   {caps.canModerate && (
-                    <button type="button" className="secondary-button" disabled={busy} onClick={() => void toggleSuspension(user)}>
-                      {user.status === "suspended" ? t("admin.modUnban") : t("admin.modBan")}
-                    </button>
+                    <>
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void toggleSuspension(user)}>
+                        {user.status === "suspended" ? t("admin.modUnban") : t("admin.modBan")}
+                      </button>
+                      {mutedUntil(user.email) ? (
+                        <button type="button" className="secondary-button" disabled={busy} onClick={() => void unmute(user)}>{t("admin.unmute")}</button>
+                      ) : (
+                        <button type="button" className="secondary-button" disabled={busy} onClick={() => void mute(user)}>{t("admin.mute")}</button>
+                      )}
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void warn(user)}>{t("admin.warn")}</button>
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void clearAvatar(user)}>{t("admin.avatarClear")}</button>
+                    </>
                   )}
                 </span>
               </li>
@@ -358,16 +736,32 @@ export function AdminPage() {
             <>
               <h2 className="admin-heading">{t("admin.modTitle")}</h2>
               <p className="account-note">{t("admin.modNote")}</p>
+              <p className="account-note">{t("admin.modKinds")}</p>
               {moderation.content.length === 0 ? <p className="account-note">{t("admin.modEmpty")}</p> : (
                 <ul className="admin-mod-list">
                   {moderation.content.map((item) => (
                     <li key={item.kind + item.id} className={item.hidden ? "mod-hidden" : ""}>
+                      <span className={`role-pill kind-${item.kind}`}>{t(("admin.kind." + item.kind) as never)}</span>
                       <span className="admin-user-email" dir="ltr">{item.owner_email ?? "-"}</span>
                       <span className="mod-label">{item.label}</span>
                       {item.hidden && <span className="role-pill role-moderator">{t("admin.modHiddenTag")}</span>}
                       <button type="button" className="secondary-button" disabled={busy} onClick={() => void toggleContent(item)}>
                         {item.hidden ? t("admin.modRestore") : t("admin.modHide")}
                       </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <h2 className="admin-heading">{t("admin.warnTitle")}</h2>
+              <p className="account-note">{t("admin.warnNote")}</p>
+              {moderation.warnings.length === 0 ? <p className="account-note">{t("admin.warnEmpty")}</p> : (
+                <ul className="admin-mod-list">
+                  {moderation.warnings.map((entry) => (
+                    <li key={entry.id}>
+                      <span className="admin-user-email" dir="ltr">{entry.target_email ?? "-"}</span>
+                      <span className="mod-label">{entry.message}</span>
+                      <span className="admin-user-meta">{entry.actor_email ?? "-"} · {stamp(locale, entry.created_at)}</span>
                     </li>
                   ))}
                 </ul>
@@ -494,7 +888,30 @@ export function AdminPage() {
               );
             })}
           </ul>
+          <h2 className="admin-heading">{t("admin.puzzlesTitle")}</h2>
           <p className="account-note">{t("admin.contentPuzzlesNote")}</p>
+          <div className="admin-filters">
+            {(["all", 1, 2, 3, 4, 5] as (number | "all")[]).map((level) => (
+              <button key={String(level)} type="button" className={puzzleLevel === level ? "chosen" : ""} onClick={() => setPuzzleLevel(level)}>
+                {level === "all" ? t("admin.puzzleAll") : `${t("admin.puzzleLevel")} ${level}`}
+              </button>
+            ))}
+          </div>
+          <ul className="admin-content-list">
+            {puzzles.filter((puzzle) => puzzleLevel === "all" || puzzle.level === puzzleLevel).map((puzzle) => {
+              const hidden = Boolean(puzzleOverrides.find((row) => row.key === puzzle.id)?.hidden);
+              return (
+                <li key={puzzle.id} className={hidden ? "is-off" : ""}>
+                  <span className="admin-user-email" dir="ltr">{puzzle.id}</span>
+                  <span className="admin-user-meta">{puzzle.goal[locale]} · {puzzle.rating}</span>
+                  {hidden && <span className="role-pill role-suspended">{t("admin.contentHiddenTag")}</span>}
+                  <button type="button" className="secondary-button" disabled={busy} onClick={() => void togglePuzzle(puzzle.id, !hidden)}>
+                    {hidden ? t("admin.contentPublish") : t("admin.contentUnpublish")}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </>
       )}
 

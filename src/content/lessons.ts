@@ -2,7 +2,7 @@ import type { Locale } from "../i18n/translate.ts";
 
 export type Localized = Record<Locale, string>;
 
-export type LevelId = "beginner" | "rules" | "intermediate" | "advanced";
+export type LevelId = "beginner" | "rules" | "intermediate" | "advanced" | "expert";
 
 export type Level = {
   id: LevelId;
@@ -49,6 +49,15 @@ export const levels: Level[] = [
       en: "Improving pieces and building a plan without rushing. This level grows lesson by lesson.",
     },
   },
+  {
+    id: "expert",
+    icon: "\u265A",
+    title: { "ar-EG": "المستوى الخامس: الخبير", en: "Level 5: expert" },
+    goal: {
+      "ar-EG": "تحليل لعبتك، والمواجهة، وتحسب بدقة قبل ما تلعب. تخرج بتفكر زي لاعب متمرس.",
+      en: "Analysing your own games, the opposition, and calculating carefully before you play. You leave thinking like an experienced player.",
+    },
+  },
 ];
 
 export type LessonPractice = {
@@ -58,7 +67,7 @@ export type LessonPractice = {
   prompt: Localized;
   hint: Localized;
   /** What the move should achieve, checked by the tests. */
-  expect: "check" | "mate" | "any" | "promotion" | "enpassant" | "pin" | "approach" | "openfile";
+  expect: "check" | "mate" | "any" | "promotion" | "enpassant" | "pin" | "approach" | "openfile" | "castle" | "sacrifice" | "opposition";
   /** For expect: "pin", the square of the piece that must be left with no legal move. */
   pins?: string;
   /** For expect: "approach", the square the king must move closer to. */
@@ -523,6 +532,35 @@ export const lessons: Lesson[] = [
   },
 
   {
+    id: "castling",
+    level: "rules",
+    index: "",
+    icon: "♖",
+    title: { "ar-EG": "التبييت: الملك والرخ مع بعض", en: "Castling: the king and rook together" },
+    goal: { "ar-EG": "تحط ملكك في أمان وتطلع الرخ للعب في نقلة واحدة.", en: "Tuck your king away and bring your rook into play in one move." },
+    points: {
+      "ar-EG": [
+        "التبييت نقلة واحدة بتحرك الملك والرخ مع بعض.",
+        "الملك بيتحرك خطوتين ناحية الرخ، والرخ بيقفز من فوقه ويقف جنبه.",
+        "ينفع بس لو الملك والرخ لسه ما اتحركوش، ومفيش قطع بينهم.",
+        "ميتبيتش لو الملك في كش، أو بيعدي على مربع عليه هجوم.",
+      ],
+      en: [
+        "Castling is one move that moves the king and a rook together.",
+        "The king steps two squares toward the rook, and the rook jumps over it to stand beside it.",
+        "It only works if neither the king nor that rook has moved, and nothing stands between them.",
+        "You cannot castle out of check, or through a square that is under attack.",
+      ],
+    },
+    practice: {
+      fen: "4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1",
+      solutions: ["O-O"],
+      prompt: { "ar-EG": "دور الأبيض. بيّت الملك ناحية الرخ اللي على اليمين (التبييت القصير).", en: "White to move. Castle the king toward the rook on the right (short castling)." },
+      hint: { "ar-EG": "حرّك الملك خطوتين ناحية اليمين. الرخ هيتحرك لوحده.", en: "Move the king two squares to the right. The rook moves by itself." },
+      expect: "castle",
+    },
+  },
+  {
     id: "opening",
     level: "rules",
     index: "01",
@@ -715,6 +753,93 @@ export const lessons: Lesson[] = [
     },
   },
   {
+    id: "skewer",
+    level: "intermediate",
+    index: "",
+    icon: "♖",
+    title: { "ar-EG": "السيخ: الكبيرة الأول", en: "The skewer: the big piece first" },
+    goal: { "ar-EG": "تهاجم قطعة كبيرة، ولما تهرب تاخد اللي وراها.", en: "Attack a big piece, and when it runs away, take the one behind it." },
+    points: {
+      "ar-EG": [
+        "السيخ عكس التثبيت: القطعة الأهم هي اللي قدام.",
+        "لما الملك يتكش لازم يتحرك، وبعدها تاخد القطعة اللي كانت وراه.",
+        "الرخ والفيل والوزير بيعملوا سيخ لأنهم بيمشوا على خطوط طويلة.",
+        "دور على قطعتين على نفس الخط، والكبيرة قدام.",
+      ],
+      en: [
+        "A skewer is the opposite of a pin: the more valuable piece stands in front.",
+        "When the king is in check it must move, and then you take the piece that was behind it.",
+        "Rooks, bishops and queens skewer because they move along long lines.",
+        "Look for two pieces on the same line, with the bigger one in front.",
+      ],
+    },
+    practice: {
+      fen: "3r4/8/8/8/3k4/8/8/R5K1 w - - 0 1",
+      solutions: ["Rd1+"],
+      prompt: { "ar-EG": "دور الأبيض. الملك الأسود والرخ الأسود على نفس العمود. اعمل كش من تحت.", en: "White to move. The black king and black rook share a file. Give check from below." },
+      hint: { "ar-EG": "الرخ الأبيض ينزل على عمود d. الملك لازم يتحرك والرخ وراه يتاخد.", en: "The white rook goes to the d-file. The king must move and the rook behind it falls." },
+      expect: "check",
+    },
+  },
+  {
+    id: "discoveredattack",
+    level: "intermediate",
+    index: "",
+    icon: "♘",
+    title: { "ar-EG": "الكشف: تتحرك وتفتح الطريق", en: "The discovery: move and open the line" },
+    goal: { "ar-EG": "تحرك قطعة وتاخد بيها حاجة، والقطعة اللي وراها تكش في نفس الوقت.", en: "Move a piece and take something with it, while the piece behind it gives check." },
+    points: {
+      "ar-EG": [
+        "الكشف إن قطعتك تتحرك، فقطعتك اللي وراها تهاجم على الخط المفتوح.",
+        "لو القطعة اللي اتحركت بتاخد حاجة، الخصم مشغول بالكش ومش هيلحق ينقذها.",
+        "الحصان بيعمل كشف كويس لأنه بيتحرك بعيد عن الخط.",
+        "اسأل: لو نقلت القطعة دي، مين وراها يهاجم؟",
+      ],
+      en: [
+        "A discovery is when your piece moves and the piece behind it attacks along the open line.",
+        "If the piece that moved also takes something, the opponent is busy with the check and cannot save it.",
+        "The knight makes a good discovery because it jumps off the line.",
+        "Ask: if I move this piece, who is behind it and what does it attack?",
+      ],
+    },
+    practice: {
+      fen: "4k3/8/8/8/4N3/2q5/8/4R1K1 w - - 0 1",
+      solutions: ["Nxc3+"],
+      prompt: { "ar-EG": "دور الأبيض. حصانك واقف قدام الرخ. خد الوزير الأسود بالحصان، والرخ هيكش.", en: "White to move. Your knight blocks your rook. Take the black queen with the knight, and the rook gives check." },
+      hint: { "ar-EG": "الحصان بياخد الوزير على c3.", en: "The knight takes the queen on c3." },
+      expect: "check",
+    },
+  },
+  {
+    id: "backrank",
+    level: "intermediate",
+    index: "",
+    icon: "♖",
+    title: { "ar-EG": "كش مات في الصف الأخير", en: "Mate on the back row" },
+    goal: { "ar-EG": "تعمل كش مات على ملك محبوس ورا بيادقه.", en: "Checkmate a king trapped behind its own pawns." },
+    points: {
+      "ar-EG": [
+        "الملك لما يفضل في الصف الأخير وبيادقه قدامه، مبيلاقيش مربع يهرب له.",
+        "رخ واحد على الصف الأخير كفاية يعمل كش مات.",
+        "اللي بيدافع بيعمل 'شباك' للملك: بيحرك بيدق قدامه عشان يطلع له مربع.",
+        "اسأل نفسك: ملك الخصم عنده مربع يهرب له ولا لأ؟",
+      ],
+      en: [
+        "A king that stays on the back row behind its own pawns has no square to run to.",
+        "One rook on the back row is enough to give mate.",
+        "The defender makes a little window: one pawn move gives the king a square.",
+        "Ask yourself: does the enemy king have a square to run to?",
+      ],
+    },
+    practice: {
+      fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+      solutions: ["Rd8#"],
+      prompt: { "ar-EG": "دور الأبيض. ملك الأسود محبوس ورا بيادقه. اعمل كش مات.", en: "White to move. The black king is shut in behind its pawns. Give checkmate." },
+      hint: { "ar-EG": "الرخ ينزل على آخر صف عند عمود d.", en: "The rook goes to the last row, on the d-file." },
+      expect: "mate",
+    },
+  },
+  {
     id: "endgame",
     level: "intermediate",
     index: "10",
@@ -754,6 +879,64 @@ export const lessons: Lesson[] = [
     },
   },
   {
+    id: "sacrifice",
+    level: "advanced",
+    index: "",
+    icon: "♕",
+    title: { "ar-EG": "التضحية: تدفع قطعة عشان تكسب كل حاجة", en: "The sacrifice: pay a piece to win everything" },
+    goal: { "ar-EG": "تسيب قطعة تتاخد عشان توصل لكش مات.", en: "Let a piece be taken in order to reach checkmate." },
+    points: {
+      "ar-EG": [
+        "التضحية إنك تدّي قطعة بإرادتك، لسبب أكبر.",
+        "السبب ممكن يكون كش مات، أو كسب قطعة أغلى.",
+        "قبل ما تضحي، احسب كل رد ممكن للخصم، مش رد واحد.",
+        "لو الخصم مجبر ياخد، فهو بيبعد قطعته عن الدفاع.",
+      ],
+      en: [
+        "A sacrifice is giving up a piece on purpose, for a bigger reason.",
+        "The reason can be checkmate, or winning something worth more.",
+        "Before you sacrifice, count every reply the opponent has, not just one.",
+        "If the opponent is forced to take, he drags his piece away from defending.",
+      ],
+    },
+    practice: {
+      fen: "6k1/5ppp/8/6b1/8/8/5PPP/3RR1K1 w - - 0 1",
+      solutions: ["Rd8+"],
+      prompt: { "ar-EG": "دور الأبيض. الفيل الأسود بيحمي d8. اضحّي بالرخ هناك بكش، وبعد ما ياخده في كش مات.", en: "White to move. The black bishop guards d8. Sacrifice a rook there with check, and after he takes it there is mate." },
+      hint: { "ar-EG": "الرخ ينزل على d8 بكش. الفيل لازم ياخده، وبعدها الرخ التاني على e8.", en: "The rook goes to d8 with check. The bishop must take it, and then the other rook goes to e8." },
+      expect: "sacrifice",
+    },
+  },
+  {
+    id: "kingpawn",
+    level: "advanced",
+    index: "",
+    icon: "♚",
+    title: { "ar-EG": "نهاية الملك والبيدق: الملك قدام", en: "King and pawn ending: king in front" },
+    goal: { "ar-EG": "تكسب نهاية فيها ملك وبيدق ضد ملك بس.", en: "Win an ending with a king and a pawn against a lone king." },
+    points: {
+      "ar-EG": [
+        "البيدق لوحده بيتوقف بسهولة، لكن الملك قدامه بيفتح له الطريق.",
+        "حط ملكك قدام البيدق، مش وراه.",
+        "لو ملكك على الصف السادس قدام البيدق، تكسب في الغالب.",
+        "متستعجلش بالبيدق. اللي بيدفع الملك بيكسب.",
+      ],
+      en: [
+        "A lone pawn is easy to stop, but a king in front of it clears the way.",
+        "Put your king in front of the pawn, not behind it.",
+        "If your king is on the sixth row in front of the pawn, you almost always win.",
+        "Do not rush the pawn. Clear the way with the king first.",
+      ],
+    },
+    practice: {
+      fen: "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
+      solutions: ["Kd6", "Kf6"],
+      prompt: { "ar-EG": "دور الأبيض. الملك على e6 قدام البيدق. اتحرك خطوة بجنب ملك الخصم لحد ما البيدق يعدي.", en: "White to move. Your king is on e6 in front of the pawn. Step beside the enemy king to make room for the pawn." },
+      hint: { "ar-EG": "الملك يتحرك يمين أو شمال على نفس الصف.", en: "The king steps left or right along the same row." },
+      expect: "any",
+    },
+  },
+  {
     id: "strategy",
     level: "advanced",
     index: "11",
@@ -789,6 +972,64 @@ export const lessons: Lesson[] = [
         en: "The d-file has no pawns. The rook can reach it in one move.",
       },
       expect: "openfile",
+    },
+  },
+  {
+    id: "analysis",
+    level: "expert",
+    index: "",
+    icon: "♛",
+    title: { "ar-EG": "تحليل لعبتك: دور على الغلطة", en: "Analysing your game: find the mistake" },
+    goal: { "ar-EG": "تقرأ الموقف وتلاقي اللي الخصم سابه من غير حماية.", en: "Read the position and find what the opponent left unprotected." },
+    points: {
+      "ar-EG": [
+        "بعد اللعبة، ارجع لكل نقلة واسأل: مين كان بيتهدد وقتها؟",
+        "أكتر غلطة بتتكرر: قطعة من غير حماية.",
+        "قبل كل نقلة اسأل: إيه اللي اتحرك عند الخصم؟ وإيه اللي بيهدده؟",
+        "اكتب أخطاءك المتكررة. اللي تعرفه عن نفسك بيحسّن لعبك أسرع.",
+      ],
+      en: [
+        "After a game, go back through each move and ask: what was under threat then?",
+        "The most common mistake is a piece left without protection.",
+        "Before every move ask: what did my opponent just move, and what does it attack?",
+        "Write down your repeating mistakes. Knowing your own habits improves you fastest.",
+      ],
+    },
+    practice: {
+      fen: "6k1/8/8/3q4/8/4N3/8/4K3 w - - 0 1",
+      solutions: ["Nxd5"],
+      prompt: { "ar-EG": "دور الأبيض. الخصم سابه وزيره من غير حماية. خده.", en: "White to move. The opponent left his queen with no protection. Take it." },
+      hint: { "ar-EG": "حصانك على e3 بيشوف d5.", en: "Your knight on e3 sees d5." },
+      expect: "any",
+    },
+  },
+  {
+    id: "opposition",
+    level: "expert",
+    index: "",
+    icon: "♚",
+    title: { "ar-EG": "المواجهة: الملوك وجه لوجه", en: "The opposition: kings face to face" },
+    goal: { "ar-EG": "تحط ملكك قدام ملك الخصم بمربع واحد بينهم، فهو اللي يتراجع.", en: "Put your king facing the enemy king with one square between, so he has to give way." },
+    points: {
+      "ar-EG": [
+        "المواجهة إن الملكين على نفس العمود أو الصف ومربع واحد بينهم.",
+        "اللي دوره يتحرك وهو في مواجهة بيضطر يتراجع.",
+        "عشان كده تاخد المواجهة وبعدين تدّي الدور للخصم.",
+        "المواجهة هي مفتاح نهايات الملك والبيدق.",
+      ],
+      en: [
+        "The opposition is when the two kings stand on the same file or row with one square between them.",
+        "The side that has to move while facing like this must give way.",
+        "So take the opposition and hand the move to your opponent.",
+        "The opposition is the key to king and pawn endings.",
+      ],
+    },
+    practice: {
+      fen: "8/8/8/4k3/8/3K4/8/8 w - - 0 1",
+      solutions: ["Ke3"],
+      prompt: { "ar-EG": "دور الأبيض. حط ملكك قدام الأسود بمربع واحد بينهم.", en: "White to move. Place your king facing the black king, with one square between them." },
+      hint: { "ar-EG": "الملك يروح تحت الملك الأسود بالظبط.", en: "The king goes right below the black king, with a gap of one." },
+      expect: "opposition",
     },
   },
 ];

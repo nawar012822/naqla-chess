@@ -461,3 +461,79 @@ begin
 end $$;
 revoke all on function public.owner_user_list(text, integer) from public;
 grant execute on function public.owner_user_list(text, integer) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Community moderation (owner request, 6:46 PM): the admin queue needs to see and
+-- remove posts and comments, and restore them if a call was wrong. Chat messages
+-- come through mod_content_list (community track); posts and comments live here.
+-- ---------------------------------------------------------------------------
+create or replace function public.admin_community_list(p_limit integer default 40)
+returns table (kind text, id uuid, author_email text, label text, created_at timestamptz, hidden boolean, reason text)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.can_moderate() then raise exception 'forbidden' using errcode = '42501'; end if;
+  return query
+    select * from (
+      select 'post'::text as kind, p.id, u.email::text as author_email, left(p.body, 160) as label,
+             p.created_at, p.hidden, p.hidden_reason as reason
+      from public.posts p left join auth.users u on u.id = p.author_id
+      union all
+      select 'comment'::text, c.id, u.email::text, left(c.body, 160), c.created_at, c.hidden, c.hidden_reason
+      from public.post_comments c left join auth.users u on u.id = c.author_id
+    ) rows
+    order by rows.created_at desc
+    limit greatest(1, least(coalesce(p_limit, 40), 200));
+end $$;
+revoke all on function public.admin_community_list(integer) from public;
+grant execute on function public.admin_community_list(integer) to authenticated;
+
+create or replace function public.mod_set_community_hidden(p_kind text, p_id uuid, p_hidden boolean, p_note text default null)
+returns void language plpgsql security definer set search_path = public as $$
+declare author uuid; mail text;
+begin
+  if not public.can_moderate() then raise exception 'forbidden' using errcode = '42501'; end if;
+  if p_kind = 'post' then
+    update public.posts set hidden = p_hidden,
+      hidden_reason = case when p_hidden then coalesce(nullif(btrim(coalesce(p_note, '')), ''), 'moderation') else null end
+      where posts.id = p_id returning author_id into author;
+  elsif p_kind = 'comment' then
+    update public.post_comments set hidden = p_hidden,
+      hidden_reason = case when p_hidden then coalesce(nullif(btrim(coalesce(p_note, '')), ''), 'moderation') else null end
+      where post_comments.id = p_id returning author_id into author;
+  else
+    raise exception 'unknown kind %', p_kind using errcode = '22023';
+  end if;
+  if author is null then raise exception 'not found' using errcode = 'P0002'; end if;
+  select u.email into mail from auth.users u where u.id = author;
+  insert into public.audit_log (actor_id, action, target_user, target_email, detail)
+    values (auth.uid(), case when p_hidden then 'community_content_hidden' else 'community_content_restored' end,
+            author, mail, jsonb_build_object('kind', p_kind, 'id', p_id, 'note', p_note));
+end $$;
+revoke all on function public.mod_set_community_hidden(text, uuid, boolean, text) from public;
+grant execute on function public.mod_set_community_hidden(text, uuid, boolean, text) to authenticated;
+
+-- notifications.kind was missing the moderation kinds that mod_mute_user and
+-- mod_warn_user insert, so those calls failed with a check-constraint error.
+-- Additive: the list is the old one plus the new kinds.
+alter table public.notifications drop constraint if exists notifications_kind_check;
+alter table public.notifications add constraint notifications_kind_check check (kind = any (array[
+  'friend_request','friend_accepted','challenge','message',
+  'tournament_started','tournament_reminder','tournament_result',
+  'learning_reminder','lesson_unlocked','achievement',
+  'moderation_action','appeal_result','welcome','announcement',
+  'moderation_mute','moderation_warning','moderation_ban','moderation_hide']::text[]));
+
+-- Read side for the admin panel: who is muted right now.
+create or replace function public.admin_muted_users(p_limit int default 50)
+returns table(email text, muted_until timestamptz)
+language plpgsql stable security definer set search_path to 'public' as $$
+begin
+  if not public.can_moderate() then raise exception 'forbidden' using errcode='42501'; end if;
+  return query
+    select u.email::text, p.chat_muted_until
+    from public.profiles p join auth.users u on u.id = p.id
+    where p.chat_muted_until is not null and p.chat_muted_until > now()
+    order by p.chat_muted_until desc
+    limit greatest(1, least(coalesce(p_limit,50), 200));
+end $$;
+grant execute on function public.admin_muted_users(int) to authenticated;

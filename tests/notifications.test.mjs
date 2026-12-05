@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { describeNotification, allTextVariants, safeLink, reminderDue, todayKey } from "../src/features/notifications/format.ts";
+import { describeNotification, allTextVariants, safeLink, reminderDue, todayKey, tournamentReminderDue, achievementKey } from "../src/features/notifications/format.ts";
 import { categoryOf } from "../src/features/notifications/types.ts";
 import { parseExperience } from "../src/lib/experience.ts";
 import { catalogs } from "../src/i18n/translate.ts";
@@ -59,4 +59,29 @@ test("the migration is additive and keeps the browser role away from inserts", (
   assert.ok(!/drop table|drop column|truncate|delete from public\.(profiles|games|reviews)/.test(sql));
   assert.ok(sql.includes("grant update (read_at)"));
   assert.ok(sql.includes("revoke all on function public.notify_internal"));
+});
+
+test("tournament reminder window is the last hour before the start", () => {
+  const now = Date.parse("2026-12-06T10:00:00Z");
+  assert.equal(tournamentReminderDue("2026-12-06T10:30:00Z", now), true);
+  assert.equal(tournamentReminderDue("2026-12-06T11:00:00Z", now), true);
+  assert.equal(tournamentReminderDue("2026-12-06T11:00:01Z", now), false);
+  assert.equal(tournamentReminderDue("2026-12-06T09:59:00Z", now), false);
+  assert.equal(tournamentReminderDue("garbage", now), false);
+});
+
+test("achievement codes are validated before they reach a catalog key", () => {
+  assert.equal(describeNotification({ kind: "achievement", params: { code: "first_game" } }).vars.code, "first_game");
+  assert.equal(describeNotification({ kind: "achievement", params: { code: "../x" } }).vars.code, "");
+  assert.equal(achievementKey(""), null);
+  assert.ok(catalogs["ar-EG"][achievementKey("first_game")]);
+});
+
+test("moderation notices from the community track render with their message and mute time", () => {
+  const warn = describeNotification({ kind: "moderation_warning", params: { message: "كلام مش لطيف" } });
+  assert.equal(warn.vars.message, "كلام مش لطيف");
+  const mute = describeNotification({ kind: "moderation_mute", params: { until: "2026-12-06T10:00:00Z", note: "سبام" } }, "en");
+  assert.ok(mute.vars.until.length > 5);
+  assert.equal(mute.vars.message, "سبام");
+  assert.equal(categoryOf.moderation_ban, "moderation");
 });

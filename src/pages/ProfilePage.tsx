@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { AccountPanel } from "../components/AccountPanel.tsx";
+import { Avatar } from "../components/Avatar.tsx";
 import { AchievementsPanel, achievementTitle } from "../components/AchievementsPanel.tsx";
 import { PrivacyPanel } from "../components/PrivacyPanel.tsx";
 import { ProfileEditor } from "../components/ProfileEditor.tsx";
@@ -103,9 +104,7 @@ export function ProfilePage() {
       <PageHeading eyebrow={t("profile.eyebrow")} title={t("profile.title")} intro={t("profile.intro")} />
 
       <div className="profile-hero">
-        <div className="avatar-large profile-avatar" aria-hidden="true">
-          {profile?.avatar_url ? <img src={profile.avatar_url} alt="" /> : <span>{displayName.charAt(0)}</span>}
-        </div>
+        <Avatar url={profile?.avatar_url} name={displayName} className="avatar-large profile-avatar" />
         <div className="profile-identity">
           <h2>{displayName}</h2>
           {profile?.handle && <p className="profile-handle" dir="ltr">@{profile.handle}</p>}

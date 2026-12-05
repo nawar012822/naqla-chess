@@ -26,6 +26,10 @@ export type Post = {
   mine: boolean;
   can_manage: boolean;
   hidden: boolean;
+  image_path: string | null;
+  sticker: string | null;
+  game_label: string | null;
+  game_result: string | null;
 };
 
 export type Comment = {
@@ -36,6 +40,8 @@ export type Comment = {
   created_at: string;
   mine: boolean;
   can_manage: boolean;
+  image_path: string | null;
+  sticker: string | null;
 };
 
 export type CommunityErrorCode =
@@ -74,10 +80,49 @@ export async function loadFeed(scope: FeedScope, before?: string | null): Promis
   return { ok: true, posts: ((data ?? []) as Post[]).map((post) => ({ ...post, reactions: Number(post.reactions ?? 0), comments: Number(post.comments ?? 0) })) };
 }
 
-export async function createPost(body: string, visibility: PostVisibility | null): Promise<{ ok: true } | Failure> {
+export type MyGame = { id: string; label: string; result: string | null; created_at: string };
+
+/** The author's own finished games, newest first, for the "share a game" picker. */
+export async function loadMyGames(): Promise<{ ok: true; games: MyGame[] } | Failure> {
   const client = await supabaseClient();
   if (!client) return { ok: false, code: "failed" };
-  const { error } = await client.rpc("create_post", { p_body: body, p_visibility: visibility, p_game_id: null });
+  const { data: auth } = await client.auth.getUser();
+  const me = auth.user?.id;
+  if (!me) return { ok: true, games: [] };
+  const { data, error } = await client
+    .from("games")
+    .select("id, white_name, black_name, result, created_at")
+    .eq("owner_id", me)
+    .order("created_at", { ascending: false })
+    .limit(12);
+  if (error) return { ok: true, games: [] };
+  return {
+    ok: true,
+    games: ((data ?? []) as { id: string; white_name: string | null; black_name: string | null; result: string | null; created_at: string }[]).map((game) => ({
+      id: game.id,
+      label: `${game.white_name || "?"} - ${game.black_name || "?"}`,
+      result: game.result,
+      created_at: game.created_at,
+    })),
+  };
+}
+
+export async function createPost(
+  body: string,
+  visibility: PostVisibility | null,
+  imagePath: string | null = null,
+  sticker: string | null = null,
+  gameId: string | null = null,
+): Promise<{ ok: true } | Failure> {
+  const client = await supabaseClient();
+  if (!client) return { ok: false, code: "failed" };
+  const { error } = await client.rpc("create_post", {
+    p_body: body,
+    p_visibility: visibility,
+    p_game_id: gameId,
+    p_image_path: imagePath,
+    p_sticker: sticker,
+  });
   return error ? fail(error) : { ok: true };
 }
 
@@ -103,10 +148,15 @@ export async function loadComments(postId: string): Promise<{ ok: true; comments
   return { ok: true, comments: (data ?? []) as Comment[] };
 }
 
-export async function addComment(postId: string, body: string): Promise<{ ok: true } | Failure> {
+export async function addComment(
+  postId: string,
+  body: string,
+  imagePath: string | null = null,
+  sticker: string | null = null,
+): Promise<{ ok: true } | Failure> {
   const client = await supabaseClient();
   if (!client) return { ok: false, code: "failed" };
-  const { error } = await client.rpc("create_comment", { p_post_id: postId, p_body: body });
+  const { error } = await client.rpc("create_comment", { p_post_id: postId, p_body: body, p_image_path: imagePath, p_sticker: sticker });
   return error ? fail(error) : { ok: true };
 }
 

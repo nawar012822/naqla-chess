@@ -6,9 +6,9 @@ import { supabaseClient } from "../../lib/supabase.ts";
  * and the rest refuse the caller in the database, and the error codes below are that
  * refusal arriving in the browser.
  */
-export type StaffRole = "owner" | "admin" | "moderator" | "content" | "coach" | "user";
+export type StaffRole = "owner" | "admin" | "moderator" | "content" | "tournament" | "coach" | "user";
 
-export const STAFF_ROLES: StaffRole[] = ["user", "coach", "moderator", "content", "admin", "owner"];
+export const STAFF_ROLES: StaffRole[] = ["user", "coach", "moderator", "content", "tournament", "admin", "owner"];
 
 export type FailReason = "forbidden" | "invalid" | "notFound" | "rateLimited" | "failed" | "offline";
 export type Result<T = null> = { ok: true; value: T } | { ok: false; reason: FailReason };
@@ -173,23 +173,85 @@ export async function setUserRole(email: string, role: StaffRole): Promise<Resul
 // ---------------------------------------------------------------------------
 // moderation (games and reviews, account status)
 // ---------------------------------------------------------------------------
-export type ModContent = { kind: "game" | "review"; id: string; owner_email: string | null; label: string; created_at: string; hidden: boolean; reason: string | null };
-export type ModUser = { id: string; email: string; role: StaffRole; status: string; suspended_until: string | null; games: number };
+export type ModKind = "game" | "review" | "post" | "comment" | "chat_message";
 
-export async function loadModeration(): Promise<{ content: ModContent[]; users: ModUser[] } | null> {
-  const [content, users] = await Promise.all([
-    call<ModContent[]>("mod_content_list", { max_rows: 20 }),
+export type ModContent = { kind: ModKind; id: string; owner_email: string | null; label: string; created_at: string; hidden: boolean; reason: string | null };
+export type ModUser = { id: string; email: string; role: StaffRole; status: string; suspended_until: string | null; games: number };
+export type ModWarning = { id: string; target_email: string | null; message: string; actor_email: string | null; created_at: string };
+
+export type Moderation = {
+  content: ModContent[];
+  users: ModUser[];
+  /** email (lowercase) -> ISO time the chat mute ends */
+  muted: Record<string, string>;
+  warnings: ModWarning[];
+};
+
+export async function loadModeration(): Promise<Moderation | null> {
+  const [content, users, muted, warnings] = await Promise.all([
+    call<ModContent[]>("mod_content_list", { max_rows: 30 }),
     call<ModUser[]>("mod_user_list", { max_rows: 30 }),
+    call<{ email: string; muted_until: string }[]>("admin_muted_users", { p_limit: 50 }),
+    call<ModWarning[]>("mod_warnings_list", { max_rows: 20 }),
   ]);
   if (content.error || users.error) return null;
+  const rows = (content.data ?? [])
+    .map((row) => ({ ...row, hidden: Boolean(row.hidden) }))
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  const mutedMap: Record<string, string> = {};
+  for (const row of muted.data ?? []) {
+    if (row?.email && row.muted_until) mutedMap[String(row.email).toLowerCase()] = row.muted_until;
+  }
   return {
-    content: (content.data ?? []).map((row) => ({ ...row, hidden: Boolean(row.hidden) })),
+    content: rows,
     users: (users.data ?? []).map((row) => ({ ...row, games: num(row.games) })),
+    muted: mutedMap,
+    warnings: warnings.data ?? [],
   };
 }
 
+/** Every kind (game, review, post, comment, chat_message) goes through mod_set_content_hidden; hide=false restores. */
 export async function setContentHidden(kind: string, id: string, hide: boolean, note?: string): Promise<Result> {
   const { error } = await call("mod_set_content_hidden", { target_kind: kind, target_id: id, hide, note: note ?? null });
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+/** Chat mute: the player keeps reading but cannot send chat messages until the mute ends. */
+export async function muteUser(email: string, minutes: number, note?: string): Promise<Result<{ until?: string | null }>> {
+  const { data, error } = await call<string | null>("mod_mute_user", {
+    p_email: email,
+    p_minutes: Math.round(minutes),
+    p_note: note ?? null,
+  });
+  if (error) return { ok: false, reason: reasonFor(error) };
+  return { ok: true, value: { until: typeof data === "string" ? data : null } };
+}
+
+export async function unmuteUser(email: string): Promise<Result> {
+  const { error } = await call("mod_unmute_user", { p_email: email });
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+/** A written warning the player sees in their own notifications, kept for the moderation record. */
+/** Takes a member's picture down: the database clears the column and audits it, the files are deleted here. */
+export async function removeAvatar(userId: string, reason?: string): Promise<Result<{ files: string[] }>> {
+  const { data, error } = await call<{ ok?: boolean; files?: string[]; error?: string }>("admin_remove_avatar", {
+    p_user: userId,
+    p_reason: reason ?? null,
+  });
+  if (error) return { ok: false, reason: reasonFor(error) };
+  const files = Array.isArray(data?.files) ? data.files.filter((path): path is string => typeof path === "string") : [];
+  if (files.length > 0) {
+    const client = await supabaseClient();
+    if (!client) return { ok: false, reason: "offline" };
+    const { error: storageError } = await client.storage.from("avatars").remove(files);
+    if (storageError) return { ok: false, reason: "failed" };
+  }
+  return { ok: true, value: { files } };
+}
+
+export async function warnUser(email: string, message: string): Promise<Result> {
+  const { error } = await call("mod_warn_user", { p_email: email, p_message: message });
   return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
 }
 
@@ -324,6 +386,103 @@ export async function loadContentOverrides(kind: "lesson" | "puzzle"): Promise<C
 export async function setContentOverride(kind: "lesson" | "puzzle", key: string, hidden: boolean, sortOrder?: number | null, note?: string): Promise<Result> {
   const { error } = await call("content_override_set", { p_kind: kind, p_key: key, p_hidden: hidden, p_sort_order: sortOrder ?? null, p_note: note ?? null });
   return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+
+// ---------------------------------------------------------------------------
+// tournaments (the tournaments track owns the data; these are its functions)
+// ---------------------------------------------------------------------------
+export type TournamentRow = {
+  id: string;
+  name: string;
+  format: string;
+  time_control: string;
+  max_players: number;
+  rounds_planned: number;
+  registration_opens_at: string;
+  starts_at: string;
+  status: string;
+  cancel_reason: string | null;
+  players: number;
+  can_manage: boolean;
+  created_at: string;
+};
+
+export async function loadTournaments(): Promise<TournamentRow[]> {
+  const { data } = await call<TournamentRow[]>("tournament_list", { p_scope: "all" });
+  return Array.isArray(data) ? data.map((row) => ({ ...row, players: num(row.players), rounds_planned: num(row.rounds_planned) })) : [];
+}
+
+export type TournamentDraft = {
+  name: string;
+  format: string;
+  timeControl: string;
+  maxPlayers: number;
+  startsAt: string;
+  rounds: number;
+  description: string;
+};
+
+export async function createTournament(draft: TournamentDraft): Promise<Result> {
+  const { error } = await call("create_tournament", {
+    p_name: draft.name,
+    p_format: draft.format,
+    p_time_control: draft.timeControl,
+    p_max_players: draft.maxPlayers,
+    p_starts_at: draft.startsAt,
+    p_rounds: draft.rounds,
+    p_description: draft.description,
+    p_registration_opens_at: new Date().toISOString(),
+  });
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+export async function setTournamentState(id: string, action: "start" | "finish" | "cancel", reason?: string): Promise<Result> {
+  const name = action === "start" ? "start_tournament" : action === "finish" ? "finish_tournament" : "cancel_tournament";
+  const args = action === "cancel" ? { p_tournament_id: id, p_reason: reason ?? null } : { p_tournament_id: id };
+  const { error } = await call(name, args);
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+// ---------------------------------------------------------------------------
+// platform settings
+// ---------------------------------------------------------------------------
+export type SettingKey = "maintenance_mode" | "maintenance_message" | "community_enabled" | "puzzles_enabled" | "academy_enabled" | "tournaments_enabled";
+export type PlatformSetting = { key: SettingKey; value: unknown; note: string | null; updated_at: string | null; updated_by_email: string | null };
+
+export const SETTING_KEYS: SettingKey[] = [
+  "maintenance_mode",
+  "maintenance_message",
+  "community_enabled",
+  "puzzles_enabled",
+  "academy_enabled",
+  "tournaments_enabled",
+];
+
+export async function loadSettings(): Promise<PlatformSetting[]> {
+  const { data } = await call<PlatformSetting[]>("admin_settings_list", {});
+  return Array.isArray(data) ? data : [];
+}
+
+export async function saveSetting(key: SettingKey, value: unknown, note?: string): Promise<Result> {
+  const { error } = await call("admin_setting_save", { p_key: key, p_value: value, p_note: note ?? null });
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+/** The switches every visitor may read. */
+export async function loadPublicSettings(): Promise<Record<string, unknown>> {
+  const { data } = await call<Record<string, unknown>>("platform_settings_public", {});
+  return data && typeof data === "object" ? data : {};
+}
+
+// ---------------------------------------------------------------------------
+// alerts
+// ---------------------------------------------------------------------------
+export type AdminAlert = { code: string; level: "warn" | "info" | string; total: number; detail: string };
+
+export async function loadAlerts(): Promise<AdminAlert[]> {
+  const { data } = await call<AdminAlert[]>("admin_alerts", {});
+  return Array.isArray(data) ? data.map((row) => ({ ...row, total: num(row.total) })) : [];
 }
 
 // ---------------------------------------------------------------------------

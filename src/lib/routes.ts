@@ -10,6 +10,7 @@ export type RouteId =
   | "tournaments"
   | "community"
   | "friends"
+  | "messages"
   | "leaderboard"
   | "player"
   | "account"
@@ -18,6 +19,8 @@ export type RouteId =
   | "profile"
   | "playerById"
   | "onlineGame"
+  | "onlineLobby"
+  | "onlineInvite"
   | "settings"
   | "notifications"
   | "admin"
@@ -36,7 +39,17 @@ export type RouteDef = {
   public: boolean;
 };
 
+/** The lobby: choose a time control and find an opponent (spec 5.6). */
+export const onlineLobbyRoute: RouteDef = {
+  id: "onlineLobby",
+  path: "/play/online",
+  titleKey: "online.lobbyTitle",
+  descriptionKey: "online.lobbyIntro",
+  public: false,
+};
+
 export const routes: RouteDef[] = [
+  onlineLobbyRoute,
   { id: "home", path: "/", titleKey: "nav.home", descriptionKey: "home.subtitle", navKey: "nav.home", public: true },
   { id: "play", path: "/play", titleKey: "play.title", descriptionKey: "play.subtitle", navKey: "nav.play", public: true },
   { id: "coach", path: "/coach", titleKey: "coach.title", descriptionKey: "coach.intro", navKey: "nav.coach", public: true },
@@ -46,6 +59,7 @@ export const routes: RouteDef[] = [
   { id: "tournaments", path: "/tournaments", titleKey: "tournaments.title", descriptionKey: "tournaments.intro", navKey: "nav.tournaments", public: true },
   { id: "community", path: "/community", titleKey: "community.title", descriptionKey: "community.intro", navKey: "nav.community", public: true },
   { id: "friends", path: "/friends", titleKey: "social.title", descriptionKey: "social.intro", navKey: "nav.friends", public: true },
+  { id: "messages", path: "/messages", titleKey: "social.dmTitle", descriptionKey: "social.dmIntro", public: false },
   { id: "leaderboard", path: "/leaderboard", titleKey: "social.boardTitle", descriptionKey: "social.boardIntro", public: true },
   { id: "account", path: "/account", titleKey: "account.pageTitle", descriptionKey: "account.pageIntro", public: true },
   { id: "forgotPassword", path: "/forgot-password", titleKey: "forgot.title", descriptionKey: "forgot.intro", public: true },
@@ -69,6 +83,15 @@ export const playerRoute: RouteDef = {
   public: false,
 };
 
+/** Opening an invite link. The code in the address is the whole invitation (spec 5.6). */
+export const onlineInviteRoute: RouteDef = {
+  id: "onlineInvite",
+  path: "/play/online/invite/:code",
+  titleKey: "online.inviteTitle",
+  descriptionKey: "online.inviteFrom",
+  public: false,
+};
+
 /** A live game. The id is in the address so a challenge or invite can link straight to it. */
 export const onlineGameRoute: RouteDef = {
   id: "onlineGame",
@@ -78,7 +101,7 @@ export const onlineGameRoute: RouteDef = {
   public: false,
 };
 
-export const paramRoutes: RouteDef[] = [playerRoute, onlineGameRoute];
+export const paramRoutes: RouteDef[] = [playerRoute, onlineInviteRoute, onlineGameRoute];
 
 export const notFoundRoute: RouteDef = {
   id: "notFound",

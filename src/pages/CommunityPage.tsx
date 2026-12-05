@@ -1,8 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { PageHeading } from "../components/PageHeading.tsx";
 import { Link } from "../lib/router.tsx";
+import { pathForPlayer } from "../lib/routes.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n } from "../i18n/index.tsx";
+import { ChatRooms } from "../features/community/ChatRooms.tsx";
+import { AuthorAvatar, MediaPicker, MediaView } from "../features/community/MediaBits.tsx";
+import { FriendActionButton } from "../components/social/FriendActionButton.tsx";
+import { loadAvatars, type UploadedImage } from "../features/community/media.ts";
+import type { MyGame } from "../features/community/api.ts";
 import type { MessageKey } from "../i18n/translate.ts";
 import {
   addComment,
@@ -11,6 +17,7 @@ import {
   deletePost,
   loadComments,
   loadFeed,
+  loadMyGames,
   reportPost,
   setReaction,
   type Comment,
@@ -77,6 +84,13 @@ export function CommunityPage() {
   const [reportReason, setReportReason] = useState<ReportReason>("abuse");
   const [reportDetails, setReportDetails] = useState("");
   const [reload, setReload] = useState(0);
+  const [composerImage, setComposerImage] = useState<UploadedImage | null>(null);
+  const [composerSticker, setComposerSticker] = useState<string | null>(null);
+  const [commentImage, setCommentImage] = useState<UploadedImage | null>(null);
+  const [commentSticker, setCommentSticker] = useState<string | null>(null);
+  const [myGames, setMyGames] = useState<MyGame[]>([]);
+  const [gameId, setGameId] = useState<string | null>(null);
+  const [avatars, setAvatars] = useState<Record<string, string>>({});
 
   const signedIn = auth.status === "signedIn";
 
@@ -100,14 +114,33 @@ export function CommunityPage() {
 
   const refresh = useCallback(() => setReload((value) => value + 1), []);
 
+  useEffect(() => {
+    if (!signedIn || !posts || posts.length === 0) return;
+    void (async () => setAvatars(await loadAvatars(posts.map((post) => post.author_id))))();
+  }, [posts, signedIn]);
+
+  useEffect(() => {
+    if (!signedIn) {
+      setMyGames([]);
+      return;
+    }
+    void (async () => {
+      const result = await loadMyGames();
+      if (result.ok) setMyGames(result.games);
+    })();
+  }, [signedIn]);
+
   async function publish(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     setNotice(null);
-    const result = await createPost(body.trim(), visibility);
+    const result = await createPost(body.trim(), visibility, composerImage?.path ?? null, composerSticker, gameId);
     setBusy(false);
     if (result.ok) {
       setBody("");
+      setComposerImage(null);
+      setComposerSticker(null);
+      setGameId(null);
       setNotice(t("community.posted"));
       refresh();
     } else {
@@ -139,6 +172,8 @@ export function CommunityPage() {
     }
     setOpenComments(post.id);
     setCommentText("");
+    setCommentImage(null);
+    setCommentSticker(null);
     const result = await loadComments(post.id);
     if (result.ok) setComments((current) => ({ ...current, [post.id]: result.comments }));
   }
@@ -146,12 +181,14 @@ export function CommunityPage() {
   async function submitComment(event: React.FormEvent, post: Post) {
     event.preventDefault();
     const text = commentText.trim();
-    if (!text) return;
+    if (!text && !commentImage && !commentSticker) return;
     setBusy(true);
-    const result = await addComment(post.id, text);
+    const result = await addComment(post.id, text, commentImage?.path ?? null, commentSticker);
     setBusy(false);
     if (result.ok) {
       setCommentText("");
+      setCommentImage(null);
+      setCommentSticker(null);
       const refreshed = await loadComments(post.id);
       if (refreshed.ok) setComments((current) => ({ ...current, [post.id]: refreshed.comments }));
       refresh();
@@ -189,6 +226,8 @@ export function CommunityPage() {
     <section className="content-page community-page">
       <PageHeading eyebrow={t("community.eyebrow")} title={t("community.title")} intro={t("community.intro")} />
 
+      <ChatRooms />
+
       {signedIn ? (
         <form className="composer" onSubmit={(event) => void publish(event)}>
           <textarea
@@ -200,6 +239,15 @@ export function CommunityPage() {
             rows={3}
             aria-label={t("community.composerPlaceholder")}
           />
+          <MediaPicker
+            image={composerImage}
+            sticker={composerSticker}
+            onChange={({ image, sticker }) => {
+              setComposerImage(image);
+              setComposerSticker(sticker);
+            }}
+            onError={setNotice}
+          />
           <div className="composer-row">
             <label className="composer-visibility">
               <span>{t("community.visibilityLabel")}</span>
@@ -209,7 +257,18 @@ export function CommunityPage() {
                 ))}
               </select>
             </label>
-            <button type="submit" className="primary-button" disabled={busy || body.trim().length < 3}>
+            {myGames.length > 0 && (
+              <label className="composer-visibility composer-game">
+                <span>{t("community.shareGame")}</span>
+                <select className="import-input" value={gameId ?? ""} onChange={(event) => setGameId(event.target.value || null)}>
+                  <option value="">{t("community.noGame")}</option>
+                  {myGames.map((game) => (
+                    <option key={game.id} value={game.id}>{game.label}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <button type="submit" className="primary-button" disabled={busy || (body.trim().length < 3 && !composerImage && !composerSticker && !gameId)}>
               {t("community.post")}
             </button>
           </div>
@@ -245,13 +304,25 @@ export function CommunityPage() {
         {(posts ?? []).map((post) => (
           <li className="post-card" key={post.id}>
             <div className="post-head">
-              <span className="post-author">{post.author_name}</span>
+              <span className="post-who">
+                <AuthorAvatar name={post.author_name} url={avatars[post.author_id]} />
+                <Link className="post-author" to={pathForPlayer(post.author_id)} data-author-id={post.author_id}>{post.author_name}</Link>
+                <FriendActionButton authorId={post.author_id} />
+              </span>
               <span className="post-meta">
                 <span className={`post-vis vis-${post.visibility}`}>{t(visibilityKey[post.visibility])}</span>
                 <time dateTime={post.created_at}>{timeAgo(locale, post.created_at)}</time>
               </span>
             </div>
-            <p className="post-body">{post.body}</p>
+            {post.body && <p className="post-body">{post.body}</p>}
+            <MediaView imagePath={post.image_path} sticker={post.sticker} />
+            {post.game_id && (
+              <p className="post-game">
+                <span>{t("community.sharedGame")}</span>
+                <b dir="auto">{post.game_label ?? "?"}</b>
+                {post.game_result && <i className="post-game-result" dir="ltr">{post.game_result}</i>}
+              </p>
+            )}
             <div className="post-actions">
               <button type="button" className={`post-action${post.my_reaction ? " is-on" : ""}`} onClick={() => void react(post)} aria-pressed={post.my_reaction}>
                 ♥ {post.reactions}
@@ -275,8 +346,13 @@ export function CommunityPage() {
                   <ul className="comment-list">
                     {(comments[post.id] ?? []).map((comment) => (
                       <li key={comment.id}>
-                        <b>{comment.author_name}</b>
-                        <span>{comment.body}</span>
+                        <AuthorAvatar name={comment.author_name} url={avatars[comment.author_id]} small />
+                        <b data-author-id={comment.author_id}>{comment.author_name}</b>
+                        <FriendActionButton authorId={comment.author_id} />
+                        <span>
+                          {comment.body}
+                          <MediaView imagePath={comment.image_path} sticker={comment.sticker} compact />
+                        </span>
                         {comment.can_manage && (
                           <button type="button" className="comment-delete" onClick={() => void removeComment(post, comment)} aria-label={t("community.delete")}>×</button>
                         )}
@@ -286,6 +362,15 @@ export function CommunityPage() {
                 )}
                 {signedIn && (
                   <form className="comment-form" onSubmit={(event) => void submitComment(event, post)}>
+                    <MediaPicker
+                      image={commentImage}
+                      sticker={commentSticker}
+                      onChange={({ image, sticker }) => {
+                        setCommentImage(image);
+                        setCommentSticker(sticker);
+                      }}
+                      onError={setNotice}
+                    />
                     <input
                       className="import-input"
                       value={commentText}
@@ -294,7 +379,7 @@ export function CommunityPage() {
                       maxLength={800}
                       aria-label={t("community.commentPlaceholder")}
                     />
-                    <button type="submit" className="secondary-button" disabled={busy || !commentText.trim()}>{t("community.send")}</button>
+                    <button type="submit" className="secondary-button" disabled={busy || (!commentText.trim() && !commentImage && !commentSticker)}>{t("community.send")}</button>
                   </form>
                 )}
               </div>
@@ -329,9 +414,6 @@ export function CommunityPage() {
         <h2>{t("community.rulesTitle")}</h2>
         <ul className="check-list">
           <li>{t("community.rule1")}</li>
-          <li>{t("community.rule2")}</li>
-          <li>{t("community.rule3")}</li>
-          <li>{t("community.rule4")}</li>
         </ul>
       </section>
     </section>

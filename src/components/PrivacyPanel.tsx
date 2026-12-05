@@ -3,7 +3,7 @@ import { useI18n } from "../i18n/index.tsx";
 import { saveMyProfile, type ProfileRow } from "../lib/supabase.ts";
 import { publicProfilePath, readPrivacy, type Privacy } from "../features/account/profile.ts";
 
-type SwitchDef = { key: keyof Privacy; labelKey: "profile.privacyPublic" | "profile.privacyBio" | "profile.privacyJoined" | "profile.privacyLearning" | "profile.privacyAchievements" | "profile.privacyGames" | "profile.privacyStats"; hintKey?: "profile.privacyPublicHint"; needsPublic?: boolean };
+type SwitchDef = { key: keyof Privacy; labelKey: "profile.privacyPublic" | "profile.privacyBio" | "profile.privacyJoined" | "profile.privacyLearning" | "profile.privacyAchievements" | "profile.privacyGames" | "profile.privacyStats" | "profile.privacyRatings" | "profile.privacyTournaments"; hintKey?: "profile.privacyPublicHint"; needsPublic?: boolean };
 
 const SWITCHES: SwitchDef[] = [
   { key: "public", labelKey: "profile.privacyPublic", hintKey: "profile.privacyPublicHint" },
@@ -13,6 +13,8 @@ const SWITCHES: SwitchDef[] = [
   { key: "showAchievements", labelKey: "profile.privacyAchievements", needsPublic: true },
   { key: "showStats", labelKey: "profile.privacyStats", needsPublic: true },
   { key: "showGames", labelKey: "profile.privacyGames", needsPublic: true },
+  { key: "showRatings", labelKey: "profile.privacyRatings", needsPublic: true },
+  { key: "showTournaments", labelKey: "profile.privacyTournaments", needsPublic: true },
 ];
 
 /**

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { PushToggle } from "./PushToggle.tsx";
 import { useI18n } from "../i18n/index.tsx";
 import type { MessageKey } from "../i18n/translate.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
@@ -48,6 +49,7 @@ export function NotificationSettings() {
         <div><strong>{t("notif.muteAll")}</strong><small>{t("notif.muteAllHint")}</small></div>
         <input type="checkbox" checked={prefs.muted} onChange={(e) => void update({ ...prefs, muted: e.target.checked })} />
       </label>
+      <PushToggle />
       {switchable.map((c: SwitchableCategory) => (
         <label className="setting-row notif-switch" key={c}>
           <div><strong>{t(`notif.cat.${c}` as MessageKey)}</strong><small>{t(`notif.cat.${c}.hint` as MessageKey)}</small></div>

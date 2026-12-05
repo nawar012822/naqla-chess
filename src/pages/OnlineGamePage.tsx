@@ -27,7 +27,7 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
     void currentUserId().then(setUserId);
   }, []);
 
-  const { loading, error, game, moves, fen, clockMs, myColor, sendMove } = useOnlineGame(gameId, userId);
+  const { loading, error, game, moves, fen, clockMs, myColor, offline, opponent, sendMove } = useOnlineGame(gameId, userId);
 
   const chess = useMemo(() => {
     try {
@@ -97,11 +97,21 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
       <div className="content-heading">
         <span className="eyebrow"><span className="eyebrow-dot" /> NAQLA / ONLINE</span>
         <h1>{t("online.title")}</h1>
+        {offline && <p className="online-offline" role="alert">{t("online.offline")}</p>}
         <p>{t("online.intro")}</p>
       </div>
 
       <div className="online-game-grid">
         <div className="online-game-main">
+          <div className="online-opponent">
+            <span className="online-opponent-avatar" aria-hidden="true">
+              {opponent?.avatarUrl ? <img src={opponent.avatarUrl} alt="" /> : <span>{(opponent?.name || "?").slice(0, 1)}</span>}
+            </span>
+            <span className="online-opponent-text">
+              <strong>{opponent?.name || t("online.opponentUnknown")}</strong>
+              <small>{opponent?.rating ? t("online.rating") + " " + opponent.rating : t("online.unrated")}</small>
+            </span>
+          </div>
           <div className="online-clocks">
             <div className={"online-clock" + (game.turn === "b" && game.status === "active" ? " online-clock-running" : "")}>
               <span>{t("online.black")}</span>
