@@ -13,10 +13,15 @@ export function lessonsBefore(all: Lesson[], lesson: Lesson): Lesson[] {
   return all.slice(0, all.findIndex((item) => item.id === lesson.id));
 }
 
-export function isLessonUnlocked(all: Lesson[], lesson: Lesson, completed: string[]): boolean {
+export function isLessonUnlocked(all: Lesson[], lesson: Lesson, completed: string[], levelOrder?: LevelId[]): boolean {
   const done = new Set(completed);
   if (done.has(lesson.id)) return true;
   if (done.has(quizMarker(lesson.level))) return true;
+  // A quiz for a later level also covers this lesson (levels were added over time, so older saved progress may not list every lesson).
+  if (levelOrder) {
+    const from = levelOrder.indexOf(lesson.level);
+    if (from >= 0 && levelOrder.slice(from + 1).some((level) => done.has(quizMarker(level)))) return true;
+  }
   return lessonsBefore(all, lesson).every((item) => done.has(item.id));
 }
 

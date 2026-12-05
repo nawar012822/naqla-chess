@@ -1,12 +1,22 @@
 import { useEffect, useMemo, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { Board } from "../components/Board.tsx";
+import { useBoardStyle } from "../lib/boardStyle.tsx";
+import { showMeFor } from "../features/academy/showme.ts";
 import { PageHeading } from "../components/PageHeading.tsx";
 import { lessons, levels, type Lesson, type LessonPractice } from "../content/lessons.ts";
 import { quizForLevel, type Quiz } from "../content/quizzes.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { loadCompletedFromAccount, readCompleted, saveCompletedToAccount, writeCompleted } from "../features/academy/progress.ts";
 import { isLessonUnlocked, lessonsCoveredByQuiz, quizMarker } from "../features/academy/unlock.ts";
+
+/** The "show me" hint: shown on the board, not in words. It highlights the piece, every square it can reach, and animates the move to the goal. */
+function useShowMe(fen: string, practice: LessonPractice) {
+  const { pieceSet } = useBoardStyle();
+  const [on, setOn] = useState(false);
+  const info = useMemo(() => (on ? showMeFor(fen, practice.solutions, pieceSet) : null), [on, fen, practice.solutions, pieceSet]);
+  return { info, on, setOn };
+}
 
 function normalize(san: string): string {
   return san.replace(/[+#!?]/g, "");
@@ -47,11 +57,12 @@ export function AcademyPage() {
     window.scrollTo({ top: 0 });
   }, [openId, quizLevel]);
 
+  const levelOrder = levels.map((level) => level.id);
   const requested = openId ? lessons.find((lesson) => lesson.id === openId) ?? null : null;
-  const open = requested && isLessonUnlocked(lessons, requested, completed) ? requested : null;
+  const open = requested && isLessonUnlocked(lessons, requested, completed, levelOrder) ? requested : null;
   const quizOpen = quizLevel ? quizForLevel(quizLevel) ?? null : null;
   const isLevelReady = (levelId: string) => completed.includes(quizMarker(levelId as never));
-  const unlocked = (lesson: Lesson) => isLessonUnlocked(lessons, lesson, completed);
+  const unlocked = (lesson: Lesson) => isLessonUnlocked(lessons, lesson, completed, levelOrder);
 
   /** Passing a level quiz opens that level and marks every earlier lesson as done. */
   function passQuiz(levelId: string) {
@@ -156,12 +167,13 @@ function QuizView({ quiz, onPass, onBack, locale, continueLabel }: { quiz: Quiz;
   const [fen, setFen] = useState(quiz.questions[0].fen);
   const [selected, setSelected] = useState<Square | null>(null);
   const [message, setMessage] = useState<"none" | "correct" | "wrong">("none");
-  const [showHint, setShowHint] = useState(false);
   const question: LessonPractice = quiz.questions[step] ?? quiz.questions[quiz.questions.length - 1];
   const game = useMemo(() => new Chess(fen), [fen]);
   const finished = step >= quiz.questions.length;
+  const demo = useShowMe(question.fen, question);
 
   function pick(square: Square) {
+    demo.setOn(false);
     if (message === "correct" || finished) return;
     const piece = game.get(square);
     if (selected) {
@@ -180,7 +192,6 @@ function QuizView({ quiz, onPass, onBack, locale, continueLabel }: { quiz: Quiz;
             setStep(next);
             setFen(quiz.questions[next]?.fen ?? probe.fen());
             setMessage("none");
-            setShowHint(false);
             if (next >= quiz.questions.length) onPass();
           }, 650);
         }
@@ -208,17 +219,16 @@ function QuizView({ quiz, onPass, onBack, locale, continueLabel }: { quiz: Quiz;
           <div className="lesson-practice">
             <p>{question.prompt[locale]}</p>
             <div className="lesson-board">
-              <Board board={game.board()} flipped={false} selected={selected} legalTargets={legalTargets} lastMove={null} disabled={message === "correct"} onSelect={pick} label={quiz.title[locale]} />
+              <Board board={game.board()} flipped={false} selected={demo.info ? demo.info.from : selected} legalTargets={demo.info ? demo.info.legal : legalTargets} lastMove={null} markSquare={(question.mark as Square | undefined) ?? null} demo={demo.info} disabled={message === "correct"} onSelect={pick} label={quiz.title[locale]} />
             </div>
             {message === "correct" && <p className="lesson-result lesson-ok" role="status">{t("academy.correct")}</p>}
             {message === "wrong" && <p className="lesson-result lesson-bad" role="alert">{t("academy.wrong")}</p>}
             {message !== "correct" && (
               <div className="lesson-actions">
-                <button type="button" className="secondary-button" onClick={() => setShowHint(true)}>{t("academy.hint")}</button>
-                <button type="button" className="text-button" onClick={() => { setFen(question.fen); setSelected(null); setMessage("none"); }}>{t("academy.reset")}</button>
+                <button type="button" className="secondary-button show-me-button" onClick={() => { setFen(question.fen); setSelected(null); setMessage("none"); demo.setOn(true); }}>{t("academy.showMe")}</button>
+                <button type="button" className="text-button" onClick={() => { setFen(question.fen); setSelected(null); setMessage("none"); demo.setOn(false); }}>{t("academy.reset")}</button>
               </div>
             )}
-            {showHint && message !== "correct" && <p className="lesson-hint">{question.hint[locale]}</p>}
           </div>
           <p className="academy-growing">{t("academy.quizNote")}</p>
         </>
@@ -232,10 +242,11 @@ function LessonView({ lesson, done, onFinish, onBack, locale }: { lesson: Lesson
   const [fen, setFen] = useState(lesson.practice.fen);
   const [selected, setSelected] = useState<Square | null>(null);
   const [message, setMessage] = useState<"none" | "correct" | "wrong">("none");
-  const [showHint, setShowHint] = useState(false);
   const game = useMemo(() => new Chess(fen), [fen]);
+  const demo = useShowMe(lesson.practice.fen, lesson.practice);
 
   function pick(square: Square) {
+    demo.setOn(false);
     if (message === "correct") return;
     const piece = game.get(square);
     if (selected) {
@@ -270,17 +281,16 @@ function LessonView({ lesson, done, onFinish, onBack, locale }: { lesson: Lesson
         <h3>{t("academy.practice")}</h3>
         <p>{lesson.practice.prompt[locale]}</p>
         <div className="lesson-board">
-          <Board board={game.board()} flipped={false} selected={selected} legalTargets={legalTargets} lastMove={null} disabled={message === "correct"} onSelect={pick} label={t("academy.practice")} />
+          <Board board={game.board()} flipped={false} selected={demo.info ? demo.info.from : selected} legalTargets={demo.info ? demo.info.legal : legalTargets} lastMove={null} markSquare={(lesson.practice.mark as Square | undefined) ?? null} demo={demo.info} disabled={message === "correct"} onSelect={pick} label={t("academy.practice")} />
         </div>
         {message === "correct" && <p className="lesson-result lesson-ok" role="status">{t("academy.correct")}</p>}
         {message === "wrong" && <p className="lesson-result lesson-bad" role="alert">{t("academy.wrong")}</p>}
         {message !== "correct" && (
           <div className="lesson-actions">
-            <button type="button" className="secondary-button" onClick={() => setShowHint(true)}>{t("academy.hint")}</button>
-            <button type="button" className="text-button" onClick={() => { setFen(lesson.practice.fen); setSelected(null); setMessage("none"); }}>{t("academy.reset")}</button>
+            <button type="button" className="secondary-button show-me-button" onClick={() => { setFen(lesson.practice.fen); setSelected(null); setMessage("none"); demo.setOn(true); }}>{t("academy.showMe")}</button>
+            <button type="button" className="text-button" onClick={() => { setFen(lesson.practice.fen); setSelected(null); setMessage("none"); demo.setOn(false); }}>{t("academy.reset")}</button>
           </div>
         )}
-        {showHint && message !== "correct" && <p className="lesson-hint">{lesson.practice.hint[locale]}</p>}
       </div>
       <div className="lesson-finish">
         {done ? <p className="lesson-result lesson-ok">{t("academy.alreadyDone")}</p> : <button type="button" className="primary-button" onClick={onFinish}>{t("academy.markComplete")}</button>}
