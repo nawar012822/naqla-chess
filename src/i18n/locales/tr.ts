@@ -398,7 +398,7 @@ export const tr = {
   "coach.phase.opening": "Açılış",
   "coach.phase.middlegame": "Oyun Ortası",
   "coach.phase.endgame": "Oyun Sonu",
-  "coach.phaseMoves": "hamle",
+  "coach.phaseMoves": "yarım hamle",
   "coach.blunders": "hatalar",
   "coach.mistakes": "hatalar",
   "coach.inaccuracies": "yanlışlıklar",

@@ -398,7 +398,7 @@ export const es = {
   "coach.phase.opening": "Apertura",
   "coach.phase.middlegame": "Medio juego",
   "coach.phase.endgame": "final del juego",
-  "coach.phaseMoves": "se mueve",
+  "coach.phaseMoves": "medias jugadas",
   "coach.blunders": "errores garrafales",
   "coach.mistakes": "errores",
   "coach.inaccuracies": "imprecisiones",
