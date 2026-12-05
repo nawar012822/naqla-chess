@@ -472,3 +472,14 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   .import-game { flex-direction: column; align-items: stretch; }
   .import-game .secondary-button { width: 100%; }
 }
+
+/* Account panel */
+.account-panel { display: grid; gap: 10px; margin: 0 0 18px; padding: 22px; border: 1px solid var(--line); border-radius: 19px; background: var(--paper); box-shadow: var(--shadow); }
+.account-panel h2 { margin: 4px 0 2px; font-size: 19px; }
+.account-panel p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.9; }
+.account-form { display: grid; gap: 7px; max-width: 420px; }
+.account-form label { color: var(--muted); font-size: 10px; font-weight: 800; }
+.account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+.account-email { color: var(--ink) !important; font: 700 13px "DM Sans", sans-serif; }
+.account-note { border-top: 1px solid var(--line); padding-top: 9px; }
+.account-notice { color: var(--green) !important; font-weight: 700; }
