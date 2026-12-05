@@ -1,161 +1,315 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { PageHeading } from "../components/PageHeading.tsx";
-import { AchievementsPanel } from "../components/AchievementsPanel.tsx";
-import { Link } from "../lib/router.tsx";
+import { ChallengeDialog } from "../components/social/ChallengeDialog.tsx";
+import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n } from "../i18n/index.tsx";
-import { formatDate } from "../i18n/translate.ts";
-import { levels, lessons } from "../content/lessons.ts";
-import { loadPublicProfile, type PublicProfile } from "../lib/supabase.ts";
+import { Link, useRouter } from "../lib/router.tsx";
+import {
+  blockPlayer,
+  cancelRequest,
+  formatRating,
+  loadFriendState,
+  loadPlayerRatings,
+  loadProfile,
+  removeFriend,
+  reportPlayer,
+  respondToRequest,
+  sendFriendRequest,
+  socialMessageKey,
+  unblockPlayer,
+  type FriendState,
+  type PlayerRating,
+  type PublicProfile,
+} from "../features/social/api.ts";
+import type { MessageKey } from "../i18n/translate.ts";
 
-/** The handle from ?u=..., read straight from the address bar so a shared link always works. */
-function handleFromLocation(): string {
-  const params = new URLSearchParams(window.location.search);
-  return (params.get("u") ?? "").trim().toLowerCase();
+const CATEGORY_KEY = {
+  bullet: "social.categoryBullet",
+  blitz: "social.categoryBlitz",
+  rapid: "social.categoryRapid",
+  classical: "social.categoryClassical",
+} as const;
+
+const REASONS = ["abuse", "cheating", "spam", "privacy", "other"] as const;
+
+function errorKeyFor(error: unknown): MessageKey {
+  const text = error instanceof Error ? error.message : String(error);
+  if (text === "accounts-not-configured") return "social.errGeneric";
+  return socialMessageKey(text);
 }
 
-/** What a visitor sees: only the parts the owner published, decided by the database. */
-export function PlayerPage() {
-  const { t, locale } = useI18n();
+/** A player's public page (5.14): what they chose to show, and the actions a visitor can take. */
+export function PlayerPage({ playerId }: { playerId: string }) {
+  const { t } = useI18n();
+  const auth = useAuth();
+  const { navigate } = useRouter();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
-  const [loading, setLoading] = useState(true);
-  const handle = handleFromLocation();
+  const [ratings, setRatings] = useState<PlayerRating[]>([]);
+  const [state, setState] = useState<"loading" | "ready" | "missing" | "error">("loading");
+  const [friendState, setFriendState] = useState<FriendState | null>(null);
+  const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [showChallenge, setShowChallenge] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reason, setReason] = useState<(typeof REASONS)[number]>("abuse");
+  const [details, setDetails] = useState("");
+
+  const userId = auth.userId;
+  const signedIn = auth.status === "signedIn" && Boolean(userId);
+  const isMe = Boolean(userId && userId === playerId);
+
+  const load = useCallback(async () => {
+    setState("loading");
+    try {
+      const found = await loadProfile(playerId);
+      if (!found) {
+        setState("missing");
+        return;
+      }
+      setProfile(found);
+      setState("ready");
+      if (signedIn) {
+        setFriendState(await loadFriendState(playerId));
+        if (!isMe) {
+          setRatings(await loadPlayerRatings(playerId).catch(() => []));
+        }
+      }
+    } catch (error) {
+      setErrorKey(errorKeyFor(error));
+      setState("error");
+    }
+  }, [playerId, signedIn, isMe]);
 
   useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      const result = handle ? await loadPublicProfile(handle) : null;
-      if (cancelled) return;
-      setProfile(result);
-      setLoading(false);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [handle]);
+    void load();
+  }, [load]);
 
-  if (loading) {
+  async function act(action: () => Promise<void>, success?: string) {
+    setBusy(true);
+    setErrorKey(null);
+    setNotice(null);
+    try {
+      await action();
+      if (success) setNotice(success);
+      await load();
+    } catch (error) {
+      setErrorKey(errorKeyFor(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const name = profile?.display_name?.trim() || t("social.unnamed");
+
+  if (state === "loading") {
     return (
-      <section className="content-page narrow-page">
-        <PageHeading eyebrow={t("player.eyebrow")} title={t("player.title")} intro="" />
-        <p className="field-hint" role="status">{t("account.loading")}</p>
+      <section className="content-page">
+        <p className="social-muted" role="status">{t("social.loading")}</p>
       </section>
     );
   }
 
-  if (!profile) {
+  if (state === "missing" || state === "error") {
     return (
-      <section className="content-page narrow-page">
-        <PageHeading eyebrow={t("player.eyebrow")} title={t("player.missing")} intro={t("player.missingBody")} />
-        <Link className="secondary-button" to="/">{t("player.back")}</Link>
+      <section className="content-page">
+        <PageHeading eyebrow={t("social.eyebrow")} title={t("social.playerMissing")} intro={t("social.playerMissingBody")} />
+        <Link className="secondary-button" to="/friends">{t("social.backToFriends")}</Link>
       </section>
     );
   }
 
-  const lessonsDone = profile.learning?.lessons ?? 0;
-  const levelIndex = levelFromLessonsDone(lessonsDone);
+  if (!profile) return null;
+
+  const hiddenForMe = profile.is_public === false && !isMe && !friendState?.friends;
 
   return (
-    <section className="content-page narrow-page player-page">
-      <div className="profile-hero">
-        <div className="avatar-large profile-avatar" aria-hidden="true">
-          {profile.avatar_url ? (
-            <img src={profile.avatar_url} alt="" />
-          ) : (
-            <span>{(profile.display_name || profile.handle).charAt(0).toUpperCase()}</span>
-          )}
-        </div>
-        <div className="profile-identity">
-          <h2>{profile.display_name || profile.handle}</h2>
-          <p className="profile-handle" dir="ltr">@{profile.handle}</p>
-          {profile.bio && <p className="profile-bio">{profile.bio}</p>}
-          {profile.joined_at && (
-            <p className="profile-meta">{t("player.joined", { date: formatDate(locale, new Date(profile.joined_at)) })}</p>
-          )}
+    <section className="content-page player-page">
+      <div className="player-hero">
+        <span className="player-avatar large" aria-hidden="true">{name.slice(0, 1)}</span>
+        <div>
+          <h1>{name}</h1>
+          <p className="social-muted">
+            {t("social.playerJoined", {
+              date: new Intl.DateTimeFormat("ar-EG", { dateStyle: "long" }).format(new Date(profile.created_at)),
+            })}
+            {profile.is_public === false ? ` · ${t("social.visibilityPrivate")}` : ""}
+          </p>
+          <p className="social-muted">{t("social.friendCount", { count: profile.friend_count })}</p>
         </div>
       </div>
 
-      {profile.learning && (
-        <section className="learning-panel">
-          <div className="card-heading">
-            <div>
-              <span className="card-kicker">NAQLA / LEARNING</span>
-              <h2>{t("player.learning")}</h2>
+      {errorKey ? <p className="error-message" role="alert">{t(errorKey)}</p> : null}
+      {notice ? <p className="social-ok" role="status">{notice}</p> : null}
+
+      {hiddenForMe ? (
+        <div className="social-empty">
+          <strong>{t("social.privateProfile")}</strong>
+          <p>{t("social.privateProfileBody")}</p>
+        </div>
+      ) : (
+        <>
+          <h2 className="social-section-title">{t("social.playerRatings")}</h2>
+          {ratings.length === 0 ? (
+            <p className="social-muted">{t("social.playerNoRatings")}</p>
+          ) : (
+            <ul className="rating-grid">
+              {ratings.map((rating) => (
+                <li key={rating.category}>
+                  <span>{t(CATEGORY_KEY[rating.category])}</span>
+                  <strong>{formatRating(rating.rating)}</strong>
+                  <small>{t("social.boardGamesShort", { count: rating.games })}</small>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {signedIn && !isMe ? (
+            <div className="player-social-actions">
+              {friendState?.friends ? (
+                <>
+                  <button type="button" className="primary-button" disabled={busy} onClick={() => setShowChallenge(true)}>
+                    {t("social.challenge")}
+                  </button>
+                  <button
+                    type="button"
+                    className="text-button"
+                    disabled={busy}
+                    onClick={() => {
+                      if (!window.confirm(t("social.removeConfirm", { name }))) return;
+                      void act(() => removeFriend(playerId), t("social.removed"));
+                    }}
+                  >
+                    {t("social.remove")}
+                  </button>
+                </>
+              ) : friendState?.incomingRequestId ? (
+                <>
+                  <button
+                    type="button"
+                    className="primary-button"
+                    disabled={busy}
+                    onClick={() => void act(async () => { await respondToRequest(friendState.incomingRequestId!, true); }, t("social.accepted"))}
+                  >
+                    {t("social.accept")}
+                  </button>
+                  <button
+                    type="button"
+                    className="text-button"
+                    disabled={busy}
+                    onClick={() => void act(async () => { await respondToRequest(friendState.incomingRequestId!, false); }, t("social.declined"))}
+                  >
+                    {t("social.decline")}
+                  </button>
+                </>
+              ) : friendState?.outgoingRequestId ? (
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={busy}
+                  onClick={() => void act(async () => { await cancelRequest(friendState.outgoingRequestId!); }, t("social.canceled"))}
+                >
+                  {t("social.requestPending")}
+                </button>
+              ) : (
+                <div className="social-add-form">
+                  <input
+                    type="text"
+                    value={message}
+                    maxLength={200}
+                    placeholder={t("social.requestMessageHint")}
+                    aria-label={t("social.requestMessage")}
+                    onChange={(event) => setMessage(event.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="primary-button"
+                    disabled={busy}
+                    onClick={() => void act(async () => { await sendFriendRequest(playerId, message); setMessage(""); }, t("social.requestSent"))}
+                  >
+                    {t("social.addFriend")}
+                  </button>
+                </div>
+              )}
+
+              {friendState?.blocked ? (
+                <button type="button" className="text-button" disabled={busy} onClick={() => void act(() => unblockPlayer(playerId), t("social.unblocked"))}>
+                  {t("social.unblock")}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="text-button danger"
+                  disabled={busy}
+                  onClick={() => {
+                    if (!window.confirm(t("social.blockConfirm", { name }))) return;
+                    void act(() => blockPlayer(playerId), t("social.blocked"));
+                  }}
+                >
+                  {t("social.block")}
+                </button>
+              )}
+
+              <button type="button" className="text-button" onClick={() => setReportOpen((open) => !open)}>
+                {t("social.report")}
+              </button>
             </div>
-            <span className="level-pill">{t("profile.learningLevel", { n: levelIndex })}</span>
-          </div>
-          <p className="panel-intro">{t("player.lessons", { count: lessonsDone })}</p>
-        </section>
+          ) : null}
+
+          {isMe ? (
+            <p className="social-muted">
+              {t("social.thisIsYou")} <Link to="/friends">{t("social.manageFriends")}</Link>
+            </p>
+          ) : null}
+
+          {reportOpen ? (
+            <form
+              className="social-panel report-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void act(async () => {
+                  await reportPlayer(playerId, name, reason, details);
+                  setDetails("");
+                  setReportOpen(false);
+                }, t("social.reportSent"));
+              }}
+            >
+              <label className="field">
+                <span>{t("social.reportReason")}</span>
+                <select value={reason} onChange={(event) => setReason(event.target.value as (typeof REASONS)[number])}>
+                  {REASONS.map((value) => (
+                    <option key={value} value={value}>
+                      {t(`social.reason_${value}` as MessageKey)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                <span>{t("social.reportDetails")}</span>
+                <textarea value={details} required maxLength={2000} rows={3} onChange={(event) => setDetails(event.target.value)} />
+              </label>
+              <div className="social-sheet-actions">
+                <button type="button" className="secondary-button" onClick={() => setReportOpen(false)}>{t("common.cancel")}</button>
+                <button type="submit" className="primary-button" disabled={busy}>{t("social.reportSend")}</button>
+              </div>
+            </form>
+          ) : null}
+        </>
       )}
 
-      {profile.stats && (
-        <section className="profile-stats" aria-label={t("player.stats")}>
-          <div className="profile-stat"><strong>{profile.stats.games}</strong><span>{t("profile.statGames")}</span></div>
-          <div className="profile-stat"><strong>{profile.stats.reviews}</strong><span>{t("profile.statReviews")}</span></div>
-          <div className="profile-stat"><strong>{profile.achievements.length}</strong><span>{t("profile.statAchievements")}</span></div>
-        </section>
-      )}
-
-      <section className="achievements-panel">
-        <div className="card-heading">
-          <div>
-            <span className="card-kicker">NAQLA / ACHIEVEMENTS</span>
-            <h2>{t("player.achievementsTitle")}</h2>
-          </div>
-        </div>
-        <AchievementsPanel
-          activity={{
-            games: profile.stats?.games ?? 0,
-            reviews: profile.stats?.reviews ?? 0,
-            tournaments: 0,
-            activeDays: 0,
-            lessons: lessonsDone,
-            quizPassed: profile.learning?.quiz_passed ?? false,
-            progress: [],
+      {showChallenge && userId ? (
+        <ChallengeDialog
+          opponent={profile}
+          challengerId={userId}
+          onClose={() => setShowChallenge(false)}
+          onSent={() => {
+            setShowChallenge(false);
+            setNotice(t("social.challengeSent"));
+            navigate("/friends");
           }}
-          earned={profile.achievements.map((item) => item.code)}
-          earnedOnly
         />
-      </section>
-
-      <section className="public-games">
-        <div className="card-heading">
-          <div>
-            <span className="card-kicker">NAQLA / GAMES</span>
-            <h2>{t("player.gamesTitle")}</h2>
-          </div>
-        </div>
-        {profile.games.length === 0 ? (
-          <p className="panel-empty">{t("player.noGames")}</p>
-        ) : (
-          <ul className="public-game-list">
-            {profile.games.map((game) => (
-              <li key={game.id}>
-                <strong dir="ltr">
-                  {game.white_name || "?"} <span aria-hidden="true">·</span> {game.black_name || "?"}
-                </strong>
-                <span className="public-game-meta">
-                  {game.result || "?"} {game.played_at ? "· " + formatDate(locale, new Date(game.played_at)) : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      ) : null}
     </section>
   );
-}
-
-/**
- * The public profile only knows how many lessons are finished, not which ones, so the level is
- * the last one whose lessons are all inside that count.
- */
-function levelFromLessonsDone(lessonsDone: number): number {
-  let covered = 0;
-  let reached = 1;
-  for (const level of levels) {
-    covered += lessons.filter((lesson) => lesson.level === level.id).length;
-    if (lessonsDone >= covered) reached = Math.min(levels.length, levels.indexOf(level) + 2);
-    else break;
-  }
-  return reached;
 }

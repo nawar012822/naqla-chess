@@ -9,11 +9,14 @@ export type RouteId =
   | "puzzles"
   | "tournaments"
   | "community"
+  | "friends"
+  | "leaderboard"
+  | "player"
   | "account"
   | "forgotPassword"
   | "resetPassword"
   | "profile"
-  | "player"
+  | "playerById"
   | "settings"
   | "admin"
   | "privacy"
@@ -40,6 +43,8 @@ export const routes: RouteDef[] = [
   { id: "puzzles", path: "/puzzles", titleKey: "puzzles.title", descriptionKey: "puzzles.intro", navKey: "nav.puzzles", public: true },
   { id: "tournaments", path: "/tournaments", titleKey: "tournaments.title", descriptionKey: "tournaments.intro", navKey: "nav.tournaments", public: true },
   { id: "community", path: "/community", titleKey: "community.title", descriptionKey: "community.intro", navKey: "nav.community", public: true },
+  { id: "friends", path: "/friends", titleKey: "social.title", descriptionKey: "social.intro", navKey: "nav.friends", public: true },
+  { id: "leaderboard", path: "/leaderboard", titleKey: "social.boardTitle", descriptionKey: "social.boardIntro", public: true },
   { id: "account", path: "/account", titleKey: "account.pageTitle", descriptionKey: "account.pageIntro", public: true },
   { id: "forgotPassword", path: "/forgot-password", titleKey: "forgot.title", descriptionKey: "forgot.intro", public: true },
   { id: "resetPassword", path: "/reset-password", titleKey: "reset.title", descriptionKey: "reset.intro", public: false },
@@ -51,6 +56,17 @@ export const routes: RouteDef[] = [
   { id: "terms", path: "/terms", titleKey: "legal.terms", descriptionKey: "meta.terms", public: true },
   { id: "licenses", path: "/licenses", titleKey: "legal.licenses", descriptionKey: "meta.licenses", public: true },
 ];
+
+/** A player's public page. The id is in the address, so a profile can be shared. */
+export const playerRoute: RouteDef = {
+  id: "playerById",
+  path: "/players/:id",
+  titleKey: "social.playerTitle",
+  descriptionKey: "social.playerIntro",
+  public: false,
+};
+
+export const paramRoutes: RouteDef[] = [playerRoute];
 
 export const notFoundRoute: RouteDef = {
   id: "notFound",
@@ -69,9 +85,44 @@ export function normalizePath(input: string): string {
   return trimmed === "" ? "/" : trimmed;
 }
 
-export function matchPath(input: string): RouteDef {
+export type RouteMatch = { route: RouteDef; params: Record<string, string> };
+
+/** Fill a "/players/:id" style pattern; null when the address does not fit it. */
+export function matchParamPath(pattern: string, path: string): Record<string, string> | null {
+  const patternParts = pattern.split("/").filter(Boolean);
+  const pathParts = path.split("/").filter(Boolean);
+  if (patternParts.length !== pathParts.length) return null;
+  const params: Record<string, string> = {};
+  for (let index = 0; index < patternParts.length; index += 1) {
+    const expected = patternParts[index];
+    if (expected.startsWith(":")) {
+      const value = decodeURIComponent(pathParts[index]);
+      if (!value) return null;
+      params[expected.slice(1)] = value;
+    } else if (expected !== pathParts[index]) {
+      return null;
+    }
+  }
+  return params;
+}
+
+export function matchRoute(input: string): RouteMatch {
   const path = normalizePath(input);
-  return routes.find((route) => route.path === path) ?? notFoundRoute;
+  const exact = routes.find((route) => route.path === path);
+  if (exact) return { route: exact, params: {} };
+  for (const route of paramRoutes) {
+    const params = matchParamPath(route.path, path);
+    if (params) return { route, params };
+  }
+  return { route: notFoundRoute, params: {} };
+}
+
+export function matchPath(input: string): RouteDef {
+  return matchRoute(input).route;
+}
+
+export function pathForPlayer(id: string): string {
+  return `/players/${encodeURIComponent(id)}`;
 }
 
 export function pathFor(id: RouteId): string {

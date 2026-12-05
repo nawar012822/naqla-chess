@@ -15,11 +15,14 @@ import { AcademyPage } from "./pages/AcademyPage.tsx";
 import { PuzzlesPage } from "./pages/PuzzlesPage.tsx";
 import { TournamentsPage } from "./pages/TournamentsPage.tsx";
 import { CommunityPage } from "./pages/CommunityPage.tsx";
+import { FriendsPage } from "./pages/FriendsPage.tsx";
+import { LeaderboardPage } from "./pages/LeaderboardPage.tsx";
+import { PlayerPage } from "./pages/PlayerPage.tsx";
+import { PublicProfilePage } from "./pages/PublicProfilePage.tsx";
 import { ProfilePage } from "./pages/ProfilePage.tsx";
 import { AccountPage } from "./pages/AccountPage.tsx";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage.tsx";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage.tsx";
-import { PlayerPage } from "./pages/PlayerPage.tsx";
 import { SettingsPage } from "./pages/SettingsPage.tsx";
 import { AdminPage } from "./pages/AdminPage.tsx";
 import { LegalPage } from "./pages/LegalPage.tsx";
@@ -28,7 +31,7 @@ import type { RouteId } from "./lib/routes.ts";
 
 export const BUILD_VERSION = "0.3.0";
 
-function RouteView({ id }: { id: RouteId }) {
+function RouteView({ id, params }: { id: RouteId; params: Record<string, string> }) {
   switch (id) {
     case "home": return <HomePage />;
     case "play": return <PlayPage />;
@@ -38,11 +41,14 @@ function RouteView({ id }: { id: RouteId }) {
     case "puzzles": return <PuzzlesPage />;
     case "tournaments": return <TournamentsPage />;
     case "community": return <CommunityPage />;
+    case "friends": return <FriendsPage />;
+    case "leaderboard": return <LeaderboardPage />;
+    case "playerById": return <PlayerPage playerId={params.id ?? ""} />;
     case "account": return <AccountPage />;
     case "forgotPassword": return <ForgotPasswordPage />;
     case "resetPassword": return <ResetPasswordPage />;
     case "profile": return <ProfilePage />;
-    case "player": return <PlayerPage />;
+    case "player": return <PublicProfilePage />;
     case "settings": return <SettingsPage />;
     case "admin": return <AdminPage />;
     case "privacy": return <LegalPage kind="privacy" />;
@@ -53,7 +59,7 @@ function RouteView({ id }: { id: RouteId }) {
 }
 
 export default function App() {
-  const { route } = useRouter();
+  const { route, params } = useRouter();
   const { locale, dir, t } = useI18n();
   const { dark, toggleTheme } = useTheme();
   const { toast } = useGame();
@@ -66,7 +72,7 @@ export default function App() {
       <Header dark={dark} onToggleTheme={toggleTheme} />
       <EmailVerifyBanner />
       <main className="page-wrap" id="main-content" tabIndex={-1}>
-        <RouteView id={route.id} />
+        <RouteView id={route.id} params={params} />
       </main>
       <Footer version={BUILD_VERSION} />
       <Toast message={toast} />
