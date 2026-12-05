@@ -803,7 +803,6 @@ export const ur = {
   "profile.reviewsLoading": "آپ کے جائزے لوڈ ہو رہے ہیں...",
   "profile.reviewsEmpty": "ابھی تک کوئی محفوظ شدہ جائزے نہیں ہیں۔ کوچ کے صفحے پر شروع کریں اور کھیل کا جائزہ لیں۔",
   "profile.reviewsError": "آپ کے جائزے لوڈ نہیں کیے جا سکے۔ صفحہ کو ریفریش کرنے کی کوشش کریں۔",
-  "profile.reviewsMoves": "چالیں",
   "profile.reviewsMoveMany": "چالیں",
   "profile.reviewsShare": "کمیونٹی میں شیئر کریں",
   "profile.reviewsShareDraft": "میں نے ایک گیم کا تجزیہ کیا",

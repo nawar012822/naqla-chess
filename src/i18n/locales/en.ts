@@ -840,7 +840,6 @@ export const en: Catalog = {
   "profile.reviewsLoading": "Loading your reviews...",
   "profile.reviewsEmpty": "No saved reviews yet. Start on the coach page and review a game.",
   "profile.reviewsError": "Your reviews could not be loaded. Try refreshing the page.",
-  "profile.reviewsMoves": "moves",
   "profile.reviewsMoveMany": "moves",
   "profile.reviewsShare": "Share to community",
   "profile.reviewsShareDraft": "I reviewed a game",

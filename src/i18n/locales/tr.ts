@@ -803,7 +803,6 @@ export const tr = {
   "profile.reviewsLoading": "Yorumlarınız yükleniyor...",
   "profile.reviewsEmpty": "Henüz kayıtlı yorum yok. Antrenör sayfasından başlayın ve bir oyunu inceleyin.",
   "profile.reviewsError": "Yorumlarınız yüklenemedi. Sayfayı yenilemeyi deneyin.",
-  "profile.reviewsMoves": "hamle",
   "profile.reviewsMoveMany": "hamle",
   "profile.reviewsShare": "Toplulukla paylaş",
   "profile.reviewsShareDraft": "Bir maçı analiz ettim",

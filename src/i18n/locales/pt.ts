@@ -803,7 +803,6 @@ export const pt = {
   "profile.reviewsLoading": "Carregando seus comentários...",
   "profile.reviewsEmpty": "Ainda não há avaliações salvas. Comece na página do treinador e analise um jogo.",
   "profile.reviewsError": "Não foi possível carregar seus comentários. Tente atualizar a página.",
-  "profile.reviewsMoves": "movimentos",
   "profile.reviewsMoveMany": "lances",
   "profile.reviewsShare": "Compartilhar com a comunidade",
   "profile.reviewsShareDraft": "Analisei uma partida",

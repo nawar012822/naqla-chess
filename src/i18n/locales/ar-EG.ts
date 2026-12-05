@@ -841,7 +841,6 @@ export const arEG = {
   "profile.reviewsLoading": "بنحمّل مراجعاتك...",
   "profile.reviewsEmpty": "مفيش مراجعات محفوظة لسه. ابدأ من صفحة المدرب وحلّل مباراة.",
   "profile.reviewsError": "معرفناش نحمّل المراجعات. جرّب تحديث الصفحة.",
-  "profile.reviewsMoves": "نقلة",
   "profile.reviewsMoveMany": "نقلات",
   "profile.reviewsShare": "شارك في المجتمع",
   "profile.reviewsShareDraft": "حللت مباراة",
