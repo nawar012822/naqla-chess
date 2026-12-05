@@ -1544,6 +1544,11 @@ export const arEG = {
   "profile.badge.firstTournament": "أول بطولة",
   "profile.badge.tournaments3": "3 بطولات",
   "profile.badgesTitle": "الشارات",
+  "social.allowMessages": "من يقدر يبعتلك رسالة",
+  "social.messagesAnyone": "الجميع",
+  "social.messagesFriends": "الأصدقاء فقط",
+  "social.messagesNobody": "لا أحد",
+  "social.messagesDirection": "ده بيتحكم في مين يقدر يبعتلك رسالة، مش بيقلل من مين تقدر تبعتله انت.",
 } as const;
 
 export type MessageKey = keyof typeof arEG;

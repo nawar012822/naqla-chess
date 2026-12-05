@@ -1543,4 +1543,9 @@ export const en: Catalog = {
   "profile.badge.allCategories": "Bullet, blitz and rapid",
   "profile.badge.firstTournament": "First tournament",
   "profile.badge.tournaments3": "3 tournaments",
+  "social.allowMessages": "Who can message you",
+  "social.messagesAnyone": "Anyone",
+  "social.messagesFriends": "Friends only",
+  "social.messagesNobody": "Nobody",
+  "social.messagesDirection": "This controls who can message you. It never limits who you can message.",
 };

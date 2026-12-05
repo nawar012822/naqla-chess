@@ -578,6 +578,17 @@ function PrivacyPanel() {
         </select>
       </label>
 
+      <label className="field">
+        <span>{t("social.allowMessages")}</span>
+        <select value={settings.allowMessages} onChange={(event) => setSettings({ ...settings, allowMessages: event.target.value as PrivacySettings["allowMessages"] })}>
+          <option value="anyone">{t("social.messagesAnyone")}</option>
+          <option value="friends">{t("social.messagesFriends")}</option>
+          <option value="nobody">{t("social.messagesNobody")}</option>
+        </select>
+      </label>
+      <p className="field-hint">{t("social.messagesDirection")}</p>
+
+
       {errorKey ? <p className="error-message" role="alert">{t(errorKey)}</p> : null}
       {saved ? <p className="social-ok" role="status">{t("social.privacySaved")}</p> : null}
       <button type="button" className="primary-button" onClick={() => void save()}>{t("common.save")}</button>

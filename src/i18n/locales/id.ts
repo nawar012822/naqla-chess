@@ -1517,5 +1517,10 @@ export const id = {
   "profile.badge.firstTournament": "First tournament",
   "profile.badge.tournaments3": "3 tournaments",
   "profile.badgesTitle": "Badges",
+  "social.allowMessages": "Who can message you",
+  "social.messagesAnyone": "Anyone",
+  "social.messagesFriends": "Friends only",
+  "social.messagesNobody": "Nobody",
+  "social.messagesDirection": "This controls who can message you. It never limits who you can message.",
 } as const;
 
