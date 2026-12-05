@@ -200,3 +200,17 @@ begin
 end $$;
 drop trigger if exists notify_achievement on public.user_achievements;
 create trigger notify_achievement after insert on public.user_achievements for each row execute function public.notify_on_achievement();
+
+-- Keep the category map in step with the kinds the community track writes directly.
+create or replace function public.notification_category(k text) returns text
+language sql immutable as $$
+  select case k
+    when 'friend_request' then 'social' when 'friend_accepted' then 'social' when 'challenge' then 'social' when 'message' then 'social'
+    when 'tournament_started' then 'tournament' when 'tournament_reminder' then 'tournament' when 'tournament_result' then 'tournament'
+    when 'learning_reminder' then 'learning' when 'lesson_unlocked' then 'learning' when 'achievement' then 'learning'
+    when 'moderation_action' then 'moderation' when 'appeal_result' then 'moderation'
+    when 'moderation_mute' then 'moderation' when 'moderation_warning' then 'moderation'
+    when 'moderation_ban' then 'moderation' when 'moderation_hide' then 'moderation'
+    when 'welcome' then 'system' when 'announcement' then 'system'
+    else null end
+$$;

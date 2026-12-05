@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { Board } from "../components/Board.tsx";
 import { PageHeading } from "../components/PageHeading.tsx";
-import { puzzles, themeLabels, themeOrder, type Puzzle, type PuzzleLevel } from "../content/puzzles.ts";
+import { puzzles as puzzleBank, themeLabels, themeOrder, type Puzzle, type PuzzleLevel } from "../content/puzzles.ts";
+import { useVisibleContent } from "../features/content/overrides.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { levelInfo, levelForRating, puzzleLevels, puzzlesForLevel } from "../features/puzzles/rating.ts";
 import { applyMove, hintFor, solverColor, solutionText, startSolve, type SolveState } from "../features/puzzles/solve.ts";
@@ -22,7 +23,9 @@ export function PuzzlesPage() {
   const [filter, setFilter] = useState<Filter>({ level: "all", theme: "all", tag: "all" });
   const [openId, setOpenId] = useState<string | null>(null);
   const today = dayKey(new Date());
-  const daily = useMemo(() => dailyPuzzle(today, puzzles), [today]);
+  // The admin can hide a puzzle; hidden ones leave the list and the daily pick.
+  const puzzles = useVisibleContent(puzzleBank, "puzzle");
+  const daily = useMemo(() => dailyPuzzle(today, puzzles), [today, puzzles]);
   const streak = streakFrom(progress.dailyDays, today);
 
   useEffect(() => {

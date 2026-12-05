@@ -19,6 +19,7 @@ export type RouteId =
   | "playerById"
   | "onlineGame"
   | "onlineLobby"
+  | "onlineInvite"
   | "settings"
   | "notifications"
   | "admin"
@@ -80,6 +81,15 @@ export const playerRoute: RouteDef = {
   public: false,
 };
 
+/** Opening an invite link. The code in the address is the whole invitation (spec 5.6). */
+export const onlineInviteRoute: RouteDef = {
+  id: "onlineInvite",
+  path: "/play/online/invite/:code",
+  titleKey: "online.inviteTitle",
+  descriptionKey: "online.inviteFrom",
+  public: false,
+};
+
 /** A live game. The id is in the address so a challenge or invite can link straight to it. */
 export const onlineGameRoute: RouteDef = {
   id: "onlineGame",
@@ -89,7 +99,7 @@ export const onlineGameRoute: RouteDef = {
   public: false,
 };
 
-export const paramRoutes: RouteDef[] = [playerRoute, onlineGameRoute];
+export const paramRoutes: RouteDef[] = [playerRoute, onlineInviteRoute, onlineGameRoute];
 
 export const notFoundRoute: RouteDef = {
   id: "notFound",

@@ -13,13 +13,22 @@ function text(value: unknown, max = 80): string {
 }
 
 /** Which catalog entry describes a notification. Pure, so every kind is covered by a test. */
-export function describeNotification(n: Pick<AppNotification, "kind" | "params">): NotificationText {
+function untilText(value: unknown, locale: string): string {
+  if (typeof value !== "string") return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat(locale === "ar-EG" ? "ar-EG" : "en", { dateStyle: "medium", timeStyle: "short" }).format(d);
+}
+
+export function describeNotification(n: Pick<AppNotification, "kind" | "params">, locale = "ar-EG"): NotificationText {
   const p = n.params ?? {};
   const vars = {
     name: text(p.name) || "؟",
     tournament: text(p.tournament),
     lesson: text(p.lesson),
     reason: text(p.reason, 300),
+    message: text(p.message, 500) || text(p.note, 500) || text(p.reason, 300),
+    until: untilText(p.until, locale),
     code: /^[a-z0-9_]{1,40}$/.test(text(p.code, 40)) ? text(p.code, 40) : "",
   };
   let base: string = n.kind;
@@ -38,6 +47,7 @@ export const allTextVariants = [
   "tournament_started", "tournament_reminder", "tournament_finished", "tournament_canceled",
   "learning_reminder", "lesson_unlocked", "achievement",
   "moderation_suspended", "moderation_restored", "appeal_accepted", "appeal_rejected",
+  "moderation_mute", "moderation_warning", "moderation_ban", "moderation_hide",
   "welcome", "announcement",
 ] as const;
 
@@ -70,8 +80,9 @@ export function renderNotification(
   n: Pick<AppNotification, "kind" | "params">,
   t: (key: MessageKey, vars?: Record<string, string>) => string,
   hasKey: (key: MessageKey) => boolean,
+  locale = "ar-EG",
 ): { title: string; body: string } {
-  const text = describeNotification(n);
+  const text = describeNotification(n, locale);
   const key = achievementKey(text.vars.code);
   if (key && hasKey(key)) text.vars.lesson = t(key);
   return { title: t(text.titleKey, text.vars), body: t(text.bodyKey, text.vars) };

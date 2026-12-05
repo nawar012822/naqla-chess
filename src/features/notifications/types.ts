@@ -2,7 +2,8 @@ export type NotificationKind =
   | "friend_request" | "friend_accepted" | "challenge" | "message"
   | "tournament_started" | "tournament_reminder" | "tournament_result"
   | "learning_reminder" | "lesson_unlocked" | "achievement"
-  | "moderation_action" | "appeal_result" | "welcome" | "announcement";
+  | "moderation_action" | "appeal_result" | "moderation_mute" | "moderation_warning" | "moderation_ban" | "moderation_hide"
+  | "welcome" | "announcement";
 
 export type NotificationCategory = "social" | "tournament" | "learning" | "moderation" | "system";
 
@@ -17,6 +18,7 @@ export const categoryOf: Record<NotificationKind, NotificationCategory> = {
   tournament_started: "tournament", tournament_reminder: "tournament", tournament_result: "tournament",
   learning_reminder: "learning", lesson_unlocked: "learning", achievement: "learning",
   moderation_action: "moderation", appeal_result: "moderation",
+  moderation_mute: "moderation", moderation_warning: "moderation", moderation_ban: "moderation", moderation_hide: "moderation",
   welcome: "system", announcement: "system",
 };
 
