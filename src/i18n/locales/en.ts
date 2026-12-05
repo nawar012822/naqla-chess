@@ -261,6 +261,8 @@ export const en: Catalog = {
   "academy.completed": "Completed",
   "academy.start": "Start the lesson",
   "academy.review": "Review the lesson",
+  "academy.takeQuiz": "Take the comprehensive quiz to unlock it",
+  "academy.quizContinue": "Continue to the lesson",
   "academy.back": "Back to the lessons",
   "academy.points": "The key points",
   "academy.practice": "Try it yourself",
