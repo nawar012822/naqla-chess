@@ -1192,6 +1192,7 @@ export const arEG = {
   "social.errGeneric": "حصلت مشكلة. جرّب تاني.",
   "social.errGameLayer": "التحدي اتقبل بس المباراة لسه بتتجهز. جرّب تاني بعد لحظة.",
   "social.dmOpen": "كلّمه",
+  "social.alreadyFriends": "أصحاب بالفعل",
   "social.dmTitle": "الرسايل",
   "social.dmIntro": "كلّمني أصحابك هنا، بعيد عن الترتيب.",
   "social.dmEmpty": "لسه مفيش رسايل",

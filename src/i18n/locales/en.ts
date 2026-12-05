@@ -1191,6 +1191,7 @@ export const en: Catalog = {
   "social.errGeneric": "Something went wrong. Try again.",
   "social.errGameLayer": "The challenge was accepted but the game is still being prepared. Try again in a moment.",
   "social.dmOpen": "Message",
+  "social.alreadyFriends": "Already friends",
   "social.dmTitle": "Messages",
   "social.dmIntro": "Talk to your friends away from the board.",
   "social.dmEmpty": "No conversations yet",
