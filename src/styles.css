@@ -1839,3 +1839,14 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .review-move-inaccuracy .review-move-button { border-color: #c9a227; }
 .review-move-tag { font-size: .75rem; color: var(--muted); }
 .review-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Friends activity feed: one line per event, newest first. */
+.community-switch { grid-template-columns: repeat(3, 1fr); }
+.activity-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.activity-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.activity-row .post-author { font-size: 13px; font-weight: 800; }
+.activity-text { grid-column: 1 / 2; font-size: 12px; color: #5c6357; }
+.activity-meta { margin-inline-start: 6px; font-size: 10px; font-style: normal; color: #5c6357; }
+.activity-when { grid-row: 1; grid-column: 2; font-size: 10px; color: #5c6357; }
+.activity-more { margin-top: 10px; width: 100%; min-height: 44px; }
+.theme-dark .activity-text, .theme-dark .activity-meta, .theme-dark .activity-when { color: #c6cec5; }
