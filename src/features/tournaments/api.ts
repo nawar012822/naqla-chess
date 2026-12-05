@@ -10,7 +10,7 @@ import { supabaseClient } from "../../lib/supabase.ts";
 
 export type TournamentFormat = "round_robin" | "swiss" | "knockout" | "friendly";
 export type TournamentStatus = "published" | "running" | "finished" | "canceled";
-export type TournamentScope = "open" | "upcoming" | "running" | "past";
+export type TournamentScope = "open" | "upcoming" | "running" | "past" | "mine";
 export type EntryStatus = "registered" | "withdrawn" | "removed";
 
 export type TournamentRow = {
@@ -29,6 +29,8 @@ export type TournamentRow = {
   my_entry: EntryStatus | null;
   can_manage: boolean;
   created_at: string;
+  visibility?: "public" | "private";
+  invite_code?: string | null;
 };
 
 export type Participant = {
@@ -47,6 +49,7 @@ export type NewTournament = {
   rounds?: number;
   description?: string;
   registrationOpensAt?: string;
+  visibility?: "public" | "private";
 };
 
 export type TournamentErrorCode =
@@ -108,7 +111,7 @@ export async function listParticipants(tournamentId: string): Promise<{ ok: true
   return { ok: true, rows: (data ?? []) as Participant[] };
 }
 
-export async function createTournament(input: NewTournament): Promise<{ ok: true; id: string } | { ok: false; code: TournamentErrorCode }> {
+export async function createTournament(input: NewTournament): Promise<{ ok: true; id: string; inviteCode: string | null } | { ok: false; code: TournamentErrorCode }> {
   const client = await supabaseClient();
   if (!client) return { ok: false, code: "failed" };
   const { data, error } = await client.rpc("create_tournament", {
@@ -120,10 +123,23 @@ export async function createTournament(input: NewTournament): Promise<{ ok: true
     p_rounds: input.rounds ?? null,
     p_description: input.description?.trim() || null,
     p_registration_opens_at: input.registrationOpensAt ?? null,
+    p_visibility: input.visibility ?? "public",
   });
   if (error) return fail(error);
-  const id = (data as { id?: string } | null)?.id;
-  return id ? { ok: true, id } : { ok: false, code: "failed" };
+  const row = data as { id?: string; invite_code?: string | null } | null;
+  return row?.id ? { ok: true, id: row.id, inviteCode: row.invite_code ?? null } : { ok: false, code: "failed" };
+}
+
+/** Redeeming a private tournament's code registers the caller, then the tournament becomes visible. */
+export async function joinTournamentByCode(code: string): Promise<{ ok: true; id: string } | { ok: false; code: TournamentErrorCode }> {
+  const client = await supabaseClient();
+  if (!client) return { ok: false, code: "failed" };
+  const { data, error } = await client.rpc("join_tournament_by_code", { p_code: code.trim() });
+  if (error) {
+    if (error.code === "P0002") return { ok: false, code: "closed" };
+    return fail(error);
+  }
+  return data ? { ok: true, id: data as string } : { ok: false, code: "failed" };
 }
 
 export async function registerForTournament(tournamentId: string): Promise<{ ok: true; changed: boolean } | { ok: false; code: TournamentErrorCode }> {
