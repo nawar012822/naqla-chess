@@ -1385,3 +1385,25 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   .online-game-grid { grid-template-columns: 1fr; }
   .online-clock strong { font-size: 19px; }
 }
+
+
+/* Pictures and stickers in the community */
+.media-picker { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; position: relative; }
+.media-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.media-button { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer; }
+.media-button.is-on { border-color: var(--green); background: var(--green-soft); }
+.media-chip { position: relative; display: inline-flex; align-items: center; }
+.media-chip img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); background: var(--paper-soft); }
+.media-chip button { position: absolute; top: -6px; inset-inline-end: -6px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: var(--muted); font-size: 12px; line-height: 1; }
+.sticker-grid { position: absolute; z-index: 5; top: 46px; inset-inline-start: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: var(--shadow); }
+.sticker-option { width: 44px; height: 44px; border: 1px solid transparent; border-radius: 11px; background: var(--paper-soft); padding: 2px; cursor: pointer; }
+.sticker-option.is-on { border-color: var(--green); }
+.sticker-option img { width: 100%; height: 100%; }
+.media-image { display: block; max-width: 100%; border-radius: 13px; overflow: hidden; border: 1px solid var(--line); }
+.media-image img { display: block; width: 100%; height: auto; max-height: 320px; object-fit: cover; }
+.media-image.is-compact { max-width: 190px; border-radius: 11px; }
+.media-image.is-compact img { max-height: 190px; }
+.media-sticker { display: block; width: 84px; height: 84px; }
+.media-sticker.is-compact { width: 56px; height: 56px; }
+.comment-list li span .media-sticker, .comment-list li span .media-image { margin-top: 4px; }
+.chat-bubble .media-image { margin-top: 3px; }

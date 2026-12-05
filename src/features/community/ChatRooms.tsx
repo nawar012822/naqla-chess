@@ -13,6 +13,8 @@ import {
   type ChatRoom,
 } from "./chat.ts";
 import type { MessageKey } from "../../i18n/translate.ts";
+import { MediaPicker, MediaView } from "./MediaBits.tsx";
+import type { UploadedImage } from "./media.ts";
 
 const errorKey: Record<ChatErrorCode, MessageKey> = {
   notSignedIn: "community.errNotSignedIn",
@@ -42,6 +44,8 @@ export function ChatRooms() {
   const [roomId, setRoomId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
+  const [image, setImage] = useState<UploadedImage | null>(null);
+  const [sticker, setSticker] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLUListElement | null>(null);
@@ -88,16 +92,18 @@ export function ChatRooms() {
     event.preventDefault();
     if (!active) return;
     const text = draft.trim();
-    if (!text) return;
+    if (!text && !image && !sticker) return;
     if (!signedIn) {
       setNotice(t("community.errNotSignedIn"));
       return;
     }
     setBusy(true);
-    const result = await sendMessage(active.id, text);
+    const result = await sendMessage(active.id, text, image?.path ?? null, sticker);
     setBusy(false);
     if (result.ok) {
       setDraft("");
+      setImage(null);
+      setSticker(null);
       atBottom.current = true;
       await refresh(active.id, false);
       setNotice(null);
@@ -162,12 +168,29 @@ export function ChatRooms() {
                 <button type="button" className="chat-delete" onClick={() => void remove(message)} aria-label={t("community.delete")}>×</button>
               )}
             </div>
-            <p>{message.hidden ? t("community.messageHidden") : message.body}</p>
+            {message.hidden ? (
+              <p>{t("community.messageHidden")}</p>
+            ) : (
+              <>
+                {message.body && <p>{message.body}</p>}
+                <MediaView imagePath={message.image_path} sticker={message.sticker} compact />
+              </>
+            )}
           </li>
         ))}
       </ul>
 
       {notice && <p className="account-notice chat-notice" role="status">{notice}</p>}
+
+      <MediaPicker
+        image={image}
+        sticker={sticker}
+        onChange={({ image: nextImage, sticker: nextSticker }) => {
+          setImage(nextImage);
+          setSticker(nextSticker);
+        }}
+        onError={setNotice}
+      />
 
       <form className="chat-form" onSubmit={(event) => void send(event)}>
         <input
@@ -178,7 +201,7 @@ export function ChatRooms() {
           maxLength={500}
           aria-label={t("community.chatPlaceholder")}
         />
-        <button type="submit" className="primary-button" disabled={busy || !draft.trim()}>{t("community.send")}</button>
+        <button type="submit" className="primary-button" disabled={busy || (!draft.trim() && !image && !sticker)}>{t("community.send")}</button>
       </form>
     </section>
   );

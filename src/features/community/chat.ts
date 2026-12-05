@@ -27,6 +27,8 @@ export type ChatMessage = {
   mine: boolean;
   can_manage: boolean;
   hidden: boolean;
+  image_path: string | null;
+  sticker: string | null;
 };
 
 export type ChatErrorCode = "notSignedIn" | "muted" | "suspended" | "tooMany" | "tooLong" | "tooShort" | "forbidden" | "noRoom" | "failed";
@@ -64,10 +66,15 @@ export async function loadMessages(roomId: string, before?: string | null): Prom
   return { ok: true, messages: (data ?? []) as ChatMessage[] };
 }
 
-export async function sendMessage(roomId: string, body: string): Promise<{ ok: true } | Failure> {
+export async function sendMessage(
+  roomId: string,
+  body: string,
+  imagePath: string | null = null,
+  sticker: string | null = null,
+): Promise<{ ok: true } | Failure> {
   const client = await supabaseClient();
   if (!client) return { ok: false, code: "failed" };
-  const { error } = await client.rpc("send_chat_message", { p_room: roomId, p_body: body });
+  const { error } = await client.rpc("send_chat_message", { p_room: roomId, p_body: body, p_image_path: imagePath, p_sticker: sticker });
   return error ? fail(error) : { ok: true };
 }
 
