@@ -86,6 +86,13 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .status-pill i { width: 6px; height: 6px; border-radius: 50%; background: #6d9c73; }
 .status-pill.ended { color: var(--copper); }
 .status-pill.ended i { background: var(--copper); }
+.game-mode-switch { display: flex; gap: 7px; margin: 0 0 12px; padding: 4px; border-radius: 12px; background: var(--paper-soft); width: fit-content; max-width: 100%; }
+.game-mode-switch button { border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--muted); padding: 7px 11px; font-size: 10px; font-weight: 800; }
+.game-mode-switch button.chosen { color: var(--green-dark); background: var(--paper); border-color: var(--line); box-shadow: 0 2px 6px rgba(22,32,23,.06); }
+.difficulty-row { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin: 0 0 12px; color: var(--muted); font-size: 10px; }
+.difficulty-options { display: flex; gap: 5px; }
+.difficulty-options button { border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; background: var(--paper); color: var(--muted); font-size: 9px; font-weight: 800; }
+.difficulty-options button.chosen { color: var(--green-dark); border-color: var(--green); background: var(--green-soft); }
 .players-row { display: flex; justify-content: space-between; gap: 12px; margin: 0 2px 13px; }
 .player-card { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border: 1px solid transparent; border-radius: 12px; min-width: 145px; }
 .active-player { background: var(--green-soft); border-color: rgba(49,95,75,.12); }
