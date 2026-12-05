@@ -1560,3 +1560,7 @@ a.post-author:hover { color: var(--green-dark); }
 .dm-mini { border: 0; background: transparent; color: var(--muted); font-size: 10px; font-weight: 800; padding: 0; text-decoration: underline; }
 .dm-composer { display: flex; gap: 8px; align-items: flex-end; }
 .dm-composer textarea { flex: 1 1 auto; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); font: inherit; font-size: 13px; resize: vertical; }
+
+/* Keyboard focus for notification controls */
+.bell-button:focus-visible, .notif-main:focus-visible, .notif-delete:focus-visible, .notif-select:focus-visible, .notif-prefs input:focus-visible, .notif-toast-close:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-select, .notif-prefs input, .notif-toast-close):focus-visible { outline-width: 4px; outline-color: currentColor; }

@@ -67,7 +67,7 @@ export function NotificationsPage() {
           ) : shown.length === 0 ? (
             <div className="notif-empty"><p>{n.items.length === 0 ? t("notif.empty") : t("notif.emptyFilter")}</p></div>
           ) : (
-            <ul className="notif-list">
+            <ul className="notif-list" aria-label={t("notif.title")}>
               {shown.map((item) => {
                 const text = renderNotification(item, t, (k) => k in catalogs["ar-EG"], locale);
                 const unread = !item.read_at;
