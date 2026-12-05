@@ -1522,5 +1522,8 @@ export const pt = {
   "social.messagesFriends": "Friends only",
   "social.messagesNobody": "Nobody",
   "social.messagesDirection": "This controls who can message you. It never limits who you can message.",
+  "play.clockLabel": "Controlo de tempo",
+  "play.clockNote": "Relógio local, no navegador, não avaliado.",
+  "play.clockTimeout": "{side} vence por tempo",
 } as const;
 

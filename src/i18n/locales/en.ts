@@ -1548,4 +1548,7 @@ export const en: Catalog = {
   "social.messagesFriends": "Friends only",
   "social.messagesNobody": "Nobody",
   "social.messagesDirection": "This controls who can message you. It never limits who you can message.",
+  "play.clockLabel": "Time control",
+  "play.clockNote": "Offline clock, client-side, not rated.",
+  "play.clockTimeout": "{side} wins on time",
 };

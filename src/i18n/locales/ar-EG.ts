@@ -1549,6 +1549,9 @@ export const arEG = {
   "social.messagesFriends": "الأصدقاء فقط",
   "social.messagesNobody": "لا أحد",
   "social.messagesDirection": "ده بيتحكم في مين يقدر يبعتلك رسالة، مش بيقلل من مين تقدر تبعتله انت.",
+  "play.clockLabel": "التحكم بالوقت",
+  "play.clockNote": "ساعة محلية داخل المتصفح، غير محتسبة للتقييم.",
+  "play.clockTimeout": "يفوز {side} بفارق الوقت",
 } as const;
 
 export type MessageKey = keyof typeof arEG;

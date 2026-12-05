@@ -1522,5 +1522,8 @@ export const tr = {
   "social.messagesFriends": "Friends only",
   "social.messagesNobody": "Nobody",
   "social.messagesDirection": "This controls who can message you. It never limits who you can message.",
+  "play.clockLabel": "Süre kontrolü",
+  "play.clockNote": "Tarayıcıda çalışan yerel saat, derecelendirilmez.",
+  "play.clockTimeout": "{side} süreyle kazanır",
 } as const;
 

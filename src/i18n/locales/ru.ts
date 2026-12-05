@@ -1522,5 +1522,8 @@ export const ru = {
   "social.messagesFriends": "Friends only",
   "social.messagesNobody": "Nobody",
   "social.messagesDirection": "This controls who can message you. It never limits who you can message.",
+  "play.clockLabel": "Контроль времени",
+  "play.clockNote": "Локальные часы в браузере, без рейтинга.",
+  "play.clockTimeout": "{side} побеждает по времени",
 } as const;
 

@@ -1522,5 +1522,8 @@ export const de = {
   "social.messagesFriends": "Friends only",
   "social.messagesNobody": "Nobody",
   "social.messagesDirection": "This controls who can message you. It never limits who you can message.",
+  "play.clockLabel": "Bedenkzeit",
+  "play.clockNote": "Offline-Uhr, im Browser geführt, nicht gewertet.",
+  "play.clockTimeout": "{side} gewinnt auf Zeit",
 } as const;
 

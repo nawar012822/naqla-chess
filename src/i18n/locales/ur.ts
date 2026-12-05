@@ -1522,5 +1522,8 @@ export const ur = {
   "social.messagesFriends": "Friends only",
   "social.messagesNobody": "Nobody",
   "social.messagesDirection": "This controls who can message you. It never limits who you can message.",
+  "play.clockLabel": "وقت کا کنٹرول",
+  "play.clockNote": "براؤزر میں چلنے والی مقامی گھڑی، درجہ بندی کے لیے نہیں۔",
+  "play.clockTimeout": "{side} وقت کی بنیاد پر جیت گیا",
 } as const;
 

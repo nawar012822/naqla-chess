@@ -1522,5 +1522,8 @@ export const id = {
   "social.messagesFriends": "Friends only",
   "social.messagesNobody": "Nobody",
   "social.messagesDirection": "This controls who can message you. It never limits who you can message.",
+  "play.clockLabel": "Kontrol waktu",
+  "play.clockNote": "Jam lokal di browser, tidak dinilai.",
+  "play.clockTimeout": "{side} menang karena waktu",
 } as const;
 

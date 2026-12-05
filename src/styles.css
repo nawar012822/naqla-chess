@@ -1839,3 +1839,8 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .review-move-inaccuracy .review-move-button { border-color: #c9a227; }
 .review-move-tag { font-size: .75rem; color: var(--muted); }
 .review-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.player-clock { font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+.player-clock.running { color: var(--accent, #c9a227); }
+.clock-row .clock-options { flex-wrap: wrap; }
+.clock-row .clock-note { flex-basis: 100%; margin-inline-start: 0; }

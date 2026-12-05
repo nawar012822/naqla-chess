@@ -1522,5 +1522,8 @@ export const fr = {
   "social.messagesFriends": "Friends only",
   "social.messagesNobody": "Nobody",
   "social.messagesDirection": "This controls who can message you. It never limits who you can message.",
+  "play.clockLabel": "Cadence",
+  "play.clockNote": "Horloge locale, gérée par le navigateur, non classée.",
+  "play.clockTimeout": "{side} gagne au temps",
 } as const;
 
