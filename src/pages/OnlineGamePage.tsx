@@ -30,6 +30,7 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
   const [confirmResign, setConfirmResign] = useState(false);
   const [notice, setNotice] = useState("");
   const lastOffer = useRef<"none" | "sent" | "received" | "closed">("none");
+  const [savedGameId, setSavedGameId] = useState<string | null>(null);
 
   useEffect(() => {
     void currentUserId().then(setUserId);
@@ -85,6 +86,20 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
     lastOffer.current = offerState;
   }, [offerState, game?.status, t]);
 
+  // The review and share entries act on a public.games row; ask for it before offering them.
+  // This hook lives above the loading and error returns: a hook after them changes the hook count
+  // between the first render and the loaded one, which crashes the page.
+  useEffect(() => {
+    setSavedGameId(null);
+    if (game?.status !== "finished" || !myColor) return;
+    let cancelled = false;
+    void (async () => {
+      const saved = await loadGameForReview(gameId).catch(() => null);
+      if (!cancelled) setSavedGameId(saved?.id ?? null);
+    })();
+    return () => { cancelled = true; };
+  }, [game?.status, myColor, gameId]);
+
   if (loading) {
     return (
       <section className="content-page">
@@ -111,18 +126,6 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
 
   const offer = offerState;
   const actions = gameActions(game.status, offer);
-  // The review and share entries act on a public.games row; ask for it before offering them.
-  const [savedGameId, setSavedGameId] = useState<string | null>(null);
-  useEffect(() => {
-    setSavedGameId(null);
-    if (game?.status !== "finished" || !myColor) return;
-    let cancelled = false;
-    void (async () => {
-      const saved = await loadGameForReview(gameId).catch(() => null);
-      if (!cancelled) setSavedGameId(saved?.id ?? null);
-    })();
-    return () => { cancelled = true; };
-  }, [game?.status, myColor, gameId]);
   const reviewGameId = reviewGameIdFor(game?.status === "finished", myColor, savedGameId);
 
   const statusLine = game.status === "finished"
