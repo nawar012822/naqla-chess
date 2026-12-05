@@ -325,7 +325,7 @@ export function OnlineLobbyPage() {
             </div>
           ) : (
             <button type="button" className="secondary-button" onClick={() => void createInvite()}>
-              {t("online.inviteCreate")} · {control.label}
+              {t("online.inviteCreate")} · {active ? active.label : t("online.customInvalid")}
             </button>
           )}
           {inviteError && <p className="error-message" role="alert">{inviteError}</p>}
