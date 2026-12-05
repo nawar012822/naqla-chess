@@ -247,6 +247,7 @@ function App() {
 
   function startMode(mode: GameMode) {
     gameSessionRef.current += 1;
+    engineRef.current?.stop();
     game.reset();
     setGameMode(mode);
     setEngineThinking(false);
@@ -317,6 +318,8 @@ function App() {
 
   function loadPgn() {
     try {
+      gameSessionRef.current += 1;
+      engineRef.current?.stop();
       const candidate = new Chess();
       candidate.loadPgn(pgnInput.trim());
       gameSessionRef.current += 1;
