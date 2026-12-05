@@ -89,7 +89,7 @@ export function PuzzlesPage() {
     const themed = filter.theme === "all" ? list : list.filter((puzzle) => puzzle.theme === filter.theme);
     const tagged = filter.tag === "all" ? themed : themed.filter((puzzle) => tagsFor(puzzle).includes(filter.tag as PuzzleTag));
     return [...tagged].sort((a, b) => a.rating - b.rating);
-  }, [filter]);
+  }, [filter, puzzles]);
 
   const open = openId ? puzzles.find((puzzle) => puzzle.id === openId) ?? null : null;
   const level = levelInfo(levelForRating(progress.rating));
