@@ -41,6 +41,9 @@ export function OnlineLobbyPage() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState("");
+  const [inviteLink, setInviteLink] = useState("");
+  const [inviteError, setInviteError] = useState("");
+  const [copied, setCopied] = useState(false);
   const timer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -111,6 +114,31 @@ export function OnlineLobbyPage() {
     }, 2000);
   }
 
+  async function createInvite() {
+    setInviteError("");
+    setCopied(false);
+    const created = await call("invite-create", {
+      category: control.category,
+      initialMs: control.initialMs,
+      incrementMs: control.incrementMs,
+      rated,
+    });
+    if (!created.ok || typeof created.body.code !== "string") {
+      setInviteError(t("online.inviteCreateFailed"));
+      return;
+    }
+    setInviteLink(window.location.origin + "/play/online/invite/" + created.body.code);
+  }
+
+  async function copyInvite() {
+    try {
+      await navigator.clipboard.writeText(inviteLink);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
+
   async function cancelSearch() {
     stopPolling();
     setPhase("idle");
@@ -179,6 +207,23 @@ export function OnlineLobbyPage() {
         )}
 
         {phase === "failed" && <p className="error-message" role="alert">{t("online.searchFailed")}</p>}
+
+        <div className="online-invite-block">
+          <h2 className="online-lobby-sub">{t("online.inviteCreate")}</h2>
+          {inviteLink ? (
+            <div className="online-invite-link">
+              <input readOnly value={inviteLink} aria-label={t("online.inviteCreate")} dir="ltr" />
+              <button type="button" className="secondary-button" onClick={() => void copyInvite()}>
+                {copied ? t("online.inviteCopied") : t("online.inviteCopy")}
+              </button>
+            </div>
+          ) : (
+            <button type="button" className="secondary-button" onClick={() => void createInvite()}>
+              {t("online.inviteCreate")} · {control.label}
+            </button>
+          )}
+          {inviteError && <p className="error-message" role="alert">{inviteError}</p>}
+        </div>
         {error && phase === "failed" && <p className="online-lobby-note">{error}</p>}
         <p className="online-lobby-note">{t("online.serverClock")}</p>
       </div>

@@ -1522,3 +1522,7 @@ D
 .crop-canvas { width: 100%; height: auto; border-radius: 14px; background: var(--line); touch-action: none; cursor: grab; }
 .crop-zoom { width: 100%; }
 .crop-zoom-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+.online-invite-block { display: grid; gap: 8px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.online-invite-link { display: flex; gap: 8px; align-items: stretch; }
+.online-invite-link input { flex: 1 1 auto; min-width: 0; min-height: 42px; padding: 0 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper-soft); font-size: 11px; }
+.online-invite-line { margin: 0; font-size: 13px; }
