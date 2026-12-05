@@ -101,7 +101,7 @@ export function AcademyPage() {
                     const done = completed.includes(lesson.id);
                     const isNext = nextLesson?.id === lesson.id;
                     return (
-                      <li key={lesson.id} className={`lesson-card ${done ? "lesson-done" : ""} ${isNext ? "lesson-next" : ""}`}>
+                      <li key={lesson.id} className={`lesson-card ${done ? "lesson-done" : ""} ${isNext ? "lesson-next" : ""} ${unlocked(lesson) ? "" : "lesson-blocked"}`}>
                         <div className="lesson-top">
                           <span className="lesson-index">{lesson.index}</span>
                           <b aria-hidden="true">{lesson.icon}</b>

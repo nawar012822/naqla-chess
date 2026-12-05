@@ -1,7 +1,11 @@
 import type { LevelId, LessonPractice, Localized } from "./lessons.ts";
 
 export type Quiz = {
-  /** One placement quiz per level; passing it marks that level ready. Nothing is locked. */
+  /**
+   * One placement quiz per level. It is the only way to skip ahead: passing it opens that
+   * level and counts every earlier lesson as done. Each quiz covers the material of every
+   * level before it, not only its own.
+   */
   level: LevelId;
   title: Localized;
   intro: Localized;
@@ -17,8 +21,8 @@ export const quizzes: Quiz[] = [
     level: "intermediate",
     title: { "ar-EG": "اختبار المستوى التاني", en: "Level 2 placement quiz" },
     intro: {
-      "ar-EG": "ثلاث مواقف من الأساسيات. لو حليتهم كلهم، المستوى التاني يبقى جاهز ليك.",
-      en: "Three positions from the basics. Solve them all and level 2 counts as ready for you.",
+      "ar-EG": "خمس مواقف من كل الأساسيات اللي قبل المستوى التاني. لو حليتهم كلهم، المستوى التاني يفتح ليك والدروس اللي قبله تتحسب خلصت.",
+      en: "Five positions covering everything before level 2. Solve them all and level 2 opens for you, with the earlier lessons counted as done.",
     },
     questions: [
       {
@@ -43,14 +47,28 @@ export const quizzes: Quiz[] = [
         hint: { "ar-EG": "الصف الثامن فاضي، وملك الأسود محبوس ورا بيادقه.", en: "The eighth rank is empty and the black king sits behind its pawns." },
         expect: "mate",
       },
+      {
+        fen: "8/P7/8/8/8/8/8/k6K w - - 0 1",
+        solutions: ["a8=Q"],
+        prompt: { "ar-EG": "دور الأبيض. البيدق على وش الترقية. رقّيه لوزير.", en: "White to move. The pawn is one step from promotion. Make it a queen." },
+        hint: { "ar-EG": "البيدق على a7، والصف التامن فاضي.", en: "The pawn is on a7 and the eighth rank is empty." },
+        expect: "promotion",
+      },
+      {
+        fen: "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1",
+        solutions: ["exd6"],
+        prompt: { "ar-EG": "دور الأبيض. الأسود لسه لعب البيدق نقلتين. خد بالتجاوز.", en: "White to move. Black just pushed that pawn two squares. Capture en passant." },
+        hint: { "ar-EG": "البيدق الأبيض على e5 بياخد على d6.", en: "The white pawn on e5 captures onto d6." },
+        expect: "enpassant",
+      },
     ],
   },
   {
     level: "advanced",
     title: { "ar-EG": "اختبار المستوى التالت", en: "Level 3 placement quiz" },
     intro: {
-      "ar-EG": "ثلاث مواقف من التكتيكات والنهايات. لو حليتهم كلهم، المستوى التالت يبقى جاهز ليك.",
-      en: "Three positions from tactics and endgames. Solve them all and level 3 counts as ready for you.",
+      "ar-EG": "خمس مواقف بتغطي كل اللي قبل المستوى التالت: أساسيات، تكتيكات، ونهايات. لو حليتهم كلهم، المستوى التالت يفتح ليك وكل الدروس اللي قبله تتحسب خلصت.",
+      en: "Five positions covering everything before level 3: basics, tactics and endgames. Solve them all and level 3 opens for you, with every earlier lesson counted as done.",
     },
     questions: [
       {
@@ -74,6 +92,21 @@ export const quizzes: Quiz[] = [
         prompt: { "ar-EG": "دور الأبيض. حط الرخ على عمود مفتوح.", en: "White to move. Put the rook on an open file." },
         hint: { "ar-EG": "عمود c فاضي من البيادق.", en: "The c-file has no pawns." },
         expect: "openfile",
+      },
+      {
+        fen: "6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1",
+        solutions: ["Qd8#"],
+        prompt: { "ar-EG": "من الأساسيات: دور الأبيض. كش مات في نقلة.", en: "From the basics: white to move. Mate in one." },
+        hint: { "ar-EG": "ملك الأسود محبوس ورا بيادقه على الصف التامن.", en: "The black king is boxed in behind its pawns on the eighth rank." },
+        expect: "mate",
+      },
+      {
+        fen: "3k4/3n4/8/8/8/8/8/R5K1 w - - 0 1",
+        solutions: ["Rd1"],
+        prompt: { "ar-EG": "من التكتيكات: دور الأبيض. ثبّت الحصان على الملك.", en: "From the tactics level: white to move. Pin the knight to the king." },
+        hint: { "ar-EG": "الحصان على d7 والملك على d8. الرخ يجي على نفس العمود.", en: "The knight is on d7 and the king on d8. Bring the rook to that file." },
+        expect: "pin",
+        pins: "d7",
       },
     ],
   },
