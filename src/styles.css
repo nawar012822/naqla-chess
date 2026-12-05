@@ -1855,5 +1855,5 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .clock-row .clock-options { flex-wrap: wrap; }
 .clock-row .clock-note { flex-basis: 100%; margin-inline-start: 0; }
 
-.board-row { display: grid; gap: 8px; margin: 0 0 12px; }
-.board-row .difficulty-row { margin: 0; }
+.play-board-controls { display: grid; gap: 8px; margin: 0 0 12px; }
+.play-board-controls .difficulty-row { margin: 0; }

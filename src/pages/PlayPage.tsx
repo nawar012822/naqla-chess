@@ -65,7 +65,7 @@ export function PlayPage() {
             <small className="side-hint clock-note">{t("play.clockNote")}</small>
           </div>
 
-          <div className="board-row">
+          <div className="play-board-controls">
             <div className="difficulty-row">
             <span>{t("settings.pieceSet")}</span>
             <div className="difficulty-options" role="group" aria-label={t("settings.pieceSet")}>
