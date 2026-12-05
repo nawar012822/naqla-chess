@@ -1,7 +1,7 @@
 # نَقْلة | NAQLA
 
 **Every move tells a story.**  
-An Arabic-first chess space built around learning, playing, and reviewing real games.
+An Arabic-first chess space built around learning, playing, and reviewing real games.\n\n**Live site:** https://naqla-chess.vercel.app
 
 ## Current implementation
 
@@ -16,7 +16,7 @@ This repository currently contains the first browser-playable MVP:
 - PGN import, display, clipboard copy, and download.
 - Beginner chess principles page.
 - Light/dark theme and local interface preferences.
-- GitHub Actions workflow for TypeScript and production-build checks.
+- GitHub Actions workflow for six chess-rule tests, TypeScript checks, and production builds.
 
 ## Run locally
 
@@ -48,4 +48,4 @@ See [SECURITY.md](SECURITY.md) for the current security scope and development re
 
 ## Verification status
 
-A GitHub Actions workflow has been added to run `npm install`, `npm run typecheck`, and `npm run build` on pushes and pull requests. The status should be considered unverified until the workflow run completes successfully.
+Latest verified commit: `3801f331a24bed15b97653047047d2b1f32ff287`. GitHub Actions completed successfully: six rule tests passed, TypeScript passed, production build passed. Vercel deployment is READY and the live site returned HTTP 200.
