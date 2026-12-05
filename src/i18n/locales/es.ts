@@ -1579,5 +1579,6 @@ export const es = {
   "profile.lessonCount.few": "{count} lessons",
   "profile.lessonCount.many": "{count} lessons",
   "profile.lessonCount.other": "{count} lessons",
+  "online.reviewGame": "Revisa tu partida",
 } as const;
 

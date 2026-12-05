@@ -1875,3 +1875,6 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .tournament-code-inline .secondary-button { min-height: 44px; }
 .play-board-controls { display: grid; gap: 8px; margin: 0 0 12px; }
 .play-board-controls .difficulty-row { margin: 0; }
+
+.online-game-over-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+.online-game-over-actions > * { min-height: 44px; }

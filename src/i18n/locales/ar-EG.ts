@@ -997,7 +997,7 @@ export const arEG = {
   "puzzles.wrong": "مش الحل الصح.",
   "puzzles.ratingNow": "تقييمك",
   "puzzles.solution": "الحل",
-  "puzzles.showSolution": "شوف الحل",
+  "puzzles.showSolution": "شوف الحل واتعلم منه",
   "puzzles.tryAgain": "جرّب تاني",
   "puzzles.next": "اللغز الجاي",
 
@@ -1606,6 +1606,7 @@ export const arEG = {
   "profile.lessonCount.few": "{count} دروس",
   "profile.lessonCount.many": "{count} درس",
   "profile.lessonCount.other": "{count} درس",
+  "online.reviewGame": "راجع مباراتك",
 } as const;
 
 export type MessageKey = keyof typeof arEG;
