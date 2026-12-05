@@ -1,3 +1,5 @@
+import { MATE_LOSS_CP, isMateLoss } from "../../lib/analysis.ts";
+
 export type ReviewMoveLike = {
   ply: number;
   moveNumber: number;
@@ -24,7 +26,10 @@ export type PhaseSummary = {
   blunders: number;
   mistakes: number;
   inaccuracies: number;
+  /** Average loss in centipawns over the moves that were not mate swings. */
   averageLossCp: number;
+  /** Moves whose loss was a mate swing; they are counted, not averaged. */
+  mateLosses: number;
 };
 
 export function summarizePhases(moves: ReviewMoveLike[]): PhaseSummary[] {
@@ -32,14 +37,18 @@ export function summarizePhases(moves: ReviewMoveLike[]): PhaseSummary[] {
   return order.map((phase) => {
     const inPhase = moves.filter((move) => phaseOfPly(move.ply) === phase);
     const count = (category: string) => inPhase.filter((move) => move.category === category).length;
-    const totalLoss = inPhase.reduce((sum, move) => sum + move.lossCp, 0);
+    // A mate swing is not a pawn count, so it is reported on its own instead of
+    // dragging the average to numbers like "51.51" that mean nothing to a person.
+    const scored = inPhase.filter((move) => move.lossCp < MATE_LOSS_CP);
+    const totalLoss = scored.reduce((sum, move) => sum + move.lossCp, 0);
     return {
       phase,
       moves: inPhase.length,
       blunders: count("blunder"),
       mistakes: count("mistake"),
       inaccuracies: count("inaccuracy"),
-      averageLossCp: inPhase.length === 0 ? 0 : Math.round(totalLoss / inPhase.length),
+      averageLossCp: scored.length === 0 ? 0 : Math.round(totalLoss / scored.length),
+      mateLosses: inPhase.length - scored.length,
     };
   });
 }
@@ -54,6 +63,10 @@ export type ReportLabels = {
   averageLoss: string;
   critical: string;
   best: string;
+  /** Singular label per move category, used on each line of the critical list. */
+  categories: Record<string, string>;
+  mateLoss: string;
+  line: string;
 };
 
 /** Plain text report a person can save or send; no hidden state, no invented numbers. */
@@ -64,7 +77,8 @@ export function buildReportText(input: { white: string; black: string; result: s
   lines.push(`${white} - ${black}  ${result}`);
   lines.push("");
   for (const summary of summarizePhases(moves)) {
-    lines.push(`${labels.phases[summary.phase]}: ${summary.moves} ${labels.moves}, ${labels.blunders} ${summary.blunders}, ${labels.mistakes} ${summary.mistakes}, ${labels.inaccuracies} ${summary.inaccuracies}, ${labels.averageLoss} ${(summary.averageLossCp / 100).toFixed(2)}`);
+    const mate = summary.mateLosses > 0 ? `, ${labels.mateLoss} ${summary.mateLosses}` : "";
+    lines.push(`${labels.phases[summary.phase]}: ${summary.moves} ${labels.moves}, ${labels.blunders} ${summary.blunders}, ${labels.mistakes} ${summary.mistakes}, ${labels.inaccuracies} ${summary.inaccuracies}, ${labels.averageLoss} ${(summary.averageLossCp / 100).toFixed(2)}${mate}`);
   }
   lines.push("");
   lines.push(labels.critical);
@@ -72,7 +86,10 @@ export function buildReportText(input: { white: string; black: string; result: s
   if (critical.length === 0) lines.push("-");
   for (const move of critical) {
     const number = `${move.moveNumber}${move.color === "w" ? "." : "..."}`;
-    lines.push(`${number} ${move.san} (${move.category}, -${(move.lossCp / 100).toFixed(2)})${move.bestMove && move.bestMove !== "—" ? ` · ${labels.best}: ${move.bestMove}` : ""}`);
+    const label = labels.categories[move.category] ?? move.category;
+    const cost = isMateLoss(move.lossCp) ? labels.mateLoss : `-${(move.lossCp / 100).toFixed(2)}`;
+    const best = move.bestMove && move.bestMove !== "—" ? ` · ${labels.best}: ${move.bestMove}` : "";
+    lines.push(`${number} ${move.san} (${label}, ${cost})${best}`);
   }
   return lines.join("\n");
 }

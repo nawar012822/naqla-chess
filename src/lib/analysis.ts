@@ -11,6 +11,17 @@ export const EQUIVALENT_MOVE_CP = 40;
 const MATE_SCORE_BASE = 10000;
 
 /**
+ * A loss at or above this is a forced-mate swing rather than a pawn count, so it is
+ * named instead of printed as a number of pawns.
+ */
+export const MATE_LOSS_CP = 9000;
+
+/** True when a move's loss is a mate swing, which reads as a name and not as pawns. */
+export function isMateLoss(lossCp: number): boolean {
+  return lossCp >= MATE_LOSS_CP;
+}
+
+/**
  * Stockfish reports scores from the side-to-move perspective. This normalizes a
  * position evaluation to White's perspective so comparisons between plies are valid.
  * Mates are mapped to a large finite score that shrinks as the mate gets closer.
@@ -55,6 +66,15 @@ export function isEquivalentMove(attemptScoreForMover: number | null, bestScoreF
   if (attemptScoreForMover === null || bestScoreForMover === null) return false;
   if (attemptScoreForMover >= MATE_SCORE_BASE - 1000 && bestScoreForMover >= MATE_SCORE_BASE - 1000) return true;
   return bestScoreForMover - attemptScoreForMover <= tolerance;
+}
+
+/**
+ * The number a person sees next to a move. Mate swings are left out on purpose:
+ * "−109.02" pawns would be a fake precision the engine never claimed.
+ */
+export function formatLossPawns(lossCp: number): string {
+  if (isMateLoss(lossCp)) return "—";
+  return (lossCp / 100).toFixed(2);
 }
 
 export function formatUciMove(move: string): string {

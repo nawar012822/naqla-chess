@@ -718,3 +718,44 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .coach-phases li { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); }
 .coach-phases li strong { color: var(--ink); font-size: 12.5px; }
 .coach-phase-avg { font-weight: 700; color: var(--green-dark); }
+
+/* Coach review: evaluation graph, replay board and jump-to-position controls. */
+.coach-graph { margin: 18px 0 6px; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; background: var(--paper-soft); }
+.coach-graph-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.coach-graph-head h3 { margin: 0; font-size: 14px; }
+.coach-graph-hint { font-size: 12px; color: var(--muted); }
+.coach-graph svg { display: block; width: 100%; height: auto; direction: ltr; }
+.coach-graph-bg { fill: var(--paper); }
+.coach-graph-zero { stroke: var(--line); stroke-width: 1; }
+.coach-graph-cursor { stroke: #e5b84f; stroke-width: 1.5; }
+.coach-graph-line { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.coach-graph-dot-blunder { fill: #c0392b; }
+.coach-graph-dot-mistake { fill: #d68910; }
+.coach-graph-dot-inaccuracy { fill: #b7950b; }
+.coach-graph-hit { fill: transparent; cursor: pointer; }
+.coach-graph-hit:hover { fill: rgba(229, 184, 79, 0.2); }
+.coach-graph-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+.coach-graph-foot strong { color: var(--ink); font-size: 12.5px; }
+
+.coach-replay { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 18px; align-items: start; margin: 16px 0 6px; }
+.coach-replay-board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); width: 100%; aspect-ratio: 1; border: 4px solid var(--paper-soft); border-radius: 8px; overflow: hidden; direction: ltr; }
+.coach-square-played { box-shadow: inset 0 0 0 3px rgba(229, 184, 79, 0.85); }
+.coach-replay-side { display: grid; gap: 12px; align-content: start; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper-soft); }
+.coach-replay-status { display: grid; gap: 5px; font-size: 12.5px; color: var(--muted); }
+.coach-replay-status strong { color: var(--ink); font-size: 15px; }
+.coach-replay-tag { font-weight: 800; }
+.coach-replay-tag[data-category="blunder"] { color: #c0392b; }
+.coach-replay-tag[data-category="mistake"] { color: #d68910; }
+.coach-replay-tag[data-category="inaccuracy"] { color: #b7950b; }
+.coach-replay-tag[data-category="good"] { color: var(--green, #2f6b45); }
+.coach-replay-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+.coach-replay-controls button { min-width: 46px; padding-inline: 10px; }
+.coach-mistake-detail { justify-content: flex-start; }
+.coach-best-line { font-size: 11.5px; }
+.coach-jump { margin-inline-start: auto; white-space: nowrap; }
+@media (max-width: 720px) {
+  .coach-jump { margin-inline-start: 0; }
+}
+@media (max-width: 720px) {
+  .coach-replay { grid-template-columns: 1fr; }
+}
