@@ -18,6 +18,7 @@ export type RouteId =
   | "profile"
   | "playerById"
   | "onlineGame"
+  | "onlineLobby"
   | "settings"
   | "notifications"
   | "admin"
@@ -36,7 +37,17 @@ export type RouteDef = {
   public: boolean;
 };
 
+/** The lobby: choose a time control and find an opponent (spec 5.6). */
+export const onlineLobbyRoute: RouteDef = {
+  id: "onlineLobby",
+  path: "/play/online",
+  titleKey: "online.lobbyTitle",
+  descriptionKey: "online.lobbyIntro",
+  public: false,
+};
+
 export const routes: RouteDef[] = [
+  onlineLobbyRoute,
   { id: "home", path: "/", titleKey: "nav.home", descriptionKey: "home.subtitle", navKey: "nav.home", public: true },
   { id: "play", path: "/play", titleKey: "play.title", descriptionKey: "play.subtitle", navKey: "nav.play", public: true },
   { id: "coach", path: "/coach", titleKey: "coach.title", descriptionKey: "coach.intro", navKey: "nav.coach", public: true },
