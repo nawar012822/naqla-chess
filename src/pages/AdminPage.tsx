@@ -52,8 +52,8 @@ import {
 import { useAuth } from "../features/auth/useAuth.ts";
 import { lessons } from "../content/lessons.ts";
 import { puzzles } from "../content/puzzles.ts";
-import { catalogs, locales } from "../i18n/translate.ts";
-import { localeMeta, type LocaleCode } from "../i18n/locales/registry.ts";
+import { catalogs, locales, translationState } from "../i18n/translate.ts";
+import { localeMeta } from "../i18n/locales/registry.ts";
 import { useI18n } from "../i18n/index.tsx";
 import type { Locale } from "../i18n/translate.ts";
 
@@ -82,11 +82,6 @@ function reasonMessageKey(reason: FailReason) {
 /** Owner/staff area. Who may read or change anything here is decided by the database, not by this page. */
 export function AdminPage() {
   const { t, locale } = useI18n();
-  const baseKeys = Object.keys(catalogs["ar-EG"] ?? {}) as string[];
-  const labelFor = (code: string) => {
-    const key = ("admin.lang." + code) as never;
-    return key in (catalogs["ar-EG"] ?? {}) ? t(key) : localeMeta(code as LocaleCode).label;
-  };
   const auth = useAuth();
   const [caps, setCaps] = useState<Capabilities | null>(null);
   const [tab, setTab] = useState<Tab>("overview");
@@ -612,26 +607,39 @@ export function AdminPage() {
           <p className="account-note">{t("admin.langNote")}</p>
           <ul className="admin-mod-list">
             {locales.map((code) => {
-              const catalog = catalogs[code] ?? {};
-              const keys = Object.keys(catalog) as string[];
-              const missing = baseKeys.filter((key) => !(key in catalog));
+              const meta = localeMeta(code);
+              const catalog = catalogs[code];
+              const base = catalogs["ar-EG"];
+              const baseKeys = base ? (Object.keys(base) as string[]) : [];
+              const keys = catalog ? (Object.keys(catalog) as string[]) : [];
+              const missing = catalog ? baseKeys.filter((key) => !(key in catalog)) : baseKeys;
+              const state = translationState(code);
               return (
                 <li key={code}>
                   <span className="role-pill role-content" dir="ltr">{code}</span>
-                  <b>{labelFor(code)}</b>
-                  <span className="admin-user-meta">{keys.length} {t("admin.langKeys")} · {missing.length} {t("admin.langMissing")}</span>
+                  <b dir={meta.dir}>{meta.label}</b>
+                  <span className={`role-pill ${state === "ready" ? "role-moderator" : state === "machine" ? "kind-chat_message" : "role-suspended"}`}>
+                    {t(("admin.langState." + state) as never)}
+                  </span>
+                  <span className="admin-user-meta">
+                    {catalog ? `${keys.length} ${t("admin.langKeys")} · ${missing.length} ${t("admin.langMissing")}` : t("admin.langNoCatalog")}
+                  </span>
                 </li>
               );
             })}
           </ul>
           <h2 className="admin-heading">{t("admin.langGaps")}</h2>
           {locales.map((code) => {
-            const catalog = catalogs[code] ?? {};
+            const catalog = catalogs[code];
+            if (!catalog) return null;
+            const base = catalogs["ar-EG"];
+            const baseKeys = base ? (Object.keys(base) as string[]) : [];
             const missing = baseKeys.filter((key) => !(key in catalog));
-            if (missing.length === 0) return <p key={code} className="account-note">{labelFor(code)}: {t("admin.langComplete")}</p>;
+            const meta = localeMeta(code);
+            if (missing.length === 0) return <p key={code} className="account-note">{meta.label}: {t("admin.langComplete")}</p>;
             return (
               <details key={code} className="admin-lang-gaps">
-                <summary>{t(("admin.lang." + code) as never)} · {missing.length}</summary>
+                <summary>{meta.label} · {missing.length}</summary>
                 <ul>
                   {missing.map((key) => <li key={key} dir="ltr">{key}</li>)}
                 </ul>
