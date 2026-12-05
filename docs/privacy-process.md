@@ -26,12 +26,12 @@ Row level security is on for every table; most tables are reachable only through
 | Get a copy of my data | Not self-service yet. A staff member with database access exports that user's rows and sends them over a private channel. Check the person controls the account email first. |
 | Privacy question | Through the project page on GitHub (the contact route in the app's privacy text). |
 
-Reply within 7 days. Never send personal data to an address that was not confirmed as the account's email.
+Proposed target (a process choice for the owner to confirm, not something the app enforces): reply within 7 days. Never send personal data to an address that was not confirmed as the account's email.
 
 ## Retention
 
-Deleted accounts lose their profile and personal rows. Backups made before the deletion still contain the data until they are removed; delete backups older than 30 days. Audit log entries about staff actions are kept.
+Deleted accounts lose their profile and personal rows. Backups made before the deletion still contain the data until they are removed; the proposed rule is to delete backups older than 30 days (owner to confirm). Audit log entries about staff actions are kept.
 
 ## Not collected
 
-No ads, no third-party trackers, no analytics cookies. The coach sends engine facts (no names or emails) to the configured AI providers.
+No ads, no trackers, no analytics cookies. The page loads fonts from Google Fonts, so Google sees the visitor's address when the fonts load (self-hosting the fonts would remove that). The coach sends engine facts (no names or emails) to the configured AI providers.

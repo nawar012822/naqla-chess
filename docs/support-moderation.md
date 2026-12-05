@@ -11,7 +11,7 @@ Players report from the app (a post, comment, chat message, direct message or pr
 Order of work:
 
 1. **Danger first.** Threats, harassment of a named person, sexual content involving minors, doxxing: hide the content at once, suspend the account, then review.
-2. **Everything else** within 48 hours.
+2. **Everything else** within 48 hours (proposed targets in this file are process choices for the owner to confirm).
 3. Read the content in context, not only the reported line.
 4. Pick the smallest action that stops the harm:
    - hide the content (`mod_set_content_hidden`, `mod_set_community_hidden`)
