@@ -27,7 +27,7 @@ test("en passant is offered and removes the captured pawn", () => {
   assert.ok(pawnMoves.some((move) => move.to === "d6" && move.flags.includes("e")));
   game.move({ from: "e5", to: "d6" });
   assert.equal(game.get("d6")?.type, "p");
-  assert.equal(game.get("d5"), null);
+  assert.equal(game.get("d5"), undefined);
 });
 
 test("promotion offers all piece choices and applies the selected piece", () => {
