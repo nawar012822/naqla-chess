@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { StockfishAnalyzer, type EngineAnalysis } from "../lib/StockfishAnalyzer.ts";
-import { classify, evaluationLoss, formatLossPawns, isEquivalentMove, isMateLoss, scoreAsWhite, scoreForMover, type MoveCategory } from "../lib/analysis.ts";
+import { classify, evaluationLoss, storableDepth, formatLossPawns, isEquivalentMove, isMateLoss, scoreAsWhite, scoreForMover, type MoveCategory } from "../lib/analysis.ts";
 import { EvalGraph, type EvalPoint } from "./EvalGraph.tsx";
 import { sanLine, sanMove } from "../features/coach/san.ts";
 import { buildReportText, phaseOfPly, summarizePhases } from "../features/coach/report.ts";
@@ -265,7 +265,8 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
       });
       // The shallowest depth reached anywhere, so "at least this deep" is true for every position.
       const shallowest = evaluations.reduce((lowest, entry) => (entry.depth > 0 && entry.depth < lowest ? entry.depth : lowest), Number.POSITIVE_INFINITY);
-      void saveToAccount(reviewed, wasTruncated, headers, Number.isFinite(shallowest) ? shallowest : undefined);
+      // The stored depth is clamped into the range the database accepts, so a save never fails on it.
+      void saveToAccount(reviewed, wasTruncated, headers, storableDepth(Number.isFinite(shallowest) ? shallowest : null) ?? undefined);
     } catch {
       if (id === runId.current) {
         setError(t("coach.engineError"));

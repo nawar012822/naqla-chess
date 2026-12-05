@@ -1820,3 +1820,22 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .standing-pill { display: inline-block; margin-inline-start: 7px; padding: 1px 7px; border-radius: 99px; background: var(--paper-soft); color: var(--green-dark); font-size: 10px; font-weight: 800; }
 .standing-pill.is-champion { background: var(--green); color: #fff; }
 .theme-dark .standing-pill.is-champion { background: var(--green); color: #14231b; }
+
+/* Analysis: one saved review, drawn from stored rows (additive, scoped to the new blocks). */
+.stored-review { display: grid; gap: 18px; }
+.review-graph { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 12px; overflow-x: auto; }
+.review-board { display: grid; gap: 10px; justify-items: center; }
+.review-jump { display: flex; align-items: center; gap: 16px; }
+.review-ply { font-variant-numeric: tabular-nums; color: var(--muted); }
+.review-limits { display: grid; gap: 4px; color: var(--muted); font-size: .9rem; }
+.review-accuracy-list { display: grid; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.review-accuracy-list li { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
+.review-accuracy-list strong { font-size: 1.15rem; }
+.review-move-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; list-style: none; padding: 0; margin: 0; }
+.review-move-button { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; text-align: start; color: var(--ink); cursor: pointer; }
+.review-move-button[aria-current="true"] { border-color: var(--green); box-shadow: 0 0 0 1px var(--green) inset; }
+.review-move-blunder .review-move-button { border-color: #c2453a; }
+.review-move-mistake .review-move-button { border-color: var(--copper); }
+.review-move-inaccuracy .review-move-button { border-color: #c9a227; }
+.review-move-tag { font-size: .75rem; color: var(--muted); }
+.review-actions { display: flex; flex-wrap: wrap; gap: 10px; }

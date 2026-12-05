@@ -4,6 +4,7 @@ import {
   EQUIVALENT_MOVE_CP,
   LOSS_THRESHOLDS,
   MIN_ACCURACY_MOVES,
+  storableDepth,
   accuracyFor,
   classify,
   evaluationLoss,
@@ -101,4 +102,12 @@ test("accuracy is a share of moves from a real sample, and it refuses a short ga
   assert.deepEqual(accuracyFor(mixed, "w"), { percent: 100, sample: 8 });
   assert.equal(accuracyFor(mixed, "b"), null);
   assert.equal(MIN_ACCURACY_MOVES, 8);
+});
+
+test("a stored depth is clamped into the range the database accepts", () => {
+  assert.equal(storableDepth(undefined), null, "no depth is stored as null, not zero");
+  assert.equal(storableDepth(0), null);
+  assert.equal(storableDepth(12.4), 12);
+  assert.equal(storableDepth(61), 60, "above the live check is clamped, never written raw");
+  assert.equal(storableDepth(-3), null);
 });
