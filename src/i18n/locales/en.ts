@@ -1118,4 +1118,5 @@ export const en: Catalog = {
   "exp.reduceMotion": "Reduce motion",
   "exp.reduceMotionHint": "Stops transitions and movement. Follows your device setting automatically.",
   "notif.settingsTitle": "Notifications",
+  "notif.dismiss": "Dismiss",
 };

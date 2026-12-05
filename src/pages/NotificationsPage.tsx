@@ -4,9 +4,9 @@ import { Link, useRouter } from "../lib/router.tsx";
 import { PageHeading } from "../components/PageHeading.tsx";
 import { NotificationSettings } from "../components/NotificationSettings.tsx";
 import { useNotifications } from "../features/notifications/useNotifications.ts";
-import { describeNotification, safeLink } from "../features/notifications/format.ts";
+import { renderNotification, safeLink } from "../features/notifications/format.ts";
 import { categories, type AppNotification, type NotificationCategory } from "../features/notifications/types.ts";
-import type { MessageKey } from "../i18n/translate.ts";
+import { catalogs, type MessageKey } from "../i18n/translate.ts";
 
 const ICON: Record<NotificationCategory, string> = { social: "☺", tournament: "♜", learning: "✎", moderation: "⚑", system: "✦" };
 
@@ -69,15 +69,15 @@ export function NotificationsPage() {
           ) : (
             <ul className="notif-list">
               {shown.map((item) => {
-                const text = describeNotification(item);
+                const text = renderNotification(item, t, (k) => k in catalogs["ar-EG"]);
                 const unread = !item.read_at;
                 return (
                   <li key={item.id} className={`notif-item ${unread ? "unread" : ""}`}>
                     <button type="button" className="notif-main" onClick={() => open(item)}>
                       <span className="notif-icon" aria-hidden="true">{ICON[item.category]}</span>
                       <span className="notif-text">
-                        <strong>{unread && <span className="notif-new">{t("notif.new")} · </span>}{t(text.titleKey, text.vars)}</strong>
-                        <span>{t(text.bodyKey, text.vars)}</span>
+                        <strong>{unread && <span className="notif-new">{t("notif.new")} · </span>}{text.title}</strong>
+                        <span>{text.body}</span>
                         <small>{ago(locale, item.created_at)}</small>
                       </span>
                     </button>

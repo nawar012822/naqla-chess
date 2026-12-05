@@ -1119,6 +1119,7 @@ export const arEG = {
   "exp.reduceMotion": "تقليل الحركة",
   "exp.reduceMotionHint": "يوقف الانتقالات والحركة. بيتبع إعداد جهازك لوحده.",
   "notif.settingsTitle": "الإشعارات",
+  "notif.dismiss": "إخفاء",
 } as const;
 
 export type MessageKey = keyof typeof arEG;

@@ -190,3 +190,13 @@ begin
 end $$;
 drop trigger if exists notify_tournament_status on public.tournaments;
 create trigger notify_tournament_status after update of status on public.tournaments for each row execute function public.notify_on_tournament_status();
+
+-- Achievements: a notification the moment one is earned (title comes from the i18n key ach.<code>).
+create or replace function public.notify_on_achievement() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public.notify_internal(new.user_id, 'achievement', jsonb_build_object('code', new.code), '/profile', 'achievement-' || new.code);
+  return new;
+end $$;
+drop trigger if exists notify_achievement on public.user_achievements;
+create trigger notify_achievement after insert on public.user_achievements for each row execute function public.notify_on_achievement();

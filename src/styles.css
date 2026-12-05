@@ -1384,3 +1384,8 @@ D
 @media (max-width: 360px) {
   .topbar .language-button { display: none; }
 }
+.notif-toast { position: fixed; z-index: 80; inset-inline: 12px; bottom: 14px; max-width: 420px; margin-inline: auto; display: flex; align-items: stretch; border: 1px solid var(--green); border-radius: 15px; background: var(--paper); box-shadow: var(--shadow); overflow: hidden; }
+.notif-toast-main { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 12px 14px; border: 0; background: transparent; color: var(--ink); text-align: start; font: inherit; }
+.notif-toast-main strong { font-size: 13px; }
+.notif-toast-main span { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.notif-toast-close { width: 46px; border: 0; border-inline-start: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 14px; }
