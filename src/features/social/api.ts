@@ -103,6 +103,20 @@ export function sortLeaderboard<T extends { rating: number | string; games: numb
   });
 }
 
+export type RatingBand = "all" | "u1200" | "m1200" | "p1600";
+
+/** Standings filter by player level (spec 5.7): a rating band, applied to loaded rows. */
+export function filterByBand<T>(rows: T[], band: RatingBand): T[] {
+  if (band === "all") return rows;
+  return rows.filter((row) => {
+    const value = Number((row as { rating?: number | string }).rating);
+    if (!Number.isFinite(value)) return true;
+    if (band === "u1200") return value < 1200;
+    if (band === "m1200") return value >= 1200 && value < 1600;
+    return value >= 1600;
+  });
+}
+
 export function sortProgress<T extends { delta: number | string; games: number | string }>(rows: T[]): T[] {
   return [...rows].sort((a, b) => {
     const byDelta = Number(b.delta) - Number(a.delta);

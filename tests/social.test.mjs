@@ -7,6 +7,7 @@ import {
   challengeShownStatus,
   formatDelta,
   formatRating,
+  filterByBand,
   friendRequestRow,
   pairFor,
   privacyRow,
@@ -130,4 +131,18 @@ test("a player address carries the id, and a wrong shape falls through to 404", 
   assert.equal(matchRoute("/friends").route.id, "friends");
   assert.equal(matchRoute("/leaderboard").route.id, "leaderboard");
   assert.equal(matchRoute("/players").route.id, "notFound");
+});
+
+test("the standings level filter keeps only the chosen rating band", () => {
+  const rows = [
+    { user_id: "a", rating: 900 },
+    { user_id: "b", rating: "1200" },
+    { user_id: "c", rating: 1599 },
+    { user_id: "d", rating: 1600 },
+  ];
+  assert.deepEqual(filterByBand(rows, "all").map((row) => row.user_id), ["a", "b", "c", "d"]);
+  assert.deepEqual(filterByBand(rows, "u1200").map((row) => row.user_id), ["a"]);
+  assert.deepEqual(filterByBand(rows, "m1200").map((row) => row.user_id), ["b", "c"]);
+  assert.deepEqual(filterByBand(rows, "p1600").map((row) => row.user_id), ["d"]);
+  assert.deepEqual(filterByBand([{ user_id: "x" }], "u1200").map((row) => row.user_id), ["x"]);
 });

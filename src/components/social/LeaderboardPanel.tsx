@@ -14,6 +14,7 @@ import {
   type LeaderboardRow,
   type ProgressRow,
   type RatingCategory,
+  filterByBand,
 } from "../../features/social/api.ts";
 
 const CATEGORIES: RatingCategory[] = ["bullet", "blitz", "rapid", "classical"];
@@ -37,6 +38,7 @@ export function LeaderboardPanel({ signedIn, userId }: { signedIn: boolean; user
   const [category, setCategory] = useState<RatingCategory>("rapid");
   const [period, setPeriod] = useState<LeaderboardPeriod>("now");
   const [friendsOnly, setFriendsOnly] = useState(false);
+  const [band, setBand] = useState<"all" | "u1200" | "m1200" | "p1600">("all");
   const [rows, setRows] = useState<Row[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [friendIds, setFriendIds] = useState<string[]>([]);
@@ -96,7 +98,10 @@ export function LeaderboardPanel({ signedIn, userId }: { signedIn: boolean; user
     void load();
   }, [load]);
 
-  const empty = state === "ready" && rows.length === 0;
+  const progressBoard = rows.length > 0 && rows.every((row) => isProgress(row));
+  const visible = progressBoard ? rows : filterByBand(rows, band);
+
+  const empty = state === "ready" && visible.length === 0;
 
   return (
     <div className="social-board">
@@ -137,6 +142,21 @@ export function LeaderboardPanel({ signedIn, userId }: { signedIn: boolean; user
             </button>
           ) : null}
         </div>
+        {progressBoard ? null : (
+          <div className="chip-row">
+            {(["all", "u1200", "m1200", "p1600"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                className={value === band ? "chip active" : "chip"}
+                aria-pressed={value === band}
+                onClick={() => setBand(value)}
+              >
+                {t(value === "all" ? "social.bandAll" : value === "u1200" ? "social.bandUnder" : value === "m1200" ? "social.bandMid" : "social.bandTop")}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {state === "loading" ? <p className="social-muted" role="status">{t("social.loading")}</p> : null}
@@ -157,7 +177,7 @@ export function LeaderboardPanel({ signedIn, userId }: { signedIn: boolean; user
 
       {state === "ready" && rows.length > 0 ? (
         <ol className="board-list">
-          {rows.map((row, index) => (
+          {visible.map((row, index) => (
             <li key={`${row.user_id}-${index}`} className={row.user_id === userId ? "board-row me" : "board-row"}>
               <span className="board-rank">{index + 1}</span>
               <Link className="board-name" to={`/players/${row.user_id}`}>
