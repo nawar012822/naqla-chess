@@ -593,3 +593,9 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .lesson-card.lesson-next { border-color: var(--green); box-shadow: 0 0 0 1px var(--green) inset; }
 .lesson-badge-next { color: var(--paper); background: var(--green); }
 .academy-growing { margin: -14px 0 24px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+
+/* Placement quiz: a level can be marked ready by passing its quiz, never by a lock. */
+.level-quiz-button { font-size: 11px; white-space: nowrap; }
+.level-ready { color: var(--paper); background: var(--green); }
+.quiz-step { font: 700 11px "DM Sans", sans-serif; color: var(--muted); letter-spacing: .6px; }
+.quiz-done { display: grid; gap: 12px; justify-items: start; }

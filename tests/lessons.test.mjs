@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Chess } from "chess.js";
 import { lessons, levels } from "../src/content/lessons.ts";
+import { quizzes } from "../src/content/quizzes.ts";
 
 test("every lesson has an id, both languages and a practice position", () => {
   const ids = new Set();
@@ -86,4 +87,31 @@ test("the academy is a leveled path: every lesson has a level, every level has l
   }
   const indexes = lessons.map((lesson) => lesson.index);
   assert.equal(new Set(indexes).size, indexes.length, "lesson numbers must be unique");
+});
+
+test("every placement quiz question is legal and its answer does what the question claims", () => {
+  const cheb = (a, b) => Math.max(Math.abs(a.charCodeAt(0) - b.charCodeAt(0)), Math.abs(Number(a[1]) - Number(b[1])));
+  assert.ok(quizzes.length >= 2, "there must be a quiz for each later level");
+  for (const quiz of quizzes) {
+    assert.ok(quiz.title["ar-EG"] && quiz.title.en, "quiz needs both languages: " + quiz.level);
+    assert.ok(quiz.questions.length >= 3, "quiz needs at least three questions: " + quiz.level);
+    for (const question of quiz.questions) {
+      const start = new Chess(question.fen);
+      assert.ok(start.moves().length > 0, quiz.level + ": position has no legal moves");
+      assert.ok(question.prompt["ar-EG"] && question.hint.en, quiz.level + ": question needs both languages");
+      for (const solution of question.solutions) {
+        const probe = new Chess(question.fen);
+        const played = probe.move(solution);
+        assert.equal(played.san.replace(/[+#]/g, ""), solution.replace(/[+#]/g, ""), quiz.level + ": " + solution);
+        if (question.expect === "check") assert.ok(probe.isCheck(), quiz.level + ": " + solution + " must check");
+        if (question.expect === "mate") assert.ok(probe.isCheckmate(), quiz.level + ": " + solution + " must mate");
+        if (question.expect === "pin") assert.equal(probe.moves({ square: question.pins }).length, 0, quiz.level + ": " + question.pins + " must be frozen");
+        if (question.expect === "approach") assert.ok(cheb(played.to, question.target) < cheb(played.from, question.target), quiz.level + ": king must get closer");
+        if (question.expect === "openfile") {
+          const pawns = probe.board().flat().filter((sq) => sq && sq.type === "p" && sq.square[0] === played.to[0]);
+          assert.equal(pawns.length, 0, quiz.level + ": destination file must be open");
+        }
+      }
+    }
+  }
 });

@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { Board } from "../components/Board.tsx";
 import { PageHeading } from "../components/PageHeading.tsx";
-import { lessons, levels, type Lesson } from "../content/lessons.ts";
+import { lessons, levels, type Lesson, type LessonPractice } from "../content/lessons.ts";
+import { quizForLevel, type Quiz } from "../content/quizzes.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { loadCompletedFromAccount, readCompleted, saveCompletedToAccount, writeCompleted } from "../features/academy/progress.ts";
 
@@ -14,6 +15,7 @@ export function AcademyPage() {
   const { t, locale } = useI18n();
   const [completed, setCompleted] = useState<string[]>(readCompleted);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [quizLevel, setQuizLevel] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -40,6 +42,19 @@ export function AcademyPage() {
   }
 
   const open = openId ? lessons.find((lesson) => lesson.id === openId) ?? null : null;
+  const quizOpen = quizLevel ? quizForLevel(quizLevel) ?? null : null;
+  const isLevelReady = (levelId: string) => completed.includes("quiz:" + levelId);
+
+  function passQuiz(levelId: string) {
+    setCompleted((current) => {
+      const marker = "quiz:" + levelId;
+      if (current.includes(marker)) return current;
+      const next = [...current, marker];
+      writeCompleted(next);
+      void saveCompletedToAccount(next);
+      return next;
+    });
+  }
 
   return (
     <section className="content-page academy-page">
@@ -49,7 +64,9 @@ export function AcademyPage() {
         <span>{t("academy.progressOf")} {lessons.length}</span>
       </div>
       <p className="academy-growing">{t("academy.growing")}</p>
-      {open ? (
+      {quizOpen ? (
+        <QuizView quiz={quizOpen} onPass={() => passQuiz(quizOpen.level)} onBack={() => setQuizLevel(null)} locale={locale} />
+      ) : open ? (
         <LessonView lesson={open} done={completed.includes(open.id)} onFinish={() => finish(open.id)} onBack={() => setOpenId(null)} locale={locale} />
       ) : (
         <div className="level-stack">
@@ -67,6 +84,12 @@ export function AcademyPage() {
                     <p>{level.goal[locale]}</p>
                   </div>
                   <span className="level-count">{doneInLevel} / {inLevel.length}</span>
+                  {isLevelReady(level.id) && <span className="lesson-badge level-ready">{t("academy.quizReady")}</span>}
+                  {!isLevelReady(level.id) && level.id !== "beginner" && (
+                    <button type="button" className="text-button level-quiz-button" onClick={() => setQuizLevel(level.id)}>
+                      {t("academy.quizStart")}
+                    </button>
+                  )}
                 </header>
                 <ul className="lesson-list">
                   {inLevel.map((lesson) => {
@@ -95,6 +118,83 @@ export function AcademyPage() {
         </div>
       )}
     </section>
+  );
+}
+
+function QuizView({ quiz, onPass, onBack, locale }: { quiz: Quiz; onPass: () => void; onBack: () => void; locale: "ar-EG" | "en" }) {
+  const { t } = useI18n();
+  const [step, setStep] = useState(0);
+  const [fen, setFen] = useState(quiz.questions[0].fen);
+  const [selected, setSelected] = useState<Square | null>(null);
+  const [message, setMessage] = useState<"none" | "correct" | "wrong">("none");
+  const [showHint, setShowHint] = useState(false);
+  const question: LessonPractice = quiz.questions[step] ?? quiz.questions[quiz.questions.length - 1];
+  const game = useMemo(() => new Chess(fen), [fen]);
+  const finished = step >= quiz.questions.length;
+
+  function pick(square: Square) {
+    if (message === "correct" || finished) return;
+    const piece = game.get(square);
+    if (selected) {
+      const legal = game.moves({ square: selected, verbose: true }).filter((move) => move.to === square);
+      if (legal.length > 0) {
+        const move = legal.find((option) => question.solutions.some((solution) => normalize(solution) === normalize(option.san))) ?? legal[0];
+        const probe = new Chess(fen);
+        const played = probe.move({ from: move.from, to: move.to, ...(move.promotion ? { promotion: move.promotion } : {}) });
+        const ok = question.solutions.some((solution) => normalize(solution) === normalize(played.san));
+        setSelected(null);
+        setFen(probe.fen());
+        setMessage(ok ? "correct" : "wrong");
+        if (ok) {
+          window.setTimeout(() => {
+            const next = step + 1;
+            setStep(next);
+            setFen(quiz.questions[next]?.fen ?? probe.fen());
+            setMessage("none");
+            setShowHint(false);
+            if (next >= quiz.questions.length) onPass();
+          }, 650);
+        }
+        return;
+      }
+    }
+    setSelected(piece && piece.color === game.turn() ? square : null);
+  }
+
+  const legalTargets = selected ? game.moves({ square: selected, verbose: true }).map((move) => move.to) : [];
+
+  return (
+    <div className="lesson-view quiz-view">
+      <button type="button" className="text-button lesson-back" onClick={onBack}>{t("academy.back")}</button>
+      <h2>{quiz.title[locale]}</h2>
+      <p className="lesson-goal">{quiz.intro[locale]}</p>
+      {finished ? (
+        <div className="quiz-done">
+          <p className="lesson-result lesson-ok">{t("academy.quizPassed")}</p>
+          <button type="button" className="primary-button" onClick={onBack}>{t("academy.back")}</button>
+        </div>
+      ) : (
+        <>
+          <p className="quiz-step">{t("academy.quizQuestion")} {step + 1} / {quiz.questions.length}</p>
+          <div className="lesson-practice">
+            <p>{question.prompt[locale]}</p>
+            <div className="lesson-board">
+              <Board board={game.board()} flipped={false} selected={selected} legalTargets={legalTargets} lastMove={null} disabled={message === "correct"} onSelect={pick} label={quiz.title[locale]} />
+            </div>
+            {message === "correct" && <p className="lesson-result lesson-ok" role="status">{t("academy.correct")}</p>}
+            {message === "wrong" && <p className="lesson-result lesson-bad" role="alert">{t("academy.wrong")}</p>}
+            {message !== "correct" && (
+              <div className="lesson-actions">
+                <button type="button" className="secondary-button" onClick={() => setShowHint(true)}>{t("academy.hint")}</button>
+                <button type="button" className="text-button" onClick={() => { setFen(question.fen); setSelected(null); setMessage("none"); }}>{t("academy.reset")}</button>
+              </div>
+            )}
+            {showHint && message !== "correct" && <p className="lesson-hint">{question.hint[locale]}</p>}
+          </div>
+          <p className="academy-growing">{t("academy.quizNote")}</p>
+        </>
+      )}
+    </div>
   );
 }
 
