@@ -263,6 +263,13 @@ export async function setUserStatus(email: string, status: "active" | "suspended
 // ---------------------------------------------------------------------------
 // reports
 // ---------------------------------------------------------------------------
+export type ReportedAccount = { user_id: string; email: string | null; open_count: number; total: number; last_at: string | null; reasons: string | null };
+
+export async function loadReportedAccounts(limit = 20): Promise<ReportedAccount[]> {
+  const { data } = await call<ReportedAccount[]>("admin_reported_accounts", { p_limit: limit });
+  return Array.isArray(data) ? data.map((row) => ({ ...row, open_count: num(row.open_count), total: num(row.total) })) : [];
+}
+
 export type ReportReason = "abuse" | "cheating" | "spam" | "privacy" | "content" | "other";
 export type ReportStatus = "open" | "reviewing" | "resolved" | "dismissed";
 

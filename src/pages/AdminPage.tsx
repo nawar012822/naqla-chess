@@ -17,6 +17,7 @@ import {
   loadManagedUsers,
   loadModeration,
   loadOwnerStats,
+  loadReportedAccounts,
   loadReports,
   muteUser,
   removeAvatar,
@@ -46,6 +47,7 @@ import {
   type SettingKey,
   type TournamentRow,
   type Report,
+  type ReportedAccount,
   type ReportStatus,
   type StaffRole,
 } from "../features/admin/owner.ts";
@@ -95,6 +97,7 @@ export function AdminPage() {
   const [appointEmail, setAppointEmail] = useState("");
   const [appointRole, setAppointRole] = useState<StaffRole>("moderator");
   const [reports, setReports] = useState<Report[]>([]);
+  const [reported, setReported] = useState<ReportedAccount[]>([]);
   const [reportFilter, setReportFilter] = useState<ReportStatus | "all">("open");
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [draft, setDraft] = useState<AnnouncementDraft>({ title: "", body: "", level: "info", active: true, pinned: false });
@@ -165,7 +168,9 @@ export function AdminPage() {
   }, []);
 
   const refreshReports = useCallback(async (status: ReportStatus | "all") => {
-    setReports(await loadReports(status));
+    const [nextReports, nextReported] = await Promise.all([loadReports(status), loadReportedAccounts()]);
+    setReports(nextReports);
+    setReported(nextReported);
   }, []);
 
   const refreshAnnouncements = useCallback(async () => {
@@ -301,6 +306,16 @@ export function AdminPage() {
     setBusy(false);
     if (result.ok) say("admin.settingSaved"); else sayFailure(result.reason);
     await refreshSettings();
+  }
+
+  async function openReportedAccount(account: ReportedAccount) {
+    const email = account.email ?? "";
+    setUserSearch(email);
+    setTab("members");
+    setBusy(true);
+    const next = await loadManagedUsers(email);
+    setBusy(false);
+    setUsers(next);
   }
 
   async function changeRole(user: ManagedUser, role: StaffRole) {
@@ -802,6 +817,21 @@ export function AdminPage() {
 
       {tab === "reports" && canSee.reports && (
         <>
+          <h2 className="admin-heading">{t("admin.reportedTitle")}</h2>
+          <p className="account-note">{t("admin.reportedNote")}</p>
+          {reported.length === 0 ? <p className="account-note">{t("admin.reportedEmpty")}</p> : (
+            <ul className="admin-mod-list">
+              {reported.map((account) => (
+                <li key={account.user_id}>
+                  <span className="admin-user-email" dir="ltr">{account.email ?? account.user_id}</span>
+                  <span className="role-pill role-suspended">{account.open_count} {t("admin.reportedOpen")}</span>
+                  <span className="admin-user-meta">{account.total} {t("admin.reportedTotal")} · {account.reasons ?? "-"} · {stamp(locale, account.last_at)}</span>
+                  <button type="button" className="secondary-button" disabled={busy || !account.email} onClick={() => void openReportedAccount(account)}>{t("admin.reportedOpenRow")}</button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <h2 className="admin-heading">{t("admin.reportsTitle")}</h2>
           <div className="admin-chips">
             {REPORT_FILTERS.map((status) => (
               <button key={status} type="button" className={reportFilter === status ? "admin-chip is-active" : "admin-chip"} onClick={() => setReportFilter(status)}>
