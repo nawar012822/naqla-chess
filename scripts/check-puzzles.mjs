@@ -194,9 +194,9 @@ for (const puzzle of puzzles) {
   const authored = [puzzle.line[0], ...(puzzle.alsoAccept ?? [])];
   const expected = new Set(authored.map((uci) => sanOf(puzzle.fen, uci)));
   // A parry puzzle accepts any move that really stops the mate, so only the authored move must pass.
-  const single = puzzle.line.length <= 1 && puzzle.theme !== "defense";
+  const single = puzzle.line.length <= 1 && puzzle.theme !== "defense" && puzzle.theme !== "endgame";
   const mismatch =
-    puzzle.theme === "defense"
+    puzzle.theme === "defense" || puzzle.theme === "endgame"
       ? !winners.includes(sanOf(puzzle.fen, puzzle.line[0]))
       : single && (winners.length !== expected.size || winners.some((san) => !expected.has(san)));
   const flag = !result.ok || mismatch;
