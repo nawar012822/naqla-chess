@@ -269,3 +269,39 @@ export function chessComGameIdFromUrl(url: string): string | undefined {
   const match = /chess\.com\/game\/(?:live|daily|computer)\/(\d+)/i.exec(url);
   return match ? match[1] : undefined;
 }
+
+export type BoardPreferences = { pieceSet: "classic" | "outline" | "solid"; boardStyle: "2d" | "3d" };
+
+/** The saved piece and board choice for the signed-in person, or null when nobody is signed in. */
+export async function loadBoardPreferences(): Promise<BoardPreferences | null> {
+  const client = await supabaseClient();
+  if (!client) return null;
+  const { data: auth } = await client.auth.getUser();
+  const userId = auth.user?.id;
+  if (!userId) return null;
+  const { data, error } = await client
+    .from("profiles")
+    .select("piece_set, board_style")
+    .eq("id", userId)
+    .maybeSingle();
+  if (error || !data) return null;
+  return { pieceSet: data.piece_set as BoardPreferences["pieceSet"], boardStyle: data.board_style as BoardPreferences["boardStyle"] };
+}
+
+/** Keep the choice in the account so it follows the person to another device. Never throws. */
+export async function saveBoardPreferences(preferences: BoardPreferences): Promise<boolean> {
+  try {
+    const client = await supabaseClient();
+    if (!client) return false;
+    const { data: auth } = await client.auth.getUser();
+    const userId = auth.user?.id;
+    if (!userId) return false;
+    const { error } = await client
+      .from("profiles")
+      .update({ piece_set: preferences.pieceSet, board_style: preferences.boardStyle })
+      .eq("id", userId);
+    return !error;
+  } catch {
+    return false;
+  }
+}
