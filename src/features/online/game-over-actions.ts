@@ -10,5 +10,14 @@
 export type Side = "w" | "b";
 
 export function canOfferGameReview(finished: boolean, myColor: Side | null, reviewable: boolean): boolean {
-  return finished && myColor !== null && reviewable;
+  return reviewGameIdFor(finished, myColor, reviewable ? "present" : null) !== null;
+}
+
+/**
+ * The public.games id to review and share, or null when this viewer gets neither entry.
+ * The review link and create_post both need that row's id, never the online game id.
+ */
+export function reviewGameIdFor(finished: boolean, myColor: Side | null, savedGameId: string | null): string | null {
+  if (!finished || myColor === null || !savedGameId) return null;
+  return savedGameId;
 }
