@@ -102,7 +102,9 @@ export function CommunityPage() {
     if (!signedIn) return;
     const draft = takeCommunityDraft();
     if (!draft) return;
-    setBody(draft);
+    setBody(draft.text);
+    // The draft names the game it is about, so the selector starts on that game instead of "no game".
+    if (draft.gameId) setGameId(draft.gameId);
     setView("posts");
   }, [signedIn]);
 
