@@ -780,6 +780,8 @@ export const tr = {
   "settings.eyebrow": "Alanınız",
   "settings.title": "NAQLA'yı kendinize ait yapın",
   "settings.intro": "Cihazınıza kaydedildi.",
+  "settings.introSignedIn": "Cihaz ayarları burada saklanır; hesap bilgilerin hesabında durur.",
+  "settings.privacyBodySignedIn": "Dil ve tahta seçimlerin bu cihazda kalır. Hesabın, oyunların ve başarımların hesabında durur ve hesap sayfasından silebilirsin.",
   "settings.language": "Arayüz dili",
   "settings.languageHint": "Tercih ettiğiniz dili seçin",
   "settings.appearance": "Dış görünüş",

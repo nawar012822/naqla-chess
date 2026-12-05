@@ -780,6 +780,8 @@ export const pt = {
   "settings.eyebrow": "Seu espaço",
   "settings.title": "Faça do NAQLA o seu",
   "settings.intro": "Salvo no seu dispositivo.",
+  "settings.introSignedIn": "As definições do dispositivo ficam guardadas aqui; os dados da conta ficam na tua conta.",
+  "settings.privacyBodySignedIn": "As tuas escolhas de idioma e tabuleiro ficam neste dispositivo. A conta, as partidas e as conquistas ficam na tua conta e podes apagá-las na página da conta.",
   "settings.language": "Idioma da interface",
   "settings.languageHint": "Escolha seu idioma preferido",
   "settings.appearance": "Aparência",

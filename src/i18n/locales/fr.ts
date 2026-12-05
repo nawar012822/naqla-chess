@@ -780,6 +780,8 @@ export const fr = {
   "settings.eyebrow": "Votre espace",
   "settings.title": "Faites de NAQLA le vôtre",
   "settings.intro": "Enregistré sur votre appareil.",
+  "settings.introSignedIn": "Les réglages de l'appareil sont enregistrés ici ; les données de ton compte sont dans ton compte.",
+  "settings.privacyBodySignedIn": "Tes choix de langue et d'échiquier restent sur cet appareil. Ton compte, tes parties et tes succès sont dans ton compte, et tu peux les supprimer depuis la page du compte.",
   "settings.language": "Langue de l'interface",
   "settings.languageHint": "Choisissez votre langue préférée",
   "settings.appearance": "Apparence",

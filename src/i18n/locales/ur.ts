@@ -780,6 +780,8 @@ export const ur = {
   "settings.eyebrow": "آپ کی جگہ",
   "settings.title": "NAQLA کو اپنا بنائیں",
   "settings.intro": "آپ کے آلے پر محفوظ کیا گیا۔",
+  "settings.introSignedIn": "ڈیوائس کی ترتیبات یہاں محفوظ ہوتی ہیں؛ اکاؤنٹ کی معلومات آپ کے اکاؤنٹ میں رہتی ہیں۔",
+  "settings.privacyBodySignedIn": "زبان اور بورڈ کے انتخاب اس ڈیوائس پر رہتے ہیں۔ آپ کا اکاؤنٹ، کھیل اور کامیابیاں اکاؤنٹ میں رہتی ہیں اور اکاؤنٹ صفحے سے حذف کی جا سکتی ہیں۔",
   "settings.language": "انٹرفیس کی زبان",
   "settings.languageHint": "اپنی پسند کی زبان کا انتخاب کریں۔",
   "settings.appearance": "ظاہری شکل",

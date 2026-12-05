@@ -780,6 +780,8 @@ export const id = {
   "settings.eyebrow": "Ruang Anda",
   "settings.title": "Jadikan NAQLA milik Anda",
   "settings.intro": "Disimpan di perangkat Anda.",
+  "settings.introSignedIn": "Pengaturan perangkat disimpan di sini; data akunmu ada di akunmu.",
+  "settings.privacyBodySignedIn": "Pilihan bahasa dan papan tersimpan di perangkat ini. Akun, permainan, dan pencapaianmu ada di akunmu, dan bisa dihapus dari halaman akun.",
   "settings.language": "Bahasa antarmuka",
   "settings.languageHint": "Pilih bahasa pilihan Anda",
   "settings.appearance": "Penampilan",

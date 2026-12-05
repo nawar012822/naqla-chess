@@ -780,6 +780,8 @@ export const de = {
   "settings.eyebrow": "Dein Raum",
   "settings.title": "Machen Sie NAQLA zu Ihrem",
   "settings.intro": "Auf Ihrem Gerät gespeichert.",
+  "settings.introSignedIn": "Geräteeinstellungen werden hier gespeichert; deine Kontodaten liegen in deinem Konto.",
+  "settings.privacyBodySignedIn": "Deine Sprach- und Bretteinstellungen bleiben auf diesem Gerät. Konto, Partien und Erfolge liegen in deinem Konto und lassen sich dort löschen.",
   "settings.language": "Schnittstellensprache",
   "settings.languageHint": "Wählen Sie Ihre bevorzugte Sprache",
   "settings.appearance": "Aussehen",
