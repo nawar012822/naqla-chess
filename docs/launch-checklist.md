@@ -49,7 +49,7 @@ Status as of 2026-12-05 late evening, main at abc4efd plus the security fixes be
 | Criterion | Status | Evidence or blocker |
 | --- | --- | --- |
 | Titles and descriptions per page | done | Set per route (`src/lib/seo.ts`); not re-checked live for every route. |
-| Sitemap and robots.txt | partial | Both exist on the live site. They name `naqla-chess.vercel.app`, not the host in use (`naqla-chess-test.pages.dev`). **blocked:** final domain decision. |
+| Sitemap and robots.txt | partial | Now generated at build time from `src/lib/site.ts` (`scripts/site-url.mjs`), and the build fails if any other hostname appears in `dist`. Verified in `dist`: canonical link, `og:url`, `og:image`, `robots.txt` and all 15 sitemap entries name `https://naqla-chess-test.pages.dev`. Locally verified; the live copies update with the next deploy. A custom domain is one line in `src/lib/site.ts` plus DNS. |
 | Link previews | partial | Open Graph and Twitter tags exist, the image is the app icon, `og:url` is the vercel host. No real share card. |
 | Share public profiles and games within privacy settings | partial | Public profile pages respect privacy settings. Public game sharing was not verified. |
 | No private content for search engines | partial | Non-public routes get `noindex` set by script at runtime. Crawlers that do not run scripts see the default tags. `robots.txt` does not disallow private paths. |

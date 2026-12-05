@@ -11,6 +11,8 @@
  * on the server; the keys never reach the browser and never go into the repository.
  */
 
+import { SITE_URL } from "../../lib/site.ts";
+
 export type CoachProviderId = "gemini" | "groq" | "openrouter" | "workers-ai";
 
 export type CoachEnv = {
@@ -209,7 +211,7 @@ function openrouter(env: CoachEnv): CoachProvider | null {
       headers: {
         "Content-Type": "application/json",
         Authorization: "Bearer " + key,
-        "HTTP-Referer": "https://naqla-chess-test.pages.dev",
+        "HTTP-Referer": SITE_URL,
         "X-Title": "NAQLA",
       },
       body: {
