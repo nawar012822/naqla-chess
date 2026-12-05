@@ -691,3 +691,21 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   .phone-menu-actions { display: grid; gap: 2px; border-top: 1px solid var(--line); padding-top: 10px; }
   .phone-menu-actions .phone-menu-link { font-size: 13px; font-weight: 700; color: var(--muted); min-height: 42px; }
 }
+
+/* Phone header, one row: hamburger, brand, actions. (The hamburger replaces the old nav row.) */
+@media (max-width: 720px) {
+  .topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "menu brand actions";
+    padding: 8px 12px; gap: 8px; min-height: 56px;
+  }
+  .menu-toggle { grid-area: menu; order: 0; }
+  .brand, .top-actions { padding-bottom: 0; }
+  .phone-menu { grid-column: 1 / -1; }
+}
+@media (max-width: 380px) {
+  /* Language, theme and settings all live in the menu; keep the brand name readable. */
+  .topbar .top-actions .language-button,
+  .topbar .top-actions .icon-button,
+  .topbar .top-actions a.settings-button:not(.account-button) { display: none; }
+}
