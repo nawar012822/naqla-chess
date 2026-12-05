@@ -12,8 +12,12 @@ export type ShowMe = {
 
 /** The first accepted answer, worked out on the real position: which piece, where it starts, where it goes. */
 export function showMeFor(fen: string, solutions: string[], pieceSet: Parameters<typeof glyphFor>[1]): ShowMe | null {
-  const game = new Chess(fen);
-  const played = game.move(solutions[0]);
+  let played;
+  try {
+    played = new Chess(fen).move(solutions[0]);
+  } catch {
+    return null;
+  }
   if (!played) return null;
   const start = new Chess(fen);
   const piece = start.get(played.from);

@@ -170,7 +170,7 @@ function QuizView({ quiz, onPass, onBack, locale, continueLabel }: { quiz: Quiz;
   const question: LessonPractice = quiz.questions[step] ?? quiz.questions[quiz.questions.length - 1];
   const game = useMemo(() => new Chess(fen), [fen]);
   const finished = step >= quiz.questions.length;
-  const demo = useShowMe(fen, question);
+  const demo = useShowMe(question.fen, question);
 
   function pick(square: Square) {
     demo.setOn(false);
@@ -225,7 +225,7 @@ function QuizView({ quiz, onPass, onBack, locale, continueLabel }: { quiz: Quiz;
             {message === "wrong" && <p className="lesson-result lesson-bad" role="alert">{t("academy.wrong")}</p>}
             {message !== "correct" && (
               <div className="lesson-actions">
-                <button type="button" className="secondary-button show-me-button" onClick={() => demo.setOn(true)}>{t("academy.showMe")}</button>
+                <button type="button" className="secondary-button show-me-button" onClick={() => { setFen(question.fen); setSelected(null); setMessage("none"); demo.setOn(true); }}>{t("academy.showMe")}</button>
                 <button type="button" className="text-button" onClick={() => { setFen(question.fen); setSelected(null); setMessage("none"); demo.setOn(false); }}>{t("academy.reset")}</button>
               </div>
             )}
@@ -243,7 +243,7 @@ function LessonView({ lesson, done, onFinish, onBack, locale }: { lesson: Lesson
   const [selected, setSelected] = useState<Square | null>(null);
   const [message, setMessage] = useState<"none" | "correct" | "wrong">("none");
   const game = useMemo(() => new Chess(fen), [fen]);
-  const demo = useShowMe(fen, lesson.practice);
+  const demo = useShowMe(lesson.practice.fen, lesson.practice);
 
   function pick(square: Square) {
     demo.setOn(false);
@@ -287,7 +287,7 @@ function LessonView({ lesson, done, onFinish, onBack, locale }: { lesson: Lesson
         {message === "wrong" && <p className="lesson-result lesson-bad" role="alert">{t("academy.wrong")}</p>}
         {message !== "correct" && (
           <div className="lesson-actions">
-            <button type="button" className="secondary-button show-me-button" onClick={() => demo.setOn(true)}>{t("academy.showMe")}</button>
+            <button type="button" className="secondary-button show-me-button" onClick={() => { setFen(lesson.practice.fen); setSelected(null); setMessage("none"); demo.setOn(true); }}>{t("academy.showMe")}</button>
             <button type="button" className="text-button" onClick={() => { setFen(lesson.practice.fen); setSelected(null); setMessage("none"); demo.setOn(false); }}>{t("academy.reset")}</button>
           </div>
         )}
