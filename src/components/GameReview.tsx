@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { StockfishAnalyzer, type EngineAnalysis } from "../lib/StockfishAnalyzer.ts";
 import { classify, evaluationLoss, formatUciMove, isEquivalentMove, scoreAsWhite, scoreForMover, type MoveCategory } from "../lib/analysis.ts";
+import { buildReportText, summarizePhases } from "../features/coach/report.ts";
 import { currentUserId, gameForSave, isConfigured, saveReview, type GameForSync } from "../lib/supabase.ts";
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
 
@@ -248,6 +249,43 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
     setPhase("idle");
   }
 
+  const phaseSummary = summarizePhases(moves);
+
+  /** A plain text report of this review: phases, then the critical moves with the best move. */
+  function exportReport() {
+    let headers: Record<string, string | null> = {};
+    try {
+      const source = new Chess();
+      source.loadPgn(pgn);
+      headers = source.header();
+    } catch {
+      headers = {};
+    }
+    const text = buildReportText({
+      white: headers.White ?? "?",
+      black: headers.Black ?? "?",
+      result: headers.Result ?? "*",
+      moves,
+      labels: {
+        title: t("coach.report"),
+        phases: { opening: t("coach.phase.opening"), middlegame: t("coach.phase.middlegame"), endgame: t("coach.phase.endgame") },
+        moves: t("coach.phaseMoves"),
+        blunders: t("coach.blunders"),
+        mistakes: t("coach.mistakes"),
+        inaccuracies: t("coach.inaccuracies"),
+        averageLoss: t("coach.avgLoss"),
+        critical: t("coach.critical"),
+        best: t("coach.best"),
+      },
+    });
+    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "naqla-review-" + new Date().toISOString().slice(0, 10) + ".txt";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   const criticalMoves = moves
     .filter((move) => move.category !== "good")
     .sort((a, b) => b.lossCp - a.lossCp);
@@ -352,6 +390,24 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
             <div><span className="card-kicker">LEARN FROM EVERY MOVE</span><h2>{t("coach.report")}</h2></div>
             <span className="move-count">{moves.length}</span>
           </div>
+          <section className="coach-phases" aria-label={t("coach.phasesTitle")}>
+            <div className="coach-phases-head">
+              <h3>{t("coach.phasesTitle")}</h3>
+              <button type="button" className="secondary-button" onClick={exportReport}>{t("coach.export")}</button>
+            </div>
+            <ul>
+              {phaseSummary.map((summary) => (
+                <li key={summary.phase}>
+                  <strong>{t(("coach.phase." + summary.phase) as never)}</strong>
+                  <span>{summary.moves} {t("coach.phaseMoves")}</span>
+                  <span>{t("coach.blunders")} {summary.blunders}</span>
+                  <span>{t("coach.mistakes")} {summary.mistakes}</span>
+                  <span>{t("coach.inaccuracies")} {summary.inaccuracies}</span>
+                  <span className="coach-phase-avg">{t("coach.avgLoss")} {(summary.averageLossCp / 100).toFixed(2)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
           {criticalMoves.length === 0 ? (
             <div className="coach-empty"><strong>✦</strong><p>{t("coach.noErrors")}</p></div>
           ) : (
