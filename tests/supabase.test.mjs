@@ -1,9 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  chessComGameIdFromUrl,
+  gameForSave,
   gameRowFor,
   isConfigured,
   moveRowsFor,
+  playedAtFromHeaders,
   readSupabaseConfig,
   reviewRowFor,
 } from "../src/lib/supabase.ts";
@@ -73,4 +76,54 @@ test("only the flagged moves are stored, with the loss never negative", () => {
   });
   assert.equal(rows[1].best_uci, null);
   assert.equal(rows[1].loss_cp, 0);
+});
+
+test("a chess.com pgn is filed as an imported game with its numeric id", () => {
+  const game = gameForSave(undefined, {
+    Site: "https://www.chess.com/game/live/160000000001",
+    Link: "https://www.chess.com/game/live/160000000001",
+    White: "nawar012822",
+    Black: "hikaru",
+    Result: "0-1",
+    TimeControl: "180",
+    UTCDate: "2026.11.30",
+    UTCTime: "21:45:12",
+  }, "1. e4 e5 *");
+  assert.equal(game.source, "chesscom");
+  assert.equal(game.externalId, "160000000001");
+  assert.equal(game.whiteName, "nawar012822");
+  assert.equal(game.result, "0-1");
+  assert.equal(game.playedAt, "2026-11-30T21:45:12.000Z");
+  assert.equal(game.pgn, "1. e4 e5 *");
+});
+
+test("an imported game keeps its own identity over the pgn headers", () => {
+  const game = gameForSave(
+    { source: "chesscom", externalId: "42", pgn: "1. d4 *", timeClass: "blitz", playedAt: "2026-12-01T10:00:00.000Z" },
+    { White: "nawar012822", Black: "someone", Result: "1-0" },
+    "1. d4 *",
+  );
+  assert.equal(game.externalId, "42");
+  assert.equal(game.timeClass, "blitz");
+  assert.equal(game.result, "1-0", "missing fields fall back to the headers");
+  assert.equal(game.blackName, "someone");
+});
+
+test("a pasted pgn is not filed as a local game, and a bare game is", () => {
+  assert.equal(gameForSave(undefined, { Event: "Casual", White: "a" }, "1. e4 *").source, "pgn");
+  const bare = gameForSave(undefined, {}, "1. e4 *");
+  assert.equal(bare.source, "local");
+  assert.equal(bare.externalId, undefined);
+  assert.equal(bare.playedAt, undefined);
+});
+
+test("an impossible pgn date is dropped instead of being invented", () => {
+  assert.equal(playedAtFromHeaders({ UTCDate: "2026.13.45", UTCTime: "99:99:99" }), undefined);
+  assert.equal(playedAtFromHeaders({}), undefined);
+});
+
+test("a game url yields the same id the pgn link header carries", () => {
+  assert.equal(chessComGameIdFromUrl("https://www.chess.com/game/live/160000000001"), "160000000001");
+  assert.equal(chessComGameIdFromUrl("https://www.chess.com/game/daily/998877"), "998877");
+  assert.equal(chessComGameIdFromUrl("https://www.chess.com/member/hikaru"), undefined);
 });

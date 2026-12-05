@@ -17,7 +17,7 @@ import type { MoveCategory } from "./analysis.ts";
 export type SupabaseConfig = { url: string; anonKey: string };
 
 /** Read and validate the build-time configuration. Missing or malformed values mean "accounts off". */
-export function readSupabaseConfig(env: Record<string, string | undefined>): SupabaseConfig | null {
+export function readSupabaseConfig(env: Record<string, string | null | undefined>): SupabaseConfig | null {
   const url = (env.VITE_SUPABASE_URL ?? "").trim().replace(/\/+$/, "");
   const anonKey = (env.VITE_SUPABASE_ANON_KEY ?? "").trim();
   if (!url || !anonKey) return null;
@@ -28,7 +28,7 @@ export function readSupabaseConfig(env: Record<string, string | undefined>): Sup
 let cachedClient: Promise<SupabaseClient | null> | null = null;
 
 /** Lazily import the client so the signed-out build never downloads it. */
-export function supabaseClient(env: Record<string, string | undefined> = import.meta.env as Record<string, string | undefined>): Promise<SupabaseClient | null> {
+export function supabaseClient(env: Record<string, string | null | undefined> = import.meta.env as Record<string, string | null | undefined>): Promise<SupabaseClient | null> {
   const config = readSupabaseConfig(env);
   if (!config) return Promise.resolve(null);
   if (!cachedClient) {
@@ -41,7 +41,7 @@ export function supabaseClient(env: Record<string, string | undefined> = import.
   return cachedClient;
 }
 
-export function isConfigured(env: Record<string, string | undefined> = import.meta.env as Record<string, string | undefined>): boolean {
+export function isConfigured(env: Record<string, string | null | undefined> = import.meta.env as Record<string, string | null | undefined>): boolean {
   return readSupabaseConfig(env) !== null;
 }
 
@@ -192,4 +192,58 @@ export async function listReviews(limit = 20) {
     .limit(limit);
   if (error) throw error;
   return data ?? [];
+}
+
+const PGN_RESULTS = new Set(["1-0", "0-1", "1/2-1/2", "*"]);
+
+/** Chess.com game ids appear in the Link and Site headers of their exported PGNs. */
+export function chessComGameIdFromHeaders(headers: Record<string, string | null | undefined>): string | undefined {
+  const link = headers.Link ?? headers.Site ?? "";
+  const match = /chess\.com\/game\/(?:live|daily|computer)\/(\d+)/i.exec(link);
+  return match ? match[1] : undefined;
+}
+
+/** PGN dates are "2026.11.30" and "21:45:12" in UTCDate/UTCTime (or Date/Time). */
+export function playedAtFromHeaders(headers: Record<string, string | null | undefined>): string | undefined {
+  const date = headers.UTCDate ?? headers.Date;
+  if (!date) return undefined;
+  const time = headers.UTCTime ?? headers.Time;
+  const iso = `${date.trim().replace(/\./g, "-")}${time ? `T${time.trim()}Z` : "T00:00:00Z"}`;
+  const parsed = new Date(iso);
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
+}
+
+/**
+ * Work out what to store for a review. An explicit origin (a game picked from the Chess.com
+ * import) wins; otherwise the PGN headers decide, so a pasted PGN is not filed as a local game.
+ */
+export function gameForSave(origin: GameForSync | undefined, headers: Record<string, string | null | undefined>, pgn: string): GameForSync {
+  const headerGameId = chessComGameIdFromHeaders(headers);
+  const result = headers.Result && PGN_RESULTS.has(headers.Result.trim()) ? (headers.Result.trim() as GameForSync["result"]) : undefined;
+  const fromHeaders: GameForSync = {
+    source: headerGameId ? "chesscom" : headers.Site || headers.Event ? "pgn" : "local",
+    externalId: headerGameId,
+    pgn,
+    whiteName: headers.White?.trim() || undefined,
+    blackName: headers.Black?.trim() || undefined,
+    result,
+    timeClass: headers.TimeControl?.trim() || undefined,
+    playedAt: playedAtFromHeaders(headers),
+  };
+  if (!origin) return fromHeaders;
+  return {
+    ...fromHeaders,
+    ...origin,
+    whiteName: origin.whiteName ?? fromHeaders.whiteName,
+    blackName: origin.blackName ?? fromHeaders.blackName,
+    result: origin.result ?? fromHeaders.result,
+    timeClass: origin.timeClass ?? fromHeaders.timeClass,
+    playedAt: origin.playedAt ?? fromHeaders.playedAt,
+  };
+}
+
+/** The numeric game id from a Chess.com game url, which is what the PGN Link header carries. */
+export function chessComGameIdFromUrl(url: string): string | undefined {
+  const match = /chess\.com\/game\/(?:live|daily|computer)\/(\d+)/i.exec(url);
+  return match ? match[1] : undefined;
 }

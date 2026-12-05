@@ -49,7 +49,7 @@ function rememberUsername(username: string) {
   }
 }
 
-export function ChessComImport({ onImport }: { onImport: (pgn: string) => void }) {
+export function ChessComImport({ onImport }: { onImport: (pgn: string, summary: ChessComGameSummary) => void }) {
   const { t, locale } = useI18n();
   const [username, setUsername] = useState(readLastUsername);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -91,7 +91,7 @@ export function ChessComImport({ onImport }: { onImport: (pgn: string) => void }
 
   function pick(game: LoadedGame) {
     setChosen(game.summary.url);
-    onImport(game.pgn);
+    onImport(game.pgn, game.summary);
   }
 
   const timeClassLabel = (timeClass: string) => {
