@@ -1608,3 +1608,9 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .friend-chip.is-add:disabled { opacity: 0.6; }
 .friend-chip.is-done, .friend-chip.is-friend { border-color: var(--line); background: var(--paper-soft); color: var(--muted); }
 @media (max-width: 360px) { .friend-chip { width: 26px; height: 26px; } }
+.academy-daily { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding: 14px; border: 1px solid var(--line, rgba(128,128,128,.3)); border-radius: 14px; background: var(--panel, transparent); }
+.academy-daily > div { display: grid; gap: 4px; min-width: 0; }
+.academy-daily span { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.academy-daily .academy-streak { font-weight: 700; color: inherit; }
+.academy-daily button { flex: none; }
+@media (max-width: 420px) { .academy-daily { flex-direction: column; align-items: stretch; } }

@@ -9,6 +9,8 @@ import { quizForLevel, type Quiz } from "../content/quizzes.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { loadCompletedFromAccount, readCompleted, saveCompletedToAccount, writeCompleted } from "../features/academy/progress.ts";
 import { isLessonUnlocked, lessonsCoveredByQuiz, quizMarker } from "../features/academy/unlock.ts";
+import { dailyMarker, academyStats } from "../features/academy/stats.ts";
+import { dailyQuiz } from "../features/academy/daily.ts";
 import { useVisibleContent } from "../features/content/overrides.ts";
 
 /** The "show me" hint: shown on the board, not in words. It highlights the piece, every square it can reach, and animates the move to the goal. */
@@ -29,6 +31,8 @@ export function AcademyPage() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [quizLevel, setQuizLevel] = useState<string | null>(null);
   const [pendingLessonId, setPendingLessonId] = useState<string | null>(null);
+  const [dailyOpen, setDailyOpen] = useState(false);
+  const todayKey = new Date().toLocaleDateString("en-CA");
   /** Lessons the staff have not hidden in the admin panel; the unlock chain still uses the full catalog. */
   const shownLessons = useVisibleContent(lessons, "lesson");
 
@@ -58,12 +62,13 @@ export function AcademyPage() {
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
-  }, [openId, quizLevel]);
+  }, [openId, quizLevel, dailyOpen]);
 
   const levelOrder = levels.map((level) => level.id);
   const requested = openId ? shownLessons.find((lesson) => lesson.id === openId) ?? null : null;
   const open = requested && isLessonUnlocked(lessons, requested, completed, levelOrder) ? requested : null;
-  const quizOpen = quizLevel ? quizForLevel(quizLevel) ?? null : null;
+  const dailyToday = useMemo(() => dailyQuiz(todayKey, completed.filter((id) => !id.startsWith("daily:"))), [todayKey, dailyOpen]);
+  const quizOpen = dailyOpen ? dailyToday : quizLevel ? quizForLevel(quizLevel) ?? null : null;
   const isLevelReady = (levelId: string) => completed.includes(quizMarker(levelId as never));
   const unlocked = (lesson: Lesson) => isLessonUnlocked(lessons, lesson, completed, levelOrder);
 
@@ -79,6 +84,20 @@ export function AcademyPage() {
     });
   }
 
+  const stats = academyStats(completed, todayKey);
+  const dailyDoneToday = completed.includes(dailyMarker(todayKey));
+
+  function passDaily() {
+    setCompleted((current) => {
+      const marker = dailyMarker(todayKey);
+      if (current.includes(marker)) return current;
+      const next = [...current, marker];
+      writeCompleted(next);
+      void saveCompletedToAccount(next);
+      return next;
+    });
+  }
+
   return (
     <section className="content-page academy-page">
       <PageHeading eyebrow={t("academy.eyebrow")} title={t("academy.title")} intro={t("academy.intro")} />
@@ -87,6 +106,14 @@ export function AcademyPage() {
           <div className="academy-progress" role="status">
             <strong>{completed.filter((id) => shownLessons.some((lesson) => lesson.id === id)).length}</strong>
             <span>{t("academy.progressOf")} {shownLessons.length}</span>
+          </div>
+          <div className="academy-daily" role="group" aria-label={t("academy.daily")}>
+            <div>
+              <strong>{t("academy.daily")}</strong>
+              <span>{dailyDoneToday ? t("academy.dailyDone") : t("academy.dailyIntro")}</span>
+              <span className="academy-streak">{t("academy.dailyStreak")}: {stats.dailyStreak}</span>
+            </div>
+            <button type="button" className="primary-button" onClick={() => setDailyOpen(true)}>{dailyDoneToday ? t("academy.dailyAgain") : t("academy.dailyStart")}</button>
           </div>
           <p className="academy-growing">{t("academy.growing")}</p>
         </>
@@ -102,7 +129,7 @@ export function AcademyPage() {
         </div>
       )}
       {quizOpen ? (
-        <QuizView quiz={quizOpen} onPass={() => passQuiz(quizOpen.level)} onBack={() => { setQuizLevel(null); setPendingLessonId(null); }} locale={locale} continueLabel={pendingLessonId ? t("academy.quizContinue") : undefined} />
+        <QuizView quiz={quizOpen} onPass={() => (dailyOpen ? passDaily() : passQuiz(quizOpen.level))} onBack={() => { setQuizLevel(null); setPendingLessonId(null); setDailyOpen(false); }} locale={locale} daily={dailyOpen} continueLabel={pendingLessonId ? t("academy.quizContinue") : undefined} />
       ) : open ? (
         <LessonView lesson={open} done={completed.includes(open.id)} onFinish={() => finish(open.id)} onBack={() => setOpenId(null)} locale={locale} />
       ) : requested ? null : (
@@ -164,7 +191,7 @@ export function AcademyPage() {
   );
 }
 
-function QuizView({ quiz, onPass, onBack, locale, continueLabel }: { quiz: Quiz; onPass: () => void; onBack: () => void; locale: "ar-EG" | "en"; continueLabel?: string }) {
+function QuizView({ quiz, onPass, onBack, locale, continueLabel, daily }: { daily?: boolean; quiz: Quiz; onPass: () => void; onBack: () => void; locale: "ar-EG" | "en"; continueLabel?: string }) {
   const { t } = useI18n();
   const [step, setStep] = useState(0);
   const [fen, setFen] = useState(quiz.questions[0].fen);
@@ -213,7 +240,7 @@ function QuizView({ quiz, onPass, onBack, locale, continueLabel }: { quiz: Quiz;
       <p className="lesson-goal">{quiz.intro[locale]}</p>
       {finished ? (
         <div className="quiz-done">
-          <p className="lesson-result lesson-ok">{t("academy.quizPassed")}</p>
+          <p className="lesson-result lesson-ok">{daily ? t("academy.dailyPassed") : t("academy.quizPassed")}</p>
           <button type="button" className="primary-button" onClick={onBack}>{continueLabel ?? t("academy.back")}</button>
         </div>
       ) : (
