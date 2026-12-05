@@ -603,6 +603,8 @@ export const id = {
   "tournaments.cancel": "Batalkan turnamen",
   "tournaments.cancelConfirm": "Batalkan \"{name}\"? Itu menutup dan tetap tercatat.",
   "tournaments.cancelReason": "Dibatalkan: {reason}",
+  "tournaments.yourRunning": "Kamu punya turnamen yang berjalan: {name}",
+  "tournaments.openRunning": "Buka",
   "tournaments.create": "Buat turnamen",
   "tournaments.createTitle": "Turnamen baru",
   "tournaments.fieldName": "Nama turnamen",

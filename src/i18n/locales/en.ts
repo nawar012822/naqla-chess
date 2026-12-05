@@ -638,6 +638,8 @@ export const en: Catalog = {
   "tournaments.cancel": "Cancel tournament",
   "tournaments.cancelConfirm": "Cancel \"{name}\"? It closes and stays on record.",
   "tournaments.cancelReason": "Canceled: {reason}",
+  "tournaments.yourRunning": "You have a tournament running: {name}",
+  "tournaments.openRunning": "Open it",
   "tournaments.create": "Create a tournament",
   "tournaments.createTitle": "New tournament",
   "tournaments.fieldName": "Tournament name",

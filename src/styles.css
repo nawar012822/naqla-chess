@@ -1700,3 +1700,7 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 
 .dashboard-sub { margin: 18px 0 8px; font-size: 13px; color: var(--muted); font-weight: 700; }
 .dashboard-panel .card-heading { align-items: center; gap: 10px; }
+
+/* A running tournament the player is in stays one tap away from the top of the list. */
+.tournament-mine { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; margin: 0 0 12px; border: 1px solid var(--green); border-radius: 14px; background: var(--green-soft); color: var(--green-dark); font-size: 13px; font-weight: 700; }
+.tournament-mine .secondary-button { flex: 0 0 auto; }

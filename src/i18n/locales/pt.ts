@@ -603,6 +603,8 @@ export const pt = {
   "tournaments.cancel": "Cancelar torneio",
   "tournaments.cancelConfirm": "Cancelar \"{name}\"? Ele fecha e fica registrado.",
   "tournaments.cancelReason": "Cancelado: {reason}",
+  "tournaments.yourRunning": "Tens um torneio a decorrer: {name}",
+  "tournaments.openRunning": "Abrir",
   "tournaments.create": "Crie um torneio",
   "tournaments.createTitle": "Novo torneio",
   "tournaments.fieldName": "Nome do torneio",

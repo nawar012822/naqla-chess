@@ -603,6 +603,8 @@ export const fr = {
   "tournaments.cancel": "Annuler le tournoi",
   "tournaments.cancelConfirm": "Annuler \"{name}\" ? Il se ferme et reste enregistré.",
   "tournaments.cancelReason": "Annulé : {reason}",
+  "tournaments.yourRunning": "Vous avez un tournoi en cours : {name}",
+  "tournaments.openRunning": "L'ouvrir",
   "tournaments.create": "Créer un tournoi",
   "tournaments.createTitle": "Nouveau tournoi",
   "tournaments.fieldName": "Nom du tournoi",

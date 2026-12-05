@@ -603,6 +603,8 @@ export const ur = {
   "tournaments.cancel": "ٹورنامنٹ منسوخ کریں۔",
   "tournaments.cancelConfirm": "\"{name}\" کو منسوخ کریں؟ یہ بند ہوجاتا ہے اور ریکارڈ پر رہتا ہے۔",
   "tournaments.cancelReason": "منسوخ: {reason}",
+  "tournaments.yourRunning": "آپ کا ایک ٹورنامنٹ جاری ہے: {name}",
+  "tournaments.openRunning": "کھولیں",
   "tournaments.create": "ایک ٹورنامنٹ بنائیں",
   "tournaments.createTitle": "نیا ٹورنامنٹ",
   "tournaments.fieldName": "ٹورنامنٹ کا نام",

@@ -603,6 +603,8 @@ export const de = {
   "tournaments.cancel": "Turnier absagen",
   "tournaments.cancelConfirm": "„{name}“ abbrechen? Es wird geschlossen und bleibt aktenkundig.",
   "tournaments.cancelReason": "Abgesagt: {reason}",
+  "tournaments.yourRunning": "Du hast ein laufendes Turnier: {name}",
+  "tournaments.openRunning": "Öffnen",
   "tournaments.create": "Erstellen Sie ein Turnier",
   "tournaments.createTitle": "Neues Turnier",
   "tournaments.fieldName": "Turniername",

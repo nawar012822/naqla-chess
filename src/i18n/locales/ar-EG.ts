@@ -639,6 +639,8 @@ export const arEG = {
   "tournaments.cancel": "إلغاء البطولة",
   "tournaments.cancelConfirm": "متأكد إنك تلغي «{name}»؟ البطولة هتتقفل ومش هتتمسح.",
   "tournaments.cancelReason": "سبب الإلغاء: {reason}",
+  "tournaments.yourRunning": "عندك بطولة جارية: {name}",
+  "tournaments.openRunning": "افتحها",
   "tournaments.create": "أنشئ بطولة",
   "tournaments.createTitle": "بطولة جديدة",
   "tournaments.fieldName": "اسم البطولة",

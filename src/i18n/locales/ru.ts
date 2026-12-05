@@ -603,6 +603,8 @@ export const ru = {
   "tournaments.cancel": "Отменить турнир",
   "tournaments.cancelConfirm": "Отменить \"{name}\"? Он закрывается и остается в записи.",
   "tournaments.cancelReason": "Отменено: {reason}",
+  "tournaments.yourRunning": "У вас идёт турнир: {name}",
+  "tournaments.openRunning": "Открыть",
   "tournaments.create": "Создать турнир",
   "tournaments.createTitle": "Новый турнир",
   "tournaments.fieldName": "Название турнира",

@@ -603,6 +603,8 @@ export const tr = {
   "tournaments.cancel": "Turnuvayı iptal et",
   "tournaments.cancelConfirm": "\"{name}\" iptal edilsin mi? Kapatılır ve kayıtta kalır.",
   "tournaments.cancelReason": "İptal edildi: {reason}",
+  "tournaments.yourRunning": "Devam eden bir turnuvan var: {name}",
+  "tournaments.openRunning": "Aç",
   "tournaments.create": "Bir turnuva oluşturun",
   "tournaments.createTitle": "Yeni turnuva",
   "tournaments.fieldName": "Turnuva adı",
