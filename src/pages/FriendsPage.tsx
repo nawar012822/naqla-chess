@@ -5,6 +5,7 @@ import { ChallengeDialog } from "../components/social/ChallengeDialog.tsx";
 import { LeaderboardPanel } from "../components/social/LeaderboardPanel.tsx";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n } from "../i18n/index.tsx";
+import { Avatar } from "../components/Avatar.tsx";
 import { Link, useRouter } from "../lib/router.tsx";
 import { matchRoute } from "../lib/routes.ts";
 import { isConfigured } from "../lib/supabase.ts";
@@ -124,6 +125,7 @@ export function FriendsPage() {
   );
 
   const nameFor = (id: string) => profiles[id]?.display_name?.trim() || t("social.unnamed");
+  const avatarFor = (id: string) => profiles[id]?.avatar_url ?? null;
 
   async function run(id: string, action: () => Promise<void>, success?: string) {
     setBusyId(id);
@@ -229,7 +231,7 @@ export function FriendsPage() {
               <ul className="player-list">
                 {friends.map((friend) => (
                   <li key={friend.id} className="player-row">
-                    <span className="player-avatar" aria-hidden="true">{(nameFor(friend.id) || "؟").slice(0, 1)}</span>
+                    <Avatar url={avatarFor(friend.id)} name={nameFor(friend.id)} className="player-avatar" />
                     <div className="player-main">
                       <Link className="player-name" to={`/players/${friend.id}`}>{nameFor(friend.id)}</Link>
                       <span className="player-meta">{t("social.friendSince", { date: shortDate(friend.since) })}</span>
@@ -277,7 +279,7 @@ export function FriendsPage() {
                   <ul className="player-list">
                     {blocked.map((id) => (
                       <li key={id} className="player-row">
-                        <span className="player-avatar muted" aria-hidden="true">{(nameFor(id) || "؟").slice(0, 1)}</span>
+                        <Avatar url={avatarFor(id)} name={nameFor(id)} className="player-avatar muted" />
                         <div className="player-main">
                           <span className="player-name">{nameFor(id)}</span>
                           <span className="player-meta">{t("social.blockedNote")}</span>
@@ -302,7 +304,7 @@ export function FriendsPage() {
               <ul className="player-list">
                 {incoming.map((request) => (
                   <li key={request.id} className="player-row">
-                    <span className="player-avatar" aria-hidden="true">{(nameFor(request.from_id) || "؟").slice(0, 1)}</span>
+                    <Avatar url={avatarFor(request.from_id)} name={nameFor(request.from_id)} className="player-avatar" />
                     <div className="player-main">
                       <Link className="player-name" to={`/players/${request.from_id}`}>{nameFor(request.from_id)}</Link>
                       {request.message ? <span className="player-meta">“{request.message}”</span> : null}
@@ -324,7 +326,7 @@ export function FriendsPage() {
               <ul className="player-list">
                 {outgoing.map((request) => (
                   <li key={request.id} className="player-row">
-                    <span className="player-avatar" aria-hidden="true">{(nameFor(request.to_id) || "؟").slice(0, 1)}</span>
+                    <Avatar url={avatarFor(request.to_id)} name={nameFor(request.to_id)} className="player-avatar" />
                     <div className="player-main">
                       <Link className="player-name" to={`/players/${request.to_id}`}>{nameFor(request.to_id)}</Link>
                       <span className="player-meta">{t("social.waitingReply")}</span>
@@ -347,7 +349,7 @@ export function FriendsPage() {
               <ul className="player-list">
                 {incomingChallenges.map((challenge) => (
                   <li key={challenge.id} className="player-row">
-                    <span className="player-avatar" aria-hidden="true">{(nameFor(challenge.challenger_id) || "؟").slice(0, 1)}</span>
+                    <Avatar url={avatarFor(challenge.challenger_id)} name={nameFor(challenge.challenger_id)} className="player-avatar" />
                     <div className="player-main">
                       <Link className="player-name" to={`/players/${challenge.challenger_id}`}>{nameFor(challenge.challenger_id)}</Link>
                       <span className="player-meta">
@@ -377,7 +379,7 @@ export function FriendsPage() {
               <ul className="player-list">
                 {outgoingChallenges.map((challenge) => (
                   <li key={challenge.id} className="player-row">
-                    <span className="player-avatar" aria-hidden="true">{(nameFor(challenge.opponent_id) || "؟").slice(0, 1)}</span>
+                    <Avatar url={avatarFor(challenge.opponent_id)} name={nameFor(challenge.opponent_id)} className="player-avatar" />
                     <div className="player-main">
                       <Link className="player-name" to={`/players/${challenge.opponent_id}`}>{nameFor(challenge.opponent_id)}</Link>
                       <span className="player-meta">
@@ -478,7 +480,7 @@ function SearchPanel({ onOpenProfile, onChallenge }: { onOpenProfile: (profile: 
       <ul className="player-list">
         {(results ?? []).map((profile) => (
           <li key={profile.id} className="player-row">
-            <span className="player-avatar" aria-hidden="true">{(profile.display_name?.trim() || "؟").slice(0, 1)}</span>
+            <Avatar url={profile.avatar_url} name={profile.display_name} className="player-avatar" />
             <div className="player-main">
               <button type="button" className="player-name as-link" onClick={() => onOpenProfile(profile)}>
                 {profile.display_name?.trim() || t("social.unnamed")}

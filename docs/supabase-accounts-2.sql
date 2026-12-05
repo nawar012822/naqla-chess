@@ -115,3 +115,28 @@ $$;
 
 revoke all on function public.public_profile(text) from public;
 grant execute on function public.public_profile(text) to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Pictures for lists: leaderboard, community and chat ask for many ids at once.
+-- The rule is the profile's own rule: a picture is returned when the profile is public or the
+-- caller is that person. Anyone else gets nothing back and their page shows the letter instead.
+-- ---------------------------------------------------------------------------
+create or replace function public.public_avatars(ids uuid[])
+returns table (user_id uuid, avatar_url text)
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select p.id, p.avatar_url
+  from public.profiles p
+  where p.id = any(ids)
+    and p.avatar_url is not null
+    and (
+      p.id = auth.uid()
+      or coalesce((coalesce(p.privacy, '{}'::jsonb) ->> 'public')::boolean, false)
+    );
+$$;
+
+revoke all on function public.public_avatars(uuid[]) from public;
+grant execute on function public.public_avatars(uuid[]) to authenticated;
