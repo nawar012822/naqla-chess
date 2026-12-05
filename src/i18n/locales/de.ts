@@ -846,6 +846,7 @@ export const de = {
   "puzzles.eyebrow": "Rätsel",
   "puzzles.title": "Lösen Sie echte Rätsel auf dem Brett",
   "puzzles.intro": "Kurze Stellungen in fünf Arten: Taktik, Schachmatt, Angriff, Verteidigung und Endspiel. Jede Lösung ist nachweislich legal und Ihre Bewertung hängt von Ihrem Ergebnis ab, nicht davon, wie das Rätsel aussieht.",
+  "puzzles.promise": "Manche Aufgaben werden durch Materialgewinn gelöst: Sie gewinnen eine Figur oder einen Bauern, und die Stellung kann danach ausgeglichen bleiben. Die Lösung ist der Zug, den die Stellung verlangt, kein Versprechen auf eine gewonnene Partie.",
   "puzzles.progressLabel": "Dein Puzzle-Fortschritt",
   "puzzles.rating": "Ihre Bewertung",
   "puzzles.level": "Ebene",

@@ -846,6 +846,7 @@ export const id = {
   "puzzles.eyebrow": "Teka-teki",
   "puzzles.title": "Pecahkan teka-teki nyata di papan",
   "puzzles.intro": "Posisi pendek ada lima jenis: taktik, skakmat, menyerang, bertahan, dan permainan akhir. Setiap solusi terbukti legal, dan peringkat Anda ditentukan oleh hasil Anda, bukan berdasarkan tampilan teka-tekinya.",
+  "puzzles.promise": "Sebagian soal dimenangkan dengan materi: Anda memenangkan sebuah bidak atau pion, dan posisinya bisa tetap seimbang sesudahnya. Solusinya adalah langkah yang diminta posisi itu, bukan janji bahwa permainannya menang.",
   "puzzles.progressLabel": "Kemajuan teka-teki Anda",
   "puzzles.rating": "Peringkat Anda",
   "puzzles.level": "Tingkat",

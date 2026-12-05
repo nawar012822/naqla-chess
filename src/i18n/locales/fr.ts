@@ -846,6 +846,7 @@ export const fr = {
   "puzzles.eyebrow": "Des énigmes",
   "puzzles.title": "Résolvez de vraies énigmes au tableau",
   "puzzles.intro": "Positions courtes en cinq types : tactique, échec et mat, attaque, défense et fin de partie. Chaque solution s'est avérée légale et votre note évolue en fonction de votre résultat, et non en fonction de l'apparence du puzzle.",
+  "puzzles.promise": "Certains exercices se gagnent au matériel : vous gagnez une pièce ou un pion, et la position peut rester égale ensuite. La solution est le coup que la position demande, pas la promesse d'une partie gagnée.",
   "puzzles.progressLabel": "La progression de votre puzzle",
   "puzzles.rating": "Votre note",
   "puzzles.level": "Niveau",

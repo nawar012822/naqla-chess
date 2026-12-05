@@ -846,6 +846,7 @@ export const es = {
   "puzzles.eyebrow": "Rompecabezas",
   "puzzles.title": "Resuelve acertijos reales en el tablero.",
   "puzzles.intro": "Posiciones cortas de cinco tipos: táctica, jaque mate, ataque, defensa y final. Se ha demostrado que cada solución es legal y su calificación varía con el resultado, no con la apariencia del rompecabezas.",
+  "puzzles.promise": "Algunos ejercicios se ganan por material: gana una pieza o un peón, y la posición puede seguir igualada después. La solución es la jugada que pide la posición, no la promesa de una partida ganada.",
   "puzzles.progressLabel": "El progreso de tu rompecabezas",
   "puzzles.rating": "Tu calificación",
   "puzzles.level": "Nivel",

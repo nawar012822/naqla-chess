@@ -846,6 +846,7 @@ export const tr = {
   "puzzles.eyebrow": "Bulmacalar",
   "puzzles.title": "Tahtadaki gerçek bulmacaları çözün",
   "puzzles.intro": "Beş çeşit kısa pozisyon: taktik, şah mat, saldırı, savunma ve oyun sonu. Her çözümün yasal olduğu kanıtlanmıştır ve puanınız bulmacanın nasıl göründüğüne göre değil, sonuca göre değişir.",
+  "puzzles.promise": "Bazı bulmacalar materyal kazanılarak çözülür: bir taş ya da piyon kazanırsınız ve pozisyon sonrasında eşit kalabilir. Çözüm, pozisyonun istediği hamledir; kazanılmış bir oyun vaadi değildir.",
   "puzzles.progressLabel": "Bulmaca ilerlemeniz",
   "puzzles.rating": "Derecelendirmeniz",
   "puzzles.level": "Seviye",

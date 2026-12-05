@@ -933,6 +933,7 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 
 
 /* Puzzles: list, filters and the solving board. */
+.puzzle-promise { margin: 6px 0 0; font-size: 0.92em; line-height: 1.6; opacity: 0.78; max-width: 62ch; }
 .puzzle-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 4px 0 10px; }
 .puzzle-stat { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 12px 10px; display: grid; gap: 3px; text-align: center; }
 .puzzle-stat strong { font-size: 15px; line-height: 1.4; }

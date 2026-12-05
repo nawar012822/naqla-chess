@@ -145,7 +145,9 @@ export function PuzzlesPage() {
 
   return (
     <section className="content-page puzzles-page">
-      <PageHeading eyebrow={t("puzzles.eyebrow")} title={t("puzzles.title")} intro={t("puzzles.intro")} />
+      <PageHeading eyebrow={t("puzzles.eyebrow")} title={t("puzzles.title")} intro={t("puzzles.intro")}>
+        <p className="puzzle-promise">{t("puzzles.promise")}</p>
+      </PageHeading>
 
       {open ? (
         <SolveView
