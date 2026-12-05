@@ -47,6 +47,9 @@ const CATEGORY_LABEL: Record<string, "online.bullet" | "online.blitz" | "online.
 async function loadDashboard(userId: string): Promise<DashboardData | null> {
   const client = await supabaseClient();
   if (!client) return null;
+  // Opening the dashboard finishes any of this player's games whose clock has run out, so a dead
+  // game is closed by looking at it and never lingers as an active row (spec 5.6).
+  await client.rpc("settle_my_expired_online_games").then(() => null, () => null);
   const [ratings, history, games, challenges, tournaments] = await Promise.all([
     client.from("user_ratings").select("category, rating, games").eq("user_id", userId),
     client.from("rating_history").select("category, rating_after").eq("user_id", userId).limit(1000),
