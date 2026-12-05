@@ -1717,3 +1717,8 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 
 .player-follow-row { margin: 10px 0 4px; }
 .side-row .side-hint { margin-inline-start: auto; color: var(--accent, #c9a227); font-size: 10px; letter-spacing: .02em; }
+
+
+/* Share a game or an analysis into the community feed. */
+.share-box { display: grid; gap: 8px; }
+.share-sheet { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
