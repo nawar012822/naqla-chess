@@ -14,6 +14,8 @@ export type AuthState = {
   status: AuthStatus;
   email: string | null;
   userId: string | null;
+  /** False when the project has email confirmation on and the person has not opened the link. */
+  emailConfirmed: boolean;
 };
 
 export type AuthValue = AuthState & {
@@ -34,6 +36,7 @@ export function useAuth(): AuthValue {
     status: configured ? "loading" : "unconfigured",
     email: null,
     userId: null,
+    emailConfirmed: false,
   }));
 
   useEffect(() => {
@@ -48,14 +51,27 @@ export function useAuth(): AuthValue {
       if (cancelled) return;
       setState(
         data.user
-          ? { status: "signedIn", email: data.user.email ?? null, userId: data.user.id }
-          : { status: "signedOut", email: null, userId: null },
+          ? {
+              status: "signedIn",
+              email: data.user.email ?? null,
+              userId: data.user.id,
+              emailConfirmed: Boolean(data.user.email_confirmed_at ?? data.user.confirmed_at),
+            }
+          : { status: "signedOut", email: null, userId: null, emailConfirmed: false },
       );
-      const { data: subscription } = client.auth.onAuthStateChange((_event, session) => {
+      const { data: subscription } = client.auth.onAuthStateChange((event, session) => {
+        // The first event repeats the session cached in the browser; getUser above is fresher,
+        // and it is the one that knows whether the address has been confirmed since.
+        if (event === "INITIAL_SESSION") return;
         setState(
           session?.user
-            ? { status: "signedIn", email: session.user.email ?? null, userId: session.user.id }
-            : { status: "signedOut", email: null, userId: null },
+            ? {
+                status: "signedIn",
+                email: session.user.email ?? null,
+                userId: session.user.id,
+                emailConfirmed: Boolean(session.user.email_confirmed_at ?? session.user.confirmed_at),
+              }
+            : { status: "signedOut", email: null, userId: null, emailConfirmed: false },
         );
       });
       unsubscribe = () => subscription.subscription.unsubscribe();

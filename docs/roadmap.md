@@ -31,7 +31,7 @@ publish history and what had to be reviewed.
 | 5.7 Rating and ranking | missing | depends on 5.6 |
 | 5.8 Coach and advanced analysis | partial | eval, best moves, labels, graph, replay, jump to mistake done; phase summary, critical positions and report export missing |
 | 5.9 Academy | partial | 11 lessons, 3 levels, placement quizzes and the hard gate done and verified; daily challenges not built |
-| 5.10 Puzzles and challenges | missing | not built |
+| 5.10 Puzzles and challenges | partial | 28 original puzzles in five kinds and five levels, solved on a real board with move validation, hints highlighted on the board, rating measured from results, attempts and progress saved on the device and in the account, daily puzzle and streak. Verified locally on a production build at 390 and 320 px with real taps. Missing: achievement chain (5.15), admin puzzle management (5.16), a bigger bank |
 | 5.11 Community | missing | in-development page only |
 | 5.12 Messages and notifications | missing | not built |
 | 5.13 Tournaments | partial | verified locally: open/upcoming/running/past lists from the database, registration and withdrawal under published rules, organizer create and cancel for owner/admin, participants list, home strip. Rounds, pairings, result confirmation and standings are built and verified in the database; their page is next |
@@ -56,11 +56,11 @@ Server-side legality, clock and result authority all belong to 5.6.
 
 ## 7.4 Proposed schema - partial
 Exists: profiles, user_roles, games, game_reviews (reviews/review_moves), admin_audit_logs,
-moderation columns. Missing: user_settings, friendships, friend_requests, user_blocks,
-game_moves, game_players, game_results, rating_history, matchmaking_queue, game_invites,
-active_game_state, game_events, courses, lessons, lesson_progress, lesson_questions,
-learning_paths, puzzles, puzzle_attempts, daily_challenges, puzzle_progress, tournaments tables,
-posts, comments, reactions, reports, notifications, messages.
+moderation columns, puzzles, puzzle_attempts, puzzle_progress, daily_challenges. Missing:
+user_settings, friendships, friend_requests, user_blocks, game_moves, game_players, game_results,
+rating_history, matchmaking_queue, game_invites, active_game_state, game_events, courses,
+lessons, lesson_progress, lesson_questions, learning_paths, tournaments tables, posts, comments,
+reactions, reports, notifications, messages.
 
 ## 8. Security - partial
 RLS on every table, security-definer functions, secrets out of the repo and bundle, audited
@@ -80,7 +80,9 @@ Missing: full screen-reader pass, reduced-motion verification across the app.
 11.2 accounts: partial (sign up/in/out and roles verified by hand; no automated suite).
 11.3 online play: missing.
 11.4 coach: partial (analysis tests exist; best-line and exercise suites not written).
-11.5 academy and puzzles: done for lessons and quizzes (every position and answer proven).
+11.5 academy and puzzles: done for lessons and quizzes (every position and answer proven) and for
+the puzzle bank (every solution replayed, every goal proven, forced replies checked, hints and the
+reject path tested; the SQL seed is compared with the shipped bank).
 11.6 tournaments: rules, states and error mapping unit-tested, and every rule exercised against the real database (sign-out, full field, closed registration, wrong role, cancel); community: missing.
 11.7 technical: partial (unit tests, TypeScript, production build; no E2E suite, no dependency
 audit, no RLS test suite in CI).
@@ -174,10 +176,36 @@ The i18n system and RTL/LTR exist; the formatting and plural rules are not done.
    a fallback, repeated explanations cached, and a per-user daily limit. It stays last in the
    order; the API keys will be requested through a vault link when that work starts.
 
+## Puzzles (5.10): what was built and how it is proven
+- Bank: 28 positions in `src/content/puzzles.ts`, all composed for the project; provenance and
+  proof method in `docs/puzzle-sources.md`. Five kinds (tactic, mate, attack, defence, endgame)
+  and the five levels of the document (beginner to expert), each puzzle carrying its own rating.
+- Solving: `src/features/puzzles/solve.ts` plays the board through chess.js. The solver moves on
+  even plies and the position answers on odd plies, so a two-move combination really has two
+  moves. A wrong move never reaches the board. Parry puzzles accept any move that really stops
+  the mate-in-one threat without handing over a piece, which is the rule they were authored under.
+- Hints: squares on the board, not sentences. The first hint highlights the piece to move, the
+  second highlights its destination. A solve that used a hint counts as a draw for the rating.
+- Rating: Elo-style, moved by measured results (clean solve 1, hinted solve 0.5, failure 0) and
+  the difficulty rating of the position. The level is derived from the rating, so it is never a
+  cosmetic label.
+- Saving: attempts, per-puzzle results, the rating and the daily streak are kept on the device.
+  Signed in, `record_puzzle_attempt()` in the database recomputes the rating server-side from the
+  catalogue rating and writes the attempt; the browser can read its own rows and cannot write a
+  rating at all (verified: another account sees nothing, a direct insert or rating update is
+  refused with 42501).
+- Daily puzzle and streak: one position per Cairo calendar day, the same for every visitor,
+  derived from the date with no server call; the streak counts consecutive solved days.
+- Verification: `npm test` (18 puzzle tests), `scripts/check-puzzles.mjs` for authoring, and a
+  headless Chrome pass on a production build at 390 and 320 px that solved a puzzle, rejected a
+  wrong move, used both hints, checked the rating change, the reload, and the signed-in save
+  against the real Supabase project. Not live yet: the Vercel daily deploy quota is used up, so
+  nothing after commit 64f217a is deployed.
+
 ## Order of work
 1. Coach report gaps (5.8): phase summary, critical positions, export.
 2. Tournaments (5.13) and the home strip that points to them (5.1).
-3. Community (5.11), then puzzles (5.10).
+3. Community (5.11). Puzzles (5.10) are built and verified locally.
 4. Online play and rating (5.6, 5.7) with server authority (7.3).
 5. Section 20 launch readiness.
 Side PRs between these: phone hamburger header, copy reduction, profile polish.

@@ -3,6 +3,7 @@ import { useTheme } from "./lib/theme.tsx";
 import { useRouter } from "./lib/router.tsx";
 import { usePageMeta } from "./lib/seo.ts";
 import { Header } from "./components/Header.tsx";
+import { EmailVerifyBanner } from "./components/EmailVerifyBanner.tsx";
 import { Footer } from "./components/Footer.tsx";
 import { Toast } from "./components/Toast.tsx";
 import { useGame } from "./features/game/GameProvider.tsx";
@@ -11,10 +12,14 @@ import { PlayPage } from "./pages/PlayPage.tsx";
 import { CoachPage } from "./pages/CoachPage.tsx";
 import { AnalysisPage } from "./pages/AnalysisPage.tsx";
 import { AcademyPage } from "./pages/AcademyPage.tsx";
+import { PuzzlesPage } from "./pages/PuzzlesPage.tsx";
 import { TournamentsPage } from "./pages/TournamentsPage.tsx";
 import { CommunityPage } from "./pages/CommunityPage.tsx";
 import { ProfilePage } from "./pages/ProfilePage.tsx";
 import { AccountPage } from "./pages/AccountPage.tsx";
+import { ForgotPasswordPage } from "./pages/ForgotPasswordPage.tsx";
+import { ResetPasswordPage } from "./pages/ResetPasswordPage.tsx";
+import { PlayerPage } from "./pages/PlayerPage.tsx";
 import { SettingsPage } from "./pages/SettingsPage.tsx";
 import { AdminPage } from "./pages/AdminPage.tsx";
 import { LegalPage } from "./pages/LegalPage.tsx";
@@ -30,10 +35,14 @@ function RouteView({ id }: { id: RouteId }) {
     case "coach": return <CoachPage />;
     case "analysis": return <AnalysisPage />;
     case "academy": return <AcademyPage />;
+    case "puzzles": return <PuzzlesPage />;
     case "tournaments": return <TournamentsPage />;
     case "community": return <CommunityPage />;
     case "account": return <AccountPage />;
+    case "forgotPassword": return <ForgotPasswordPage />;
+    case "resetPassword": return <ResetPasswordPage />;
     case "profile": return <ProfilePage />;
+    case "player": return <PlayerPage />;
     case "settings": return <SettingsPage />;
     case "admin": return <AdminPage />;
     case "privacy": return <LegalPage kind="privacy" />;
@@ -55,6 +64,7 @@ export default function App() {
     <div className={`app-shell ${dark ? "theme-dark" : "theme-light"}`} dir={dir}>
       <a className="skip-link" href="#main-content">{t("a11y.skipToContent")}</a>
       <Header dark={dark} onToggleTheme={toggleTheme} />
+      <EmailVerifyBanner />
       <main className="page-wrap" id="main-content" tabIndex={-1}>
         <RouteView id={route.id} />
       </main>

@@ -3,12 +3,15 @@ import { useTheme } from "../lib/theme.tsx";
 import { useBoardStyle } from "../lib/boardStyle.tsx";
 import { useGame } from "../features/game/GameProvider.tsx";
 import { PageHeading } from "../components/PageHeading.tsx";
+import { SecurityPanel } from "../components/SecurityPanel.tsx";
+import { useAuth } from "../features/auth/useAuth.ts";
 
 export function SettingsPage() {
   const { t, isRtl, locale, setLocale } = useI18n();
   const { dark, setTheme } = useTheme();
   const { pieceSet, boardStyle, setPieceSet, setBoardStyle } = useBoardStyle();
   const game = useGame();
+  const auth = useAuth();
 
   return (
     <section className="content-page settings-page">
@@ -55,6 +58,14 @@ export function SettingsPage() {
         <span>⌑</span>
         <div><strong>{t("settings.privacyTitle")}</strong><p>{t("settings.privacyBody")}</p></div>
       </div>
+      {auth.status === "signedIn" ? (
+        <>
+          <h2 className="security-section-title">{t("security.title")}</h2>
+          <SecurityPanel email={auth.email} />
+        </>
+      ) : (
+        <p className="settings-dir-note">{t("security.signInNeeded")}</p>
+      )}
       <p className="settings-dir-note">{isRtl ? "RTL · العربية" : "LTR · English"}</p>
     </section>
   );

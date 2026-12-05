@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
+import { Link } from "../lib/router.tsx";
 
 /** Supabase returns English messages; map the ones a person can act on to real sentences. */
 export function authMessageKey(message: string): MessageKey {
@@ -80,7 +81,14 @@ export function AccountPanel() {
         <span className="card-kicker">NAQLA / ACCOUNT</span>
         <h2>{t("account.signedInTitle")}</h2>
         <p className="account-email" dir="ltr">{auth.email}</p>
+        <p className={auth.emailConfirmed ? "account-notice" : "account-warning"} role="status">
+          {auth.emailConfirmed ? t("account.verifiedNote") : t("account.unverifiedNote")}
+        </p>
         <p className="account-note">{t("account.savedNote")}</p>
+        <div className="account-actions">
+          <Link className="secondary-button" to="/profile">{t("account.profileLink")}</Link>
+          <Link className="secondary-button" to="/settings">{t("account.securityLink")}</Link>
+        </div>
         <button
           type="button"
           className="secondary-button"
@@ -125,6 +133,11 @@ export function AccountPanel() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
+        {mode === "signIn" && (
+          <p className="account-forgot">
+            <Link className="text-button" to="/forgot-password">{t("account.forgot")}</Link>
+          </p>
+        )}
         <div className="account-actions">
           <button type="submit" className="primary-button" disabled={busy}>
             {busy ? t("account.working") : mode === "signIn" ? t("account.signIn") : t("account.signUp")}

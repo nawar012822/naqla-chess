@@ -1,0 +1,189 @@
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useI18n, type MessageKey } from "../i18n/index.tsx";
+import {
+  handleTaken,
+  saveMyProfile,
+  uploadAvatar,
+  type ProfileRow,
+} from "../lib/supabase.ts";
+import {
+  readPrivacy,
+  validateBio,
+  validateDisplayName,
+  validateHandle,
+  type FieldProblem,
+} from "../features/account/profile.ts";
+
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+const AVATAR_TYPES = ["image/png", "image/jpeg", "image/webp"];
+
+function problemKey(problem: FieldProblem, field: "handle" | "name" | "bio"): MessageKey | null {
+  if (!problem) return null;
+  if (field === "handle") {
+    if (problem === "reserved") return "profile.handleReserved";
+    return "profile.handleFormat";
+  }
+  if (field === "name") return problem === "long" ? "profile.nameLong" : "profile.nameShort";
+  return "profile.bioLong";
+}
+
+/** Name, username, bio and picture. Everything is saved to the account, nothing is stored locally. */
+export function ProfileEditor({ profile, onSaved }: { profile: ProfileRow; onSaved: (next: ProfileRow) => void }) {
+  const { t } = useI18n();
+  const [displayName, setDisplayName] = useState(profile.display_name ?? "");
+  const [handle, setHandle] = useState(profile.handle ?? "");
+  const [bio, setBio] = useState(profile.bio ?? "");
+  const [avatar, setAvatar] = useState<string | null>(profile.avatar_url);
+  const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
+  const [noticeKey, setNoticeKey] = useState<MessageKey | null>(null);
+  const fileInput = useRef<HTMLInputElement | null>(null);
+
+  async function pickAvatar(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setErrorKey(null);
+    setNoticeKey(null);
+    if (!AVATAR_TYPES.includes(file.type)) {
+      setErrorKey("profile.imageType");
+      return;
+    }
+    if (file.size > MAX_AVATAR_BYTES) {
+      setErrorKey("profile.imageTooBig");
+      return;
+    }
+    setUploading(true);
+    try {
+      const result = await uploadAvatar(file);
+      setAvatar(result.url);
+      onSaved({ ...profile, avatar_url: result.url });
+      setNoticeKey("profile.saved");
+    } catch {
+      setErrorKey("profile.saveFailed");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setErrorKey(null);
+    setNoticeKey(null);
+
+    const nameProblem = validateDisplayName(displayName);
+    if (nameProblem) {
+      setErrorKey(problemKey(nameProblem, "name"));
+      return;
+    }
+    const cleanHandle = handle.trim().toLowerCase();
+    const handleProblem = cleanHandle ? validateHandle(cleanHandle) : null;
+    if (handleProblem) {
+      setErrorKey(problemKey(handleProblem, "handle"));
+      return;
+    }
+    const bioProblem = validateBio(bio);
+    if (bioProblem) {
+      setErrorKey(problemKey(bioProblem, "bio"));
+      return;
+    }
+
+    setBusy(true);
+    try {
+      if (cleanHandle && cleanHandle !== (profile.handle ?? "")) {
+        if (await handleTaken(cleanHandle)) {
+          setErrorKey("profile.handleTaken");
+          return;
+        }
+      }
+      const saved = await saveMyProfile({
+        display_name: displayName.trim(),
+        handle: cleanHandle || null,
+        bio: bio.trim() ? bio.trim() : null,
+        privacy: readPrivacy(profile.privacy) as unknown as Record<string, boolean>,
+      });
+      if (saved) onSaved(saved);
+      setNoticeKey("profile.saved");
+    } catch {
+      setErrorKey("profile.saveFailed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="profile-editor" onSubmit={(event) => void submit(event)}>
+      <div className="avatar-row">
+        <div className="avatar-large" aria-hidden="true">
+          {avatar ? <img src={avatar} alt="" /> : <span>{(displayName || "?").trim().charAt(0)}</span>}
+        </div>
+        <div className="avatar-controls">
+          <strong>{t("profile.avatar")}</strong>
+          <small>{t("profile.avatarHint")}</small>
+          <div className="avatar-buttons">
+            <button type="button" className="secondary-button" disabled={uploading} onClick={() => fileInput.current?.click()}>
+              {uploading ? t("profile.saving") : t("profile.avatarChange")}
+            </button>
+            {avatar && (
+              <button
+                type="button"
+                className="text-button"
+                disabled={uploading}
+                onClick={() => {
+                  setAvatar(null);
+                  void saveMyProfile({ avatar_url: null }).then((saved) => {
+                    if (saved) onSaved(saved);
+                  });
+                }}
+              >
+                {t("profile.avatarRemove")}
+              </button>
+            )}
+          </div>
+          <input ref={fileInput} type="file" accept={AVATAR_TYPES.join(",")} hidden onChange={(event) => void pickAvatar(event)} />
+        </div>
+      </div>
+
+      <label htmlFor="profile-name">{t("profile.displayName")}</label>
+      <input
+        id="profile-name"
+        className="import-input"
+        value={displayName}
+        maxLength={40}
+        onChange={(event) => setDisplayName(event.target.value)}
+      />
+
+      <label htmlFor="profile-handle">{t("profile.handle")}</label>
+      <input
+        id="profile-handle"
+        className="import-input"
+        dir="ltr"
+        value={handle}
+        maxLength={20}
+        placeholder="naqla_player"
+        onChange={(event) => setHandle(event.target.value.toLowerCase())}
+      />
+      <small className="field-hint">{t("profile.handleHint")}</small>
+
+      <label htmlFor="profile-bio">{t("profile.bio")}</label>
+      <textarea
+        id="profile-bio"
+        className="profile-bio-input"
+        value={bio}
+        maxLength={320}
+        rows={3}
+        onChange={(event) => setBio(event.target.value)}
+      />
+      <small className="field-hint">{t("profile.bioHint")}</small>
+
+      <div className="account-actions">
+        <button type="submit" className="primary-button" disabled={busy || uploading}>
+          {busy ? t("profile.saving") : t("profile.save")}
+        </button>
+      </div>
+      {errorKey && <p className="coach-error" role="alert">{t(errorKey)}</p>}
+      {noticeKey && <p className="account-notice" role="status">{t(noticeKey)}</p>}
+    </form>
+  );
+}
