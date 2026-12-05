@@ -366,9 +366,6 @@ export function CommunityPage() {
         <h2>{t("community.rulesTitle")}</h2>
         <ul className="check-list">
           <li>{t("community.rule1")}</li>
-          <li>{t("community.rule2")}</li>
-          <li>{t("community.rule3")}</li>
-          <li>{t("community.rule4")}</li>
         </ul>
       </section>
     </section>

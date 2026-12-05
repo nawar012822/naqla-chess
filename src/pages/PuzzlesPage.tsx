@@ -8,17 +8,18 @@ import { levelInfo, levelForRating, puzzleLevels, puzzlesForLevel } from "../fea
 import { applyMove, hintFor, solverColor, solutionText, startSolve, type SolveState } from "../features/puzzles/solve.ts";
 import { dailyPuzzle, dayKey, streakFrom } from "../features/puzzles/daily.ts";
 import { isSolved, readProgress, recordAttempt, solvedCount, writeProgress, type PuzzleProgress } from "../features/puzzles/progress.ts";
+import { tagLabels, tagOrder, tagsFor, type PuzzleTag } from "../features/puzzles/tags.ts";
 import { loadAccountProgress, mergeAccountProgress, pushLocalHistory, sendAttempt } from "../features/puzzles/account.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
 
-type Filter = { level: PuzzleLevel | "all"; theme: Puzzle["theme"] | "all" };
+type Filter = { level: PuzzleLevel | "all"; theme: Puzzle["theme"] | "all"; tag: PuzzleTag | "all" };
 
 export function PuzzlesPage() {
   const { t, locale } = useI18n();
   const auth = useAuth();
   const [progress, setProgress] = useState<PuzzleProgress>(readProgress);
   const [sync, setSync] = useState<"off" | "pending" | "on" | "failed">("off");
-  const [filter, setFilter] = useState<Filter>({ level: "all", theme: "all" });
+  const [filter, setFilter] = useState<Filter>({ level: "all", theme: "all", tag: "all" });
   const [openId, setOpenId] = useState<string | null>(null);
   const today = dayKey(new Date());
   const daily = useMemo(() => dailyPuzzle(today, puzzles), [today]);
@@ -71,7 +72,8 @@ export function PuzzlesPage() {
   const shown = useMemo(() => {
     const list = filter.level === "all" ? puzzles : puzzlesForLevel(puzzles, filter.level);
     const themed = filter.theme === "all" ? list : list.filter((puzzle) => puzzle.theme === filter.theme);
-    return [...themed].sort((a, b) => a.rating - b.rating);
+    const tagged = filter.tag === "all" ? themed : themed.filter((puzzle) => tagsFor(puzzle).includes(filter.tag as PuzzleTag));
+    return [...tagged].sort((a, b) => a.rating - b.rating);
   }, [filter]);
 
   const open = openId ? puzzles.find((puzzle) => puzzle.id === openId) ?? null : null;
@@ -210,6 +212,29 @@ export function PuzzlesPage() {
                 </button>
               ))}
             </div>
+            <div className="puzzle-filter-row" role="group" aria-label={t("puzzles.filterTag")}>
+              <button
+                type="button"
+                className={filter.tag === "all" ? "puzzle-chip chosen" : "puzzle-chip"}
+                aria-pressed={filter.tag === "all"}
+                onClick={() => setFilter((current) => ({ ...current, tag: "all" }))}
+              >
+                {t("puzzles.allTags")}
+              </button>
+              {tagOrder
+                .filter((tag) => puzzles.some((puzzle) => tagsFor(puzzle).includes(tag)))
+                .map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    className={filter.tag === tag ? "puzzle-chip chosen" : "puzzle-chip"}
+                    aria-pressed={filter.tag === tag}
+                    onClick={() => setFilter((current) => ({ ...current, tag }))}
+                  >
+                    {tagLabels[tag][locale]}
+                  </button>
+                ))}
+            </div>
           </div>
 
           {shown.length === 0 ? (
@@ -226,6 +251,11 @@ export function PuzzlesPage() {
                         <span className="puzzle-rating">{puzzle.rating}</span>
                       </span>
                       <span className="puzzle-goal">{puzzle.goal[locale]}</span>
+                      <span className="puzzle-tags">
+                        {tagsFor(puzzle).slice(0, 3).map((tag) => (
+                          <span key={tag} className="puzzle-tag">{tagLabels[tag][locale]}</span>
+                        ))}
+                      </span>
                       <span className="puzzle-card-bottom">
                         <span>{t("puzzles.level")} {puzzle.level}</span>
                         {record?.solved && <span className="puzzle-done">{t("puzzles.solvedBadge")}</span>}

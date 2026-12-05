@@ -4,9 +4,9 @@ import { supabaseClient } from "../../lib/supabase.ts";
 import { clearAll, listNotifications, markAllRead, markRead, removeNotification } from "./api.ts";
 import type { AppNotification } from "./types.ts";
 
-type Store = { items: AppNotification[]; loading: boolean; failed: boolean; userId: string | null };
+type Store = { items: AppNotification[]; loading: boolean; failed: boolean; userId: string | null; fresh: AppNotification | null; loaded: boolean };
 
-let state: Store = { items: [], loading: false, failed: false, userId: null };
+let state: Store = { items: [], loading: false, failed: false, userId: null, fresh: null, loaded: false };
 const listeners = new Set<() => void>();
 let users = 0;
 let teardown: (() => void) | null = null;
@@ -19,14 +19,16 @@ function set(next: Partial<Store>) {
 async function refresh() {
   try {
     const items = await listNotifications(50);
-    set({ items, loading: false, failed: false });
+    const known = new Set(state.items.map((n) => n.id));
+    const arrived = state.loaded ? items.find((n) => !n.read_at && !known.has(n.id)) ?? null : null;
+    set({ items, loading: false, failed: false, loaded: true, fresh: arrived ?? state.fresh });
   } catch {
     set({ loading: false, failed: true });
   }
 }
 
 async function start(userId: string) {
-  set({ userId, loading: true, failed: false, items: [] });
+  set({ userId, loading: true, failed: false, items: [], fresh: null, loaded: false });
   await refresh();
   const client = await supabaseClient();
   if (!client || state.userId !== userId) return;
@@ -47,7 +49,7 @@ async function start(userId: string) {
 function stop() {
   teardown?.();
   teardown = null;
-  set({ items: [], loading: false, failed: false, userId: null });
+  set({ items: [], loading: false, failed: false, userId: null, fresh: null, loaded: false });
 }
 
 function subscribe(listener: () => void) {
@@ -97,7 +99,11 @@ export function useNotifications() {
     try { await clearAll(); } catch { await refresh(); }
   }, []);
 
+  const dismissFresh = useCallback(() => set({ fresh: null }), []);
+
   return {
+    fresh: snapshot.fresh,
+    dismissFresh,
     signedIn: Boolean(userId),
     userId,
     items: snapshot.items,

@@ -3,6 +3,11 @@ import type { AppNotification } from "./types.ts";
 
 export type NotificationText = { titleKey: MessageKey; bodyKey: MessageKey; vars: Record<string, string> };
 
+/** Achievement titles live in the catalog under ach.<code>. */
+export function achievementKey(code: string): MessageKey | null {
+  return code ? (`ach.${code}` as MessageKey) : null;
+}
+
 function text(value: unknown, max = 80): string {
   return typeof value === "string" ? value.slice(0, max) : "";
 }
@@ -15,6 +20,7 @@ export function describeNotification(n: Pick<AppNotification, "kind" | "params">
     tournament: text(p.tournament),
     lesson: text(p.lesson),
     reason: text(p.reason, 300),
+    code: /^[a-z0-9_]{1,40}$/.test(text(p.code, 40)) ? text(p.code, 40) : "",
   };
   let base: string = n.kind;
   if (n.kind === "moderation_action") base = p.status === "active" ? "moderation_restored" : "moderation_suspended";
@@ -51,4 +57,22 @@ export function todayKey(date = new Date()): string {
 /** Whether the in-app study reminder should be created now. */
 export function reminderDue(hour: number | null, now = new Date()): boolean {
   return hour !== null && Number.isInteger(hour) && hour >= 0 && hour <= 23 && now.getHours() >= hour;
+}
+
+/** A tournament reminder is due in the last hour before the start, and never after it. */
+export function tournamentReminderDue(startsAt: string, now = Date.now()): boolean {
+  const starts = new Date(startsAt).getTime();
+  return Number.isFinite(starts) && starts > now && starts - now <= 3_600_000;
+}
+
+/** Title and body ready to show, including the localized achievement name. */
+export function renderNotification(
+  n: Pick<AppNotification, "kind" | "params">,
+  t: (key: MessageKey, vars?: Record<string, string>) => string,
+  hasKey: (key: MessageKey) => boolean,
+): { title: string; body: string } {
+  const text = describeNotification(n);
+  const key = achievementKey(text.vars.code);
+  if (key && hasKey(key)) text.vars.lesson = t(key);
+  return { title: t(text.titleKey, text.vars), body: t(text.bodyKey, text.vars) };
 }

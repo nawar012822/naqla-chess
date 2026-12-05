@@ -11,12 +11,15 @@ import {
   loadModeration,
   loadOwnerStats,
   loadReports,
+  muteUser,
   saveAnnouncement,
   setContentHidden,
   setContentOverride,
   setReportStatus,
   setUserRole,
   setUserStatus,
+  unmuteUser,
+  warnUser,
   STAFF_ROLES,
   type Announcement,
   type AnnouncementDraft,
@@ -28,7 +31,7 @@ import {
   type Health,
   type ManagedUser,
   type ModContent,
-  type ModUser,
+  type Moderation,
   type OwnerStats,
   type Report,
   type ReportStatus,
@@ -71,9 +74,11 @@ export function AdminPage() {
 
   const [stats, setStats] = useState<OwnerStats | null>(null);
   const [health, setHealth] = useState<Health | null>(null);
-  const [moderation, setModeration] = useState<{ content: ModContent[]; users: ModUser[] } | null>(null);
+  const [moderation, setModeration] = useState<Moderation | null>(null);
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [userSearch, setUserSearch] = useState("");
+  const [appointEmail, setAppointEmail] = useState("");
+  const [appointRole, setAppointRole] = useState<StaffRole>("moderator");
   const [reports, setReports] = useState<Report[]>([]);
   const [reportFilter, setReportFilter] = useState<ReportStatus | "all">("open");
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
@@ -176,15 +181,76 @@ export function AdminPage() {
   async function toggleSuspension(user: ManagedUser) {
     const suspended = user.status === "suspended";
     let reason: string | undefined;
+    let untilAt: string | null = null;
     if (!suspended) {
       if (!window.confirm(t("admin.modConfirmBan"))) return;
       reason = window.prompt(t("admin.modReason")) ?? undefined;
+      const days = window.prompt(t("admin.banDays"), "0");
+      if (days === null) return;
+      const count = Number(days);
+      if (Number.isFinite(count) && count > 0) untilAt = new Date(Date.now() + Math.min(count, 3650) * 86400000).toISOString();
     }
     setBusy(true);
-    const result = await setUserStatus(user.email, suspended ? "active" : "suspended", reason);
+    const result = await setUserStatus(user.email, suspended ? "active" : "suspended", reason, untilAt);
     setBusy(false);
     if (result.ok) say("admin.modOk"); else sayFailure(result.reason);
     await refreshMembers(userSearch);
+  }
+
+  async function mute(user: ManagedUser) {
+    const raw = window.prompt(t("admin.mutePrompt"), "60");
+    if (raw === null) return;
+    const minutes = Number(raw);
+    if (!Number.isFinite(minutes) || minutes < 5 || minutes > 43200) {
+      say("admin.muteInvalid");
+      return;
+    }
+    const note = window.prompt(t("admin.muteNote")) ?? undefined;
+    setBusy(true);
+    const result = await muteUser(user.email, minutes, note);
+    setBusy(false);
+    if (result.ok) say("admin.muteOk", { email: user.email, minutes }); else sayFailure(result.reason);
+    await refreshMembers(userSearch);
+  }
+
+  async function unmute(user: ManagedUser) {
+    if (!window.confirm(t("admin.unmuteConfirm", { email: user.email }))) return;
+    setBusy(true);
+    const result = await unmuteUser(user.email);
+    setBusy(false);
+    if (result.ok) say("admin.unmuteOk", { email: user.email }); else sayFailure(result.reason);
+    await refreshMembers(userSearch);
+  }
+
+  function mutedUntil(email: string): string | null {
+    const until = moderation?.muted[email.toLowerCase()];
+    if (!until) return null;
+    return new Date(until).getTime() > Date.now() ? until : null;
+  }
+
+  async function warn(user: ManagedUser) {
+    const message = window.prompt(t("admin.warnPrompt"));
+    if (!message || !message.trim()) return;
+    setBusy(true);
+    const result = await warnUser(user.email, message.trim());
+    setBusy(false);
+    if (result.ok) say("admin.warnOk", { email: user.email }); else sayFailure(result.reason);
+  }
+
+  async function appoint(event: React.FormEvent) {
+    event.preventDefault();
+    const email = appointEmail.trim();
+    if (!email) return;
+    setBusy(true);
+    const result = await setUserRole(email, appointRole);
+    setBusy(false);
+    if (result.ok) {
+      say("admin.roleSaved", { email, role: t(("admin.role." + result.value.role) as never) });
+      setAppointEmail("");
+      await refreshMembers(userSearch);
+    } else {
+      sayFailure(result.reason);
+    }
   }
 
   async function toggleContent(item: ModContent) {
@@ -314,6 +380,19 @@ export function AdminPage() {
 
       {tab === "members" && canSee.members && (
         <>
+          {caps.isOwner && (
+            <form className="admin-appoint" onSubmit={(event) => void appoint(event)}>
+              <b>{t("admin.appointTitle")}</b>
+              <p className="account-note">{t("admin.appointNote")}</p>
+              <div className="admin-inline">
+                <input className="import-input" type="email" dir="ltr" value={appointEmail} onChange={(event) => setAppointEmail(event.target.value)} placeholder={t("admin.roleEmail")} aria-label={t("admin.roleEmail")} required />
+                <select className="import-input" value={appointRole} onChange={(event) => setAppointRole(event.target.value as StaffRole)} aria-label={t("admin.rolePick")}>
+                  {STAFF_ROLES.filter((role) => role !== "user").map((role) => <option key={role} value={role}>{t(("admin.role." + role) as never)}</option>)}
+                </select>
+                <button type="submit" className="primary-button" disabled={busy}>{t("admin.appoint")}</button>
+              </div>
+            </form>
+          )}
           <form className="admin-search" onSubmit={(event) => { event.preventDefault(); void refreshMembers(userSearch); }}>
             <input className="import-input" type="search" value={userSearch} onChange={(event) => setUserSearch(event.target.value)} placeholder={t("admin.searchPlaceholder")} aria-label={t("admin.searchPlaceholder")} />
             <button type="submit" className="secondary-button">{t("admin.search")}</button>
@@ -329,6 +408,7 @@ export function AdminPage() {
                 <span className="admin-user-email" dir="ltr">{user.email}</span>
                 <span className={`role-pill role-${user.role}`}>{t(("admin.role." + user.role) as never)}</span>
                 {user.status === "suspended" && <span className="role-pill role-suspended">{t("admin.modSuspendedTag")}</span>}
+                {mutedUntil(user.email) && <span className="role-pill role-muted">{t("admin.mutedTag", { until: stamp(locale, mutedUntil(user.email) as string) })}</span>}
                 <span className="admin-user-meta">{user.games} {t("admin.gamesShort")}</span>
                 {user.lastSignInAt && <span className="admin-user-meta">{t("admin.lastSeen")}: {stamp(locale, user.lastSignInAt)}</span>}
                 <span className="admin-user-actions">
@@ -344,9 +424,17 @@ export function AdminPage() {
                     </select>
                   )}
                   {caps.canModerate && (
-                    <button type="button" className="secondary-button" disabled={busy} onClick={() => void toggleSuspension(user)}>
-                      {user.status === "suspended" ? t("admin.modUnban") : t("admin.modBan")}
-                    </button>
+                    <>
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void toggleSuspension(user)}>
+                        {user.status === "suspended" ? t("admin.modUnban") : t("admin.modBan")}
+                      </button>
+                      {mutedUntil(user.email) ? (
+                        <button type="button" className="secondary-button" disabled={busy} onClick={() => void unmute(user)}>{t("admin.unmute")}</button>
+                      ) : (
+                        <button type="button" className="secondary-button" disabled={busy} onClick={() => void mute(user)}>{t("admin.mute")}</button>
+                      )}
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void warn(user)}>{t("admin.warn")}</button>
+                    </>
                   )}
                 </span>
               </li>
@@ -358,16 +446,32 @@ export function AdminPage() {
             <>
               <h2 className="admin-heading">{t("admin.modTitle")}</h2>
               <p className="account-note">{t("admin.modNote")}</p>
+              <p className="account-note">{t("admin.modKinds")}</p>
               {moderation.content.length === 0 ? <p className="account-note">{t("admin.modEmpty")}</p> : (
                 <ul className="admin-mod-list">
                   {moderation.content.map((item) => (
                     <li key={item.kind + item.id} className={item.hidden ? "mod-hidden" : ""}>
+                      <span className={`role-pill kind-${item.kind}`}>{t(("admin.kind." + item.kind) as never)}</span>
                       <span className="admin-user-email" dir="ltr">{item.owner_email ?? "-"}</span>
                       <span className="mod-label">{item.label}</span>
                       {item.hidden && <span className="role-pill role-moderator">{t("admin.modHiddenTag")}</span>}
                       <button type="button" className="secondary-button" disabled={busy} onClick={() => void toggleContent(item)}>
                         {item.hidden ? t("admin.modRestore") : t("admin.modHide")}
                       </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <h2 className="admin-heading">{t("admin.warnTitle")}</h2>
+              <p className="account-note">{t("admin.warnNote")}</p>
+              {moderation.warnings.length === 0 ? <p className="account-note">{t("admin.warnEmpty")}</p> : (
+                <ul className="admin-mod-list">
+                  {moderation.warnings.map((entry) => (
+                    <li key={entry.id}>
+                      <span className="admin-user-email" dir="ltr">{entry.target_email ?? "-"}</span>
+                      <span className="mod-label">{entry.message}</span>
+                      <span className="admin-user-meta">{entry.actor_email ?? "-"} · {stamp(locale, entry.created_at)}</span>
                     </li>
                   ))}
                 </ul>

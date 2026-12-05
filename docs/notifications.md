@@ -1,0 +1,35 @@
+# Notifications and comfort settings (5.12, section 10)
+
+## What exists
+- In-app only. No push service, nothing paid. Live updates use Supabase Realtime plus a 60 second refresh and a refresh when the tab becomes visible, so a missed realtime message never leaves the list stale.
+- Bell in the header (signed in only), a banner when something new arrives, `/notifications` page with category filter, mark read, delete and preferences.
+- Preferences (`notification_prefs`): mute all, per-category switches (social, tournament, learning, system), a daily study reminder hour. Moderation notices are always delivered because they concern the account.
+- Comfort settings (device only, `naqla-experience` in local storage): text size, high contrast, reduced motion (also follows `prefers-reduced-motion`). Text size does not scale the board pages (`/play`, `/academy`), which have fixed-size layouts.
+
+## Who creates notifications
+| Event | Source |
+| --- | --- |
+| friend request, accepted, game challenge | database triggers in `docs/social-schema.sql` call `emit_notification` |
+| tournament started, finished, canceled | trigger `notify_tournament_status` on `tournaments.status` |
+| tournament starts within an hour | the app, once, when opened (`treminder-<id>` dedupe key) |
+| account suspended or restored | trigger `notify_status_change` on `profiles.status` |
+| achievement earned | trigger `notify_achievement` on `user_achievements` |
+| welcome | trigger `notify_welcome` on `profiles` insert |
+| daily study reminder | the app, once a day after the chosen hour (`learning-<date>`) |
+
+## Adding a notification from another feature
+Frontend: `emitNotification(targetUserId, kind, params, link, dedupeKey)` from `src/features/notifications/api.ts`. It never throws; it returns `false` when refused.
+Database: `select public.notify_internal(target, kind, params, link, dedupe_key, sender)` from a trigger or security-definer function. It is not callable from the browser.
+
+`params` carries data only (`name`, `tournament`, `lesson`, `reason`, `status`, `code`). Wording lives in the i18n catalog under `notif.<variant>.title/body`, so it follows each reader's language. A new kind needs: the check constraint and `notification_category` in the SQL, `categoryOf` in `types.ts`, the variant list in `format.ts`, and both catalogs (a test fails otherwise).
+
+## Rules the server enforces (not the UI)
+- The browser role can read and delete its own rows and set `read_at`; it cannot insert or rewrite content.
+- To another person only the social kinds are allowed (rate limited: 5 per minute per recipient, 60 per hour). Moderation and announcement kinds need a staff role; tournament kinds need a moderator or organizer.
+- An identical unread notification within 10 minutes is dropped. A `dedupe_key` makes a repeat harmless.
+- Muted or switched-off categories create no row. Links must be same-site paths. Rows older than 90 days are removed when a new one is created for that person.
+- `params` is limited to 2 KB.
+
+## Known limits
+- No push (browser or phone) notifications. Reminders appear when the app is opened. Real push needs a service worker push channel and a provider; the free Web Push standard works without a paid service and is a possible later step.
+- No block list check in `emit_notification` itself; the friends layer applies blocks before it calls it.

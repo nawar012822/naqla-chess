@@ -244,10 +244,12 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   .language-button { min-width: 38px; font-size: 10px; }
   .settings-button { width: 32px; padding: 0; justify-content: center; }
   .settings-button span { display: none; }
-  .top-actions { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
-  .topbar .account-button { width: auto; max-width: 100%; padding-inline: 9px; gap: 5px; white-space: nowrap; }
+  .top-actions { flex-wrap: wrap; justify-content: flex-end; min-width: 0; gap: 4px; }
+  /* The bell and the account button join the row as icons, so the brand keeps its name at 320px. */
+  .topbar .account-button { width: 32px; max-width: 100%; padding: 0; gap: 0; justify-content: center; white-space: nowrap; }
   .topbar .account-button .account-long { display: none; }
-  .topbar .account-button .account-short { display: inline; font-size: 11px; }
+  .topbar .account-button .account-short { display: none; }
+  .brand-copy strong { font-size: 16px; }
   .settings-button { width: 40px; justify-content: center; padding: 0; }
   .main-nav { order: 3; width: 100%; height: 42px; flex-basis: 100%; gap: 3px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .main-nav::-webkit-scrollbar { display: none; }
@@ -1279,6 +1281,15 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .notif-prefs { margin-bottom: 16px; }
 .notif-prefs .notif-note { margin: 0; padding: 12px 0 0; color: var(--muted); font-size: 10px; }
 .notif-prefs .notif-status { margin: 0; min-height: 28px; padding: 4px 0 10px; color: var(--green-dark); font-size: 11px; font-weight: 700; }
+/* Very narrow phones: the bar keeps the language toggle, the bell and the account button.
+   Theme and settings live in the menu, so nothing is squeezed to zero width next to the brand. */
+@media (max-width: 420px) {
+  .topbar .theme-button { display: none; }
+  .topbar .top-actions > .settings-button:not(.account-button) { display: none; }
+  .topbar .account-button { width: auto; padding-inline: 9px; gap: 5px; }
+  .topbar .account-button .account-short { display: inline; font-size: 11px; }
+}
+
 @media (max-width: 720px) {
   .bell-button { height: 36px; min-width: 36px; font-size: 15px; border-radius: 10px; }
   .notif-switch { flex-direction: row !important; align-items: center !important; }
@@ -1294,6 +1305,10 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
+D
+/* Puzzle motifs: the tags the position itself proves. */
+.puzzle-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.puzzle-tag { font-size: 10px; font-weight: 800; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 2px 8px; background: var(--paper); }
 
 /* Community feed (5.11): composer, posts, comments, report */
 .community-page { max-width: 720px; }
@@ -1407,3 +1422,32 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 .media-sticker.is-compact { width: 56px; height: 56px; }
 .comment-list li span .media-sticker, .comment-list li span .media-image { margin-top: 4px; }
 .chat-bubble .media-image { margin-top: 3px; }
+/* Phone header, final say: the theme switch lives in the menu, actions keep their size,
+   and the brand keeps its name beside the bell and the account button at 320px. */
+@media (max-width: 720px) {
+  .topbar .theme-button { display: none; }
+  .topbar .top-actions { gap: 4px; flex-wrap: nowrap; }
+  .topbar .top-actions > * { flex: 0 0 auto; }
+  .brand-copy strong { font-size: 16px; }
+  .topbar { column-gap: 6px; }
+}
+
+/* Narrowest phones: the language switch also lives in the menu, so the bar stays four items. */
+@media (max-width: 360px) {
+  .topbar .language-button { display: none; }
+}
+.notif-toast { position: fixed; z-index: 80; inset-inline: 12px; bottom: 14px; max-width: 420px; margin-inline: auto; display: flex; align-items: stretch; border: 1px solid var(--green); border-radius: 15px; background: var(--paper); box-shadow: var(--shadow); overflow: hidden; }
+.notif-toast-main { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 12px 14px; border: 0; background: transparent; color: var(--ink); text-align: start; font: inherit; }
+.notif-toast-main strong { font-size: 13px; }
+.notif-toast-main span { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.notif-toast-close { width: 46px; border: 0; border-inline-start: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 14px; }
+/* Community moderation controls inside the admin members tab */
+.admin-appoint { display: grid; gap: 4px; margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 13px; background: var(--paper); }
+.admin-appoint b { font-size: 13px; }
+.admin-appoint .admin-inline { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 6px; }
+@media (min-width: 520px) { .admin-appoint .admin-inline { grid-template-columns: 1.4fr 1fr auto; align-items: center; } }
+.admin-appoint .import-input { min-width: 0; }
+.role-pill.kind-post, .role-pill.kind-comment { background: var(--green-soft); color: var(--green-dark); border-color: #c7d7c4; }
+.role-pill.kind-chat_message { background: #efe6d6; color: #6b4a24; border-color: #ddcdb4; }
+.role-pill.role-muted { background: #f3e6d8; color: #7a4a1d; border-color: #e2cfb6; }
+

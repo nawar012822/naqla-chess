@@ -14,6 +14,7 @@ import {
   startSolve,
 } from "../src/features/puzzles/solve.ts";
 import { dailyPuzzle, dayKey, previousDay, streakFrom } from "../src/features/puzzles/daily.ts";
+import { tagLabels, tagOrder, tagsFor } from "../src/features/puzzles/tags.ts";
 import { emptyProgress, parseProgress, recordAttempt, solvedCount } from "../src/features/puzzles/progress.ts";
 
 const VALUE = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
@@ -348,4 +349,25 @@ test("the daily rotation visits the whole bank without repeating itself nearby",
     cursor = previousDay(cursor);
   }
   for (const theme of themeOrder) assert.ok(themes.has(theme), "theme missing from a year of dailies: " + theme);
+});
+
+test("motif tags come from the position, not from a label someone typed", () => {
+  const seen = new Map();
+  for (const puzzle of puzzles) {
+    const tags = tagsFor(puzzle);
+    assert.deepEqual(tagsFor(puzzle), tags, puzzle.id + ": tags must be stable");
+    for (const tag of tags) {
+      assert.ok(tagOrder.includes(tag), puzzle.id + ": unknown tag " + tag);
+      assert.ok(tagLabels[tag]["ar-EG"] && tagLabels[tag].en, tag + ": label missing");
+      seen.set(tag, (seen.get(tag) ?? 0) + 1);
+    }
+  }
+  const tagged = puzzles.filter((puzzle) => tagsFor(puzzle).length > 0).length;
+  assert.ok(tagged >= puzzles.length * 0.8, "at least four in five puzzles must carry a motif, got " + tagged);
+  assert.ok((seen.get("fork") ?? 0) >= 10, "the bank must have real forks");
+  assert.ok((seen.get("hanging") ?? 0) >= 10, "the bank must have real loose pieces");
+  assert.ok((seen.get("promotion") ?? 0) >= 10, "the bank must have real promotions");
+  // A capture of an undefended piece is a loose piece, and a knight hitting two pieces is a fork.
+  assert.ok(tagsFor(puzzles.find((puzzle) => puzzle.id === "p-tac-hang-01")).includes("hanging"));
+  assert.ok(tagsFor(puzzles.find((puzzle) => puzzle.id === "p-fork-r-02")).includes("fork"));
 });
