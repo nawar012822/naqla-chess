@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { Board } from "../components/Board.tsx";
 import { PageHeading } from "../components/PageHeading.tsx";
-import { lessons, type Lesson } from "../content/lessons.ts";
+import { lessons, levels, type Lesson } from "../content/lessons.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { loadCompletedFromAccount, readCompleted, saveCompletedToAccount, writeCompleted } from "../features/academy/progress.ts";
 
@@ -48,28 +48,51 @@ export function AcademyPage() {
         <strong>{completed.length}</strong>
         <span>{t("academy.progressOf")} {lessons.length}</span>
       </div>
+      <p className="academy-growing">{t("academy.growing")}</p>
       {open ? (
         <LessonView lesson={open} done={completed.includes(open.id)} onFinish={() => finish(open.id)} onBack={() => setOpenId(null)} locale={locale} />
       ) : (
-        <ul className="lesson-list">
-          {lessons.map((lesson) => {
-            const done = completed.includes(lesson.id);
+        <div className="level-stack">
+          {levels.map((level) => {
+            const inLevel = lessons.filter((lesson) => lesson.level === level.id);
+            if (inLevel.length === 0) return null;
+            const doneInLevel = inLevel.filter((lesson) => completed.includes(lesson.id)).length;
+            const nextLesson = inLevel.find((lesson) => !completed.includes(lesson.id));
             return (
-              <li key={lesson.id} className={`lesson-card ${done ? "lesson-done" : ""}`}>
-                <div className="lesson-top">
-                  <span className="lesson-index">{lesson.index}</span>
-                  <b aria-hidden="true">{lesson.icon}</b>
-                  {done && <span className="lesson-badge">{t("academy.completed")}</span>}
-                </div>
-                <h2>{lesson.title[locale]}</h2>
-                <p>{lesson.goal[locale]}</p>
-                <button type="button" className="primary-button" onClick={() => setOpenId(lesson.id)}>
-                  {done ? t("academy.review") : t("academy.start")} <span aria-hidden="true">&#8599;</span>
-                </button>
-              </li>
+              <section className="level-block" key={level.id} aria-labelledby={`level-${level.id}`}>
+                <header className="level-head">
+                  <span className="level-icon" aria-hidden="true">{level.icon}</span>
+                  <div className="level-copy">
+                    <h2 id={`level-${level.id}`}>{level.title[locale]}</h2>
+                    <p>{level.goal[locale]}</p>
+                  </div>
+                  <span className="level-count">{doneInLevel} / {inLevel.length}</span>
+                </header>
+                <ul className="lesson-list">
+                  {inLevel.map((lesson) => {
+                    const done = completed.includes(lesson.id);
+                    const isNext = nextLesson?.id === lesson.id;
+                    return (
+                      <li key={lesson.id} className={`lesson-card ${done ? "lesson-done" : ""} ${isNext ? "lesson-next" : ""}`}>
+                        <div className="lesson-top">
+                          <span className="lesson-index">{lesson.index}</span>
+                          <b aria-hidden="true">{lesson.icon}</b>
+                          {done && <span className="lesson-badge">{t("academy.completed")}</span>}
+                          {isNext && !done && <span className="lesson-badge lesson-badge-next">{t("academy.next")}</span>}
+                        </div>
+                        <h2>{lesson.title[locale]}</h2>
+                        <p>{lesson.goal[locale]}</p>
+                        <button type="button" className="primary-button" onClick={() => setOpenId(lesson.id)}>
+                          {done ? t("academy.review") : t("academy.start")} <span aria-hidden="true">&#8599;</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
             );
           })}
-        </ul>
+        </div>
       )}
     </section>
   );
