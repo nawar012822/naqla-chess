@@ -3,17 +3,39 @@ import { PageHeading } from "../components/PageHeading.tsx";
 import { Link } from "../lib/router.tsx";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n } from "../i18n/index.tsx";
+import { loadOwnerStats } from "../features/admin/owner.ts";
+import { useEffect, useState } from "react";
 
 /** The one place to sign in or create an account, reachable from the header. */
 export function AccountPage() {
   const { t } = useI18n();
   const auth = useAuth();
+  const [isOwner, setIsOwner] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      if (auth.status !== "signedIn") {
+        setIsOwner(false);
+        return;
+      }
+      const stats = await loadOwnerStats();
+      if (!cancelled) setIsOwner(Boolean(stats));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [auth.status]);
   return (
     <section className="content-page account-page">
       <PageHeading eyebrow={t("account.pageEyebrow")} title={t("account.pageTitle")} intro={t("account.pageIntro")} />
       <AccountPanel />
       {auth.status === "signedIn" && (
         <p className="account-note"><Link to="/profile">{t("account.goToProfile")}</Link></p>
+      )}
+      {auth.status === "signedIn" && isOwner && (
+        <p className="account-note owner-line">
+          <span className="owner-badge">{t("admin.ownerBadge")}</span> <Link to="/admin">{t("admin.open")}</Link>
+        </p>
       )}
       <ul className="check-list account-benefits">
         <li>{t("account.benefit1")}</li>

@@ -16,6 +16,7 @@ import { CommunityPage } from "./pages/CommunityPage.tsx";
 import { ProfilePage } from "./pages/ProfilePage.tsx";
 import { AccountPage } from "./pages/AccountPage.tsx";
 import { SettingsPage } from "./pages/SettingsPage.tsx";
+import { AdminPage } from "./pages/AdminPage.tsx";
 import { LegalPage } from "./pages/LegalPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
 import type { RouteId } from "./lib/routes.ts";
@@ -34,6 +35,7 @@ function RouteView({ id }: { id: RouteId }) {
     case "account": return <AccountPage />;
     case "profile": return <ProfilePage />;
     case "settings": return <SettingsPage />;
+    case "admin": return <AdminPage />;
     case "privacy": return <LegalPage kind="privacy" />;
     case "terms": return <LegalPage kind="terms" />;
     case "licenses": return <LegalPage kind="licenses" />;
