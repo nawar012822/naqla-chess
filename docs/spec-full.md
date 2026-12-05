@@ -1725,3 +1725,11 @@ https://naqla-chess.vercel.app
 يجب تقديم تقرير يحدد ما تم التحقق منه وما لم يتم، دون إخفاء أي قصور أو تقديم ضمانات غير مثبتة.
 ```
 
+
+## Offline clock (spec 5.4 and 5.5)
+
+Local two-player and versus-computer games carry a real clock with the same eight time controls the online lobby offers (1+0, 2+1, 3+2, 5+3, 10+0, 15+10, 30+0, 25+10), and the chosen control persists across reloads.
+
+The offline clock is client-authoritative: it runs in the browser, it is not used for rating or anti-cheat, and an offline game is never rated. A fallen flag ends the offline game as a loss for the side that ran out of time; the result shows on the board panel only and is never written to a rated record. Undo and new game hand the clock to the side to move and clear a flag, and time already spent stays spent.
+
+The online clock is untouched: server time, the server's authoritative move stamps and the online rating path keep their existing rules.

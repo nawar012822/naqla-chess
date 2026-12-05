@@ -3,7 +3,7 @@
 **Every move tells a story.**  
 An Arabic-first chess space built around learning, playing, and reviewing real games.
 
-**Live site:** https://naqla-chess.vercel.app
+**Live site:** https://naqla-chess-test.pages.dev
 
 ## Current implementation
 

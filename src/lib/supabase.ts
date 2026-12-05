@@ -286,10 +286,14 @@ export type GameForReview = {
 /** One saved game by id. Row-level security limits this to the signed-in owner's own games. */
 export async function loadGameForReview(gameId: string): Promise<GameForReview | null> {
   const client = await requireClient();
+  // The owner filter is the guard, not only the row policy: another player's id must read as missing.
+  const ownerId = await currentUserId();
+  if (!ownerId) return null;
   const { data, error } = await client
     .from("games")
     .select("id, pgn, white_name, black_name, result, time_class, played_at, source, external_id")
     .eq("id", gameId)
+    .eq("owner_id", ownerId)
     .maybeSingle();
   if (error) throw error;
   return (data ?? null) as unknown as GameForReview | null;
@@ -298,10 +302,13 @@ export async function loadGameForReview(gameId: string): Promise<GameForReview |
 /** The stored review for a game and its moves, or null when this game has not been reviewed yet. */
 export async function loadReviewForGame(gameId: string): Promise<{ review: SavedReviewRow; moves: StoredMoveRow[] } | null> {
   const client = await requireClient();
+  const ownerId = await currentUserId();
+  if (!ownerId) return null;
   const { data, error } = await client
     .from("reviews")
     .select("id, created_at, plies, blunders, mistakes, inaccuracies, truncated, depth, game_id, games(pgn, white_name, black_name, result, time_class, played_at)")
     .eq("game_id", gameId)
+    .eq("owner_id", ownerId)
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;

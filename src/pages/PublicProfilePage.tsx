@@ -5,7 +5,7 @@ import { PublicProfileBlocks } from "../components/PublicProfileBlocks.tsx";
 import { Link } from "../lib/router.tsx";
 import { useI18n } from "../i18n/index.tsx";
 import { formatDate } from "../i18n/translate.ts";
-import { loadPublicProfile, type PublicProfile } from "../lib/supabase.ts";
+import { loadPublicBadges, loadPublicProfile, type PublicProfile } from "../lib/supabase.ts";
 
 /** The handle from ?u=..., read straight from the address bar so a shared link always works. */
 function handleFromLocation(): string {
@@ -19,6 +19,15 @@ export function PublicProfilePage() {
   const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const handle = handleFromLocation();
+  const [roles, setRoles] = useState<string[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const result = handle ? await loadPublicBadges(handle) : null;
+      if (!cancelled) setRoles(result?.roles ?? []);
+    })();
+    return () => { cancelled = true; };
+  }, [handle]);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,6 +67,13 @@ export function PublicProfilePage() {
         <div className="profile-identity">
           <h2>{profile.display_name || profile.handle}</h2>
           <p className="profile-handle" dir="ltr">@{profile.handle}</p>
+          {roles.length > 0 && (
+            <p className="account-note owner-line">
+              {roles.map((role) => (
+                <span key={role} className="owner-badge">{t(("admin.role." + role) as never)}</span>
+              ))}
+            </p>
+          )}
           {profile.bio && <p className="profile-bio">{profile.bio}</p>}
           {profile.joined_at && (
             <p className="profile-meta">{t("player.joined", { date: formatDate(locale, new Date(profile.joined_at)) })}</p>

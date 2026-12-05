@@ -5,6 +5,7 @@ import { MoveList } from "../components/MoveList.tsx";
 import { useGame } from "../features/game/GameProvider.tsx";
 import { Link } from "../lib/router.tsx";
 import { SKILL_PRESETS } from "../features/game/useChessGame.ts";
+import { OFFLINE_TIME_CONTROLS, formatClock } from "../features/game/clock.ts";
 
 const PROMOTION_CHOICES = ["q", "r", "b", "n"] as const;
 
@@ -51,6 +52,16 @@ export function PlayPage() {
             <small className="side-hint" data-side={game.playerColor}>{game.playerColor === "w" ? t("play.youPlayWhite") : t("play.youPlayBlack")}</small>
           </div>
 
+          <div className="difficulty-row clock-row">
+            <span>{t("play.clockLabel")}</span>
+            <div className="difficulty-options clock-options" role="group" aria-label={t("play.clockLabel")}>
+              {OFFLINE_TIME_CONTROLS.map((item) => (
+                <button type="button" key={item.id} className={game.timeControlId === item.id ? "chosen" : ""} onClick={() => game.setTimeControl(item.id)}>{item.label}</button>
+              ))}
+            </div>
+            <small className="side-hint clock-note">{t("play.clockNote")}</small>
+          </div>
+
           {game.gameMode === "computer" && (
             <div className="difficulty-row">
               <span>{t("play.computerDifficulty")}</span>
@@ -70,6 +81,7 @@ export function PlayPage() {
                 <small>{game.gameMode === "computer" && game.playerColor !== "b" ? "Stockfish 19 · " + t("play.black") : t("play.darkPieces")}</small>
               </span>
               <span className="player-turn">{game.game.turn() === "b" && !game.ended ? "●" : ""}</span>
+              <span className={game.clockRunning === "b" && !game.ended ? "player-clock running" : "player-clock"} data-side="b">{formatClock(game.clockRemaining("b"))}</span>
             </div>
             <div className={game.game.turn() === "w" && !game.ended ? "player-card active-player" : "player-card"}>
               <span className="avatar white-avatar">♔</span>
@@ -78,6 +90,7 @@ export function PlayPage() {
                 <small>{game.gameMode === "computer" && game.playerColor !== "w" ? "Stockfish 19 · " + t("play.white") : t("play.lightPieces")}</small>
               </span>
               <span className="player-turn">{game.game.turn() === "w" && !game.ended ? "●" : ""}</span>
+              <span className={game.clockRunning === "w" && !game.ended ? "player-clock running" : "player-clock"} data-side="w">{formatClock(game.clockRemaining("w"))}</span>
             </div>
           </div>
 
@@ -113,7 +126,7 @@ export function PlayPage() {
 
           <div className="board-controls">
             <button type="button" className="primary-button" onClick={game.resetGame}><span>＋</span>{t("play.newGame")}</button>
-            <button type="button" className="secondary-button" onClick={game.undoMove} disabled={game.history.length === 0 || game.engineThinking}>↶ {t("play.undo")}</button>
+            <button type="button" className="secondary-button" onClick={game.undoMove} disabled={game.history.length === 0 || game.engineThinking || game.ended}>↶ {t("play.undo")}</button>
             <button type="button" className="secondary-button" onClick={() => game.setFlipped(!game.flipped)}>⇅ {t("play.flip")}</button>
             <button type="button" className="secondary-button export-button" onClick={game.downloadPgn}>↓ {t("play.export")}</button>
           </div>

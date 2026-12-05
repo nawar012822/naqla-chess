@@ -1,7 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { StockfishClient } from "../../lib/StockfishClient.ts";
-import { readPlayColor, writePlayColor } from "../../lib/prefs.ts";
+import { readPlayClock, readPlayColor, writePlayClock, writePlayColor } from "../../lib/prefs.ts";
+import {
+  afterMove,
+  findTimeControl,
+  flaggedSide,
+  freshClock,
+  handOver,
+  remainingFor,
+  type ClockState,
+} from "./clock.ts";
 import { otherSide, resolveSide, type ColorChoice, type Side } from "./side.ts";
 import { useI18n } from "../../i18n/index.tsx";
 
@@ -38,6 +47,13 @@ export function useChessGame() {
     const stored = readPlayColor();
     return stored === "b" ? "b" : "w";
   });
+  const [timeControlId, setTimeControlId] = useState<string>(() => readPlayClock());
+  const timeControl = findTimeControl(timeControlId);
+  const [clock, setClock] = useState<ClockState>(() => freshClock(findTimeControl(readPlayClock()), Date.now()));
+  const [clockNow, setClockNow] = useState(() => Date.now());
+  const [flagged, setFlagged] = useState<Side | null>(null);
+  const prevTurnRef = useRef<Side>("w");
+  const skipChargeRef = useRef(false);
   const [pgnInput, setPgnInput] = useState("");
   const [pgnMessage, setPgnMessage] = useState("");
   const [toast, setToast] = useState("");
@@ -51,8 +67,38 @@ export function useChessGame() {
     [game, selected, game.fen()],
   );
   const lastMove = history.length ? history[history.length - 1] : null;
-  const ended = game.isGameOver();
+  const ended = game.isGameOver() || flagged !== null;
   const engineColor = otherSide(playerColor);
+  const fen = game.fen();
+
+  // The clock reads the same game state the board does: every position change hands it over.
+  useEffect(() => {
+    const turn = game.turn();
+    if (prevTurnRef.current === turn) return;
+    const moved = prevTurnRef.current;
+    prevTurnRef.current = turn;
+    const at = Date.now();
+    if (skipChargeRef.current) {
+      skipChargeRef.current = false;
+      setClock((current) => handOver(current, turn, at));
+      return;
+    }
+    setClock((current) => afterMove(current, moved, at, timeControl.incrementMs));
+  }, [fen, game, timeControl.incrementMs]);
+
+  // A fallen flag ends an offline game as a loss for the side that ran out. Offline play is not rated.
+  useEffect(() => {
+    if (ended) return;
+    const id = window.setInterval(() => {
+      const at = Date.now();
+      setClockNow(at);
+      const loser = flaggedSide(clock, at);
+      if (!loser) return;
+      setFlagged(loser);
+      setClock((current) => ({ ...current, [loser]: 0, running: null, startedAt: null }));
+    }, 200);
+    return () => window.clearInterval(id);
+  }, [ended, clock]);
 
   const refresh = () => setRevision((value) => value + 1);
 
@@ -68,6 +114,7 @@ export function useChessGame() {
   }, []);
 
   const status = useMemo(() => {
+    if (flagged) return t("play.clockTimeout", { side: flagged === "w" ? t("play.black") : t("play.white") });
     if (engineThinking) return t("play.computerThinking");
     if (game.isCheckmate()) {
       return game.turn() === "w"
@@ -78,7 +125,7 @@ export function useChessGame() {
     const side = game.turn() === "w" ? t("play.white") : t("play.black");
     const turn = t("play.turnTemplate", { side });
     return game.isCheck() ? `${t("play.check")} ${turn}` : turn;
-  }, [game, engineThinking, t, revision]);
+  }, [game, engineThinking, t, revision, flagged]);
 
   async function requestComputerMove(mode: GameMode = gameMode, engineSide: Side = engineColor) {
     if (mode !== "computer" || game.isGameOver() || game.turn() !== engineSide || engineThinking) return;
@@ -107,6 +154,13 @@ export function useChessGame() {
     }
   }
 
+  function resetClock(control = timeControl) {
+    setFlagged(null);
+    setClock(freshClock(control, Date.now()));
+    setClockNow(Date.now());
+    prevTurnRef.current = "w";
+  }
+
   /** Start a game on the chosen side: orientation, first move and the engine all follow it. */
   function beginGame(mode: GameMode) {
     const side = resolveSide(colorChoice);
@@ -121,6 +175,7 @@ export function useChessGame() {
     engineRef.current?.stop();
     game.reset();
     setGameMode(mode);
+    resetClock();
     beginGame(mode);
     setEngineThinking(false);
     setEngineError("");
@@ -133,6 +188,7 @@ export function useChessGame() {
     gameSessionRef.current += 1;
     engineRef.current?.stop();
     game.reset();
+    resetClock();
     beginGame(gameMode);
     setSelected(null);
     setPromotion(null);
@@ -142,11 +198,13 @@ export function useChessGame() {
   }
 
   function undoMove() {
-    if (engineThinking) return;
+    // A finished offline game (checkmate, draw or a fallen flag) is not undoable: start a new game.
+    if (engineThinking || ended) return;
     const count = gameMode === "computer" && game.turn() === playerColor && game.history().length >= 2 ? 2 : 1;
     let changed = false;
     for (let index = 0; index < count; index += 1) changed = Boolean(game.undo()) || changed;
     if (changed) {
+      skipChargeRef.current = true;
       gameSessionRef.current += 1;
       setSelected(null);
       setPromotion(null);
@@ -157,7 +215,7 @@ export function useChessGame() {
 
   function makeMove(from: Square, to: Square, choice?: PromotionChoice) {
     try {
-      if (gameMode === "computer" && game.turn() !== playerColor) return;
+      if (ended || (gameMode === "computer" && game.turn() !== playerColor)) return;
       game.move({ from, to, ...(choice ? { promotion: choice } : {}) });
       setSelected(null);
       setPromotion(null);
@@ -195,6 +253,9 @@ export function useChessGame() {
       engineRef.current?.stop();
       gameRef.current = candidate;
       setGameMode("local");
+      setFlagged(null);
+      setClock(handOver(freshClock(timeControl, Date.now()), candidate.turn(), Date.now()));
+      prevTurnRef.current = candidate.turn();
       setEngineThinking(false);
       setSelected(null);
       setPromotion(null);
@@ -249,6 +310,26 @@ export function useChessGame() {
     const side = resolveSide(choice);
     setPlayerColor(side);
     setFlipped(side === "b");
+    resetClock();
+    refresh();
+    if (gameMode === "computer" && side === "b") void requestComputerMove("computer", otherSide(side));
+  }
+
+  function setTimeControl(id: string) {
+    const control = findTimeControl(id);
+    setTimeControlId(control.id);
+    writePlayClock(control.id);
+    gameSessionRef.current += 1;
+    engineRef.current?.stop();
+    game.reset();
+    setSelected(null);
+    setPromotion(null);
+    setEngineThinking(false);
+    setEngineError("");
+    resetClock(control);
+    const side = resolveSide(colorChoice);
+    setPlayerColor(side);
+    setFlipped(side === "b");
     refresh();
     if (gameMode === "computer" && side === "b") void requestComputerMove("computer", otherSide(side));
   }
@@ -274,6 +355,12 @@ export function useChessGame() {
     playerColor,
     colorChoice,
     setColorChoice,
+    timeControl,
+    timeControlId,
+    setTimeControl,
+    clockRemaining: (side: Side) => remainingFor(clock, side, clockNow),
+    clockRunning: clock.running,
+    flagged,
     pgnInput,
     setPgnInput,
     pgnMessage,

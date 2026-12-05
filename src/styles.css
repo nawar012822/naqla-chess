@@ -1850,3 +1850,7 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .activity-when { grid-row: 1; grid-column: 2; font-size: 10px; color: #5c6357; }
 .activity-more { margin-top: 10px; width: 100%; min-height: 44px; }
 .theme-dark .activity-text, .theme-dark .activity-meta, .theme-dark .activity-when { color: #c6cec5; }
+.player-clock { font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+.player-clock.running { color: var(--accent, #c9a227); }
+.clock-row .clock-options { flex-wrap: wrap; }
+.clock-row .clock-note { flex-basis: 100%; margin-inline-start: 0; }

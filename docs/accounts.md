@@ -52,8 +52,8 @@ read. That is worth stating in the privacy page before launch.
 Both are built and work when the project has them on. They need three settings the owner controls
 in Supabase (Authentication → URL Configuration, and Authentication → Emails → SMTP Settings):
 
-1. Site URL: `https://naqla-chess.vercel.app` (set, was `http://localhost:3000`)
-2. Redirect URLs: `https://naqla-chess.vercel.app/**`, `http://localhost:5173/**`,
+1. Site URL: `https://naqla-chess-test.pages.dev` (the canonical host; the old `naqla-chess.vercel.app` value predates the move to Cloudflare Pages)
+2. Redirect URLs: `https://naqla-chess-test.pages.dev/**`, `https://naqla-chess.vercel.app/**`, `http://localhost:5173/**`,
    `http://localhost:4173/**` (set; the two localhost entries exist only so a developer can test a
    reset link against a local build, and can be removed when that is no longer needed)
 3. SMTP credentials before turning "Confirm email" back on.

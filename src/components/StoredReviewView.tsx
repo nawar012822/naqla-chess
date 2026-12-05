@@ -6,6 +6,7 @@ import { accuracyFor, MIN_ACCURACY_MOVES } from "../lib/analysis.ts";
 import { shareReviewDraft } from "../features/community/review-share.ts";
 import { useRouter } from "../lib/router.tsx";
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
+import { formatDate } from "../i18n/translate.ts";
 import type { SavedReviewRow, StoredMoveRow } from "../lib/supabase.ts";
 
 const CATEGORY_KEY: Record<string, MessageKey> = {
@@ -55,10 +56,10 @@ export function StoredReviewView({ review, moves }: { review: SavedReviewRow; mo
   const white = accuracyFor(moves, "w");
   const black = accuracyFor(moves, "b");
   const tooShort = moves.length < MIN_ACCURACY_MOVES * 2;
-  const dateFormat = new Intl.DateTimeFormat(locale === "ar-EG" ? "ar-EG-u-nu-latn" : locale, { dateStyle: "medium" });
+  // One date style for the whole app. The numeric style reordered under RTL and read as 062026/12/.
   const stamp = review.games?.played_at ?? review.created_at;
   const played = new Date(stamp);
-  const when = Number.isNaN(played.getTime()) ? "" : dateFormat.format(played);
+  const when = Number.isNaN(played.getTime()) ? "" : formatDate(locale, played);
 
   function jump(ply: number) {
     setViewPly(Math.max(0, Math.min(lastPly, ply)));
