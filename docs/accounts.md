@@ -100,3 +100,11 @@ Every change lands in `audit_log` with the actor, the target and the reason. The
 `src/features/admin/achievements.ts` and `src/components/admin/AchievementsAdminPanel.tsx`; the
 admin shell only has to mount `<AchievementsAdminPanel />` in a tab. Verified locally at 390 px:
 search, select, grant, revoke, history, and a signed-in non-admin being refused.
+
+### Audit rows survive the staff account
+
+`audit_log.actor_id` points at `auth.users` with `ON DELETE SET NULL`, so deleting a staff account
+used to erase who did what. `docs/supabase-admin-achievements-audit.sql` makes the achievements
+functions (grant, revoke) and `admin_remove_avatar` copy the actor's id, email and handle into the
+audit `detail` at write time. The history function returns that name, so the panel still shows who
+made a change after that account is gone.

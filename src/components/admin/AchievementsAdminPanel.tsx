@@ -198,6 +198,7 @@ export function AchievementsAdminPanel() {
               })}</strong>
               <small>
                 {formatDate(locale, new Date(entry.at))}
+                {entry.actor ? " · " + entry.actor : ""}
                 {entry.reason ? " · " + entry.reason : ""}
                 {entry.changed ? "" : " · " + t("adminAch.logNoChange")}
               </small>
