@@ -273,6 +273,7 @@ export const en: Catalog = {
   "account.resent": "Sent again. Check your inbox and spam folder.",
   "account.resendFailed": "The email did not send. Wait a moment and try again.",
   "nav.settings": "Settings",
+  "nav.admin": "Admin panel",
   "nav.main": "Main navigation",
   "nav.menu": "Menu",
   "nav.switchLanguage": "Switch language",
