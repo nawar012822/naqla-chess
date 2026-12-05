@@ -108,10 +108,66 @@ Every report states what was done, how, the evidence, and what is not finished.
 ## 18. What is required now - in progress
 Continuous building, no stopping at a plan, no unverified claims.
 
-## 20. Operations, sustainability and launch - missing
+## 20. Operations, sustainability and launch - missing (eleven sub-areas, all open)
+20.1 Backups and restore: periodic backups, retention schedule, protected access, a restore
+actually tested, a documented recovery procedure. A backup does not count until a restore works.
+20.2 Privacy and legal: privacy policy, terms, what data is collected and why, public vs private
+data, account and data deletion on request, a way to report a privacy or abuse problem, review of
+the rules for the target markets, and no collecting data the platform does not need.
+20.3 Service monitoring: log important errors, watch site and database availability, watch auth
+and online-play errors, alert when something important stops, never log passwords or keys, and a
+clear way to diagnose incidents.
+20.4 Performance and load: concurrent-use testing, growing number of active games, page load
+timing, server and database response timing, resource limits, bottleneck discovery, a scaling
+plan, and no claim about how many users it supports without a documented test.
+20.5 Search and sharing: SEO for public pages, per-page titles and descriptions, sitemap and
+robots.txt, link previews, sharing profiles and public games within privacy settings, and no
+private content exposed to search engines.
+20.6 Phone experience and installability: study a PWA build, icons and splash, phone behaviour
+tests, no sensitive data stored locally without need, decide what works offline and say clearly
+what needs a connection.
+20.7 External services and cost: a list of every service, what each does, its cost and free
+limits, single-provider risk, no paid plan or billed service without the owner's approval, and a
+design that can change providers without rebuilding.
+20.8 Licences: review every library and tool licence, honour Stockfish GPL-3.0, document the
+source of puzzles, lessons, images and fonts, no unlicensed content, and a licence notices page.
+20.9 Anti-abuse: rate limits, protection for signup and sign-in, limits on messages and invites,
+block and report tools, documented moderation decisions, a way to appeal a wrong decision, and no
+final punishment from a single weak cheat signal.
+20.10 Release and maintenance: an update policy, dependency vulnerability tracking, testing
+before release, a rollback plan for a bad release, documented configuration, a developer and
+admin guide, and periodic performance and security review.
+20.11 Launch decision: full launch only after the core feature tests, account and permission
+tests, live match tests, backup and restore verification, privacy and security checks, phone and
+desktop testing, external service and cost review, and monitoring readiness all pass. The launch
+report must state what was verified and what was not, with no hidden gaps and no unproven claims.
 Backups and a tested restore, monitoring, launch checklist, email confirmation with a free SMTP
 provider. No paid services and no destructive production changes without a backup and the
 owner's explicit approval.
+
+## Details the document asks for that are still open inside partly-built areas
+- 5.2 also asks for email verification, password reset, password change, profile picture and
+username editing, privacy settings, session management, account deletion, and bilingual
+success/error messages. Only sign up/in/out and sync exist today.
+- 5.3 asks for a real dashboard with rating, wins/losses/draws, best rating, recent and live
+games, suggested training, invites and achievements. Today only account and profile pages exist.
+- 5.4 asks for colour choice, random start, board and piece sets, sounds with a mute, last-move
+highlight, legal-square highlight, and saving a local game. Castling, en passant, promotion,
+check, mate, draw, repetition and the fifty-move rule are already correct.
+- 5.5 asks for game time control, engine thinking indicator, and post-game review. Levels and
+no-freeze behaviour exist.
+- 5.9 asks for five levels (beginner, advanced beginner, intermediate, advanced, expert) and
+fifteen learning paths including sacrifice, discovered attack, endgames and advanced strategy.
+The site has three levels and eleven lessons today.
+- 6 asks for date and number formatting per language, plural forms, and no untranslated strings.
+The i18n system and RTL/LTR exist; the formatting and plural rules are not done.
+
+## Decisions the owner needs to make (nothing here blocks building)
+1. Email confirmation needs a free SMTP provider (Brevo or similar) and a sender address.
+2. Backups: what the free plan gives, and whether he wants a paid plan for point-in-time restore.
+3. Whether he wants a custom domain (cost) or stays on the vercel.app address.
+4. Whether the PWA/offline part should be built now or after online play.
+5. The AI explanation part of the adaptive coach: only if a free, stable service exists.
 
 ## Order of work
 1. Coach report gaps (5.8): phase summary, critical positions, export.
