@@ -1,8 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n/index.tsx";
 import { Link, useRouter } from "../lib/router.tsx";
 import { navRoutes } from "../lib/routes.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
+
+/**
+ * Desktop header shows the eight oldest destinations inline; the rest (friends, profile, settings)
+ * live in the same menu the phone uses, so the bar never scrolls anything off-screen.
+ */
+const DESKTOP_NAV_IDS = ["home", "play", "coach", "analysis", "academy", "puzzles", "tournaments"];
 
 export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: () => void }) {
   const { t, isRtl, toggleLocale } = useI18n();
@@ -10,10 +16,29 @@ export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: 
   const auth = useAuth();
   const accountLabel = auth.status === "signedIn" ? t("nav.accountIn") : t("nav.account");
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setMenuOpen(false);
   }, [path]);
+
+  // The menu is the overflow for the desktop bar too, so it closes the way a dropdown should.
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onPointerDown(event: PointerEvent) {
+      const target = event.target as Node | null;
+      if (target && menuRef.current && !menuRef.current.contains(target)) setMenuOpen(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
   return (
     <header className="topbar">
@@ -32,7 +57,7 @@ export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: 
         <span aria-hidden="true">{menuOpen ? "✕" : "☰"}</span>
       </button>
       <nav className="main-nav nav-scroll" aria-label={t("nav.main")}>
-        {navRoutes.map((route) => (
+        {navRoutes.filter((route) => DESKTOP_NAV_IDS.includes(route.id)).map((route) => (
           <Link
             key={route.id}
             to={route.path}
@@ -58,7 +83,7 @@ export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: 
         <Link className="settings-button" to="/settings">⚙ <span>{t("nav.settings")}</span></Link>
       </div>
       {menuOpen && (
-        <div className="phone-menu" id="phone-menu">
+        <div className="phone-menu" id="phone-menu" ref={menuRef}>
           <nav className="phone-menu-nav" aria-label={t("nav.main")}>
             {navRoutes.map((route) => (
               <Link key={route.id} to={route.path} className={path === route.path ? "phone-menu-link active" : "phone-menu-link"}>
