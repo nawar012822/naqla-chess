@@ -247,6 +247,33 @@ export async function loadProfile(id: string): Promise<PublicProfile | null> {
   return (data as PublicProfile | null) ?? null;
 }
 
+/** What the owner lets visitors see. The database decides: a private profile returns null. */
+export type OwnerPublicProfile = {
+  handle: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  bio: string | null;
+  joined_at: string | null;
+  stats: { games: number; reviews: number } | null;
+  learning: { lessons: number; quiz_passed: boolean } | null;
+  achievements: { code: string; earned_at: string }[] | null;
+};
+
+export async function loadOwnerPublicProfile(handle: string): Promise<OwnerPublicProfile | null> {
+  const client = await requireClient();
+  const { data, error } = await client.rpc("public_profile", { handle_input: handle });
+  if (error) throw error;
+  return (data as OwnerPublicProfile | null) ?? null;
+}
+
+/** The handle is all the social page takes from the directory; the rest comes from public_profile. */
+export async function loadHandleForPlayer(id: string): Promise<string | null> {
+  const client = await requireClient();
+  const { data, error } = await client.from("public_profiles").select("handle").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return ((data as { handle: string | null } | null)?.handle ?? null) || null;
+}
+
 export async function searchPlayers(query: string, limit = 20): Promise<PublicProfile[]> {
   const client = await requireClient();
   const me = await currentUserId(client);

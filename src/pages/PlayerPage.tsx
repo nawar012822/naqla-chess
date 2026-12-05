@@ -10,6 +10,8 @@ import {
   formatRating,
   loadFriendState,
   loadPlayerRatings,
+  loadHandleForPlayer,
+  loadOwnerPublicProfile,
   loadProfile,
   removeFriend,
   reportPlayer,
@@ -18,6 +20,7 @@ import {
   socialMessageKey,
   unblockPlayer,
   type FriendState,
+  type OwnerPublicProfile,
   type PlayerRating,
   type PublicProfile,
 } from "../features/social/api.ts";
@@ -45,6 +48,7 @@ export function PlayerPage({ playerId }: { playerId: string }) {
   const { navigate } = useRouter();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [ratings, setRatings] = useState<PlayerRating[]>([]);
+  const [ownerProfile, setOwnerProfile] = useState<OwnerPublicProfile | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [friendState, setFriendState] = useState<FriendState | null>(null);
   const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
@@ -70,9 +74,12 @@ export function PlayerPage({ playerId }: { playerId: string }) {
       }
       setProfile(found);
       setState("ready");
+      const handle = await loadHandleForPlayer(playerId).catch(() => null);
+      const owner = handle ? await loadOwnerPublicProfile(handle).catch(() => null) : null;
+      setOwnerProfile(owner);
       if (signedIn) {
         setFriendState(await loadFriendState(playerId));
-        if (!isMe) {
+        if (!isMe && owner) {
           setRatings(await loadPlayerRatings(playerId).catch(() => []));
         }
       }
@@ -122,7 +129,7 @@ export function PlayerPage({ playerId }: { playerId: string }) {
 
   if (!profile) return null;
 
-  const hiddenForMe = profile.is_public === false && !isMe && !friendState?.friends;
+  const privateProfile = !ownerProfile && !isMe;
 
   return (
     <section className="content-page player-page">
@@ -131,10 +138,11 @@ export function PlayerPage({ playerId }: { playerId: string }) {
         <div>
           <h1>{name}</h1>
           <p className="social-muted">
-            {t("social.playerJoined", {
-              date: new Intl.DateTimeFormat("ar-EG", { dateStyle: "long" }).format(new Date(profile.created_at)),
-            })}
-            {profile.is_public === false ? ` · ${t("social.visibilityPrivate")}` : ""}
+            {privateProfile
+              ? t("social.profilePrivate")
+              : t("social.playerJoined", {
+                  date: new Intl.DateTimeFormat("ar-EG", { dateStyle: "long" }).format(new Date(ownerProfile?.joined_at ?? profile.created_at)),
+                })}
           </p>
           <p className="social-muted">{t("social.friendCount", { count: profile.friend_count })}</p>
         </div>
@@ -143,7 +151,7 @@ export function PlayerPage({ playerId }: { playerId: string }) {
       {errorKey ? <p className="error-message" role="alert">{t(errorKey)}</p> : null}
       {notice ? <p className="social-ok" role="status">{notice}</p> : null}
 
-      {hiddenForMe ? (
+      {privateProfile ? (
         <div className="social-empty">
           <strong>{t("social.privateProfile")}</strong>
           <p>{t("social.privateProfileBody")}</p>

@@ -934,6 +934,7 @@ export const en: Catalog = {
   "social.playerRatings": "Ratings",
   "social.ratingsHidden": "This player keeps their ratings private.",
   "social.playerNoRatings": "No rating yet. Ratings start with rated games.",
+  "social.profilePrivate": "This profile is not available to visitors",
   "social.privateProfile": "Private profile",
   "social.privateProfileBody": "This player shows their profile to friends only.",
   "social.thisIsYou": "This is your profile.",

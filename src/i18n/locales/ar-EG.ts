@@ -935,6 +935,7 @@ export const arEG = {
   "social.playerRatings": "التصنيفات",
   "social.ratingsHidden": "اللاعب مخبّي تصنيفاته.",
   "social.playerNoRatings": "لسه مفيش تصنيف. التصنيف بيبدأ مع المباريات المصنّفة.",
+  "social.profilePrivate": "الملف مش متاح للزوار",
   "social.privateProfile": "الملف خاص",
   "social.privateProfileBody": "اللاعب خلّى ملفه للأصدقاء بس.",
   "social.thisIsYou": "ده ملفك.",
