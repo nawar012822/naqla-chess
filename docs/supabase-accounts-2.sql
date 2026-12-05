@@ -142,3 +142,71 @@ revoke all on function public.public_avatars(uuid[]) from public;
 -- The leaderboard is readable without an account, so the picture lookup is too; the function
 -- itself still refuses everyone who is neither the owner nor a public profile.
 grant execute on function public.public_avatars(uuid[]) to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Moderator removal of a profile picture
+--
+-- A moderator (owner, admin or moderator role) can take a picture down: the profile stops showing
+-- it, the file leaves the bucket, the action is written to the audit log, and the person is told
+-- through their notifications. Nobody else can call it.
+-- ---------------------------------------------------------------------------
+create or replace function public.admin_remove_avatar(p_user uuid, p_reason text default null)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  actor uuid := auth.uid();
+  target_email text;
+  files text[];
+begin
+  if not public.has_role(array['owner', 'admin', 'moderator']) then
+    raise exception 'not-moderator' using errcode = '42501';
+  end if;
+  if p_user is null then
+    raise exception 'missing-user' using errcode = '22004';
+  end if;
+
+  select email into target_email from auth.users where id = p_user;
+  if target_email is null then
+    return jsonb_build_object('ok', false, 'error', 'missing-user');
+  end if;
+
+  -- The files are handed back to the caller: Supabase blocks direct deletes on storage tables, so
+  -- the admin page removes them through the storage API, which the policy below allows.
+  select coalesce(array_agg(name), '{}') into files
+    from storage.objects
+    where bucket_id = 'avatars' and (storage.foldername(name))[1] = p_user::text;
+
+  update public.profiles set avatar_url = null where id = p_user;
+
+  insert into public.audit_log (actor_id, action, target_user, target_email, detail)
+  values (actor, 'avatar_removed', p_user, target_email, jsonb_build_object('reason', coalesce(p_reason, '')));
+
+  -- The notice must never be the reason the removal fails, so it is best effort.
+  begin
+    insert into public.notifications (user_id, kind, category, params, link, dedupe_key)
+    values (
+      p_user,
+      'moderation_hide',
+      'moderation',
+      jsonb_build_object('reason', coalesce(p_reason, '')),
+      '/profile',
+      'avatar_removed:' || extract(epoch from now())::bigint::text
+    );
+  exception when others then null;
+  end;
+
+  return jsonb_build_object('ok', true, 'files', files);
+end;
+$$;
+
+revoke all on function public.admin_remove_avatar(uuid, text) from public;
+grant execute on function public.admin_remove_avatar(uuid, text) to authenticated;
+
+-- Moderators may delete pictures in the avatars bucket, which is what admin_remove_avatar hands back.
+drop policy if exists "avatars are deleted by a moderator" on storage.objects;
+create policy "avatars are deleted by a moderator"
+  on storage.objects for delete to authenticated
+  using (bucket_id = 'avatars' and public.has_role(array['owner', 'admin', 'moderator']));
