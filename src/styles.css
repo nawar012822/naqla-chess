@@ -1590,3 +1590,7 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .friend-chip.is-add { border-color: var(--green); background: var(--green-soft); }
 .friend-chip.is-add:hover:not(:disabled) { background: var(--green); color: var(--paper); }
 .friend-chip.is-done { border-color: var(--line); background: var(--paper-soft); color: var(--muted); }
+
+/* add-friend chips sit beside author names without squeezing the row */
+.post-head, .comment-list li, .chat-meta { flex-wrap: wrap; row-gap: 4px; }
+.post-who .friend-chip, .chat-meta .friend-chip, .comment-list .friend-chip { flex: 0 0 auto; align-self: center; }

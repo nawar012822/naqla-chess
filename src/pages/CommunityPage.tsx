@@ -6,6 +6,7 @@ import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { ChatRooms } from "../features/community/ChatRooms.tsx";
 import { AuthorAvatar, MediaPicker, MediaView } from "../features/community/MediaBits.tsx";
+import { FriendActionButton } from "../components/social/FriendActionButton.tsx";
 import { loadAvatars, type UploadedImage } from "../features/community/media.ts";
 import type { MyGame } from "../features/community/api.ts";
 import type { MessageKey } from "../i18n/translate.ts";
@@ -306,6 +307,7 @@ export function CommunityPage() {
               <span className="post-who">
                 <AuthorAvatar name={post.author_name} url={avatars[post.author_id]} />
                 <Link className="post-author" to={pathForPlayer(post.author_id)} data-author-id={post.author_id}>{post.author_name}</Link>
+                <FriendActionButton authorId={post.author_id} />
               </span>
               <span className="post-meta">
                 <span className={`post-vis vis-${post.visibility}`}>{t(visibilityKey[post.visibility])}</span>
@@ -346,6 +348,7 @@ export function CommunityPage() {
                       <li key={comment.id}>
                         <AuthorAvatar name={comment.author_name} url={avatars[comment.author_id]} small />
                         <b data-author-id={comment.author_id}>{comment.author_name}</b>
+                        <FriendActionButton authorId={comment.author_id} />
                         <span>
                           {comment.body}
                           <MediaView imagePath={comment.image_path} sticker={comment.sticker} compact />

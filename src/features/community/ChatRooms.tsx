@@ -14,6 +14,7 @@ import {
 } from "./chat.ts";
 import type { MessageKey } from "../../i18n/translate.ts";
 import { AuthorAvatar, MediaPicker, MediaView } from "./MediaBits.tsx";
+import { FriendActionButton } from "../../components/social/FriendActionButton.tsx";
 import { loadAvatars, type UploadedImage } from "./media.ts";
 
 const errorKey: Record<ChatErrorCode, MessageKey> = {
@@ -170,6 +171,7 @@ export function ChatRooms() {
             <div className="chat-meta">
               <AuthorAvatar name={message.author_name} url={avatars[message.author_id]} small />
               <b data-author-id={message.author_id}>{message.author_name}</b>
+              <FriendActionButton authorId={message.author_id} />
               <time dateTime={message.created_at}>{clockTime(locale, message.created_at)}</time>
               {message.can_manage && (
                 <button type="button" className="chat-delete" onClick={() => void remove(message)} aria-label={t("community.delete")}>×</button>
