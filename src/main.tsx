@@ -9,10 +9,21 @@ import { GameProvider } from "./features/game/GameProvider.tsx";
 import "./styles.css";
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  // A new deploy must take over on the next visit: ask for the update explicitly, and reload once
+  // when the fresh worker claims the page. Without this a phone can keep showing an old build.
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => {
-      // Offline support is optional; a failed registration never blocks the app.
-    });
+    navigator.serviceWorker
+      .register("/sw.js", { updateViaCache: "none" })
+      .then((registration) => registration.update())
+      .catch(() => {
+        // Offline support is optional; a failed registration never blocks the app.
+      });
+  });
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloaded) return;
+    reloaded = true;
+    window.location.reload();
   });
 }
 

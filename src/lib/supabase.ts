@@ -141,6 +141,13 @@ export async function signIn(email: string, password: string) {
   return data;
 }
 
+/** Send the confirmation email again; used when the first one never arrived. */
+export async function resendConfirmation(email: string) {
+  const client = await requireClient();
+  const { error } = await client.auth.resend({ type: "signup", email });
+  if (error) throw error;
+}
+
 export async function signOut() {
   const client = await requireClient();
   const { error } = await client.auth.signOut();

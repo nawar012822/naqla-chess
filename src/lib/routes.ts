@@ -8,6 +8,7 @@ export type RouteId =
   | "academy"
   | "tournaments"
   | "community"
+  | "account"
   | "profile"
   | "settings"
   | "privacy"
@@ -33,6 +34,7 @@ export const routes: RouteDef[] = [
   { id: "academy", path: "/academy", titleKey: "academy.title", descriptionKey: "academy.intro", navKey: "nav.academy", public: true },
   { id: "tournaments", path: "/tournaments", titleKey: "tournaments.title", descriptionKey: "tournaments.intro", navKey: "nav.tournaments", public: true },
   { id: "community", path: "/community", titleKey: "community.title", descriptionKey: "community.intro", navKey: "nav.community", public: true },
+  { id: "account", path: "/account", titleKey: "account.pageTitle", descriptionKey: "account.pageIntro", public: true },
   { id: "profile", path: "/profile", titleKey: "profile.title", descriptionKey: "profile.intro", navKey: "nav.profile", public: true },
   { id: "settings", path: "/settings", titleKey: "settings.title", descriptionKey: "settings.intro", navKey: "nav.settings", public: true },
   { id: "privacy", path: "/privacy", titleKey: "legal.privacy", descriptionKey: "meta.privacy", public: true },

@@ -1,7 +1,7 @@
 /* NAQLA service worker: caches the app shell so the site opens offline.
    Navigation is network-first so a new deploy is picked up on the next visit.
    Hashed build assets are cache-first because their names change on every build. */
-const CACHE = "naqla-v1";
+const CACHE = "naqla-v2";
 const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {

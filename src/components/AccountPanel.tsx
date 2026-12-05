@@ -23,6 +23,8 @@ export function AccountPanel() {
   const [busy, setBusy] = useState(false);
   const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
   const [noticeKey, setNoticeKey] = useState<MessageKey | null>(null);
+  const [resent, setResent] = useState<"none" | "sent" | "failed">("none");
+  const [awaitingConfirm, setAwaitingConfirm] = useState("");
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -32,8 +34,10 @@ export function AccountPanel() {
     try {
       if (mode === "signUp") {
         const result = await auth.signUp(email.trim(), password);
-        if (result.needsEmailConfirmation) setNoticeKey("account.checkEmail");
-        else setNoticeKey("account.created");
+        if (result.needsEmailConfirmation) {
+          setNoticeKey("account.checkEmail");
+          setAwaitingConfirm(email.trim());
+        } else setNoticeKey("account.created");
         setPassword("");
       } else {
         await auth.signIn(email.trim(), password);
@@ -136,7 +140,42 @@ export function AccountPanel() {
           </button>
         </div>
         {errorKey && <p className="coach-error" role="alert">{t(errorKey)}</p>}
+        {errorKey === "account.wrongCredentials" && mode === "signIn" && (
+          <button
+            type="button"
+            className="secondary-button account-follow-up"
+            onClick={() => {
+              setMode("signUp");
+              setErrorKey(null);
+            }}
+          >
+            {t("account.createInstead")}
+          </button>
+        )}
         {noticeKey && <p className="account-notice" role="status">{t(noticeKey)}</p>}
+        {awaitingConfirm && (
+          <div className="account-follow-up-block">
+            <p className="account-note">{t("account.confirmHelp")}</p>
+            <button
+              type="button"
+              className="secondary-button account-follow-up"
+              disabled={busy}
+              onClick={() => {
+                setBusy(true);
+                setResent("none");
+                void auth
+                  .resend(awaitingConfirm)
+                  .then(() => setResent("sent"))
+                  .catch(() => setResent("failed"))
+                  .finally(() => setBusy(false));
+              }}
+            >
+              {t("account.resend")}
+            </button>
+            {resent === "sent" && <p className="account-notice" role="status">{t("account.resent")}</p>}
+            {resent === "failed" && <p className="coach-error" role="alert">{t("account.resendFailed")}</p>}
+          </div>
+        )}
       </form>
       <p className="account-note">{t("account.localNote")}</p>
     </section>

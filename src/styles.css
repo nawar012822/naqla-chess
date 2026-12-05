@@ -521,3 +521,11 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   [data-board="3d"] .chessboard { transform: rotateX(11deg); }
   [data-board="3d"] .chess-piece { transform: translateZ(8px); }
 }
+
+.account-button { border: 1px solid var(--line); background: var(--surface); }
+.account-button-in { border-color: var(--accent, #c9a227); }
+.account-follow-up { margin-top: 10px; width: 100%; }
+.account-follow-up-block { margin-top: 12px; display: grid; gap: 8px; }
+@media (max-width: 720px) {
+  .account-button span:last-child { font-size: 11px; }
+}
