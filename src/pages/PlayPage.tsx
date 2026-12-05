@@ -117,11 +117,6 @@ export function PlayPage() {
             <MoveList history={game.history} emptyLabel={t("play.noMoves")} />
             <div className="move-card-footer"><span className="live-indicator" />{game.ended ? t("play.gameOver") : game.status}</div>
           </section>
-          <section className="side-card note-card">
-            <span className="card-kicker">02 / NOTE</span>
-            <h3>{t("play.tipTitle")}</h3>
-            <p>{t("play.tipBody")}</p>
-          </section>
           <section className="online-card">
             <div className="online-symbol">⌁</div>
             <div><strong>{t("play.onlineTitle")}</strong><p>{t("play.onlineBody")}</p></div>
