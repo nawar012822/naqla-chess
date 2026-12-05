@@ -1443,6 +1443,7 @@ export const pt = {
   "online.drawOfferedBy": "{name} propõe empate.",
   "online.drawAccept": "Aceitar",
   "online.drawDecline": "Recusar",
+  "online.drawDeclined": "Sua proposta de empate foi recusada.",
   "online.drawPending": "Proposta de empate enviada. À espera da resposta.",
   "online.byResignation": "por desistência",
   "online.byAgreement": "por acordo",

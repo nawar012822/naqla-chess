@@ -1470,6 +1470,7 @@ export const arEG = {
   "online.drawOfferedBy": "{name} بيعرض تعادل.",
   "online.drawAccept": "اقبل",
   "online.drawDecline": "ارفض",
+  "online.drawDeclined": "طلب التعادل اترفض.",
   "online.drawPending": "طلب التعادل اتبعت. مستني الرد.",
   "online.byResignation": "بالاستسلام",
   "online.byAgreement": "بالاتفاق",

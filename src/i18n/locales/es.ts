@@ -1443,6 +1443,7 @@ export const es = {
   "online.drawOfferedBy": "{name} propone tablas.",
   "online.drawAccept": "Aceptar",
   "online.drawDecline": "Rechazar",
+  "online.drawDeclined": "Tu propuesta de tablas fue rechazada.",
   "online.drawPending": "Propuesta de tablas enviada. Esperando la respuesta.",
   "online.byResignation": "por abandono",
   "online.byAgreement": "por acuerdo",

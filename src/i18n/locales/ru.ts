@@ -1443,6 +1443,7 @@ export const ru = {
   "online.drawOfferedBy": "{name} предлагает ничью.",
   "online.drawAccept": "Принять",
   "online.drawDecline": "Отклонить",
+  "online.drawDeclined": "Ваше предложение ничьей отклонено.",
   "online.drawPending": "Предложение ничьей отправлено. Ждём ответа.",
   "online.byResignation": "по сдаче",
   "online.byAgreement": "по соглашению",

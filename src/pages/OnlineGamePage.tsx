@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { Board } from "../components/Board.tsx";
 import { MoveList } from "../components/MoveList.tsx";
@@ -24,6 +24,8 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [confirmResign, setConfirmResign] = useState(false);
+  const [notice, setNotice] = useState("");
+  const lastOffer = useRef<"none" | "sent" | "received" | "closed">("none");
 
   useEffect(() => {
     void currentUserId().then(setUserId);
@@ -102,6 +104,14 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
       ? t("online.yourMove")
       : t("online.opponentMove");
 
+  // A declined offer simply clears on the game row, so the player who offered only learns about
+  // it from the transition: watch for our own offer disappearing while the game is still live.
+  useEffect(() => {
+    if (lastOffer.current === "sent" && offer === "none" && game?.status === "active") setNotice(t("online.drawDeclined"));
+    if (offer === "sent") setNotice("");
+    lastOffer.current = offer;
+  }, [offer, game?.status, t]);
+
   async function runAction(run: () => Promise<{ ok: boolean; error?: string }>) {
     setSending(true);
     const result = await run();
@@ -160,6 +170,7 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
             </div>
           )}
           {offer === "sent" && <p className="online-meta" role="status">{t("online.drawPending")}</p>}
+          {offer === "none" && notice && <p className="online-meta" role="status">{notice}</p>}
           {message && <p className="error-message" role="alert">{message}</p>}
         </div>
 

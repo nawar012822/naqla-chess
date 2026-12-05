@@ -1443,6 +1443,7 @@ export const fr = {
   "online.drawOfferedBy": "{name} propose un nul.",
   "online.drawAccept": "Accepter",
   "online.drawDecline": "Refuser",
+  "online.drawDeclined": "Ta proposition de nul a été refusée.",
   "online.drawPending": "Proposition de nul envoyée. En attente de la réponse.",
   "online.byResignation": "par abandon",
   "online.byAgreement": "par accord",

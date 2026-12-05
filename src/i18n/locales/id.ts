@@ -1443,6 +1443,7 @@ export const id = {
   "online.drawOfferedBy": "{name} menawarkan remis.",
   "online.drawAccept": "Terima",
   "online.drawDecline": "Tolak",
+  "online.drawDeclined": "Tawaran remismu ditolak.",
   "online.drawPending": "Tawaran remis terkirim. Menunggu jawaban.",
   "online.byResignation": "karena menyerah",
   "online.byAgreement": "atas kesepakatan",

@@ -1443,6 +1443,7 @@ export const de = {
   "online.drawOfferedBy": "{name} bietet Remis an.",
   "online.drawAccept": "Annehmen",
   "online.drawDecline": "Ablehnen",
+  "online.drawDeclined": "Dein Remisangebot wurde abgelehnt.",
   "online.drawPending": "Remisangebot gesendet. Warte auf die Antwort.",
   "online.byResignation": "durch Aufgabe",
   "online.byAgreement": "durch Einigung",

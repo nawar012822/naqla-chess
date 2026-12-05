@@ -1443,6 +1443,7 @@ export const tr = {
   "online.drawOfferedBy": "{name} beraberlik teklif ediyor.",
   "online.drawAccept": "Kabul et",
   "online.drawDecline": "Reddet",
+  "online.drawDeclined": "Beraberlik teklifin reddedildi.",
   "online.drawPending": "Beraberlik teklifi gönderildi. Yanıt bekleniyor.",
   "online.byResignation": "terk ile",
   "online.byAgreement": "anlaşma ile",

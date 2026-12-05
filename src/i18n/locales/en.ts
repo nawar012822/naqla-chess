@@ -1469,6 +1469,7 @@ export const en: Catalog = {
   "online.drawOfferedBy": "{name} offers a draw.",
   "online.drawAccept": "Accept",
   "online.drawDecline": "Decline",
+  "online.drawDeclined": "Your draw offer was declined.",
   "online.drawPending": "Draw offer sent. Waiting for the answer.",
   "online.byResignation": "by resignation",
   "online.byAgreement": "by agreement",

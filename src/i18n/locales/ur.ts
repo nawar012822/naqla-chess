@@ -1443,6 +1443,7 @@ export const ur = {
   "online.drawOfferedBy": "{name} برابری کی پیشکش کر رہے ہیں۔",
   "online.drawAccept": "قبول کریں",
   "online.drawDecline": "مسترد کریں",
+  "online.drawDeclined": "آپ کی برابری کی پیشکش مسترد کر دی گئی۔",
   "online.drawPending": "برابری کی پیشکش بھیج دی گئی۔ جواب کا انتظار ہے۔",
   "online.byResignation": "ہار ماننے سے",
   "online.byAgreement": "معاہدے سے",
