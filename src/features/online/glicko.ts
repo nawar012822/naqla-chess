@@ -95,3 +95,23 @@ export function inflateDeviation(player: Rating, periods = 1): Rating {
 export function roundRating(value: number): number {
   return Math.round(value * 100) / 100;
 }
+
+/**
+ * Glicko-2 moves a brand-new rating (deviation 350) by more than 150 points after a single
+ * game, because the formula is doing exactly what it should with that much uncertainty. On a
+ * real ladder that reads as broken, so the change per game is capped the way provisional
+ * systems do it: wide while the player is new, tight once the rating is established. The
+ * deviation still comes from Glicko-2, so the cap loosens nothing else.
+ */
+export function kFactorFor(gamesPlayed: number): number {
+  if (gamesPlayed < 20) return 40;
+  if (gamesPlayed < 50) return 20;
+  return 10;
+}
+
+/** The rating after one game, never moving more than the provisional K allows. */
+export function cappedRating(before: number, after: number, gamesPlayed: number): number {
+  const k = kFactorFor(gamesPlayed);
+  const change = Math.max(-k, Math.min(k, after - before));
+  return roundRating(before + change);
+}

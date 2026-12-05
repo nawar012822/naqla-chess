@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { inflateDeviation, roundRating, updateRating } from "../src/features/online/glicko.ts";
+import { cappedRating, inflateDeviation, kFactorFor, roundRating, updateRating } from "../src/features/online/glicko.ts";
 
 const base = { rating: 1500, deviation: 200, volatility: 0.06 };
 
@@ -47,4 +47,18 @@ test("the deviation never falls below zero and a break increases it", () => {
 
 test("ratings are rounded to two decimals for storage", () => {
   assert.equal(roundRating(1512.3456), 1512.35);
+});
+
+test("the provisional cap keeps a first-game swing readable", () => {
+  assert.equal(kFactorFor(0), 40);
+  assert.equal(kFactorFor(19), 40);
+  assert.equal(kFactorFor(20), 20);
+  assert.equal(kFactorFor(49), 20);
+  assert.equal(kFactorFor(50), 10);
+
+  const newPlayer = updateRating({ rating: 1200, deviation: 350, volatility: 0.06 }, { rating: 1200, deviation: 350, volatility: 0.06 }, "win");
+  assert.ok(newPlayer.rating > 1350, "Glicko-2 alone moves a brand-new rating by a lot");
+  assert.equal(cappedRating(1200, newPlayer.rating, 0), 1240);
+  assert.equal(cappedRating(1200, 900, 30), 1180);
+  assert.equal(cappedRating(1500, 1503.456, 60), 1503.46);
 });

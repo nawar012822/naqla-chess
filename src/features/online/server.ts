@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { submitMove, type GameStore, type StoredGame } from "./submit-move.ts";
-import { updateRating, roundRating, type Rating, type Outcome } from "./glicko.ts";
+import { updateRating, cappedRating, type Rating, type Outcome } from "./glicko.ts";
 import type { Color, GameResult, GameStatus, ResultReason } from "./rules.ts";
 
 /**
@@ -101,8 +101,10 @@ async function ratingsFor(client: SupabaseClient, game: GameRow, result: GameRes
   if (error) throw error;
 
   const stored = new Map<string, Rating>();
-  for (const row of (data ?? []) as { userId: string; rating: number; deviation: number; volatility: number }[]) {
+  const gamesPlayed = new Map<string, number>();
+  for (const row of (data ?? []) as { userId: string; rating: number; deviation: number; volatility: number; games: number }[]) {
     stored.set(row.userId, { rating: Number(row.rating), deviation: Number(row.deviation), volatility: Number(row.volatility) });
+    gamesPlayed.set(row.userId, Number(row.games ?? 0));
   }
   const fallback: Rating = { rating: 1200, deviation: 350, volatility: 0.06 };
   const white = stored.get(game.white_id) ?? fallback;
@@ -116,8 +118,8 @@ async function ratingsFor(client: SupabaseClient, game: GameRow, result: GameRes
   return {
     category: game.time_category,
     rows: [
-      { userId: game.white_id, before: white.rating, after: roundRating(whiteAfter.rating), devBefore: white.deviation, devAfter: Math.round(whiteAfter.deviation * 10) / 10, volatility: whiteAfter.volatility, result: whiteOutcome },
-      { userId: game.black_id, before: black.rating, after: roundRating(blackAfter.rating), devBefore: black.deviation, devAfter: Math.round(blackAfter.deviation * 10) / 10, volatility: blackAfter.volatility, result: blackOutcome },
+      { userId: game.white_id, before: white.rating, after: cappedRating(white.rating, whiteAfter.rating, gamesPlayed.get(game.white_id) ?? 0), devBefore: white.deviation, devAfter: Math.round(whiteAfter.deviation * 10) / 10, volatility: whiteAfter.volatility, result: whiteOutcome },
+      { userId: game.black_id, before: black.rating, after: cappedRating(black.rating, blackAfter.rating, gamesPlayed.get(game.black_id) ?? 0), devBefore: black.deviation, devAfter: Math.round(blackAfter.deviation * 10) / 10, volatility: blackAfter.volatility, result: blackOutcome },
     ],
   };
 }
