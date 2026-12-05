@@ -1,156 +1,526 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { PageHeading } from "../components/PageHeading.tsx";
-import { loadAuditLog, loadManagedUsers, loadModeration, loadOwnerStats, setContentHidden, setUserRole, setUserStatus, type AuditEntry, type ManagedUser, type ModContent, type ModUser, type OwnerStats, type StaffRole } from "../features/admin/owner.ts";
+import {
+  deleteAnnouncement,
+  loadAnnouncements,
+  loadAudit,
+  loadCapabilities,
+  loadContentOverrides,
+  loadHealth,
+  loadManagedUsers,
+  loadModeration,
+  loadOwnerStats,
+  loadReports,
+  saveAnnouncement,
+  setContentHidden,
+  setContentOverride,
+  setReportStatus,
+  setUserRole,
+  setUserStatus,
+  STAFF_ROLES,
+  type Announcement,
+  type AnnouncementDraft,
+  type AnnouncementLevel,
+  type AuditEntry,
+  type Capabilities,
+  type ContentOverride,
+  type FailReason,
+  type Health,
+  type ManagedUser,
+  type ModContent,
+  type ModUser,
+  type OwnerStats,
+  type Report,
+  type ReportStatus,
+  type StaffRole,
+} from "../features/admin/owner.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
+import { lessons } from "../content/lessons.ts";
 import { useI18n } from "../i18n/index.tsx";
+import type { Locale } from "../i18n/translate.ts";
 
-const ROLES: StaffRole[] = ["user", "coach", "moderator", "admin", "owner"];
+type Tab = "overview" | "members" | "reports" | "announcements" | "content" | "audit";
 
-/** Owner/staff area. Who may read or change anything here is decided by the database. */
+const REPORT_FILTERS: (ReportStatus | "all")[] = ["open", "reviewing", "resolved", "dismissed", "all"];
+
+function stamp(locale: Locale, value: string | null): string {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "-";
+  return new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" }).format(date);
+}
+
+function reasonMessageKey(reason: FailReason) {
+  switch (reason) {
+    case "forbidden": return "admin.errForbidden" as const;
+    case "notFound": return "admin.errNotFound" as const;
+    case "invalid": return "admin.errInvalid" as const;
+    case "rateLimited": return "admin.errRate" as const;
+    case "offline": return "admin.errOffline" as const;
+    default: return "admin.errFailed" as const;
+  }
+}
+
+/** Owner/staff area. Who may read or change anything here is decided by the database, not by this page. */
 export function AdminPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const auth = useAuth();
-  const [state, setState] = useState<"loading" | "staff" | "moderator" | "blocked">("loading");
-  const [moderation, setModeration] = useState<{ content: ModContent[]; users: ModUser[] } | null>(null);
-  const [stats, setStats] = useState<OwnerStats | null>(null);
-  const [users, setUsers] = useState<ManagedUser[]>([]);
-  const [audit, setAudit] = useState<AuditEntry[]>([]);
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState<StaffRole>("coach");
+  const [caps, setCaps] = useState<Capabilities | null>(null);
+  const [tab, setTab] = useState<Tab>("overview");
   const [message, setMessage] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
-    const [nextStats, nextModeration, nextUsers, nextAudit] = await Promise.all([loadOwnerStats(), loadModeration(), loadManagedUsers(), loadAuditLog()]);
+  const [stats, setStats] = useState<OwnerStats | null>(null);
+  const [health, setHealth] = useState<Health | null>(null);
+  const [moderation, setModeration] = useState<{ content: ModContent[]; users: ModUser[] } | null>(null);
+  const [users, setUsers] = useState<ManagedUser[]>([]);
+  const [userSearch, setUserSearch] = useState("");
+  const [reports, setReports] = useState<Report[]>([]);
+  const [reportFilter, setReportFilter] = useState<ReportStatus | "all">("open");
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [draft, setDraft] = useState<AnnouncementDraft>({ title: "", body: "", level: "info", active: true, pinned: false });
+  const [overrides, setOverrides] = useState<ContentOverride[]>([]);
+  const [audit, setAudit] = useState<AuditEntry[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  const canSee = useMemo(() => {
+    const staff = Boolean(caps?.isAdmin);
+    const moderate = Boolean(caps?.canModerate);
+    const content = Boolean(caps?.canManageContent);
+    return {
+      overview: staff,
+      members: staff,
+      reports: moderate,
+      announcements: content,
+      content,
+      audit: moderate,
+    } as Record<Tab, boolean>;
+  }, [caps]);
+
+  const tabs = useMemo(() => (["overview", "members", "reports", "announcements", "content", "audit"] as Tab[]).filter((id) => canSee[id]), [canSee]);
+
+  const say = useCallback((key: string, vars?: Record<string, string | number>) => {
+    setMessage(t(key as never, vars));
+  }, [t]);
+
+  const sayFailure = useCallback((reason: FailReason) => {
+    setMessage(t(reasonMessageKey(reason)));
+  }, [t]);
+
+  const refreshOverview = useCallback(async () => {
+    const [nextStats, nextHealth] = await Promise.all([loadOwnerStats(), loadHealth()]);
     setStats(nextStats);
-    setModeration(nextModeration);
-    setUsers(nextUsers);
-    setAudit(nextAudit);
-    setState(nextStats ? "staff" : nextModeration ? "moderator" : "blocked");
+    setHealth(nextHealth);
   }, []);
+
+  const refreshMembers = useCallback(async (search: string) => {
+    const [nextUsers, nextModeration] = await Promise.all([loadManagedUsers(search), loadModeration()]);
+    setUsers(nextUsers);
+    setModeration(nextModeration);
+  }, []);
+
+  const refreshReports = useCallback(async (status: ReportStatus | "all") => {
+    setReports(await loadReports(status));
+  }, []);
+
+  const refreshAnnouncements = useCallback(async () => {
+    setAnnouncements(await loadAnnouncements());
+  }, []);
+
+  const refreshOverrides = useCallback(async () => {
+    setOverrides(await loadContentOverrides("lesson"));
+  }, []);
+
+  const refreshAudit = useCallback(async () => {
+    setAudit(await loadAudit(30));
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const next = await loadCapabilities();
+      if (cancelled) return;
+      setCaps(next);
+      const first = (["overview", "members", "reports", "announcements", "content", "audit"] as Tab[]).find((id) =>
+        id === "overview" ? next.isAdmin
+        : id === "members" ? next.isAdmin
+        : id === "reports" || id === "audit" ? next.canModerate
+        : next.canManageContent);
+      setTab(first ?? "overview");
+    })();
+    return () => { cancelled = true; };
+  }, [auth.status, auth.userId]);
+
+  useEffect(() => {
+    if (!caps) return;
+    if (tab === "overview" && canSee.overview) void refreshOverview();
+    if (tab === "members" && canSee.members) void refreshMembers(userSearch);
+    if (tab === "reports" && canSee.reports) void refreshReports(reportFilter);
+    if (tab === "announcements" && canSee.announcements) void refreshAnnouncements();
+    if (tab === "content" && canSee.content) void refreshOverrides();
+    if (tab === "audit" && canSee.audit) void refreshAudit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, caps, reportFilter, canSee.overview, canSee.members, canSee.reports, canSee.announcements, canSee.content, canSee.audit, refreshOverview, refreshReports, refreshAnnouncements, refreshOverrides, refreshAudit]);
+
+  async function changeRole(user: ManagedUser, role: StaffRole) {
+    setBusy(true);
+    const result = await setUserRole(user.email, role);
+    setBusy(false);
+    if (result.ok) {
+      say("admin.roleSaved", { email: user.email, role: t(("admin.role." + result.value.role) as never) });
+      await refreshMembers(userSearch);
+    } else {
+      sayFailure(result.reason);
+    }
+  }
+
+  async function toggleSuspension(user: ManagedUser) {
+    const suspended = user.status === "suspended";
+    let reason: string | undefined;
+    if (!suspended) {
+      if (!window.confirm(t("admin.modConfirmBan"))) return;
+      reason = window.prompt(t("admin.modReason")) ?? undefined;
+    }
+    setBusy(true);
+    const result = await setUserStatus(user.email, suspended ? "active" : "suspended", reason);
+    setBusy(false);
+    if (result.ok) say("admin.modOk"); else sayFailure(result.reason);
+    await refreshMembers(userSearch);
+  }
 
   async function toggleContent(item: ModContent) {
     if (!item.hidden && !window.confirm(t("admin.modConfirmHide"))) return;
-    const ok = await setContentHidden(item.kind, item.id, !item.hidden);
-    setMessage(ok ? t("admin.modOk") : t("admin.modFail"));
-    await refresh();
+    setBusy(true);
+    const result = await setContentHidden(item.kind, item.id, !item.hidden);
+    setBusy(false);
+    if (result.ok) say("admin.modOk"); else sayFailure(result.reason);
+    await refreshMembers(userSearch);
   }
 
-  async function toggleUser(user: ModUser) {
-    const suspended = user.status === "suspended";
-    let reason: string | null = null;
-    if (!suspended) {
-      if (!window.confirm(t("admin.modConfirmBan"))) return;
-      reason = window.prompt(t("admin.modReason")) ?? null;
+  async function moveReport(report: Report, status: ReportStatus) {
+    let note: string | undefined;
+    if (status === "resolved" || status === "dismissed") {
+      note = window.prompt(t("admin.reportNotePrompt")) ?? undefined;
+      if (!note) return;
     }
-    const ok = await setUserStatus(user.email, suspended ? "active" : "suspended", reason ?? undefined);
-    setMessage(ok ? t("admin.modOk") : t("admin.modFail"));
-    await refresh();
+    setBusy(true);
+    const result = await setReportStatus(report.id, status, note);
+    setBusy(false);
+    if (result.ok) say("admin.reportSaved"); else sayFailure(result.reason);
+    await refreshReports(reportFilter);
   }
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh, auth.status]);
-
-  async function submitRole(event: React.FormEvent) {
+  async function submitAnnouncement(event: React.FormEvent) {
     event.preventDefault();
-    const result = await setUserRole(email.trim(), role);
+    setBusy(true);
+    const result = await saveAnnouncement(draft);
+    setBusy(false);
     if (result.ok) {
-      setMessage(t("admin.roleSaved").replace("{role}", result.role).replace("{email}", email.trim()));
-      setEmail("");
-      await refresh();
-    } else if (result.reason === "noAccount") {
-      setMessage(t("admin.roleNoAccount"));
-    } else if (result.reason === "forbidden") {
-      setMessage(t("admin.roleForbidden"));
+      say(draft.id ? "admin.annSaved" : "admin.annCreated");
+      setDraft({ title: "", body: "", level: "info", active: true, pinned: false });
+      await refreshAnnouncements();
     } else {
-      setMessage(t("admin.roleFailed"));
+      sayFailure(result.reason);
     }
   }
+
+  async function removeAnnouncement(item: Announcement) {
+    if (!window.confirm(t("admin.annConfirmDelete"))) return;
+    setBusy(true);
+    const result = await deleteAnnouncement(item.id);
+    setBusy(false);
+    if (result.ok) say("admin.annDeleted"); else sayFailure(result.reason);
+    await refreshAnnouncements();
+  }
+
+  async function toggleLesson(key: string, hidden: boolean) {
+    setBusy(true);
+    const result = await setContentOverride("lesson", key, hidden);
+    setBusy(false);
+    if (result.ok) say(hidden ? "admin.lessonHidden" : "admin.lessonShown"); else sayFailure(result.reason);
+    await refreshOverrides();
+  }
+
+  if (caps && !caps.canModerate && !caps.canManageContent && !caps.isAdmin) {
+    return (
+      <section className="content-page admin-page">
+        <PageHeading eyebrow={t("admin.eyebrow")} title={t("admin.title")} intro={t("admin.intro")} />
+        <p className="account-note">{t("admin.notStaff")}</p>
+      </section>
+    );
+  }
+
+  if (!caps) {
+    return (
+      <section className="content-page admin-page">
+        <PageHeading eyebrow={t("admin.eyebrow")} title={t("admin.title")} intro={t("admin.intro")} />
+        <p className="account-note">{t("admin.loading")}</p>
+      </section>
+    );
+  }
+
+  const overrideFor = (key: string) => overrides.find((row) => row.key === key);
 
   return (
     <section className="content-page admin-page">
       <PageHeading eyebrow={t("admin.eyebrow")} title={t("admin.title")} intro={t("admin.intro")} />
-      {state === "loading" && <p className="account-note">{t("admin.loading")}</p>}
-      {state === "blocked" && <p className="account-note">{t("admin.notOwner")}</p>}
-      {state === "staff" && stats && (
+      <p className="owner-badge">{caps.roles.map((role) => t(("admin.role." + role) as never)).join(" · ") || t("admin.role.user")}</p>
+
+      <nav className="admin-tabs" aria-label={t("admin.sections")}>
+        {tabs.map((id) => (
+          <button key={id} type="button" className={tab === id ? "admin-tab is-active" : "admin-tab"} aria-current={tab === id ? "page" : undefined} onClick={() => { setMessage(null); setTab(id); }}>
+            {t(("admin.tab." + id) as never)}
+          </button>
+        ))}
+      </nav>
+
+      {message && <p className="account-notice" role="status">{message}</p>}
+
+      {tab === "overview" && canSee.overview && (
         <>
-          <p className="owner-badge">{t("admin.ownerBadge")}</p>
-          <ul className="owner-stats">
-            <li><strong>{stats.profiles}</strong><span>{t("admin.profiles")}</span></li>
-            <li><strong>{stats.games}</strong><span>{t("admin.games")}</span></li>
-            <li><strong>{stats.reviews}</strong><span>{t("admin.reviews")}</span></li>
-            <li><strong>{stats.admins}</strong><span>{t("admin.admins")}</span></li>
-          </ul>
-          <p className="account-note">{t("admin.realNote")}</p>
+          {stats ? (
+            <>
+              <ul className="owner-stats">
+                <li><strong>{stats.profiles}</strong><span>{t("admin.profiles")}</span></li>
+                <li><strong>{stats.games}</strong><span>{t("admin.games")}</span></li>
+                <li><strong>{stats.reviews}</strong><span>{t("admin.reviews")}</span></li>
+                <li><strong>{stats.openReports}</strong><span>{t("admin.openReports")}</span></li>
+                <li><strong>{stats.suspended}</strong><span>{t("admin.suspended")}</span></li>
+                <li><strong>{stats.newProfiles7d}</strong><span>{t("admin.newWeek")}</span></li>
+                <li><strong>{stats.games7d}</strong><span>{t("admin.gamesWeek")}</span></li>
+                <li><strong>{stats.announcementsActive}</strong><span>{t("admin.annActive")}</span></li>
+              </ul>
+              <p className="account-note">{t("admin.realNote")}</p>
 
-          <h2 className="admin-heading">{t("admin.rolesTitle")}</h2>
-          <p className="account-note">{t("admin.rolesNote")}</p>
-          <form className="admin-role-form" onSubmit={(event) => void submitRole(event)}>
-            <input className="import-input" type="email" dir="ltr" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t("admin.roleEmail")} aria-label={t("admin.roleEmail")} required />
-            <select className="import-input" value={role} onChange={(event) => setRole(event.target.value as StaffRole)} aria-label={t("admin.rolePick")}>
-              {ROLES.map((option) => <option key={option} value={option}>{t(("admin.role." + option) as never)}</option>)}
-            </select>
-            <button type="submit" className="primary-button">{t("admin.roleSave")}</button>
+              <h2 className="admin-heading">{t("admin.staffTitle")}</h2>
+              <ul className="admin-chips">
+                {STAFF_ROLES.filter((role) => role !== "user").map((role) => (
+                  <li key={role}><span className={`role-pill role-${role}`}>{t(("admin.role." + role) as never)}</span> <b>{stats.staff[role] ?? 0}</b></li>
+                ))}
+              </ul>
+
+              <h2 className="admin-heading">{t("admin.healthTitle")}</h2>
+              {health ? (
+                <ul className="admin-health">
+                  <li><span>{t("admin.healthDb")}</span><b>{health.latencyMs !== null ? `${health.latencyMs} ${t("admin.ms")}` : "-"}</b></li>
+                  <li><span>{t("admin.healthTime")}</span><b dir="ltr">{stamp(locale, health.dbTime)}</b></li>
+                  <li><span>{t("admin.healthLast")}</span><b>{stamp(locale, health.lastAuditAt)}</b></li>
+                </ul>
+              ) : <p className="account-note">{t("admin.healthFail")}</p>}
+              <p className="account-note">{t("admin.healthNote")}</p>
+            </>
+          ) : <p className="account-note">{t("admin.loading")}</p>}
+        </>
+      )}
+
+      {tab === "members" && canSee.members && (
+        <>
+          <form className="admin-search" onSubmit={(event) => { event.preventDefault(); void refreshMembers(userSearch); }}>
+            <input className="import-input" type="search" value={userSearch} onChange={(event) => setUserSearch(event.target.value)} placeholder={t("admin.searchPlaceholder")} aria-label={t("admin.searchPlaceholder")} />
+            <button type="submit" className="secondary-button">{t("admin.search")}</button>
           </form>
-          {message && <p className="account-notice" role="status">{message}</p>}
-
-          <h2 className="admin-heading">{t("admin.usersTitle")}</h2>
+          {caps.isOwner ? (
+            <p className="account-note">{t("admin.rolesNote")}</p>
+          ) : (
+            <p className="account-note">{t("admin.rolesOwnerOnly")}</p>
+          )}
           <ul className="admin-user-list">
             {users.map((user) => (
-              <li key={user.id}>
+              <li key={user.id} className={user.status === "suspended" ? "is-suspended" : undefined}>
                 <span className="admin-user-email" dir="ltr">{user.email}</span>
                 <span className={`role-pill role-${user.role}`}>{t(("admin.role." + user.role) as never)}</span>
+                {user.status === "suspended" && <span className="role-pill role-suspended">{t("admin.modSuspendedTag")}</span>}
                 <span className="admin-user-meta">{user.games} {t("admin.gamesShort")}</span>
+                {user.lastSignInAt && <span className="admin-user-meta">{t("admin.lastSeen")}: {stamp(locale, user.lastSignInAt)}</span>}
+                <span className="admin-user-actions">
+                  {caps.isOwner && (
+                    <select
+                      className="import-input admin-role-select"
+                      value={user.role}
+                      disabled={busy}
+                      aria-label={t("admin.rolePick")}
+                      onChange={(event) => void changeRole(user, event.target.value as StaffRole)}
+                    >
+                      {STAFF_ROLES.map((role) => <option key={role} value={role}>{t(("admin.role." + role) as never)}</option>)}
+                    </select>
+                  )}
+                  {caps.canModerate && (
+                    <button type="button" className="secondary-button" disabled={busy} onClick={() => void toggleSuspension(user)}>
+                      {user.status === "suspended" ? t("admin.modUnban") : t("admin.modBan")}
+                    </button>
+                  )}
+                </span>
               </li>
             ))}
           </ul>
+          {users.length === 0 && <p className="account-note">{t("admin.usersEmpty")}</p>}
 
-          <h2 className="admin-heading">{t("admin.auditTitle")}</h2>
-          {audit.length === 0 ? <p className="account-note">{t("admin.auditEmpty")}</p> : (
-            <ul className="admin-audit">
-              {audit.map((entry) => (
-                <li key={entry.id}>
-                  <b>{entry.action}</b> <span dir="ltr">{entry.target_email ?? ""}</span>{" "}
-                  <span>{String((entry.detail as { role?: string })?.role ?? "")}</span>{" "}
-                  <time dateTime={entry.created_at}>{new Date(entry.created_at).toLocaleString()}</time>
+          {moderation && (
+            <>
+              <h2 className="admin-heading">{t("admin.modTitle")}</h2>
+              <p className="account-note">{t("admin.modNote")}</p>
+              {moderation.content.length === 0 ? <p className="account-note">{t("admin.modEmpty")}</p> : (
+                <ul className="admin-mod-list">
+                  {moderation.content.map((item) => (
+                    <li key={item.kind + item.id} className={item.hidden ? "mod-hidden" : ""}>
+                      <span className="admin-user-email" dir="ltr">{item.owner_email ?? "-"}</span>
+                      <span className="mod-label">{item.label}</span>
+                      {item.hidden && <span className="role-pill role-moderator">{t("admin.modHiddenTag")}</span>}
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void toggleContent(item)}>
+                        {item.hidden ? t("admin.modRestore") : t("admin.modHide")}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+        </>
+      )}
+
+      {tab === "reports" && canSee.reports && (
+        <>
+          <div className="admin-chips">
+            {REPORT_FILTERS.map((status) => (
+              <button key={status} type="button" className={reportFilter === status ? "admin-chip is-active" : "admin-chip"} onClick={() => setReportFilter(status)}>
+                {t(("admin.reportStatus." + status) as never)}
+              </button>
+            ))}
+          </div>
+          {reports.length === 0 ? <p className="account-note">{t("admin.reportsEmpty")}</p> : (
+            <ul className="admin-report-list">
+              {reports.map((report) => (
+                <li key={report.id} className={report.status === "open" ? "is-open" : undefined}>
+                  <div className="report-head">
+                    <span className={`role-pill report-reason reason-${report.reason}`}>{t(("admin.reason." + report.reason) as never)}</span>
+                    <span className="role-pill">{t(("admin.reportStatus." + report.status) as never)}</span>
+                    <span className="admin-user-meta">{stamp(locale, report.created_at)}</span>
+                  </div>
+                  <p className="report-details">{report.details}</p>
+                  <p className="report-meta">
+                    <span>{t("admin.reportFrom")}: <span dir="ltr">{report.reporter_email ?? "-"}</span></span>
+                    {report.target_label && <span>{t("admin.reportTarget")}: <span dir="ltr">{report.target_label}</span></span>}
+                  </p>
+                  {report.resolution_note && <p className="report-meta">{t("admin.reportNote")}: {report.resolution_note}</p>}
+                  <div className="admin-user-actions">
+                    {report.status === "open" && (
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void moveReport(report, "reviewing")}>{t("admin.reportTake")}</button>
+                    )}
+                    {report.status !== "resolved" && (
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void moveReport(report, "resolved")}>{t("admin.reportResolve")}</button>
+                    )}
+                    {report.status !== "dismissed" && (
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void moveReport(report, "dismissed")}>{t("admin.reportDismiss")}</button>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
           )}
         </>
       )}
-      {moderation && (
+
+      {tab === "announcements" && canSee.announcements && (
         <>
-          <h2 className="admin-heading">{t("admin.modTitle")}</h2>
-          <p className="account-note">{t("admin.modNote")}</p>
-          {moderation.content.length === 0 ? <p className="account-note">{t("admin.modEmpty")}</p> : (
-            <ul className="admin-mod-list">
-              {moderation.content.map((item) => (
-                <li key={item.kind + item.id} className={item.hidden ? "mod-hidden" : ""}>
-                  <span className="admin-user-email" dir="ltr">{item.owner_email ?? "-"}</span>
-                  <span className="mod-label">{item.label}</span>
-                  {item.hidden && <span className="role-pill role-moderator">{t("admin.modHiddenTag")}</span>}
-                  <button type="button" className="secondary-button" onClick={() => void toggleContent(item)}>
-                    {item.hidden ? t("admin.modRestore") : t("admin.modHide")}
-                  </button>
+          <form className="admin-form" onSubmit={(event) => void submitAnnouncement(event)}>
+            <label className="admin-field">
+              <span>{t("admin.annTitle")}</span>
+              <input className="import-input" value={draft.title} maxLength={120} required onChange={(event) => setDraft({ ...draft, title: event.target.value })} />
+            </label>
+            <label className="admin-field">
+              <span>{t("admin.annBody")}</span>
+              <textarea className="import-input" value={draft.body} maxLength={600} rows={3} required onChange={(event) => setDraft({ ...draft, body: event.target.value })} />
+            </label>
+            <div className="admin-inline">
+              <label className="admin-field">
+                <span>{t("admin.annLevel")}</span>
+                <select className="import-input" value={draft.level} onChange={(event) => setDraft({ ...draft, level: event.target.value as AnnouncementLevel })}>
+                  {(["info", "warning", "success"] as AnnouncementLevel[]).map((level) => <option key={level} value={level}>{t(("admin.level." + level) as never)}</option>)}
+                </select>
+              </label>
+              <label className="admin-check">
+                <input type="checkbox" checked={draft.pinned} onChange={(event) => setDraft({ ...draft, pinned: event.target.checked })} />
+                <span>{t("admin.annPinned")}</span>
+              </label>
+              <label className="admin-check">
+                <input type="checkbox" checked={draft.active} onChange={(event) => setDraft({ ...draft, active: event.target.checked })} />
+                <span>{t("admin.annLive")}</span>
+              </label>
+            </div>
+            <div className="admin-user-actions">
+              <button type="submit" className="primary-button" disabled={busy}>{draft.id ? t("admin.annSave") : t("admin.annPublish")}</button>
+              {draft.id && <button type="button" className="secondary-button" onClick={() => setDraft({ title: "", body: "", level: "info", active: true, pinned: false })}>{t("common.cancel")}</button>}
+            </div>
+          </form>
+
+          {announcements.length === 0 ? <p className="account-note">{t("admin.annEmpty")}</p> : (
+            <ul className="admin-ann-list">
+              {announcements.map((item) => (
+                <li key={item.id} className={item.active ? "" : "is-off"}>
+                  <div className="report-head">
+                    <b>{item.title}</b>
+                    <span className={`role-pill level-${item.level}`}>{t(("admin.level." + item.level) as never)}</span>
+                    {item.pinned && <span className="role-pill">{t("admin.annPinnedTag")}</span>}
+                    {!item.active && <span className="role-pill role-suspended">{t("admin.annOffTag")}</span>}
+                  </div>
+                  <p className="report-details">{item.body}</p>
+                  <p className="report-meta">{stamp(locale, item.created_at)} · <span dir="ltr">{item.author_email ?? "-"}</span></p>
+                  <div className="admin-user-actions">
+                    <button type="button" className="secondary-button" onClick={() => setDraft({ id: item.id, title: item.title, body: item.body, level: item.level, active: item.active, pinned: item.pinned })}>{t("admin.annEdit")}</button>
+                    {caps.isAdmin && <button type="button" className="secondary-button" disabled={busy} onClick={() => void removeAnnouncement(item)}>{t("admin.annDelete")}</button>}
+                  </div>
                 </li>
               ))}
             </ul>
           )}
+        </>
+      )}
 
-          <h3 className="admin-heading">{t("admin.modMembers")}</h3>
-          <ul className="admin-mod-list">
-            {moderation.users.map((user) => (
-              <li key={user.id} className={user.status === "suspended" ? "mod-hidden" : ""}>
-                <span className="admin-user-email" dir="ltr">{user.email}</span>
-                <span className={`role-pill role-${user.role}`}>{t(("admin.role." + user.role) as never)}</span>
-                {user.status === "suspended" && <span className="role-pill role-suspended">{t("admin.modSuspendedTag")}</span>}
-                <button type="button" className="secondary-button" onClick={() => void toggleUser(user)}>
-                  {user.status === "suspended" ? t("admin.modUnban") : t("admin.modBan")}
-                </button>
-              </li>
-            ))}
+      {tab === "content" && canSee.content && (
+        <>
+          <p className="account-note">{t("admin.contentNote")}</p>
+          <ul className="admin-content-list">
+            {lessons.map((lesson) => {
+              const override = overrideFor(lesson.id);
+              const hidden = Boolean(override?.hidden);
+              return (
+                <li key={lesson.id} className={hidden ? "is-off" : ""}>
+                  <span className="admin-user-email">{lesson.title[locale]}</span>
+                  <span className="admin-user-meta">{lesson.level}</span>
+                  {hidden && <span className="role-pill role-suspended">{t("admin.contentHiddenTag")}</span>}
+                  <button type="button" className="secondary-button" disabled={busy} onClick={() => void toggleLesson(lesson.id, !hidden)}>
+                    {hidden ? t("admin.contentPublish") : t("admin.contentUnpublish")}
+                  </button>
+                </li>
+              );
+            })}
           </ul>
+          <p className="account-note">{t("admin.contentPuzzlesNote")}</p>
+        </>
+      )}
+
+      {tab === "audit" && canSee.audit && (
+        <>
+          {audit.length === 0 ? <p className="account-note">{t("admin.auditEmpty")}</p> : (
+            <ul className="admin-audit">
+              {audit.map((entry) => (
+                <li key={entry.id}>
+                  <b>{entry.action}</b>
+                  <span dir="ltr">{entry.target_email ?? ""}</span>
+                  {entry.actor_email && <span>{t("admin.by")}: <span dir="ltr">{entry.actor_email}</span></span>}
+                  <time dateTime={entry.created_at}>{stamp(locale, entry.created_at)}</time>
+                </li>
+              ))}
+            </ul>
+          )}
+          {audit.length >= 30 && (
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => void (async () => setAudit([...audit, ...(await loadAudit(30, audit[audit.length - 1]?.id ?? null))]))()}
+            >
+              {t("admin.loadMore")}
+            </button>
+          )}
         </>
       )}
     </section>

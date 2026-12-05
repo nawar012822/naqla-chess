@@ -9,6 +9,7 @@ import { quizForLevel, type Quiz } from "../content/quizzes.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { loadCompletedFromAccount, readCompleted, saveCompletedToAccount, writeCompleted } from "../features/academy/progress.ts";
 import { isLessonUnlocked, lessonsCoveredByQuiz, quizMarker } from "../features/academy/unlock.ts";
+import { useVisibleContent } from "../features/content/overrides.ts";
 
 /** The "show me" hint: shown on the board, not in words. It highlights the piece, every square it can reach, and animates the move to the goal. */
 function useShowMe(fen: string, practice: LessonPractice) {
@@ -28,6 +29,8 @@ export function AcademyPage() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [quizLevel, setQuizLevel] = useState<string | null>(null);
   const [pendingLessonId, setPendingLessonId] = useState<string | null>(null);
+  /** Lessons the staff have not hidden in the admin panel; the unlock chain still uses the full catalog. */
+  const shownLessons = useVisibleContent(lessons, "lesson");
 
   useEffect(() => {
     let cancelled = false;
@@ -58,7 +61,7 @@ export function AcademyPage() {
   }, [openId, quizLevel]);
 
   const levelOrder = levels.map((level) => level.id);
-  const requested = openId ? lessons.find((lesson) => lesson.id === openId) ?? null : null;
+  const requested = openId ? shownLessons.find((lesson) => lesson.id === openId) ?? null : null;
   const open = requested && isLessonUnlocked(lessons, requested, completed, levelOrder) ? requested : null;
   const quizOpen = quizLevel ? quizForLevel(quizLevel) ?? null : null;
   const isLevelReady = (levelId: string) => completed.includes(quizMarker(levelId as never));
@@ -82,8 +85,8 @@ export function AcademyPage() {
       {!quizOpen && !open && !requested && (
         <>
           <div className="academy-progress" role="status">
-            <strong>{completed.filter((id) => lessons.some((lesson) => lesson.id === id)).length}</strong>
-            <span>{t("academy.progressOf")} {lessons.length}</span>
+            <strong>{completed.filter((id) => shownLessons.some((lesson) => lesson.id === id)).length}</strong>
+            <span>{t("academy.progressOf")} {shownLessons.length}</span>
           </div>
           <p className="academy-growing">{t("academy.growing")}</p>
         </>
@@ -105,7 +108,7 @@ export function AcademyPage() {
       ) : requested ? null : (
         <div className="level-stack">
           {levels.map((level) => {
-            const inLevel = lessons.filter((lesson) => lesson.level === level.id);
+            const inLevel = shownLessons.filter((lesson) => lesson.level === level.id);
             if (inLevel.length === 0) return null;
             const doneInLevel = inLevel.filter((lesson) => completed.includes(lesson.id)).length;
             const nextLesson = inLevel.find((lesson) => !completed.includes(lesson.id));

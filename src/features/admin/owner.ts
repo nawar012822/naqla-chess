@@ -1,124 +1,337 @@
 import { supabaseClient } from "../../lib/supabase.ts";
 
-export async function loadMyRoles(): Promise<StaffRole[]> {
-  try {
-    const client = await supabaseClient();
-    if (!client) return [];
-    const { data, error } = await client.rpc("my_roles");
-    if (error || !data) return [];
-    return (data as string[]).filter((role): role is StaffRole => typeof role === "string") as StaffRole[];
-  } catch {
-    return [];
-  }
-}
-
-export type OwnerStats = { profiles: number; games: number; reviews: number; admins: number };
-export type StaffRole = "owner" | "admin" | "moderator" | "coach" | "user";
-export type ManagedUser = { id: string; email: string; role: StaffRole; status: string; games: number };
-export type AuditEntry = { id: number; action: string; target_email: string | null; detail: Record<string, unknown>; created_at: string; actor_id: string | null };
-
 /**
- * Every check here is the database's answer, not the browser's: `admin_stats()` and
- * `owner_user_list()` are security-definer functions that refuse anyone without the role,
- * and `set_user_role()` raises a permission error for anyone but the owner.
+ * The admin area talks to the database through security-definer functions only.
+ * Nothing here decides a permission: `my_capabilities()`, `admin_stats()`, `reports_list()`
+ * and the rest refuse the caller in the database, and the error codes below are that
+ * refusal arriving in the browser.
  */
+export type StaffRole = "owner" | "admin" | "moderator" | "content" | "coach" | "user";
+
+export const STAFF_ROLES: StaffRole[] = ["user", "coach", "moderator", "content", "admin", "owner"];
+
+export type FailReason = "forbidden" | "invalid" | "notFound" | "rateLimited" | "failed" | "offline";
+export type Result<T = null> = { ok: true; value: T } | { ok: false; reason: FailReason };
+
+export type Capabilities = {
+  roles: StaffRole[];
+  isOwner: boolean;
+  isAdmin: boolean;
+  canModerate: boolean;
+  canManageContent: boolean;
+  canOrganize: boolean;
+};
+
+const EMPTY_CAPABILITIES: Capabilities = {
+  roles: [],
+  isOwner: false,
+  isAdmin: false,
+  canModerate: false,
+  canManageContent: false,
+  canOrganize: false,
+};
+
+function reasonFor(error: { code?: string; message?: string } | null): FailReason {
+  const code = String(error?.code ?? "");
+  const message = String(error?.message ?? "");
+  if (code === "42501" || /forbidden|only the owner|staff only|sign in required/i.test(message)) return "forbidden";
+  if (code === "P0002" || /not found|no account/i.test(message)) return "notFound";
+  if (code === "22023" || /must be|too long|unknown/i.test(message)) return "invalid";
+  if (code === "54000" || /too many/i.test(message)) return "rateLimited";
+  return "failed";
+}
+
+type RpcResult<T> = { data: T | null; error: { code?: string; message?: string } | null };
+
+async function call<T>(name: string, args: Record<string, unknown> = {}): Promise<RpcResult<T>> {
+  try {
+    const client = await supabaseClient();
+    if (!client) return { data: null, error: { message: "offline" } };
+    const { data, error } = await client.rpc(name, args);
+    return { data: (data as T) ?? null, error: error ?? null };
+  } catch {
+    return { data: null, error: { message: "offline" } };
+  }
+}
+
+/** Roles exactly as `my_roles()` reports them; used by the badge in the header and account pages. */
+export async function loadMyRoles(): Promise<StaffRole[]> {
+  const { data } = await call<StaffRole[]>("my_roles");
+  return Array.isArray(data) ? data.filter((role): role is StaffRole => typeof role === "string") : [];
+}
+
+type CapabilityRow = { roles?: unknown; is_owner?: unknown; is_admin?: unknown; can_moderate?: unknown; can_manage_content?: unknown; can_organize?: unknown };
+
+export async function loadCapabilities(): Promise<Capabilities> {
+  const { data } = await call<CapabilityRow>("my_capabilities");
+  if (!data) return EMPTY_CAPABILITIES;
+  const roles = Array.isArray(data.roles) ? (data.roles.filter((role) => typeof role === "string") as StaffRole[]) : [];
+  return {
+    roles,
+    isOwner: data.is_owner === true,
+    isAdmin: data.is_admin === true,
+    canModerate: data.can_moderate === true,
+    canManageContent: data.can_manage_content === true,
+    canOrganize: data.can_organize === true,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// overview
+// ---------------------------------------------------------------------------
+export type OwnerStats = {
+  profiles: number;
+  games: number;
+  reviews: number;
+  admins: number;
+  openReports: number;
+  suspended: number;
+  newProfiles7d: number;
+  games7d: number;
+  announcementsActive: number;
+  staff: Record<string, number>;
+  lastAuditAt: string | null;
+};
+
+const num = (value: unknown) => (typeof value === "number" ? value : Number(value ?? 0));
+
 export async function loadOwnerStats(): Promise<OwnerStats | null> {
-  try {
-    const client = await supabaseClient();
-    if (!client) return null;
-    const { data: auth } = await client.auth.getUser();
-    if (!auth.user) return null;
-    const { data, error } = await client.rpc("admin_stats");
-    if (error || !data) return null;
-    const stats = data as Record<string, unknown>;
-    const num = (value: unknown) => (typeof value === "number" ? value : Number(value ?? 0));
-    return { profiles: num(stats.profiles), games: num(stats.games), reviews: num(stats.reviews), admins: num(stats.admins) };
-  } catch {
-    return null;
-  }
+  const { data } = await call<Record<string, unknown>>("admin_stats");
+  if (!data) return null;
+  const staff = (data.staff ?? {}) as Record<string, unknown>;
+  return {
+    profiles: num(data.profiles),
+    games: num(data.games),
+    reviews: num(data.reviews),
+    admins: num(data.admins),
+    openReports: num(data.open_reports),
+    suspended: num(data.suspended),
+    newProfiles7d: num(data.new_profiles_7d),
+    games7d: num(data.games_7d),
+    announcementsActive: num(data.announcements_active),
+    staff: Object.fromEntries(Object.entries(staff).map(([role, count]) => [role, num(count)])),
+    lastAuditAt: typeof data.last_audit_at === "string" ? data.last_audit_at : null,
+  };
 }
 
-export async function loadManagedUsers(): Promise<ManagedUser[]> {
-  try {
-    const client = await supabaseClient();
-    if (!client) return [];
-    const { data, error } = await client.rpc("owner_user_list");
-    if (error || !data) return [];
-    return (data as ManagedUser[]).map((row) => ({ ...row, games: Number(row.games ?? 0) }));
-  } catch {
-    return [];
-  }
+export type Health = { dbTime: string | null; profiles: number; games: number; openReports: number; suspended: number; lastAuditAt: string | null; latencyMs: number | null };
+
+/** Database reachability and round-trip time, measured here, not guessed. */
+export async function loadHealth(): Promise<Health | null> {
+  const started = typeof performance !== "undefined" ? performance.now() : Date.now();
+  const { data } = await call<Record<string, unknown>>("service_health");
+  const latencyMs = Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - started);
+  if (!data) return null;
+  return {
+    dbTime: typeof data.db_time === "string" ? data.db_time : null,
+    profiles: num(data.profiles),
+    games: num(data.games),
+    openReports: num(data.open_reports),
+    suspended: num(data.suspended),
+    lastAuditAt: typeof data.last_audit_at === "string" ? data.last_audit_at : null,
+    latencyMs,
+  };
 }
 
-export async function loadAuditLog(limit = 20): Promise<AuditEntry[]> {
-  try {
-    const client = await supabaseClient();
-    if (!client) return [];
-    const { data, error } = await client.from("audit_log").select("id, action, target_email, detail, created_at, actor_id").order("id", { ascending: false }).limit(limit);
-    if (error || !data) return [];
-    return data as AuditEntry[];
-  } catch {
-    return [];
-  }
+// ---------------------------------------------------------------------------
+// members and roles
+// ---------------------------------------------------------------------------
+export type ManagedUser = {
+  id: string;
+  email: string;
+  role: StaffRole;
+  status: string;
+  games: number;
+  createdAt: string | null;
+  lastSignInAt: string | null;
+  suspendedUntil: string | null;
+};
+
+type ManagedUserRow = { id: string; email: string; role: StaffRole; status: string; games: unknown; created_at?: string | null; last_sign_in_at?: string | null; suspended_until?: string | null };
+
+export async function loadManagedUsers(search = ""): Promise<ManagedUser[]> {
+  const { data } = await call<ManagedUserRow[]>("owner_user_list", { p_search: search.trim() || null, p_limit: 100 });
+  if (!Array.isArray(data)) return [];
+  return data.map((row) => ({
+    id: row.id,
+    email: row.email,
+    role: row.role,
+    status: row.status,
+    games: num(row.games),
+    createdAt: row.created_at ?? null,
+    lastSignInAt: row.last_sign_in_at ?? null,
+    suspendedUntil: row.suspended_until ?? null,
+  }));
 }
 
-export type RoleChangeResult = { ok: true; role: string } | { ok: false; reason: "forbidden" | "noAccount" | "failed" };
-
-export async function setUserRole(email: string, role: StaffRole): Promise<RoleChangeResult> {
-  try {
-    const client = await supabaseClient();
-    if (!client) return { ok: false, reason: "failed" };
-    const { data, error } = await client.rpc("set_user_role", { target_email: email, new_role: role });
-    if (error) {
-      const code = String((error as { code?: string }).code ?? "");
-      const message = String(error.message ?? "");
-      if (code === "42501") return { ok: false, reason: "forbidden" };
-      if (code === "P0002" || message.includes("no account")) return { ok: false, reason: "noAccount" };
-      return { ok: false, reason: "failed" };
-    }
-    return { ok: true, role: String((data as { role?: string })?.role ?? role) };
-  } catch {
-    return { ok: false, reason: "failed" };
-  }
+export async function setUserRole(email: string, role: StaffRole): Promise<Result<{ role: string }>> {
+  const { data, error } = await call<{ role?: string }>("set_user_role", { target_email: email, new_role: role });
+  if (error) return { ok: false, reason: reasonFor(error) };
+  return { ok: true, value: { role: String(data?.role ?? role) } };
 }
 
+// ---------------------------------------------------------------------------
+// moderation (games and reviews, account status)
+// ---------------------------------------------------------------------------
 export type ModContent = { kind: "game" | "review"; id: string; owner_email: string | null; label: string; created_at: string; hidden: boolean; reason: string | null };
 export type ModUser = { id: string; email: string; role: StaffRole; status: string; suspended_until: string | null; games: number };
 
-/** Moderation queue and member list. Both functions refuse anyone the database does not rate. */
 export async function loadModeration(): Promise<{ content: ModContent[]; users: ModUser[] } | null> {
-  try {
-    const client = await supabaseClient();
-    if (!client) return null;
-    const [content, users] = await Promise.all([client.rpc("mod_content_list", { max_rows: 20 }), client.rpc("mod_user_list", { max_rows: 30 })]);
-    if (content.error || users.error) return null;
-    return {
-      content: ((content.data ?? []) as ModContent[]).map((row) => ({ ...row, hidden: Boolean(row.hidden) })),
-      users: ((users.data ?? []) as ModUser[]).map((row) => ({ ...row, games: Number(row.games ?? 0) })),
-    };
-  } catch {
-    return null;
-  }
+  const [content, users] = await Promise.all([
+    call<ModContent[]>("mod_content_list", { max_rows: 20 }),
+    call<ModUser[]>("mod_user_list", { max_rows: 30 }),
+  ]);
+  if (content.error || users.error) return null;
+  return {
+    content: (content.data ?? []).map((row) => ({ ...row, hidden: Boolean(row.hidden) })),
+    users: (users.data ?? []).map((row) => ({ ...row, games: num(row.games) })),
+  };
 }
 
-export async function setContentHidden(kind: string, id: string, hide: boolean, note?: string): Promise<boolean> {
-  try {
-    const client = await supabaseClient();
-    if (!client) return false;
-    const { error } = await client.rpc("mod_set_content_hidden", { target_kind: kind, target_id: id, hide, note: note ?? null });
-    return !error;
-  } catch {
-    return false;
-  }
+export async function setContentHidden(kind: string, id: string, hide: boolean, note?: string): Promise<Result> {
+  const { error } = await call("mod_set_content_hidden", { target_kind: kind, target_id: id, hide, note: note ?? null });
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
 }
 
-export async function setUserStatus(email: string, status: "active" | "suspended", reason?: string, untilAt?: string | null): Promise<boolean> {
-  try {
-    const client = await supabaseClient();
-    if (!client) return false;
-    const { error } = await client.rpc("mod_set_user_status", { target_email: email, new_status: status, reason: reason ?? null, until_at: untilAt ?? null });
-    return !error;
-  } catch {
-    return false;
-  }
+export async function setUserStatus(email: string, status: "active" | "suspended", reason?: string, untilAt?: string | null): Promise<Result> {
+  const { error } = await call("mod_set_user_status", { target_email: email, new_status: status, reason: reason ?? null, until_at: untilAt ?? null });
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+// ---------------------------------------------------------------------------
+// reports
+// ---------------------------------------------------------------------------
+export type ReportReason = "abuse" | "cheating" | "spam" | "privacy" | "content" | "other";
+export type ReportStatus = "open" | "reviewing" | "resolved" | "dismissed";
+
+export type Report = {
+  id: number;
+  target_kind: string;
+  target_id: string | null;
+  target_label: string | null;
+  reason: ReportReason;
+  details: string | null;
+  status: ReportStatus;
+  created_at: string;
+  reporter_email: string | null;
+  resolution_note: string | null;
+  handled_at: string | null;
+};
+
+export async function loadReports(status: ReportStatus | "all" = "open"): Promise<Report[]> {
+  const { data } = await call<Report[]>("reports_list", { p_status: status, p_limit: 100 });
+  return Array.isArray(data) ? data.map((row) => ({ ...row, id: Number(row.id) })) : [];
+}
+
+export async function setReportStatus(id: number, status: ReportStatus, note?: string): Promise<Result> {
+  const { error } = await call("report_set_status", { p_id: id, p_status: status, p_note: note ?? null });
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+export type ReportInput = {
+  targetKind: "game" | "review" | "profile" | "post" | "comment" | "message" | "general";
+  targetId?: string | null;
+  targetLabel?: string | null;
+  reason: ReportReason;
+  details: string;
+};
+
+/** Filed by any signed-in player; the server checks the account, the limits and the fields. */
+export async function submitReport(input: ReportInput): Promise<Result<{ id: number }>> {
+  const { data, error } = await call<number>("submit_report", {
+    p_target_kind: input.targetKind,
+    p_target_id: input.targetId ?? null,
+    p_target_label: input.targetLabel ?? null,
+    p_reason: input.reason,
+    p_details: input.details,
+  });
+  if (error) return { ok: false, reason: reasonFor(error) };
+  return { ok: true, value: { id: Number(data ?? 0) } };
+}
+
+// ---------------------------------------------------------------------------
+// announcements
+// ---------------------------------------------------------------------------
+export type AnnouncementLevel = "info" | "warning" | "success";
+
+export type Announcement = {
+  id: string;
+  title: string;
+  body: string;
+  level: AnnouncementLevel;
+  active: boolean;
+  pinned: boolean;
+  starts_at: string | null;
+  ends_at: string | null;
+  created_at: string;
+  author_email: string | null;
+};
+
+export type PublicAnnouncement = { id: string; title: string; body: string; level: AnnouncementLevel; pinned: boolean; created_at: string };
+
+export async function loadAnnouncements(): Promise<Announcement[]> {
+  const { data } = await call<Announcement[]>("announcement_list");
+  return Array.isArray(data) ? data : [];
+}
+
+export type AnnouncementDraft = {
+  id?: string | null;
+  title: string;
+  body: string;
+  level: AnnouncementLevel;
+  active: boolean;
+  pinned: boolean;
+  startsAt?: string | null;
+  endsAt?: string | null;
+};
+
+export async function saveAnnouncement(draft: AnnouncementDraft): Promise<Result<{ id: string }>> {
+  const { data, error } = await call<string>("announcement_save", {
+    p_id: draft.id ?? null,
+    p_title: draft.title,
+    p_body: draft.body,
+    p_level: draft.level,
+    p_active: draft.active,
+    p_pinned: draft.pinned,
+    p_starts_at: draft.startsAt ?? null,
+    p_ends_at: draft.endsAt ?? null,
+  });
+  if (error) return { ok: false, reason: reasonFor(error) };
+  return { ok: true, value: { id: String(data ?? "") } };
+}
+
+export async function deleteAnnouncement(id: string): Promise<Result> {
+  const { error } = await call("announcement_delete", { p_id: id });
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+/** The live announcements: only active ones inside their window, for staff and visitors alike. */
+export async function loadPublicAnnouncements(): Promise<PublicAnnouncement[]> {
+  const { data } = await call<PublicAnnouncement[]>("announcements_live");
+  return Array.isArray(data) ? data : [];
+}
+
+// ---------------------------------------------------------------------------
+// lesson and puzzle publishing
+// ---------------------------------------------------------------------------
+export type ContentOverride = { key: string; hidden: boolean; sort_order: number | null };
+
+export async function loadContentOverrides(kind: "lesson" | "puzzle"): Promise<ContentOverride[]> {
+  const { data } = await call<ContentOverride[]>("content_overrides_public", { p_kind: kind });
+  return Array.isArray(data) ? data : [];
+}
+
+export async function setContentOverride(kind: "lesson" | "puzzle", key: string, hidden: boolean, sortOrder?: number | null, note?: string): Promise<Result> {
+  const { error } = await call("content_override_set", { p_kind: kind, p_key: key, p_hidden: hidden, p_sort_order: sortOrder ?? null, p_note: note ?? null });
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+// ---------------------------------------------------------------------------
+// audit trail
+// ---------------------------------------------------------------------------
+export type AuditEntry = { id: number; action: string; target_email: string | null; actor_email: string | null; detail: Record<string, unknown>; created_at: string };
+
+export async function loadAudit(limit = 30, beforeId?: number | null): Promise<AuditEntry[]> {
+  const { data } = await call<AuditEntry[]>("audit_list", { p_limit: limit, p_before_id: beforeId ?? null });
+  return Array.isArray(data) ? data.map((row) => ({ ...row, id: Number(row.id) })) : [];
 }

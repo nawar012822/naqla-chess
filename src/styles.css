@@ -373,7 +373,7 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 }
 
 
-/* ==========================================================================
+/* ============================================================
    Batch 1: shell, routed pages, legal pages, honest in-development blocks
    ========================================================================== */
 
@@ -903,7 +903,7 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   .puzzle-list { grid-template-columns: 1fr; }
 }
 
-/* ==========================================================================
+/* ============================================================
    Accounts batch 3: verification banner, profile, learning, achievements,
    privacy switches and the security card
    ========================================================================== */
@@ -1150,3 +1150,66 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   background: transparent; color: var(--ink); font-size: 11px; font-weight: 800; cursor: pointer;
 }
 .ghost-button:hover:not(:disabled) { background: var(--paper-soft); }
+
+/* ------------------------------------------------------------------ */
+/* Admin dashboard (5.16): tabs, members, reports, announcements, audit */
+/* ------------------------------------------------------------------ */
+.admin-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 14px 0 4px; padding-bottom: 6px; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+.admin-tabs::-webkit-scrollbar { display: none; }
+.admin-tab { flex: 0 0 auto; border: 1px solid var(--line); background: var(--paper); color: var(--muted); border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 700; min-height: 34px; }
+.admin-tab.is-active { background: var(--green); border-color: var(--green); color: var(--paper); }
+
+.admin-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; padding: 0; align-items: center; }
+.admin-chips li { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.admin-chip { border: 1px solid var(--line); background: var(--paper); color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 12px; min-height: 32px; }
+.admin-chip.is-active { border-color: var(--green); color: var(--green); font-weight: 700; }
+
+.admin-health { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.admin-health li { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--paper); font-size: 12px; }
+.admin-health span { color: var(--muted); }
+.admin-health b { font-weight: 700; }
+
+.admin-search { display: flex; gap: 8px; margin-top: 14px; }
+.admin-search .import-input { flex: 1 1 auto; min-width: 0; }
+.admin-user-list li.is-suspended { border-style: dashed; opacity: .82; }
+.admin-user-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.admin-role-select { min-height: 34px; padding-inline: 8px; font-size: 12px; }
+
+.admin-form { display: grid; gap: 10px; margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--paper); }
+.admin-field { display: grid; gap: 5px; font-size: 12px; }
+.admin-field > span { color: var(--muted); font-weight: 600; }
+.admin-inline { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.admin-check { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; min-height: 32px; }
+.admin-check input { width: 17px; height: 17px; accent-color: var(--green); }
+
+.admin-report-list, .admin-ann-list, .admin-content-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.admin-report-list li, .admin-ann-list li, .admin-content-list li { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--paper); display: grid; gap: 7px; }
+.admin-report-list li.is-open { border-color: var(--copper); }
+.admin-ann-list li.is-off, .admin-content-list li.is-off { opacity: .7; border-style: dashed; }
+.admin-content-list li { grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+.admin-content-list li .admin-user-email { grid-column: 1; }
+.report-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
+.report-head b { font-size: 13px; }
+.report-details { margin: 0; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.report-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--muted); }
+.report-meta span { overflow-wrap: anywhere; }
+.report-reason.reason-cheating, .report-reason.reason-abuse { background: #f6e2dd; color: #8a3b2a; border-color: #e6c3b9; }
+.level-warning { background: #f6e2dd; color: #8a3b2a; border-color: #e6c3b9; }
+.level-success { background: var(--green-soft); color: var(--green-dark); border-color: #c7d7c4; }
+
+/* announcement banner above the page */
+.ann-banner { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--green-soft); color: var(--ink); }
+.ann-banner.level-warning { background: #f6e2dd; }
+.ann-banner.level-info { background: var(--paper-soft); }
+.ann-banner-body { flex: 1 1 auto; min-width: 0; }
+.ann-banner-body b { display: block; font-size: 12px; }
+.ann-banner-body p { margin: 2px 0 0; font-size: 12px; line-height: 1.55; color: var(--muted); overflow-wrap: anywhere; }
+.ann-banner-close { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: var(--muted); font-size: 16px; line-height: 1; }
+
+/* report form on the privacy page */
+.report-block { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 6px; }
+.report-block h2 { margin: 0; font-size: 16px; }
+.report-block > p { margin: 0; font-size: 12px; color: var(--muted); }
+.report-form { display: grid; gap: 10px; margin-top: 6px; }
+.report-form .primary-button { justify-self: start; }
+.report-error { color: #8a3b2a; }

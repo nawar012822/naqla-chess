@@ -4,6 +4,7 @@ import { useRouter } from "./lib/router.tsx";
 import { usePageMeta } from "./lib/seo.ts";
 import { Header } from "./components/Header.tsx";
 import { EmailVerifyBanner } from "./components/EmailVerifyBanner.tsx";
+import { AnnouncementBanner } from "./components/AnnouncementBanner.tsx";
 import { Footer } from "./components/Footer.tsx";
 import { Toast } from "./components/Toast.tsx";
 import { useGame } from "./features/game/GameProvider.tsx";
@@ -71,6 +72,7 @@ export default function App() {
       <a className="skip-link" href="#main-content">{t("a11y.skipToContent")}</a>
       <Header dark={dark} onToggleTheme={toggleTheme} />
       <EmailVerifyBanner />
+      <AnnouncementBanner />
       <main className="page-wrap" id="main-content" tabIndex={-1}>
         <RouteView id={route.id} params={params} />
       </main>

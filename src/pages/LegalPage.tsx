@@ -1,6 +1,7 @@
 import { useI18n } from "../i18n/index.tsx";
 import { Link } from "../lib/router.tsx";
 import { PageHeading } from "../components/PageHeading.tsx";
+import { ReportForm } from "../components/ReportForm.tsx";
 import { LEGAL_UPDATED, legalDocs, licenseEntries } from "../content/legal.ts";
 import { formatDate } from "../i18n/translate.ts";
 
@@ -27,6 +28,13 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
             ))}
           </div>
         </>
+      )}
+      {kind === "privacy" && (
+        <section className="report-block">
+          <h2>{t("report.title")}</h2>
+          <p>{t("report.intro")}</p>
+          <ReportForm />
+        </section>
       )}
       {kind === "licenses" && (
         <div className="legal-body">
