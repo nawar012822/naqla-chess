@@ -230,3 +230,36 @@ grant select, insert, update, delete on public.reviews to authenticated;
 grant select, insert, update, delete on public.review_moves to authenticated;
 
 grant select on public.profiles, public.games, public.reviews, public.review_moves to anon;
+
+-- Owner role. Membership is a row in app_admins; nothing in the browser can grant it.
+create table if not exists public.app_admins (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  note text,
+  created_at timestamptz not null default now()
+);
+alter table public.app_admins enable row level security;
+drop policy if exists app_admins_self_read on public.app_admins;
+create policy app_admins_self_read on public.app_admins for select to authenticated using (user_id = auth.uid());
+grant select on public.app_admins to authenticated;
+revoke all on public.app_admins from anon;
+
+-- Owner-only numbers. Returns null for anyone who is not in app_admins.
+create or replace function public.admin_stats()
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare result jsonb;
+begin
+  if not exists (select 1 from public.app_admins where user_id = auth.uid()) then
+    return null;
+  end if;
+  select jsonb_build_object(
+    'profiles', (select count(*) from public.profiles),
+    'games', (select count(*) from public.games),
+    'reviews', (select count(*) from public.reviews),
+    'admins', (select count(*) from public.app_admins),
+    'you', auth.uid()
+  ) into result;
+  return result;
+end;
+$$;
+revoke all on function public.admin_stats() from public;
+grant execute on function public.admin_stats() to authenticated;

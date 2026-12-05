@@ -599,3 +599,11 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .level-ready { color: var(--paper); background: var(--green); }
 .quiz-step { font: 700 11px "DM Sans", sans-serif; color: var(--muted); letter-spacing: .6px; }
 .quiz-done { display: grid; gap: 12px; justify-items: start; }
+
+/* Owner: a badge that comes from the database role, and a small real-numbers panel. */
+.owner-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: var(--green); color: var(--paper); font-size: 10px; font-weight: 800; letter-spacing: .4px; }
+.owner-line { display: flex; align-items: center; gap: 8px; }
+.owner-stats { list-style: none; margin: 14px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.owner-stats li { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 4px; background: var(--paper); }
+.owner-stats strong { font: 800 24px "DM Sans", sans-serif; color: var(--green); }
+.owner-stats span { font-size: 11px; color: var(--muted); }

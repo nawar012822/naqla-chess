@@ -60,7 +60,7 @@ export function AcademyPage() {
     <section className="content-page academy-page">
       <PageHeading eyebrow={t("academy.eyebrow")} title={t("academy.title")} intro={t("academy.intro")} />
       <div className="academy-progress" role="status">
-        <strong>{completed.length}</strong>
+        <strong>{completed.filter((id) => lessons.some((lesson) => lesson.id === id)).length}</strong>
         <span>{t("academy.progressOf")} {lessons.length}</span>
       </div>
       <p className="academy-growing">{t("academy.growing")}</p>

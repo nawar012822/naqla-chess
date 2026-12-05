@@ -11,6 +11,7 @@ export type RouteId =
   | "account"
   | "profile"
   | "settings"
+  | "admin"
   | "privacy"
   | "terms"
   | "licenses"
@@ -37,6 +38,7 @@ export const routes: RouteDef[] = [
   { id: "account", path: "/account", titleKey: "account.pageTitle", descriptionKey: "account.pageIntro", public: true },
   { id: "profile", path: "/profile", titleKey: "profile.title", descriptionKey: "profile.intro", navKey: "nav.profile", public: true },
   { id: "settings", path: "/settings", titleKey: "settings.title", descriptionKey: "settings.intro", navKey: "nav.settings", public: true },
+  { id: "admin", path: "/admin", titleKey: "admin.title", descriptionKey: "admin.intro", public: false },
   { id: "privacy", path: "/privacy", titleKey: "legal.privacy", descriptionKey: "meta.privacy", public: true },
   { id: "terms", path: "/terms", titleKey: "legal.terms", descriptionKey: "meta.terms", public: true },
   { id: "licenses", path: "/licenses", titleKey: "legal.licenses", descriptionKey: "meta.licenses", public: true },
