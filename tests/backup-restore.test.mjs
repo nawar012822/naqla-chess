@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -15,6 +15,12 @@ async function loadPglite() {
 import { restoreInto, createTableSql } from "../scripts/restore-check.mjs";
 
 const sha = (t) => createHash("sha256").update(t).digest("hex");
+
+// Scratch copies hold row data, so remove them when the file finishes.
+const scratchDirs = [];
+test.after(async () => {
+  await Promise.all(scratchDirs.map((dir) => rm(dir, { recursive: true, force: true })));
+});
 
 async function fixture() {
   const dir = await mkdtemp(path.join(tmpdir(), "naqla-backup-"));
@@ -34,6 +40,7 @@ async function fixture() {
     manifest.files[name] = sha(text);
   }
   await writeFile(path.join(dir, "manifest.json"), JSON.stringify(manifest));
+  scratchDirs.push(dir);
   return { dir, manifest };
 }
 

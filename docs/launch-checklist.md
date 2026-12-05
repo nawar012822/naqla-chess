@@ -99,7 +99,7 @@ Status as of 2026-12-05 late evening, main at abc4efd plus the security fixes be
 | --- | --- | --- |
 | Update policy | open | Not written. |
 | Track dependency vulnerabilities | partial | `npm audit` 0 vulnerabilities (2026-12-05). Not automated. |
-| Test updates before release | partial | CI runs tests, typecheck and build on every push. 241 unit tests on main. CI jobs for the RLS probe and e2e are written but **blocked**: the GitHub token lacks the workflow scope. |
+| Test updates before release | partial | CI runs tests, typecheck and build on every push. 247 unit tests on main. CI jobs for the RLS probe and e2e are written but **blocked**: the GitHub token lacks the workflow scope. |
 | Rollback plan | partial | Cloudflare Pages rollback described in `docs/operations.md`. Never exercised. |
 | Setup documented | partial | `README.md`, `docs/operations.md`, `docs/accounts.md`, `docs/architecture.md`. Env variable list for Pages not consolidated. |
 | Developer and admin guide | partial | Process docs exist; no admin user guide. |
@@ -109,7 +109,7 @@ Status as of 2026-12-05 late evening, main at abc4efd plus the security fixes be
 
 | Gate | Status |
 | --- | --- |
-| Core function tests | partial: 241 unit tests, e2e smoke suite (8 tests) passed on live; no full regression pass |
+| Core function tests | partial: 247 unit tests, e2e smoke suite (8 tests) passed on live; no full regression pass |
 | Accounts and permissions tests | partial: signed-out probe of 46+ tables, 33 admin and moderator functions refused for signed-out and non-staff accounts (live, 2026-12-05); two privilege holes found and fixed today. The suite is not in CI yet (blocked) |
 | Live match tests | partial: other tracks verified live two-account games; no soak or load test |
 | Backup and restore verified | partial: data round trip yes, full restore rehearsal blocked on the connection string |
