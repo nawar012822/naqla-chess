@@ -1,5 +1,11 @@
 -- 5.16 admin: language and translation management.
 -- Additive: one table, three functions. Nothing existing is changed.
+--
+-- Status (2026-12-06): the functions write and read rows, but the site does not read the overrides
+-- yet. The interface renders the compiled locale catalogs, so text saved here is staged for the
+-- next build and does not change the live site. The runtime merge (fetch the active locale's
+-- overrides once at startup, merge over the catalog, fall back to the catalog on any failure) is
+-- scheduled for the next session, not built tonight.
 
 create table if not exists public.translation_overrides (
   locale text not null check (locale in ('ar-EG', 'en')),
