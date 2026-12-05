@@ -600,6 +600,7 @@ export const arEG = {
   "academy.reset": "رجّع الموقف",
   "academy.markComplete": "خلصت الدرس",
   "academy.alreadyDone": "الدرس ده متسجل إنك خلصته.",
+  "academy.openCoach": "افتح صفحة المدرب",
 
   "tournaments.eyebrow": "البطولات",
   "tournaments.title": "البطولات والمسابقات",

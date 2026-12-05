@@ -565,6 +565,7 @@ export const de = {
   "academy.reset": "Setzen Sie die Position zurück",
   "academy.markComplete": "Ich habe diese Lektion beendet",
   "academy.alreadyDone": "Diese Lektion ist bereits als abgeschlossen markiert.",
+  "academy.openCoach": "Die Trainer-Seite öffnen",
   "tournaments.eyebrow": "Turniere",
   "tournaments.title": "Turniere und Wettbewerbe",
   "tournaments.intro": "NAQLA-Turniere: Sehen Sie, was offen ist und was kommt, nehmen Sie Ihren Platz ein und folgen Sie dem Feld.",
