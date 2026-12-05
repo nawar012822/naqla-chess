@@ -3,6 +3,8 @@ import { matchRoute, normalizePath, type RouteDef } from "./routes.ts";
 
 type RouterValue = {
   path: string;
+  /** The query string of the current address, including the "?", so pages can read their own parameters. */
+  search: string;
   route: RouteDef;
   /** Filled for pattern routes such as /players/:id. */
   params: Record<string, string>;
@@ -15,28 +17,39 @@ function currentPath(): string {
   return normalizePath(window.location.pathname);
 }
 
+function currentSearch(): string {
+  return window.location.search;
+}
+
 export function RouterProvider({ children }: { children: ReactNode }) {
   const [path, setPath] = useState<string>(currentPath);
+  const [search, setSearch] = useState<string>(currentSearch);
 
   useEffect(() => {
-    const onPopState = () => setPath(currentPath());
+    const onPopState = () => {
+      setPath(currentPath());
+      setSearch(currentSearch());
+    };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   const navigate = useCallback((to: string, options?: { replace?: boolean }) => {
-    const next = normalizePath(to);
-    if (next === currentPath()) return;
-    if (options?.replace) window.history.replaceState({}, "", next);
-    else window.history.pushState({}, "", next);
+    // The address keeps its query string (a page may carry parameters); routing ignores it.
+    const target = to.split("#")[0] || "/";
+    const next = normalizePath(target);
+    if (target === window.location.pathname + window.location.search) return;
+    if (options?.replace) window.history.replaceState({}, "", target);
+    else window.history.pushState({}, "", target);
     setPath(next);
+    setSearch(window.location.search);
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
   const value = useMemo<RouterValue>(() => {
     const match = matchRoute(path);
-    return { path, route: match.route, params: match.params, navigate };
-  }, [path, navigate]);
+    return { path, search, route: match.route, params: match.params, navigate };
+  }, [path, search, navigate]);
 
   return <RouterContext.Provider value={value}>{children}</RouterContext.Provider>;
 }

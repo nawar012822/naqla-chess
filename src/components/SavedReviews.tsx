@@ -4,7 +4,7 @@ import { useGame } from "../features/game/GameProvider.tsx";
 import { useI18n } from "../i18n/index.tsx";
 import { useRouter } from "../lib/router.tsx";
 import { listReviews, type SavedReviewRow } from "../lib/supabase.ts";
-import { stashCommunityDraft } from "../features/community/draft.ts";
+import { shareReviewDraft } from "../features/community/review-share.ts";
 
 type Phase = "loading" | "ready" | "error";
 
@@ -50,15 +50,7 @@ export function SavedReviews() {
 
   /** Hand the review to the community page as a draft the person can edit before publishing. */
   function share(row: SavedReviewRow) {
-    const white = row.games?.white_name || "?";
-    const black = row.games?.black_name || "?";
-    const bits = [row.games?.result, row.games?.time_class].filter(Boolean).join(" · ");
-    const text = [
-      `${t("profile.reviewsShareDraft")}: ${white} — ${black}${bits ? ` (${bits})` : ""}`,
-      `${row.blunders} ${t("coach.blunders")} · ${row.mistakes} ${t("coach.mistakes")}`,
-    ].join("\n");
-    stashCommunityDraft(text);
-    navigate("/community");
+    shareReviewDraft(row, t, navigate);
   }
 
   function reopen(row: SavedReviewRow) {
