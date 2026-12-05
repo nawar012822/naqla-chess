@@ -219,8 +219,9 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   .top-actions { padding-bottom: 10px; }
   .settings-button span { display: none; }
   .settings-button { width: 40px; justify-content: center; padding: 0; }
-  .main-nav { order: 3; width: 100%; height: 42px; flex-basis: 100%; gap: 3px; }
-  .nav-link { flex: 1; padding-inline: 5px; font-size: 11px; }
+  .main-nav { order: 3; width: 100%; height: 42px; flex-basis: 100%; gap: 3px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .main-nav::-webkit-scrollbar { display: none; }
+  .nav-link { flex: 0 0 auto; padding-inline: 8px; font-size: 11px; white-space: nowrap; }
   .page-wrap { width: min(100% - 26px, 600px); padding: 30px 0 44px; }
   .intro-row { align-items: flex-start; margin-bottom: 20px; }
   .intro-row h1, .content-heading h1 { font-size: 29px; }
@@ -432,8 +433,8 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 @media (max-width: 900px) {
   .topbar { height: auto; flex-wrap: wrap; gap: 10px; padding-block: 10px; }
   .brand { min-width: 0; flex: 1 1 auto; }
-  .main-nav { order: 3; width: 100%; height: 44px; gap: 2px; border-top: 1px solid var(--line); }
-  .main-nav .nav-link { height: 44px; padding-inline: 11px; font-size: 12px; }
+  .main-nav { order: 3; width: 100%; height: 44px; gap: 2px; border-top: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .main-nav .nav-link { height: 44px; padding-inline: 11px; font-size: 12px; flex: 0 0 auto; white-space: nowrap; }
   .settings-button span { display: none; }
   .page-hero { padding: 22px; }
   .hero-art { display: none; }
