@@ -16,6 +16,14 @@ function checkSpecial(item, probe, played, label) {
     const dy = Math.abs(Number(a.square[1]) - Number(b.square[1]));
     assert.ok((dx === 0 && dy === 2) || (dy === 0 && dx === 2), label + ": kings must face each other with one square between");
   }
+  if (item.expect === "mate2") {
+    assert.ok(!probe.isCheckmate() && probe.moves().length > 0, label + ": a two-move mate is not mate yet");
+    for (const reply of probe.moves()) {
+      const next = new Chess(probe.fen());
+      next.move(reply);
+      assert.ok(mateInOne(next.fen()), label + ": after " + reply + " there must be mate in one");
+    }
+  }
   if (item.expect === "sacrifice") {
     const replies = probe.moves({ verbose: true });
     assert.ok(replies.some((m) => m.to === played.to), label + ": the sacrificed piece must be capturable");
@@ -193,4 +201,14 @@ test("show-me works out the piece, its start, its goal and the squares it can re
   assert.equal(info.from, "b1");
   assert.equal(info.to, "c3");
   assert.deepEqual([...info.legal].sort(), ["a3", "c3", "d2"]);
+});
+
+test("the stalemate lesson answer mates, and the tempting wrong move really is a stalemate", () => {
+  const lesson = lessons.find((l) => l.id === "stalemate");
+  const wrong = new Chess(lesson.practice.fen);
+  wrong.move("Qg6");
+  assert.ok(wrong.isStalemate(), "Qg6 must be the stalemate trap");
+  const right = new Chess(lesson.practice.fen);
+  right.move(lesson.practice.solutions[0]);
+  assert.ok(right.isCheckmate());
 });
