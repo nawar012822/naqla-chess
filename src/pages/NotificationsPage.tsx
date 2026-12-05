@@ -8,7 +8,12 @@ import { renderNotification, safeLink } from "../features/notifications/format.t
 import { categories, type AppNotification, type NotificationCategory } from "../features/notifications/types.ts";
 import { catalogs, type MessageKey } from "../i18n/translate.ts";
 
+const KIND_ICON: Partial<Record<string, string>> = { achievement: "★", reaction: "♥", challenge_accepted: "✓", challenge_declined: "✗" };
 const ICON: Record<NotificationCategory, string> = { social: "☺", tournament: "♜", learning: "✎", moderation: "⚑", system: "✦" };
+
+function BubbleIcon() {
+  return <svg viewBox="0 0 24 24" width="1em" height="1em" focusable="false" style={{ verticalAlign: "-0.125em" }}><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg>;
+}
 
 function ago(locale: string, iso: string): string {
   const seconds = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
@@ -74,7 +79,7 @@ export function NotificationsPage() {
                 return (
                   <li key={item.id} className={`notif-item ${unread ? "unread" : ""}`}>
                     <button type="button" className="notif-main" onClick={() => open(item)}>
-                      <span className="notif-icon" aria-hidden="true">{item.kind === "achievement" ? "★" : ICON[item.category]}</span>
+                      <span className="notif-icon" aria-hidden="true">{item.kind === "comment" ? <BubbleIcon /> : (KIND_ICON[item.kind] ?? ICON[item.category])}</span>
                       <span className="notif-text">
                         <strong>{unread && <span className="notif-new">{t("notif.new")} · </span>}{text.title}</strong>
                         <span>{text.body}</span>
