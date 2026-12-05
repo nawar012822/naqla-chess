@@ -70,6 +70,7 @@ function timeAgo(locale: string, iso: string): string {
 export function CommunityPage() {
   const { t, locale } = useI18n();
   const auth = useAuth();
+  const [view, setView] = useState<"chat" | "posts">("chat");
   const [scope, setScope] = useState<FeedScope>("all");
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [error, setError] = useState<CommunityErrorCode | null>(null);
@@ -226,8 +227,31 @@ export function CommunityPage() {
     <section className="content-page community-page">
       <PageHeading eyebrow={t("community.eyebrow")} title={t("community.title")} intro={t("community.intro")} />
 
-      <ChatRooms />
+      <div className="community-switch" role="tablist" aria-label={t("community.title")}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "chat"}
+          className={view === "chat" ? "is-active" : ""}
+          onClick={() => setView("chat")}
+        >
+          {t("community.viewChat")}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "posts"}
+          className={view === "posts" ? "is-active" : ""}
+          onClick={() => setView("posts")}
+        >
+          {t("community.viewPosts")}
+        </button>
+      </div>
 
+      {view === "chat" && <ChatRooms />}
+
+      {view === "posts" && (
+        <>
       {signedIn ? (
         <form className="composer" onSubmit={(event) => void publish(event)}>
           <textarea
@@ -409,6 +433,8 @@ export function CommunityPage() {
           </li>
         ))}
       </ul>
+        </>
+      )}
 
       <section className="tournament-rules">
         <h2>{t("community.rulesTitle")}</h2>

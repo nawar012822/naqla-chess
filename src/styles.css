@@ -1625,3 +1625,9 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 /* 5.15: achievements grouped by category */
 .achievement-group { display: grid; gap: 6px; margin-top: 10px; }
 .achievement-category { margin: 0; font: 800 11px "DM Sans", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+/* One clear switch at the top of the community page: chat or posts, never both. */
+.community-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 14px; }
+.community-switch button { min-height: 44px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); color: var(--green-dark); font: 800 15px "Cairo", "DM Sans", sans-serif; cursor: pointer; }
+.community-switch button.is-active { background: var(--green); border-color: var(--green); color: var(--paper); }
+.community-switch button:focus-visible { outline: 2px solid var(--green-dark); outline-offset: 2px; }

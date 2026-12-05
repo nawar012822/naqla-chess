@@ -133,11 +133,6 @@ export function ChatRooms() {
 
   return (
     <section className="chat-rooms" aria-label={t("community.roomsTitle")}>
-      <div className="chat-head">
-        <h2>{t("community.roomsTitle")}</h2>
-        <span className="chat-hint">{t("community.roomsHint")}</span>
-      </div>
-
       <div className="chat-room-tabs" role="tablist" aria-label={t("community.roomsTitle")}>
         {(rooms ?? []).map((room) => (
           <button
