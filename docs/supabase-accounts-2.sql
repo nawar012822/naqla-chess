@@ -139,4 +139,6 @@ as $$
 $$;
 
 revoke all on function public.public_avatars(uuid[]) from public;
-grant execute on function public.public_avatars(uuid[]) to authenticated;
+-- The leaderboard is readable without an account, so the picture lookup is too; the function
+-- itself still refuses everyone who is neither the owner nor a public profile.
+grant execute on function public.public_avatars(uuid[]) to anon, authenticated;
