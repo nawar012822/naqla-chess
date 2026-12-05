@@ -6,12 +6,15 @@ import { useGame } from "../features/game/GameProvider.tsx";
 import { Link } from "../lib/router.tsx";
 import { SKILL_PRESETS } from "../features/game/useChessGame.ts";
 import { OFFLINE_TIME_CONTROLS, formatClock } from "../features/game/clock.ts";
+import { useBoardStyle } from "../lib/boardStyle.tsx";
 
 const PROMOTION_CHOICES = ["q", "r", "b", "n"] as const;
 
 export function PlayPage() {
   const { t } = useI18n();
   const game = useGame();
+  // The same store /settings writes, so the two screens can never disagree.
+  const { pieceSet, boardStyle, setPieceSet, setBoardStyle } = useBoardStyle();
 
   const promotionLabel = (choice: "q" | "r" | "b" | "n") =>
     choice === "q" ? t("play.queen") : choice === "r" ? t("play.rook") : choice === "b" ? t("play.bishop") : t("play.knight");
@@ -60,6 +63,20 @@ export function PlayPage() {
               ))}
             </div>
             <small className="side-hint clock-note">{t("play.clockNote")}</small>
+          </div>
+
+          <div className="difficulty-row board-row">
+            <span>{t("settings.pieceSet")}</span>
+            <div className="difficulty-options" role="group" aria-label={t("settings.pieceSet")}>
+              <button type="button" className={pieceSet === "classic" ? "chosen" : ""} onClick={() => setPieceSet("classic")}>{t("settings.setClassic")}</button>
+              <button type="button" className={pieceSet === "outline" ? "chosen" : ""} onClick={() => setPieceSet("outline")}>{t("settings.setOutline")}</button>
+              <button type="button" className={pieceSet === "solid" ? "chosen" : ""} onClick={() => setPieceSet("solid")}>{t("settings.setSolid")}</button>
+            </div>
+            <span>{t("settings.display")}</span>
+            <div className="difficulty-options" role="group" aria-label={t("settings.display")}>
+              <button type="button" className={boardStyle === "2d" ? "chosen" : ""} onClick={() => setBoardStyle("2d")}>{t("settings.display2d")}</button>
+              <button type="button" className={boardStyle === "3d" ? "chosen" : ""} onClick={() => setBoardStyle("3d")}>{t("settings.display3d")}</button>
+            </div>
           </div>
 
           {game.gameMode === "computer" && (
@@ -127,7 +144,7 @@ export function PlayPage() {
           <div className="board-controls">
             <button type="button" className="primary-button" onClick={game.resetGame}><span>＋</span>{t("play.newGame")}</button>
             <button type="button" className="secondary-button" onClick={game.undoMove} disabled={game.history.length === 0 || game.engineThinking || game.ended}>↶ {t("play.undo")}</button>
-            <button type="button" className="secondary-button" onClick={() => game.setFlipped(!game.flipped)}>⇅ {t("play.flip")}</button>
+            <button type="button" className="secondary-button" aria-label={t("settings.orientation")} onClick={() => game.setFlipped(!game.flipped)}>⇅ {t("play.flip")}</button>
             <button type="button" className="secondary-button export-button" onClick={game.downloadPgn}>↓ {t("play.export")}</button>
           </div>
         </div>

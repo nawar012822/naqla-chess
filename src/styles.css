@@ -1854,3 +1854,6 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .player-clock.running { color: var(--accent, #c9a227); }
 .clock-row .clock-options { flex-wrap: wrap; }
 .clock-row .clock-note { flex-basis: 100%; margin-inline-start: 0; }
+
+.board-row { row-gap: 8px; }
+.board-row > span:not(:first-child) { margin-inline-start: 6px; }
