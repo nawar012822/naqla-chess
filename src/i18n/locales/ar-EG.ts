@@ -63,6 +63,8 @@ export const arEG = {
   "admin.modReason": "سبب الإيقاف (اختياري)",
   "admin.modFail": "العملية ما تمتش.",
   "admin.modOk": "تم.",
+  "account.pageTitleIn": "حسابك في نقلة",
+  "account.pageIntroIn": "من هنا تدير حسابك: ملفك، مراجعاتك، وخروجك من الجهاز.",
   "account.pageEyebrow": "الحساب",
   "account.pageTitle": "دخول أو حساب جديد",
   "account.pageIntro": "سجّل دخول أو اعمل حساب جديد من هنا. تقدر تلعب من غير حساب، لكن الحساب بيحفظ مبارياتك ومراجعات المدرب.",
@@ -236,6 +238,8 @@ export const arEG = {
   "analysis.planned3": "تصدير تقرير المراجعة كملف",
   "analysis.planned4": "تحليل أعمق مع تحكم في الوقت والعمق",
 
+  "academy.locked": "مقفول",
+  "academy.lockedNote": "الدرس ده مقفول. خلّص الدروس اللي قبله بالترتيب، أو عدّي اختبار المستوى اللي بيغطي اللي قبله.",
   "academy.eyebrow": "الأكاديمية",
   "academy.title": "اتعلّم الشطرنج خطوة بخطوة",
   "academy.intro": "مبادئ قصيرة تساعدك تفهم قراراتك على الرقعة. المحتوى هنا تعليمي، ومش تقييم آلي لمستواك.",

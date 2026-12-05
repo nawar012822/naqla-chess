@@ -6,6 +6,7 @@ import { lessons, levels, type Lesson, type LessonPractice } from "../content/le
 import { quizForLevel, type Quiz } from "../content/quizzes.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { loadCompletedFromAccount, readCompleted, saveCompletedToAccount, writeCompleted } from "../features/academy/progress.ts";
+import { isLessonUnlocked, lessonsCoveredByQuiz, quizMarker } from "../features/academy/unlock.ts";
 
 function normalize(san: string): string {
   return san.replace(/[+#!?]/g, "");
@@ -41,15 +42,18 @@ export function AcademyPage() {
     });
   }
 
-  const open = openId ? lessons.find((lesson) => lesson.id === openId) ?? null : null;
+  const requested = openId ? lessons.find((lesson) => lesson.id === openId) ?? null : null;
+  const open = requested && isLessonUnlocked(lessons, requested, completed) ? requested : null;
   const quizOpen = quizLevel ? quizForLevel(quizLevel) ?? null : null;
-  const isLevelReady = (levelId: string) => completed.includes("quiz:" + levelId);
+  const isLevelReady = (levelId: string) => completed.includes(quizMarker(levelId as never));
+  const unlocked = (lesson: Lesson) => isLessonUnlocked(lessons, lesson, completed);
 
+  /** Passing a level quiz opens that level and marks every earlier lesson as done. */
   function passQuiz(levelId: string) {
     setCompleted((current) => {
-      const marker = "quiz:" + levelId;
-      if (current.includes(marker)) return current;
-      const next = [...current, marker];
+      const marker = quizMarker(levelId as never);
+      const covered = lessonsCoveredByQuiz(lessons, levelId as never, levels);
+      const next = Array.from(new Set([...current, marker, ...covered]));
       writeCompleted(next);
       void saveCompletedToAccount(next);
       return next;
@@ -64,6 +68,7 @@ export function AcademyPage() {
         <span>{t("academy.progressOf")} {lessons.length}</span>
       </div>
       <p className="academy-growing">{t("academy.growing")}</p>
+      {requested && !open && !quizOpen && <p className="account-note">{t("academy.lockedNote")}</p>}
       {quizOpen ? (
         <QuizView quiz={quizOpen} onPass={() => passQuiz(quizOpen.level)} onBack={() => setQuizLevel(null)} locale={locale} />
       ) : open ? (
@@ -105,9 +110,15 @@ export function AcademyPage() {
                         </div>
                         <h2>{lesson.title[locale]}</h2>
                         <p>{lesson.goal[locale]}</p>
-                        <button type="button" className="primary-button" onClick={() => setOpenId(lesson.id)}>
-                          {done ? t("academy.review") : t("academy.start")} <span aria-hidden="true">&#8599;</span>
-                        </button>
+                        {unlocked(lesson) ? (
+                          <button type="button" className="primary-button" onClick={() => setOpenId(lesson.id)}>
+                            {done ? t("academy.review") : t("academy.start")} <span aria-hidden="true">&#8599;</span>
+                          </button>
+                        ) : (
+                          <button type="button" className="primary-button lesson-locked" disabled>
+                            {t("academy.locked")} <span aria-hidden="true">🔒</span>
+                          </button>
+                        )}
                       </li>
                     );
                   })}

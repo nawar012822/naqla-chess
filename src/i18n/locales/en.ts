@@ -62,6 +62,8 @@ export const en: Catalog = {
   "admin.modReason": "Reason for suspending (optional)",
   "admin.modFail": "That did not go through.",
   "admin.modOk": "Done.",
+  "account.pageTitleIn": "Your NAQLA account",
+  "account.pageIntroIn": "Everything about your account lives here: your profile, your reviews, and signing out.",
   "account.pageEyebrow": "ACCOUNT",
   "account.pageTitle": "Sign in or create an account",
   "account.pageIntro": "Sign in or create an account here. You can play without one, but an account keeps your games and coach reviews.",
@@ -235,6 +237,8 @@ export const en: Catalog = {
   "analysis.planned3": "Exporting the review as a report file",
   "analysis.planned4": "Deeper analysis with control over time and depth",
 
+  "academy.locked": "Locked",
+  "academy.lockedNote": "This lesson is locked. Finish the lessons before it in order, or pass the placement quiz that covers them.",
   "academy.eyebrow": "Academy",
   "academy.title": "Learn chess, one step at a time",
   "academy.intro": "Short principles to help you understand your decisions. This is learning material, not an automated rating of your level.",

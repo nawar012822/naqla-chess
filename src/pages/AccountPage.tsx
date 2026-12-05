@@ -11,7 +11,11 @@ export function AccountPage() {
   const auth = useAuth();
   return (
     <section className="content-page account-page">
-      <PageHeading eyebrow={t("account.pageEyebrow")} title={t("account.pageTitle")} intro={t("account.pageIntro")} />
+      <PageHeading
+        eyebrow={t("account.pageEyebrow")}
+        title={auth.status === "signedIn" ? t("account.pageTitleIn") : t("account.pageTitle")}
+        intro={auth.status === "signedIn" ? t("account.pageIntroIn") : t("account.pageIntro")}
+      />
       <AccountPanel />
       {auth.status === "signedIn" && (
         <p className="account-note"><Link to="/profile">{t("account.goToProfile")}</Link></p>
