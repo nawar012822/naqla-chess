@@ -501,3 +501,23 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   .saved-row { grid-template-columns: 1fr; }
   .saved-counts { flex-wrap: wrap; }
 }
+
+/* Piece sets: same font, different weight, so the choice costs no download. */
+[data-piece-set="outline"] .white-piece { color: #fffdf5; -webkit-text-stroke: 1.1px #2b332c; text-shadow: 0 2px 2px rgba(28,35,28,.45); }
+[data-piece-set="outline"] .black-piece { color: #1d2621; -webkit-text-stroke: 1.1px #101713; text-shadow: 0 2px 2px rgba(28,35,28,.45); }
+[data-piece-set="solid"] .white-piece { color: #fffdf5; -webkit-text-stroke: .8px #2b332c; text-shadow: 0 2px 3px rgba(28,35,28,.7); }
+[data-piece-set="solid"] .black-piece { color: #1b231e; -webkit-text-stroke: .8px #050907; text-shadow: 0 2px 3px rgba(0,0,0,.55); }
+
+/* Depth mode: a tilted board with real shadows. Flat mode stays the default. */
+[data-board="3d"] .board-stage { perspective: 1500px; perspective-origin: 50% 30%; }
+[data-board="3d"] .chessboard {
+  transform: rotateX(15deg);
+  transform-style: preserve-3d;
+  box-shadow: 0 30px 46px rgba(20, 26, 21, .3), 0 6px 0 rgba(20, 26, 21, .18);
+}
+[data-board="3d"] .chess-piece { transform: translateZ(12px); text-shadow: 0 7px 7px rgba(0, 0, 0, .4); }
+[data-board="3d"] .board-coordinates { opacity: .75; }
+@media (max-width: 720px) {
+  [data-board="3d"] .chessboard { transform: rotateX(11deg); }
+  [data-board="3d"] .chess-piece { transform: translateZ(8px); }
+}

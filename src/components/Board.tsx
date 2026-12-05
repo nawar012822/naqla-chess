@@ -1,5 +1,6 @@
 import type { Square } from "chess.js";
-import { pieceSymbol } from "../lib/pieces.ts";
+import { glyphFor } from "../lib/pieces.ts";
+import { useBoardStyle } from "../lib/boardStyle.tsx";
 
 type PieceView = { type: string; color: "w" | "b" } | null;
 
@@ -21,6 +22,7 @@ function squareAt(file: number, row: number): Square {
 }
 
 export function Board({ board, flipped, selected, legalTargets, lastMove, disabled, onSelect, label }: BoardProps) {
+  const { pieceSet } = useBoardStyle();
   const order = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
 
   return (
@@ -51,7 +53,7 @@ export function Board({ board, flipped, selected, legalTargets, lastMove, disabl
                   aria-pressed={isSelected}
                   disabled={disabled}
                 >
-                  {piece && <span className={`chess-piece ${piece.color === "w" ? "white-piece" : "black-piece"}`}>{pieceSymbol(piece)}</span>}
+                  {piece && <span className={`chess-piece ${piece.color === "w" ? "white-piece" : "black-piece"}`}>{glyphFor(piece, pieceSet)}</span>}
                   {isTarget && <span className={piece ? "target-ring" : "target-dot"} />}
                 </button>
               );
