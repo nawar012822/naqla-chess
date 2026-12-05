@@ -408,6 +408,7 @@ export const arEG = {
   "online.searching": "بندوّر على خصم",
   "online.cancelSearch": "إلغاء البحث",
   "online.findOpponent": "ابحث عن خصم",
+  "online.offline": "النت قطع. آخر حالة محفوظة من السيرفر ظاهرة، وهنرجع نحدّثها أول ما الاتصال يرجع.",
   "online.searchFailed": "البحث مااشتغلش. جرّب تاني.",
   "online.bullet": "bullet",
   "online.blitz": "blitz",

@@ -39,6 +39,8 @@ export type OnlineGameState = {
   /** Milliseconds left for each side, recomputed on every tick from the server timestamp. */
   clockMs: { w: number; b: number };
   myColor: Color | null;
+  /** True while the browser knows it has no network: the page keeps the last good state. */
+  offline: boolean;
   sendMove: (uci: string) => Promise<{ ok: boolean; error?: string }>;
 };
 
@@ -71,6 +73,8 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [now, setNow] = useState(() => Date.now());
+  const [offline, setOffline] = useState(() => typeof navigator !== "undefined" && navigator.onLine === false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -83,6 +87,22 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 250);
     return () => window.clearInterval(timer);
+  }, []);
+
+  // Spec 5.6: a dropped connection shows a clear message, and coming back re-reads the game
+  // from the server instead of trusting whatever the page was showing.
+  useEffect(() => {
+    const goOffline = () => setOffline(true);
+    const goOnline = () => {
+      setOffline(false);
+      setRefreshKey((value) => value + 1);
+    };
+    window.addEventListener("offline", goOffline);
+    window.addEventListener("online", goOnline);
+    return () => {
+      window.removeEventListener("offline", goOffline);
+      window.removeEventListener("online", goOnline);
+    };
   }, []);
 
   useEffect(() => {
@@ -141,7 +161,7 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
       cancelled = true;
       cleanup?.();
     };
-  }, [gameId]);
+  }, [gameId, refreshKey]);
 
   const myColor: Color | null = !game || !userId ? null : game.white_id === userId ? "w" : game.black_id === userId ? "b" : null;
   const fen = moves.length === 0 ? (game?.fen ?? START_FEN) : rebuild(moves);
@@ -172,6 +192,7 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
     fen,
     clockMs: game ? clocksFor(game, now) : { w: 0, b: 0 },
     myColor,
+    offline,
     sendMove,
   };
 }

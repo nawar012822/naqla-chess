@@ -407,6 +407,7 @@ export const en: Catalog = {
   "online.searching": "Looking for an opponent",
   "online.cancelSearch": "Cancel search",
   "online.findOpponent": "Find an opponent",
+  "online.offline": "You are offline. The last state from the server is still shown, and it refreshes as soon as the connection returns.",
   "online.searchFailed": "The search did not start. Try again.",
   "online.bullet": "bullet",
   "online.blitz": "blitz",

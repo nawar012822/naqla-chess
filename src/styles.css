@@ -1471,4 +1471,4 @@ D
 @media (max-width: 420px) {
   .online-control-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
+.online-offline { margin: 10px 0 0; padding: 10px 12px; border: 1px solid #b3402f; border-radius: 12px; background: #fbeeea; color: #7d2f20; font-size: 12px; font-weight: 700; }
