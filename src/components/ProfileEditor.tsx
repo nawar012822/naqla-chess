@@ -9,6 +9,7 @@ import {
 } from "../lib/supabase.ts";
 import { Avatar } from "./Avatar.tsx";
 import { AvatarCropper } from "./AvatarCropper.tsx";
+import { detectImageKind, MAX_SOURCE_BYTES, type ImageKind } from "../lib/image.ts";
 import {
   readPrivacy,
   validateBio,
@@ -17,8 +18,9 @@ import {
   type FieldProblem,
 } from "../features/account/profile.ts";
 
-const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
-const AVATAR_TYPES = ["image/png", "image/jpeg", "image/webp"];
+// The picker is opened for any picture: filtering here hides HEIC photos on some phones, and the
+// real decision is made from the bytes a moment later.
+const AVATAR_ACCEPT = "image/*";
 
 function problemKey(problem: FieldProblem, field: "handle" | "name" | "bio"): MessageKey | null {
   if (!problem) return null;
@@ -40,25 +42,39 @@ export function ProfileEditor({ profile, onSaved }: { profile: ProfileRow; onSav
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [pending, setPending] = useState<File | null>(null);
+  const [pendingKind, setPendingKind] = useState<ImageKind>(null);
+  const [avatarErrorKey, setAvatarErrorKey] = useState<MessageKey | null>(null);
   const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
   const [noticeKey, setNoticeKey] = useState<MessageKey | null>(null);
   const fileInput = useRef<HTMLInputElement | null>(null);
 
-  /** Checks the file, then hands it to the cropper; nothing is uploaded before the crop. */
-  function pickAvatar(event: ChangeEvent<HTMLInputElement>) {
+  /**
+   * Every answer is visible right under the picture, because on a phone the bottom of the form is
+   * often off-screen and a message there reads as nothing happening at all.
+   */
+  async function pickAvatar(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
+    // Clearing the value first means picking the same file again still fires a change.
     event.target.value = "";
     if (!file) return;
     setErrorKey(null);
     setNoticeKey(null);
-    if (!AVATAR_TYPES.includes(file.type)) {
-      setErrorKey("profile.imageType");
+    setAvatarErrorKey(null);
+
+    if (file.size === 0) {
+      setAvatarErrorKey("profile.imageRead");
       return;
     }
-    if (file.size > MAX_AVATAR_BYTES) {
-      setErrorKey("profile.imageTooBig");
+    if (file.size > MAX_SOURCE_BYTES) {
+      setAvatarErrorKey("profile.imageTooBig");
       return;
     }
+    const kind = await detectImageKind(file);
+    if (!kind) {
+      setAvatarErrorKey("profile.imageType");
+      return;
+    }
+    setPendingKind(kind);
     setPending(file);
   }
 
@@ -145,6 +161,12 @@ export function ProfileEditor({ profile, onSaved }: { profile: ProfileRow; onSav
         <div className="avatar-controls">
           <strong>{t("profile.avatar")}</strong>
           <small>{t("profile.avatarHint")}</small>
+          {avatarErrorKey && (
+            <p className="coach-error" role="alert" data-avatar-error>
+              {t(avatarErrorKey)}
+            </p>
+          )}
+          {uploading && <p className="field-hint" role="status">{t("profile.saving")}</p>}
           <div className="avatar-buttons">
             <button type="button" className="secondary-button" disabled={uploading} onClick={() => fileInput.current?.click()}>
               {uploading ? t("profile.saving") : t("profile.avatarChange")}
@@ -160,7 +182,7 @@ export function ProfileEditor({ profile, onSaved }: { profile: ProfileRow; onSav
               </button>
             )}
           </div>
-          <input ref={fileInput} type="file" accept={AVATAR_TYPES.join(",")} hidden onChange={(event) => void pickAvatar(event)} />
+          <input ref={fileInput} type="file" accept={AVATAR_ACCEPT} hidden onChange={(event) => void pickAvatar(event)} />
         </div>
       </div>
 
@@ -207,6 +229,7 @@ export function ProfileEditor({ profile, onSaved }: { profile: ProfileRow; onSav
       {pending && (
         <AvatarCropper
           file={pending}
+          kind={pendingKind}
           busy={uploading}
           onCancel={() => setPending(null)}
           onReady={(blob) => void saveCropped(blob)}

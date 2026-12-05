@@ -7,6 +7,7 @@ const errorKey: Record<MediaError, string> = {
   size: "community.errImageSize",
   offline: "community.errImageFailed",
   failed: "community.errImageFailed",
+  heic: "community.errImageHeic",
 };
 
 /** One picture and one sticker per message, chosen with two small buttons. */
@@ -45,7 +46,7 @@ export function MediaPicker({
       <input
         ref={fileRef}
         type="file"
-        accept="image/png,image/jpeg,image/webp"
+        accept="image/*"
         className="media-file"
         aria-label={t("community.attachImage")}
         onChange={(event) => {
