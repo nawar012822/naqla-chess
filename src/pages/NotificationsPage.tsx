@@ -8,6 +8,7 @@ import { renderNotification, safeLink } from "../features/notifications/format.t
 import { categories, type AppNotification, type NotificationCategory } from "../features/notifications/types.ts";
 import { catalogs, type MessageKey } from "../i18n/translate.ts";
 
+const KIND_ICON: Partial<Record<string, string>> = { achievement: "★", comment: "✉", reaction: "♥", challenge_accepted: "✓", challenge_declined: "✗" };
 const ICON: Record<NotificationCategory, string> = { social: "☺", tournament: "♜", learning: "✎", moderation: "⚑", system: "✦" };
 
 function ago(locale: string, iso: string): string {
@@ -74,7 +75,7 @@ export function NotificationsPage() {
                 return (
                   <li key={item.id} className={`notif-item ${unread ? "unread" : ""}`}>
                     <button type="button" className="notif-main" onClick={() => open(item)}>
-                      <span className="notif-icon" aria-hidden="true">{item.kind === "achievement" ? "★" : ICON[item.category]}</span>
+                      <span className="notif-icon" aria-hidden="true">{KIND_ICON[item.kind] ?? ICON[item.category]}</span>
                       <span className="notif-text">
                         <strong>{unread && <span className="notif-new">{t("notif.new")} · </span>}{text.title}</strong>
                         <span>{text.body}</span>
