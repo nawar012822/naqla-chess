@@ -1745,3 +1745,73 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 /* Share a game or an analysis into the community feed. */
 .share-box { display: grid; gap: 8px; }
 .share-sheet { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+
+/* Profile badges (5.14): a compact strip, at most six plus a fold. */
+.badges-block { display: grid; gap: 8px; }
+.badge-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font-size: 11px; line-height: 1.2; }
+.badge-icon { display: inline-flex; align-items: center; justify-content: center; min-width: 16px; font-weight: 700; color: var(--accent, #c9a227); }
+.badge-more { color: var(--muted); }
+/* Profile: every label on the page clears 4.5:1 at 390px, in light and dark. */
+.profile-page .content-heading p,
+.profile-page .profile-meta,
+.profile-page .profile-stat span,
+.profile-page .panel-intro,
+.profile-page .panel-empty,
+.profile-page .field-hint,
+.profile-page .dashboard-sub,
+.profile-page .rating-grid span,
+.profile-page .rating-grid small,
+.profile-page .public-game-meta,
+.profile-page .saved-note,
+.profile-page .privacy-row small { color: #5c6357; }
+.theme-dark .profile-page .content-heading p,
+.theme-dark .profile-page .profile-meta,
+.theme-dark .profile-page .profile-stat span,
+.theme-dark .profile-page .panel-intro,
+.theme-dark .profile-page .panel-empty,
+.theme-dark .profile-page .field-hint,
+.theme-dark .profile-page .dashboard-sub,
+.theme-dark .profile-page .rating-grid span,
+.theme-dark .profile-page .rating-grid small,
+.theme-dark .profile-page .public-game-meta,
+.theme-dark .profile-page .saved-note,
+.theme-dark .profile-page .privacy-row small { color: #c6cec5; }
+
+/* The copper accents stay copper, one step darker so they clear 4.5:1 on paper and on the page background. */
+.profile-page .card-kicker,
+.profile-page .profile-handle { color: #875530; }
+.theme-dark .profile-page .card-kicker,
+.theme-dark .profile-page .profile-handle { color: #d19a6a; }
+
+/* The level pill and the achievements counter sat at 4.48:1 in dark: a lighter green keeps them green and clears 4.5. */
+.theme-dark .level-pill,
+.theme-dark .move-count { color: #93b9a0; }
+
+/* Locked achievements dimmed the whole card, which dragged their labels down to 2.38:1. Dim the surface, not the text. */
+.achievement.locked { opacity: 1; }
+.achievement-category { color: #5c6357; }
+.achievement-copy small { color: #5c6357; }
+.achievement.locked .achievement-copy strong { color: #5c6357; }
+.theme-dark .achievement-category { color: #c6cec5; }
+.theme-dark .achievement-copy small { color: #c6cec5; }
+.theme-dark .achievement.locked .achievement-copy strong { color: #c6cec5; }
+
+/* An inactive privacy row still has to be readable. */
+.profile-page .privacy-row.disabled strong,
+.profile-page .privacy-row.disabled small { opacity: .8; }
+
+/* 44px targets on this page; the switches keep their 46x27 look inside the bigger hit area. */
+.profile-page .secondary-button { min-height: 44px; }
+.profile-page .switch {
+  position: relative; width: 46px; height: 44px; padding: 3px;
+  border: 0; background: transparent; align-items: center; justify-content: flex-start;
+}
+.profile-page .switch::before {
+  content: ""; position: absolute; inset-inline: 0; top: 50%; transform: translateY(-50%);
+  height: 27px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper-soft);
+  transition: background .18s ease, border-color .18s ease;
+}
+.profile-page .switch.on::before { background: var(--green); border-color: var(--green); }
+.profile-page .switch span { position: relative; z-index: 1; }
+[dir="rtl"] .profile-page .switch.on span { transform: translateX(-19px); }

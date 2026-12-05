@@ -6,6 +6,7 @@ import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { Link, useRouter } from "../lib/router.tsx";
 import { PublicProfileBlocks } from "../components/PublicProfileBlocks.tsx";
+import { BadgesBlock } from "../components/profile/BadgesBlock.tsx";
 import { loadPublicProfile } from "../lib/supabase.ts";
 import {
   blockPlayer,
@@ -169,7 +170,10 @@ export function PlayerPage({ playerId }: { playerId: string }) {
       ) : (
         <>
           {published ? (
-            <PublicProfileBlocks profile={published} />
+            <>
+              <PublicProfileBlocks profile={published} />
+              <BadgesBlock userId={playerId} />
+            </>
           ) : (
             <>
               <h2 className="social-section-title">{t("social.playerRatings")}</h2>

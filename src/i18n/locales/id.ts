@@ -1480,4 +1480,18 @@ export const id = {
   "play.youPlayWhite": "Anda memainkan Putih",
   "play.youPlayBlack": "Anda memainkan Hitam",
   "play.sideNote": "Berlaku pada permainan berikutnya; orientasi papan dan urutan langkah mengikuti sisi Anda.",
+  "profile.badgesMore": "+{n} more",
+  "profile.badge.firstRated": "First rating",
+  "profile.badge.games10": "10 games",
+  "profile.badge.games50": "50 games",
+  "profile.badge.games100": "100 games",
+  "profile.badge.rating1200": "Rating 1200",
+  "profile.badge.rating1500": "Rating 1500",
+  "profile.badge.rating1800": "Rating 1800",
+  "profile.badge.firstWin": "First win",
+  "profile.badge.allCategories": "Bullet, blitz and rapid",
+  "profile.badge.firstTournament": "First tournament",
+  "profile.badge.tournaments3": "3 tournaments",
+  "profile.badgesTitle": "Badges",
 } as const;
+

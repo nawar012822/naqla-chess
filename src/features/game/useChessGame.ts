@@ -30,7 +30,8 @@ export function useChessGame() {
   const [engineError, setEngineError] = useState("");
   const [selected, setSelected] = useState<Square | null>(null);
   const [promotion, setPromotion] = useState<{ from: Square; to: Square } | null>(null);
-  const [flipped, setFlipped] = useState(false);
+  // A stored black side opens on black's view; a random choice is resolved when the game starts.
+  const [flipped, setFlipped] = useState(() => readPlayColor() === "b");
   const [colorChoice, setColorChoiceState] = useState<ColorChoice>(() => readPlayColor());
   /** The side the human actually has this game: a random choice is resolved when the game starts. */
   const [playerColor, setPlayerColor] = useState<Side>(() => {
@@ -79,8 +80,8 @@ export function useChessGame() {
     return game.isCheck() ? `${t("play.check")} ${turn}` : turn;
   }, [game, engineThinking, t, revision]);
 
-  async function requestComputerMove(mode: GameMode = gameMode) {
-    if (mode !== "computer" || game.isGameOver() || game.turn() !== engineColor || engineThinking) return;
+  async function requestComputerMove(mode: GameMode = gameMode, engineSide: Side = engineColor) {
+    if (mode !== "computer" || game.isGameOver() || game.turn() !== engineSide || engineThinking) return;
     const session = gameSessionRef.current;
     const position = game.fen();
     setEngineThinking(true);
@@ -111,7 +112,7 @@ export function useChessGame() {
     const side = resolveSide(colorChoice);
     setPlayerColor(side);
     setFlipped(side === "b");
-    if (mode === "computer" && side === "b") void requestComputerMove("computer");
+    if (mode === "computer" && side === "b") void requestComputerMove("computer", otherSide(side));
     return side;
   }
 
@@ -249,7 +250,7 @@ export function useChessGame() {
     setPlayerColor(side);
     setFlipped(side === "b");
     refresh();
-    if (gameMode === "computer" && side === "b") void requestComputerMove("computer");
+    if (gameMode === "computer" && side === "b") void requestComputerMove("computer", otherSide(side));
   }
 
   return {

@@ -108,3 +108,12 @@ used to erase who did what. `docs/supabase-admin-achievements-audit.sql` makes t
 functions (grant, revoke) and `admin_remove_avatar` copy the actor's id, email and handle into the
 audit `detail` at write time. The history function returns that name, so the panel still shows who
 made a change after that account is gone.
+
+### Staff badges on a profile reached by handle
+
+`public.profiles` is readable only by its owner and `public.user_roles` only by the person and the
+owner, so a visitor page opened from a shared link has no way to learn the profile belongs to staff.
+`docs/migrations/2026-12-06-public-badges.sql` adds `public_profile_badges(handle)`: it returns
+`{handle, roles}` for a public profile and null otherwise, exposes no user id and no private column,
+and does not widen `public.profiles`. The client helper is `loadPublicBadges(handle)` in
+`src/lib/supabase.ts`.

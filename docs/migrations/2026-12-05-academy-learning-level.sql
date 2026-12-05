@@ -68,6 +68,13 @@ on conflict (lesson_id) do update set level = excluded.level, level_ord = exclud
 
 -- One row per profile: how many catalog lessons are done, and the level reached.
 -- security_invoker keeps the caller's row-level rules on public.profiles in force.
+--
+-- learning_level is the number of levels completed in a row from level 1: it counts the prefixes 1..n
+-- that are fully complete, so it stops at the first hole.
+-- The first version of this view used max(level_ord) over the levels that were individually complete.
+-- That was wrong: a player with every level-3 lesson done and one level-2 lesson missing got 3, because
+-- level 3 on its own was complete. A level is only reached when every level before it is finished too,
+-- so the value has to come from the complete prefixes, not from the highest complete level.
 create or replace view public.profile_learning_level
 with (security_invoker = true) as
 select
@@ -82,13 +89,16 @@ select
       )
     )
   ) as lessons_done,
-  coalesce((
-    select max(level_ord)
-    from (select distinct level_ord from public.academy_lesson_levels) as l
+  (
+    select count(*)
+    from generate_series(
+      1,
+      (select max(level_ord) from public.academy_lesson_levels)
+    ) as n
     where not exists (
       select 1
       from public.academy_lesson_levels a
-      where a.level_ord = l.level_ord
+      where a.level_ord <= n
         and a.lesson_id not in (
           select value from jsonb_array_elements_text(
             case when jsonb_typeof(coalesce(p.academy_progress, '[]'::jsonb)) = 'array'
@@ -96,7 +106,7 @@ select
           )
         )
     )
-  ), 0) as learning_level
+  ) as learning_level
 from public.profiles p;
 
 grant select on public.profile_learning_level to authenticated;
