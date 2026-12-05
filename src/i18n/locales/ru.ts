@@ -398,7 +398,7 @@ export const ru = {
   "coach.phase.opening": "Открытие",
   "coach.phase.middlegame": "Мидтлшпиль",
   "coach.phase.endgame": "Финал",
-  "coach.phaseMoves": "движется",
+  "coach.phaseMoves": "полуходов",
   "coach.blunders": "ошибки",
   "coach.mistakes": "ошибки",
   "coach.inaccuracies": "неточности",
