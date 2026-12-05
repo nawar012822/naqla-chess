@@ -1,0 +1,50 @@
+import { supabaseClient } from "../../lib/supabase.ts";
+import type { CoachFacts } from "./providers.ts";
+
+/**
+ * The browser side of the coach explanation. It sends engine facts to /api/coach and gets back
+ * either a short explanation or a reason it is unavailable. Nothing here can change a review:
+ * when the explanation is missing, the engine review on the page is unchanged.
+ */
+
+export type ExplanationResult =
+  | { kind: "ok"; text: string; label: string; model: string }
+  | { kind: "no-provider" }
+  | { kind: "limited" }
+  | { kind: "signed-out" }
+  | { kind: "error" };
+
+type CoachResponse = { text?: string; label?: string; model?: string; error?: string };
+
+export async function requestExplanation(facts: CoachFacts): Promise<ExplanationResult> {
+  const client = await supabaseClient();
+  if (!client) return { kind: "signed-out" };
+  const session = (await client.auth.getSession()).data.session;
+  if (!session?.access_token) return { kind: "signed-out" };
+
+  let response: Response;
+  try {
+    response = await fetch("/api/coach", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+      body: JSON.stringify({ facts }),
+    });
+  } catch {
+    return { kind: "error" };
+  }
+
+  let body: CoachResponse = {};
+  try {
+    body = (await response.json()) as CoachResponse;
+  } catch {
+    body = {};
+  }
+
+  if (response.ok && typeof body.text === "string" && body.text.trim().length > 0) {
+    return { kind: "ok", text: body.text.trim(), label: body.label ?? "AI", model: body.model ?? "" };
+  }
+  if (response.status === 401) return { kind: "signed-out" };
+  if (response.status === 503 && body.error === "no-provider") return { kind: "no-provider" };
+  if (response.status === 429) return { kind: "limited" };
+  return { kind: "error" };
+}
