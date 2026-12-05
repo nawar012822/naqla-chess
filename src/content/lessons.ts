@@ -9,7 +9,9 @@ export type LessonPractice = {
   prompt: Localized;
   hint: Localized;
   /** What the move should achieve, checked by the tests. */
-  expect: "check" | "mate" | "any";
+  expect: "check" | "mate" | "any" | "promotion" | "enpassant" | "pin";
+  /** For expect: "pin", the square of the piece that must be left with no legal move. */
+  pins?: string;
 };
 
 export type Lesson = {
@@ -173,6 +175,193 @@ export const lessons: Lesson[] = [
         en: "The square sits between the king and the rook on the same line.",
       },
       expect: "check",
+    },
+  },
+
+  {
+    id: "check",
+    index: "05",
+    icon: "\u2654",
+    title: { "ar-EG": "الكش والكش مات", en: "Check and checkmate" },
+    goal: {
+      "ar-EG": "تفرّق بين الكش والكش مات، وتعرف الردود الثلاثة على الكش.",
+      en: "Tell check apart from checkmate, and know the three answers to a check.",
+    },
+    points: {
+      "ar-EG": [
+        "الكش معناه إن ملكك مهدد، ولازم ترد عليه في نفس النقلة.",
+        "فيه ثلاث ردود بس: حرّك الملك، خد القطعة اللي بتكش، أو حط قطعة بينهم.",
+        "مش كل كش كش مات. الكش مات لما مفيش أي رد من الثلاثة.",
+        "لما تكش، بص الأول: ملك الخصم بيروح فين؟",
+      ],
+      en: [
+        "A check means your king is attacked and you must answer it on that move.",
+        "There are only three answers: move the king, take the checking piece, or block the line.",
+        "Not every check is mate. Mate is when none of those three answers exist.",
+        "When you give a check, look first at where the enemy king can go.",
+      ],
+    },
+    practice: {
+      fen: "4k3/8/8/8/8/8/8/R6K w - - 0 1",
+      solutions: ["Ra8+"],
+      prompt: {
+        "ar-EG": "دور الأبيض. كش الملك من غير ما تحبسه.",
+        en: "White to move. Check the king without trapping it.",
+      },
+      hint: {
+        "ar-EG": "الرخ على a1، والصف الثامن فاضي تمامًا.",
+        en: "The rook is on a1, and the whole eighth rank is empty.",
+      },
+      expect: "check",
+    },
+  },
+  {
+    id: "pin",
+    index: "06",
+    icon: "\u2657",
+    title: { "ar-EG": "التثبيت", en: "The pin" },
+    goal: {
+      "ar-EG": "تجمّد قطعة الخصم في مكانها لأنها لو اتحركت تكشف ملكه.",
+      en: "Freeze an enemy piece in place, because moving it would expose its king.",
+    },
+    points: {
+      "ar-EG": [
+        "التثبيت قطعة قدام قطعة أهم منها على نفس الخط.",
+        "التثبيت على الملك اسمه تثبيت مطلق: القطعة مش قادرة تتحرك خالص.",
+        "الفيل والرخ أحسن قطعتين في التثبيت لأنهم بيشتغلوا على خطوط طويلة.",
+        "بعد التثبيت، هاجم القطعة المثبتة ببيدق أو حصان وكسبها.",
+      ],
+      en: [
+        "A pin puts a piece in front of something more valuable on the same line.",
+        "A pin against the king is absolute: the pinned piece cannot move at all.",
+        "Bishops and rooks are the best pinning pieces because they work on long lines.",
+        "Once the piece is pinned, attack it with a pawn or a knight and win it.",
+      ],
+    },
+    practice: {
+      fen: "4k3/4n3/8/8/8/8/8/R6K w - - 0 1",
+      solutions: ["Re1"],
+      prompt: {
+        "ar-EG": "دور الأبيض. ثبّت الحصان الأسود على ملكه.",
+        en: "White to move. Pin the black knight to its king.",
+      },
+      hint: {
+        "ar-EG": "الحصان على e7 والملك على e8 على نفس العمود. الرخ بيقف فين؟",
+        en: "The knight on e7 and the king on e8 share a file. Where does the rook belong?",
+      },
+      expect: "pin",
+      pins: "e7",
+    },
+  },
+  {
+    id: "discovered",
+    index: "07",
+    icon: "\u2658",
+    title: { "ar-EG": "الكشف المزدوج", en: "Double check" },
+    goal: {
+      "ar-EG": "تحرّك قطعة فتفتح الطريق لقطعة تانية تكش، والاتنين يكشّوا مع بعض.",
+      en: "Move one piece out of the way so another checks too, with both attacking at once.",
+    },
+    points: {
+      "ar-EG": [
+        "الكشف لما قطعة تتحرك وتفتح الطريق لقطعة تانية على نفس الخط.",
+        "لو الاتنين كشّوا مع بعض، ده كشف مزدوج: الملك لازم يتحرك، مفيش صد ولا أخذ.",
+        "الكشف المزدوج أقوى نقلة كش في الشطرنج.",
+        "دور على قطعة واقفة قدام رخ أو فيل بتاعك.",
+      ],
+      en: [
+        "A discovery is when one piece moves and opens the line for another.",
+        "If both pieces check at once, it is a double check: the king must move, nothing else helps.",
+        "Double check is the strongest kind of check in chess.",
+        "Look for your own piece standing in front of your rook or bishop.",
+      ],
+    },
+    practice: {
+      fen: "6k1/8/8/8/6N1/8/8/6RK w - - 0 1",
+      solutions: ["Nf6+"],
+      prompt: {
+        "ar-EG": "دور الأبيض. الحصان واقف قدام الرخ. إيه النقلة اللي تكش بيهم الاتنين؟",
+        en: "White to move. The knight blocks the rook. Which move checks with both?",
+      },
+      hint: {
+        "ar-EG": "الحصان على g4 بيشوف f6، وf6 بتكش الملك على g8.",
+        en: "The knight on g4 sees f6, and f6 checks the king on g8.",
+      },
+      expect: "check",
+    },
+  },
+  {
+    id: "promotion",
+    index: "08",
+    icon: "\u2659",
+    title: { "ar-EG": "الترقية", en: "Promotion" },
+    goal: {
+      "ar-EG": "توصل بيدقك للصف الأخير وتحوّله لملكة.",
+      en: "Walk a pawn to the last rank and turn it into a queen.",
+    },
+    points: {
+      "ar-EG": [
+        "أي بيدق يوصل للصف الأخير بيتحوّل لأي قطعة تختارها، إلا الملك.",
+        "الملكة أقوى اختيار في أغلب الحالات.",
+        "الحصان أحيانًا أحسن لو عايز كش أو شوكة.",
+        "بيدق على الصف السابع قيمته أكبر من بيدق عادي بكتير.",
+      ],
+      en: [
+        "A pawn that reaches the last rank becomes any piece you choose, except a king.",
+        "The queen is the strongest choice almost every time.",
+        "A knight is sometimes better when you need a check or a fork.",
+        "A pawn on the seventh rank is worth far more than an ordinary pawn.",
+      ],
+    },
+    practice: {
+      fen: "k7/4P3/8/8/8/8/8/4K3 w - - 0 1",
+      solutions: ["e8=Q+"],
+      prompt: {
+        "ar-EG": "دور الأبيض. البيدق على e7 على بعد خطوة من الترقية. رقّيه لملكة.",
+        en: "White to move. The pawn on e7 is one step from promoting. Promote it to a queen.",
+      },
+      hint: {
+        "ar-EG": "قدّم البيدق للصف الثامن واختار الملكة.",
+        en: "Push the pawn to the eighth rank and choose the queen.",
+      },
+      expect: "promotion",
+    },
+  },
+  {
+    id: "enpassant",
+    index: "09",
+    icon: "\u265F",
+    title: { "ar-EG": "الأخذ بالتجاوز", en: "En passant" },
+    goal: {
+      "ar-EG": "تاخد بيدق عدا جنب بيدقك بنقلتين في نقلة واحدة.",
+      en: "Capture a pawn that slipped past yours in one move.",
+    },
+    points: {
+      "ar-EG": [
+        "لما بيدق الخصم يتحرك نقلتين ويقف جنب بيدقك، تقدر تاخده كأنه كان نقلة واحدة.",
+        "الفرصة بتدوم نقلة واحدة بس، وبعدها بتروح.",
+        "بتتنفذ على المربع اللي البيدق عدّاه، مش على مربع البيدق نفسه.",
+        "دي قاعدة استثنائية، ومش كل اللاعبين بيشوفوها.",
+      ],
+      en: [
+        "When an enemy pawn moves two squares and lands beside yours, you may take it as if it had moved one.",
+        "The chance lasts for one move only, then it is gone.",
+        "You capture on the square the pawn passed over, not on the pawn itself.",
+        "It is an exception to the normal rules, and players miss it all the time.",
+      ],
+    },
+    practice: {
+      fen: "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1",
+      solutions: ["exd6"],
+      prompt: {
+        "ar-EG": "دور الأبيض. بيدق الأسود عدّى جنب بيدقك. خده بالتجاوز.",
+        en: "White to move. The black pawn has just run past yours. Take it en passant.",
+      },
+      hint: {
+        "ar-EG": "البيدق الأبيض على e5 بيتحرك قطري لمربع فاضي: d6.",
+        en: "The white pawn on e5 steps diagonally to an empty square: d6.",
+      },
+      expect: "enpassant",
     },
   },
 ];

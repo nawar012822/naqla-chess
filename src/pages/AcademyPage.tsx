@@ -89,7 +89,8 @@ function LessonView({ lesson, done, onFinish, onBack, locale }: { lesson: Lesson
     if (selected) {
       const legal = game.moves({ square: selected, verbose: true }).filter((move) => move.to === square);
       if (legal.length > 0) {
-        const move = legal[0];
+        // A promotion offers four moves to the same square; pick the one the lesson accepts.
+        const move = legal.find((option) => lesson.practice.solutions.some((solution) => normalize(solution) === normalize(option.san))) ?? legal[0];
         const probe = new Chess(fen);
         const played = probe.move({ from: move.from, to: move.to, ...(move.promotion ? { promotion: move.promotion } : {}) });
         const ok = lesson.practice.solutions.some((solution) => normalize(solution) === normalize(played.san));
