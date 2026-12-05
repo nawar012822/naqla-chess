@@ -161,7 +161,7 @@ export const arEG = {
   "admin.sections": "أقسام اللوحة",
   "admin.tab.overview": "نظرة عامة",
   "admin.tab.languages": "اللغات",
-  "admin.langNote": "قراءة فقط: نسبة الترجمة والكلمات الناقصة في كل لغة. التعديل لسه من الملفات.",
+  "admin.langNote": "قراءة فقط: نسبة الترجمة والكلمات الناقصة في كل لغة. النصوص بتتعدل من ملفات اللغة. أي نص بيتحفظ من محرر الترجمة بيتجهز للبناء الجاي ومش بيغيّر الموقع الحالي لسه.",
   "admin.langState.ready": "جاهزة",
   "admin.langState.machine": "ترجمة آلية",
   "admin.langState.pending": "قيد الترجمة",

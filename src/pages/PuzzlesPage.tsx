@@ -199,7 +199,7 @@ export function PuzzlesPage() {
               <span>{t("puzzles.level")}</span>
             </div>
             <div className="puzzle-stat">
-              <strong>{solvedCount(progress)} / {puzzles.length}</strong>
+              <strong dir="ltr">{solvedCount(progress)} / {puzzles.length}</strong>
               <span>{t("puzzles.solvedCount")}</span>
             </div>
             <div className="puzzle-stat">
