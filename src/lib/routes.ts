@@ -17,6 +17,7 @@ export type RouteId =
   | "resetPassword"
   | "profile"
   | "playerById"
+  | "onlineGame"
   | "settings"
   | "notifications"
   | "admin"
@@ -68,7 +69,16 @@ export const playerRoute: RouteDef = {
   public: false,
 };
 
-export const paramRoutes: RouteDef[] = [playerRoute];
+/** A live game. The id is in the address so a challenge or invite can link straight to it. */
+export const onlineGameRoute: RouteDef = {
+  id: "onlineGame",
+  path: "/play/online/:id",
+  titleKey: "online.title",
+  descriptionKey: "online.intro",
+  public: false,
+};
+
+export const paramRoutes: RouteDef[] = [playerRoute, onlineGameRoute];
 
 export const notFoundRoute: RouteDef = {
   id: "notFound",
