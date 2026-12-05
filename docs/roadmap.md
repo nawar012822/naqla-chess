@@ -227,6 +227,16 @@ The live board page does not exist yet, so the UI says the game is ready and tha
 still being built instead of dropping the player on a 404.
 Verified locally with a headless browser at 390px and 320px, real taps on every action, no console
 errors: 19/19 interface checks. Not live: Vercel has no deployments left today.
-Open: request and challenge notifications are written through the notifications track's
-`emit_notification` and will render once that screen exists; the desktop nav now scrolls horizontally
-with ten items, so the profile tab sits off-screen until scrolled.
+Negative cases, run against the live database with throwaway accounts: a duplicate request is refused
+(409), a request to yourself is refused (400), a challenge from a non-friend under a friends-only
+policy is refused (403), the same challenge succeeds once the request is accepted, accepting an expired
+challenge fails with "challenge expired", and a challenge after a block fails with "blocked".
+Notifications are live: a friend request, a challenge and a friend acceptance each produced their row,
+and the recipient's screen showed "طلب صداقة جديد" with the sender's name.
+The public player page now reads only through `public.public_profile(handle)`, so a private profile
+shows no ratings, no stats and no join date to a visitor; proven by turning an account private and
+watching the visitor's page lose the ratings section, and by the function returning null.
+Interface re-checked on the merged build at 320px: friends, standings, player page and the challenge
+sheet all render with no horizontal overflow and no console errors.
+Open: the live board page still belongs to the online-play track, so accepting a challenge says the
+game is ready rather than opening a board.
