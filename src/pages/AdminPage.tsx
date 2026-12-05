@@ -260,9 +260,15 @@ export function AdminPage() {
     return settings.find((row) => row.key === key)?.value ?? null;
   }
 
+  /** Maintenance is off unless it is explicitly on; every other switch is on unless explicitly off. */
+  function switchOn(key: SettingKey): boolean {
+    const value = settingValue(key);
+    return key === "maintenance_mode" ? value === true : value !== false;
+  }
+
   async function toggleSwitch(key: SettingKey) {
     setBusy(true);
-    const result = await saveSetting(key, settingValue(key) === false);
+    const result = await saveSetting(key, !switchOn(key));
     setBusy(false);
     if (result.ok) say("admin.settingSaved"); else sayFailure(result.reason);
     await refreshSettings();
@@ -576,12 +582,12 @@ export function AdminPage() {
                 <b>{t(("admin.setting." + key) as never)}</b>
                 <button
                   type="button"
-                  className={`admin-switch ${settingValue(key) !== false ? "is-on" : ""}`}
+                  className={`admin-switch ${switchOn(key) ? "is-on" : ""}`}
                   disabled={busy}
-                  aria-pressed={settingValue(key) !== false}
+                  aria-pressed={switchOn(key)}
                   onClick={() => void toggleSwitch(key)}
                 >
-                  {settingValue(key) !== false ? t("admin.setOn") : t("admin.setOff")}
+                  {switchOn(key) ? t("admin.setOn") : t("admin.setOff")}
                 </button>
               </li>
             ))}
