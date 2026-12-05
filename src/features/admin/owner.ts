@@ -1,11 +1,14 @@
 import { supabaseClient } from "../../lib/supabase.ts";
 
 export type OwnerStats = { profiles: number; games: number; reviews: number; admins: number };
+export type StaffRole = "owner" | "admin" | "moderator" | "coach" | "user";
+export type ManagedUser = { id: string; email: string; role: StaffRole; status: string; games: number };
+export type AuditEntry = { id: number; action: string; target_email: string | null; detail: Record<string, unknown>; created_at: string; actor_id: string | null };
 
 /**
- * The owner check lives in the database: `admin_stats()` is a security-definer function that
- * returns null unless the caller is in `public.app_admins`. The browser cannot fake it, and no
- * secret is involved. Nothing here decides who is an owner; it only reads the database's answer.
+ * Every check here is the database's answer, not the browser's: `admin_stats()` and
+ * `owner_user_list()` are security-definer functions that refuse anyone without the role,
+ * and `set_user_role()` raises a permission error for anyone but the owner.
  */
 export async function loadOwnerStats(): Promise<OwnerStats | null> {
   try {
@@ -20,5 +23,49 @@ export async function loadOwnerStats(): Promise<OwnerStats | null> {
     return { profiles: num(stats.profiles), games: num(stats.games), reviews: num(stats.reviews), admins: num(stats.admins) };
   } catch {
     return null;
+  }
+}
+
+export async function loadManagedUsers(): Promise<ManagedUser[]> {
+  try {
+    const client = await supabaseClient();
+    if (!client) return [];
+    const { data, error } = await client.rpc("owner_user_list");
+    if (error || !data) return [];
+    return (data as ManagedUser[]).map((row) => ({ ...row, games: Number(row.games ?? 0) }));
+  } catch {
+    return [];
+  }
+}
+
+export async function loadAuditLog(limit = 20): Promise<AuditEntry[]> {
+  try {
+    const client = await supabaseClient();
+    if (!client) return [];
+    const { data, error } = await client.from("audit_log").select("id, action, target_email, detail, created_at, actor_id").order("id", { ascending: false }).limit(limit);
+    if (error || !data) return [];
+    return data as AuditEntry[];
+  } catch {
+    return [];
+  }
+}
+
+export type RoleChangeResult = { ok: true; role: string } | { ok: false; reason: "forbidden" | "noAccount" | "failed" };
+
+export async function setUserRole(email: string, role: StaffRole): Promise<RoleChangeResult> {
+  try {
+    const client = await supabaseClient();
+    if (!client) return { ok: false, reason: "failed" };
+    const { data, error } = await client.rpc("set_user_role", { target_email: email, new_role: role });
+    if (error) {
+      const code = String((error as { code?: string }).code ?? "");
+      const message = String(error.message ?? "");
+      if (code === "42501") return { ok: false, reason: "forbidden" };
+      if (code === "P0002" || message.includes("no account")) return { ok: false, reason: "noAccount" };
+      return { ok: false, reason: "failed" };
+    }
+    return { ok: true, role: String((data as { role?: string })?.role ?? role) };
+  } catch {
+    return { ok: false, reason: "failed" };
   }
 }

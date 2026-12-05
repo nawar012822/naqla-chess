@@ -607,3 +607,18 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .owner-stats li { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 4px; background: var(--paper); }
 .owner-stats strong { font: 800 24px "DM Sans", sans-serif; color: var(--green); }
 .owner-stats span { font-size: 11px; color: var(--muted); }
+
+/* Staff area: role assignment, the account list and the audit log. */
+.admin-heading { margin: 26px 0 6px; font-size: 16px; }
+.admin-role-form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.admin-role-form .import-input { flex: 1 1 200px; min-width: 0; }
+.admin-user-list, .admin-audit { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.admin-user-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--paper); }
+.admin-user-email { font-size: 12px; flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
+.admin-user-meta { font-size: 10px; color: var(--muted); }
+.role-pill { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.role-owner { background: var(--green); color: var(--paper); border-color: var(--green); }
+.role-admin { background: var(--copper); color: #1c1a16; border-color: var(--copper); }
+.role-moderator, .role-coach { background: var(--green-soft); color: var(--green); }
+.admin-audit li { font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-audit b { color: var(--ink); }
