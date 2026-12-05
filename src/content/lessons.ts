@@ -1124,3 +1124,15 @@ export const lessons: Lesson[] = [
 lessons.forEach((lesson, position) => {
   lesson.index = String(position + 1).padStart(2, "0");
 });
+
+/** The learning level a number of finished lessons reaches, one-based. */
+export function levelFromLessonsDone(lessonsDone: number): number {
+  let covered = 0;
+  let reached = 1;
+  for (const level of levels) {
+    covered += lessons.filter((lesson) => lesson.level === level.id).length;
+    if (lessonsDone >= covered) reached = Math.min(levels.length, levels.indexOf(level) + 2);
+    else break;
+  }
+  return reached;
+}
