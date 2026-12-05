@@ -102,6 +102,15 @@ function isAccepted(puzzle: Puzzle, index: number, before: string, after: string
   if (index === 0 && puzzle.theme === "defense") {
     return isParry(before, after) || acceptedFirstMoves(puzzle).includes(uci);
   }
+  // A mate puzzle ends when the king is mated: on the last ply any mating move counts, so a solver
+  // who finds a different mate is not punished for it.
+  if (puzzle.theme === "mate" && index === puzzle.line.length - 1) {
+    try {
+      if (new Chess(after).isCheckmate()) return true;
+    } catch {
+      return false;
+    }
+  }
   const expected = index === 0 ? acceptedFirstMoves(puzzle) : [puzzle.line[index]];
   return expected.includes(uci);
 }

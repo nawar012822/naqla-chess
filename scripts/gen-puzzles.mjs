@@ -719,6 +719,17 @@ function collectPromotion(limit) {
   return found;
 }
 
+const mateOneCache = new Map();
+
+/** Does the side to move have a mate in one? Cached, because the two-move search asks a lot. */
+function hasMateInOne(fen) {
+  const cached = mateOneCache.get(fen);
+  if (cached !== undefined) return cached;
+  const result = mateMoves(fen).length > 0;
+  mateOneCache.set(fen, result);
+  return result;
+}
+
 /** Mate in two with a quiet first move: every black answer still allows mate in one. */
 function collectQuietMateTwo(limit) {
   const found = [];
@@ -741,20 +752,17 @@ function collectQuietMateTwo(limit) {
     for (const move of game.moves({ verbose: true })) {
       const after = play(fen, uciOf(move)).game;
       const replies = after.moves({ verbose: true });
-      if (replies.length === 0 || replies.length > 12) continue;
+      if (replies.length === 0 || replies.length > 8) continue;
       let allMate = true;
-      let mateCount = 0;
       for (const reply of replies) {
         const replyFen = play(after.fen(), uciOf(reply)).game.fen();
-        const mates = mateMoves(replyFen);
-        if (mates.length === 0) {
+        if (!hasMateInOne(replyFen)) {
           allMate = false;
           break;
         }
-        mateCount += mates.length;
       }
       if (!allMate) continue;
-      winners.push({ move, after, reply: replies[0], mateCount });
+      winners.push({ move, after, reply: replies[0] });
     }
     if (winners.length !== 1) continue;
     const chosen = winners[0];

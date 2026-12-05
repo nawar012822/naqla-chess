@@ -41,10 +41,21 @@ export function dailyStep(size: number): number {
   return step % size || 1;
 }
 
+/**
+ * The puzzles the daily may use: levels one to three only, so a beginner never opens the app on a
+ * brutal position. The daily is still the same position for every player on the same day.
+ */
+export const DAILY_MAX_LEVEL = 3;
+
+export function dailyBank(bank: Puzzle[]): Puzzle[] {
+  const approachable = bank.filter((puzzle) => puzzle.level <= DAILY_MAX_LEVEL);
+  return approachable.length > 0 ? approachable : bank;
+}
+
 /** The same puzzle for everyone on the same day, and a different one the next day. */
 export function dailyPuzzle(day: string, bank: Puzzle[]): Puzzle | null {
   if (bank.length === 0) return null;
-  const sorted = [...bank].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const sorted = [...dailyBank(bank)].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const step = dailyStep(sorted.length);
   const index = ((dayNumber(day) * step) % sorted.length + sorted.length) % sorted.length;
   return sorted[index];

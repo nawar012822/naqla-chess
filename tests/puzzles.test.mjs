@@ -13,7 +13,7 @@ import {
   solverColor,
   startSolve,
 } from "../src/features/puzzles/solve.ts";
-import { dailyPuzzle, dayKey, previousDay, streakFrom } from "../src/features/puzzles/daily.ts";
+import { DAILY_MAX_LEVEL, dailyBank, dailyPuzzle, dayKey, previousDay, streakFrom } from "../src/features/puzzles/daily.ts";
 import { tagLabels, tagOrder, tagsFor } from "../src/features/puzzles/tags.ts";
 import { BOX_DAYS, duePuzzles, mergeReview, nextBox, parseReview, recordReview, reviewCounts, reviewResult } from "../src/features/puzzles/review.ts";
 import { emptyProgress, parseProgress, recordAttempt, solvedCount } from "../src/features/puzzles/progress.ts";
@@ -114,12 +114,19 @@ test("every authored line is legal and reaches the goal it claims", () => {
   }
 });
 
-test("mate lines force every reply, so no side branch is hidden", () => {
+test("mate lines hide no side branch: a reply is forced, or every answer still loses to mate in one", () => {
   for (const puzzle of puzzles.filter((item) => item.theme === "mate" && item.line.length > 1)) {
     let fen = puzzle.fen;
     puzzle.line.forEach((uci, index) => {
       if (index % 2 === 1) {
-        assert.equal(new Chess(fen).moves().length, 1, puzzle.id + ": reply " + index + " must be forced");
+        const replies = new Chess(fen).moves({ verbose: true });
+        if (replies.length !== 1) {
+          // The defender has choices, so every one of them must still be mated next move.
+          for (const reply of replies) {
+            const after = playLine(fen, [reply.from + reply.to + (reply.promotion ?? "")]);
+            assert.ok(hasMateInOne(after), puzzle.id + ": reply " + reply.san + " escapes the mate");
+          }
+        }
       }
       fen = playLine(fen, [uci]);
     });
@@ -325,7 +332,18 @@ test("the SQL seed matches the shipped bank, so the database copy cannot drift",
   }
 });
 
-test("the daily rotation visits the whole bank without repeating itself nearby", () => {
+test("the daily never asks a beginner for a level four or five position", () => {
+  assert.equal(DAILY_MAX_LEVEL, 3);
+  assert.ok(dailyBank(puzzles).length > 40, "the daily pool must be large enough to rotate");
+  let cursor = "2026-12-05";
+  for (let index = 0; index < 400; index += 1) {
+    const puzzle = dailyPuzzle(cursor, puzzles);
+    assert.ok(puzzle.level <= DAILY_MAX_LEVEL, puzzle.id + ": the daily is level " + puzzle.level);
+    cursor = previousDay(cursor);
+  }
+});
+
+test("the daily rotation visits the whole daily pool without repeating itself nearby", () => {
   const day = "2026-12-05";
   const picks = [];
   let cursor = day;
@@ -336,6 +354,7 @@ test("the daily rotation visits the whole bank without repeating itself nearby",
     cursor = previousDay(cursor);
   }
   assert.ok(new Set(picks).size >= 60, "90 days must cover at least 60 different puzzles, got " + new Set(picks).size);
+  assert.ok(new Set(picks).size <= dailyBank(puzzles).length, "the daily only uses its own pool");
   for (let index = 0; index + 14 < picks.length; index += 1) {
     assert.ok(
       !picks.slice(index + 1, index + 15).includes(picks[index]),
@@ -421,4 +440,26 @@ test("a stored review state survives junk and merges the better-learned card", (
   );
   assert.equal(merged.a.box, 4, "the better-learned card wins");
   assert.equal(merged.b.box, 1, "a card only the account knows about is kept");
+});
+
+test("a different mating move on the last ply is accepted, not punished", () => {
+  const twoMove = puzzles.filter((puzzle) => puzzle.theme === "mate" && puzzle.line.length === 3);
+  assert.ok(twoMove.length > 0, "the bank needs two-move mates for this rule to matter");
+  for (const puzzle of twoMove) {
+    const state = applyMove(puzzle, startSolve(puzzle), {
+      from: puzzle.line[0].slice(0, 2),
+      to: puzzle.line[0].slice(2, 4),
+    });
+    assert.equal(state.status, "solving", puzzle.id + ": the first move must be accepted");
+    const game = new Chess(state.fen);
+    const mates = game.moves({ verbose: true }).filter((move) => {
+      const probe = new Chess(state.fen);
+      probe.move({ from: move.from, to: move.to, ...(move.promotion ? { promotion: move.promotion } : {}) });
+      return probe.isCheckmate();
+    });
+    assert.ok(mates.length > 0, puzzle.id + ": the position must be mate in one");
+    const chosen = mates.at(-1);
+    const solved = applyMove(puzzle, state, { from: chosen.from, to: chosen.to, promotion: chosen.promotion });
+    assert.equal(solved.status, "solved", puzzle.id + ": any mating move must finish the puzzle");
+  }
 });
