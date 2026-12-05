@@ -15,6 +15,7 @@ import {
 } from "../src/features/puzzles/solve.ts";
 import { dailyPuzzle, dayKey, previousDay, streakFrom } from "../src/features/puzzles/daily.ts";
 import { tagLabels, tagOrder, tagsFor } from "../src/features/puzzles/tags.ts";
+import { BOX_DAYS, duePuzzles, mergeReview, nextBox, parseReview, recordReview, reviewCounts, reviewResult } from "../src/features/puzzles/review.ts";
 import { emptyProgress, parseProgress, recordAttempt, solvedCount } from "../src/features/puzzles/progress.ts";
 
 const VALUE = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
@@ -370,4 +371,54 @@ test("motif tags come from the position, not from a label someone typed", () => 
   // A capture of an undefended piece is a loose piece, and a knight hitting two pieces is a fork.
   assert.ok(tagsFor(puzzles.find((puzzle) => puzzle.id === "p-tac-hang-01")).includes("hanging"));
   assert.ok(tagsFor(puzzles.find((puzzle) => puzzle.id === "p-fork-r-02")).includes("fork"));
+});
+
+
+test("the repetition card moves one box per clean solve and falls back on a failure", () => {
+  assert.equal(reviewResult(true, 0), "solved");
+  assert.equal(reviewResult(true, 2), "hint");
+  assert.equal(reviewResult(false, 0), "failed");
+  assert.equal(nextBox(1, "solved"), 2);
+  assert.equal(nextBox(4, "solved"), 5);
+  assert.equal(nextBox(5, "solved"), 5, "the last box cannot overflow");
+  assert.equal(nextBox(3, "hint"), 3, "a hint keeps the card where it is");
+  assert.equal(nextBox(4, "failed"), 1, "a failure sends the card back to the first box");
+  assert.deepEqual(BOX_DAYS, [0, 2, 5, 10, 21]);
+});
+
+test("the next review follows the box interval, and due cards come back in order", () => {
+  const today = "2026-12-05";
+  const first = puzzles[0].id;
+  const second = puzzles[1].id;
+  let state = {};
+  state = recordReview(state, first, true, 0, today);
+  assert.equal(state[first].box, 2);
+  assert.equal(state[first].dueOn, "2026-12-07");
+  state = recordReview(state, first, true, 0, "2026-12-07");
+  assert.equal(state[first].box, 3);
+  assert.equal(state[first].dueOn, "2026-12-12");
+  state = recordReview(state, second, false, 0, today);
+  assert.equal(state[second].box, 1);
+  assert.equal(state[second].dueOn, today, "the first box comes back the same day");
+
+  const due = duePuzzles(puzzles, state, today);
+  assert.deepEqual(due.map((puzzle) => puzzle.id), [second], "only the failed card is due today");
+  const later = duePuzzles(puzzles, state, "2026-12-12");
+  assert.equal(later.length, 2, "both cards are due once their day arrives");
+  assert.deepEqual(reviewCounts(state, today), { due: 1, waiting: 1, seen: 2 });
+});
+
+test("a stored review state survives junk and merges the better-learned card", () => {
+  const parsed = parseReview(JSON.stringify({ a: { box: 9, dueOn: "2026-12-30", lastResult: "solved" }, b: { box: 1, dueOn: "nope" }, c: { box: 2, dueOn: "2026-12-06", lastResult: "weird" } }));
+  assert.deepEqual(Object.keys(parsed), ["a"], "only the well-formed card is kept");
+  assert.equal(parsed.a.box, 5, "the box is clamped to the last one");
+  assert.deepEqual(parseReview("not json"), {});
+  assert.deepEqual(parseReview(null), {});
+
+  const merged = mergeReview(
+    { a: { box: 2, dueOn: "2026-12-07", lastResult: "solved" } },
+    { a: { box: 4, dueOn: "2026-12-20", lastResult: "solved" }, b: { box: 1, dueOn: "2026-12-05", lastResult: "failed" } },
+  );
+  assert.equal(merged.a.box, 4, "the better-learned card wins");
+  assert.equal(merged.b.box, 1, "a card only the account knows about is kept");
 });

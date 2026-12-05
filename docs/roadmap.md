@@ -83,6 +83,10 @@ Missing: full screen-reader pass, reduced-motion verification across the app.
 11.5 academy and puzzles: done for lessons and quizzes (every position and answer proven) and for
 the puzzle bank (every solution replayed, every goal proven, forced replies checked, hints and the
 reject path tested; the SQL seed is compared with the shipped bank).
+11.7 puzzles, repetition and skill: per-puzzle rating and Leitner review (boxes 1-5, intervals 0/2/5/10/21
+days) in docs/migrations/2026-12-06-puzzle-review.sql, with record_puzzle_attempt() untouched and a new
+record_puzzle_attempt_v2() that adds them; verified against the real project (clean solve 1->2 and +2 days,
+a hint keeps the box, a failure resets it, signed out 401, direct write 403, bogus puzzle 400).
 11.6 tournaments: rules, states and error mapping unit-tested, and every rule exercised against the real database (sign-out, full field, closed registration, wrong role, cancel); community: missing.
 11.7 technical: partial (unit tests, TypeScript, production build; no E2E suite, no dependency
 audit, no RLS test suite in CI).

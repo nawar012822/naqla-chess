@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseClient } from "../../lib/supabase.ts";
 import { START_RATING } from "./rating.ts";
 import type { PuzzleAttempt, PuzzleProgress } from "./progress.ts";
+import type { ReviewState } from "./review.ts";
 
 /**
  * The account copy of puzzle progress.
@@ -120,4 +121,76 @@ export function mergeAccountProgress(local: PuzzleProgress, account: AccountProg
     dailyDays: Array.from(new Set([...local.dailyDays, ...account.dailyDays])).sort(),
     perPuzzle,
   };
+}
+
+export type AttemptResultV2 = AttemptResult & {
+  puzzleRating: number;
+  puzzleDelta: number;
+  box: number;
+  dueOn: string;
+  result: "solved" | "hint" | "failed";
+};
+
+/**
+ * One attempt, with the per-puzzle rating and the repetition card.
+ *
+ * record_puzzle_attempt_v2 does the whole thing in the database: it calls the original function for
+ * the overall rating and adds the player's rating on this position and the next review day. When the
+ * function is not there yet (an older project), this falls back to the original call.
+ */
+export async function sendAttemptV2(input: { puzzleId: string; solved: boolean; hints: number; day?: string }): Promise<AttemptResultV2 | null> {
+  try {
+    const client = await signedInClient();
+    if (!client) return null;
+    const { data, error } = await client.rpc("record_puzzle_attempt_v2", {
+      p_puzzle_id: input.puzzleId,
+      p_solved: input.solved,
+      p_hints: input.hints,
+      p_day: input.day ?? null,
+    });
+    if (error || !data) return null;
+    const row = data as {
+      rating: number;
+      delta: number;
+      attempts: number;
+      solved: number;
+      dailyDays: string[] | null;
+      puzzleRating: number;
+      puzzleDelta: number;
+      box: number;
+      dueOn: string;
+      result: "solved" | "hint" | "failed";
+    };
+    return {
+      rating: row.rating,
+      delta: row.delta,
+      attempts: row.attempts,
+      solved: row.solved,
+      dailyDays: (row.dailyDays ?? []).map((day) => String(day).slice(0, 10)),
+      puzzleRating: row.puzzleRating,
+      puzzleDelta: row.puzzleDelta,
+      box: row.box,
+      dueOn: String(row.dueOn).slice(0, 10),
+      result: row.result,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** The account's repetition cards, or null when nobody is signed in. */
+export async function loadAccountReview(): Promise<ReviewState | null> {
+  try {
+    const client = await signedInClient();
+    if (!client) return null;
+    const { data, error } = await client.from("puzzle_review").select("puzzle_id, box, due_on, last_result").limit(2000);
+    if (error) return null;
+    const state: ReviewState = {};
+    for (const row of (data ?? []) as { puzzle_id: string; box: number; due_on: string; last_result: "solved" | "hint" | "failed" }[]) {
+      state[row.puzzle_id] = { box: row.box, dueOn: String(row.due_on).slice(0, 10), lastResult: row.last_result };
+    }
+    return state;
+  } catch {
+    return null;
+  }
 }

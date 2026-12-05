@@ -9,7 +9,8 @@ import { applyMove, hintFor, solverColor, solutionText, startSolve, type SolveSt
 import { dailyPuzzle, dayKey, streakFrom } from "../features/puzzles/daily.ts";
 import { isSolved, readProgress, recordAttempt, solvedCount, writeProgress, type PuzzleProgress } from "../features/puzzles/progress.ts";
 import { tagLabels, tagOrder, tagsFor, type PuzzleTag } from "../features/puzzles/tags.ts";
-import { loadAccountProgress, mergeAccountProgress, pushLocalHistory, sendAttempt } from "../features/puzzles/account.ts";
+import { loadAccountProgress, loadAccountReview, mergeAccountProgress, pushLocalHistory, sendAttemptV2 } from "../features/puzzles/account.ts";
+import { duePuzzles, mergeReview, readReview, recordReview, reviewCounts, writeReview, type ReviewState } from "../features/puzzles/review.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
 
 type Filter = { level: PuzzleLevel | "all"; theme: Puzzle["theme"] | "all"; tag: PuzzleTag | "all" };
@@ -18,12 +19,15 @@ export function PuzzlesPage() {
   const { t, locale } = useI18n();
   const auth = useAuth();
   const [progress, setProgress] = useState<PuzzleProgress>(readProgress);
+  const [review, setReview] = useState<ReviewState>(readReview);
   const [sync, setSync] = useState<"off" | "pending" | "on" | "failed">("off");
   const [filter, setFilter] = useState<Filter>({ level: "all", theme: "all", tag: "all" });
   const [openId, setOpenId] = useState<string | null>(null);
   const today = dayKey(new Date());
   const daily = useMemo(() => dailyPuzzle(today, puzzles), [today]);
   const streak = streakFrom(progress.dailyDays, today);
+  const due = useMemo(() => duePuzzles(puzzles, review, today), [review, today]);
+  const reviewStats = useMemo(() => reviewCounts(review, today), [review, today]);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -60,6 +64,14 @@ export function PuzzlesPage() {
       const merged = mergeAccountProgress(progress, account);
       writeProgress(merged);
       setProgress(merged);
+      const accountReview = await loadAccountReview();
+      if (accountReview && !cancelled) {
+        setReview((current) => {
+          const combined = mergeReview(current, accountReview);
+          writeReview(combined);
+          return combined;
+        });
+      }
       setSync("on");
     })();
     return () => {
@@ -88,9 +100,14 @@ export function PuzzlesPage() {
     });
     writeProgress(result.progress);
     setProgress(result.progress);
+    setReview((current) => {
+      const next = recordReview(current, puzzle.id, solved, hints, today);
+      writeReview(next);
+      return next;
+    });
     if (auth.status === "signedIn") {
       setSync("pending");
-      void sendAttempt({ puzzleId: puzzle.id, solved, hints, day: daily && puzzle.id === daily.id ? today : undefined }).then((saved) => {
+      void sendAttemptV2({ puzzleId: puzzle.id, solved, hints, day: daily && puzzle.id === daily.id ? today : undefined }).then((saved) => {
         if (!saved) {
           setSync("failed");
           return;
@@ -99,6 +116,12 @@ export function PuzzlesPage() {
         setProgress((current) => {
           const next = { ...current, rating: saved.rating };
           writeProgress(next);
+          return next;
+        });
+        // The database owns the schedule: adopt the box and the day it returns.
+        setReview((current) => {
+          const next = { ...current, [puzzle.id]: { box: saved.box, dueOn: saved.dueOn, lastResult: saved.result } };
+          writeReview(next);
           return next;
         });
       });
@@ -168,6 +191,21 @@ export function PuzzlesPage() {
               </button>
             </section>
           )}
+
+          <section className="puzzle-daily puzzle-review" aria-labelledby="review-title">
+            <div>
+              <h2 id="review-title">{t("puzzles.reviewTitle")}</h2>
+              <p>{due.length > 0 ? t("puzzles.reviewIntro") : t("puzzles.reviewNone")}</p>
+              <p className="puzzle-daily-meta">
+                {reviewStats.due} {t("puzzles.reviewDue")} · {reviewStats.waiting} {t("puzzles.reviewWaiting")}
+              </p>
+            </div>
+            {due.length > 0 && (
+              <button type="button" className="primary-button" onClick={() => openPuzzle(due[0].id)}>
+                {t("puzzles.reviewStart")}
+              </button>
+            )}
+          </section>
 
           <div className="puzzle-filters">
             <div className="puzzle-filter-row" role="group" aria-label={t("puzzles.filterLevel")}>

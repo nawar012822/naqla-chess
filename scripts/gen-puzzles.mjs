@@ -12,6 +12,7 @@
 import { Chess } from "chess.js";
 import { writeFile } from "node:fs/promises";
 import { isParry } from "../src/features/puzzles/solve.ts";
+import { tagsFor } from "../src/features/puzzles/tags.ts";
 
 const V = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
 const FILES = "abcdefgh";
@@ -322,6 +323,22 @@ function describe(facts) {
     return { goal, explain };
   }
 
+  if (subtype === "pin") {
+    goal["ar-EG"] = pickVariant(variant, [
+      "فيه قطعة مثبتة ومش قادرة تتحرك. استغلها.",
+      "التثبيت بيمنع القطعة من الدفاع. خد اللي وراها.",
+      "قطعة الخصم مثبتة على الملك. اكسب المادة.",
+    ]);
+    goal.en = pickVariant(variant, [
+      "One of the defender's pieces is pinned. Use it.",
+      "The pin stops a defender from helping. Win the material.",
+      "A pinned piece cannot defend. Take what it cannot cover.",
+    ]);
+    explain["ar-EG"] = `${firstSan} بياخد ${AR_PIECE[facts.target]} على ${facts.targetSquare}، والقطعة المثبتة مش قادرة تساعده.`;
+    explain.en = `${firstSan} takes the ${EN_PIECE[facts.target]} on ${facts.targetSquare}, and the pinned piece cannot come to its help.`;
+    return { goal, explain };
+  }
+
   // tactic: a loose piece, or a fork that wins material
   if (subtype === "fork") {
     goal["ar-EG"] = pickVariant(variant, [
@@ -613,6 +630,29 @@ function collectCheckWin(limit) {
   return found;
 }
 
+/** A capture that wins a piece, in a position where the capture leaves a pin on the board. */
+function collectPinCapture(limit) {
+  const found = [];
+  const pool = collectCapture(Math.max(limit * 8, 40));
+  for (const entry of pool) {
+    const probe = {
+      id: "probe",
+      theme: "tactic",
+      level: 1,
+      rating: 800,
+      fen: entry.fen,
+      line: entry.line,
+      goal: { "ar-EG": "", en: "" },
+      explain: { "ar-EG": "", en: "" },
+    };
+    const tags = tagsFor(probe);
+    if (!tags.includes("pin")) continue;
+    found.push({ ...entry, subtype: "pin" });
+    if (found.length >= limit) break;
+  }
+  return found;
+}
+
 function collectDefense(limit) {
   const found = [];
   let tries = 0;
@@ -781,6 +821,7 @@ const KINDS = {
   mate1: { theme: "mate", collect: collectMateOne },
   capture: { theme: "tactic", collect: collectCapture },
   fork: { theme: "tactic", collect: collectCheckWin, keep: (entry) => entry.piece === "n" },
+  pincap: { theme: "tactic", collect: collectPinCapture },
   checkwin: { theme: "attack", collect: collectCheckWin, keep: (entry) => entry.piece !== "n" },
   parry: { theme: "defense", collect: collectDefense },
   promotion: { theme: "endgame", collect: collectPromotion },
@@ -897,7 +938,7 @@ async function main() {
     console.error(`${kind}: pool ${pool.length}, kept ${kept.length} in ${TRIES} tries`);
   } else {
     const { readFile } = await import("node:fs/promises");
-    const order = ["mate1", "capture", "promotion", "race", "fork", "parry", "checkwin", "mate2", "quiet2"];
+    const order = ["mate1", "capture", "promotion", "race", "fork", "pincap", "parry", "checkwin", "mate2", "quiet2"];
     const used = new Set();
     const collected = [];
     for (const name of order) {
@@ -924,7 +965,7 @@ async function main() {
 
     // Difficulty order first, then a rating that follows it, so the levels fill evenly and a
     // harder puzzle never carries a lower number than an easier one.
-    const weight = { mate1: 1, capture: 1, promotion: 1.6, race: 2.2, fork: 3, parry: 3.1, checkwin: 3.3 };
+    const weight = { mate1: 1, capture: 1, promotion: 1.6, race: 2.2, fork: 3, pincap: 2.4, parry: 3.1, checkwin: 3.3 };
     for (const item of collected) {
       const pieces = pieceCount(item.entry.fen, "w") + pieceCount(item.entry.fen, "b");
       item.score = (weight[item.name] ?? 2) + pieces * 0.12 + item.entry.line.length * 0.05 + rnd() * 0.35;

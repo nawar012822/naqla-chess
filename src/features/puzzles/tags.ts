@@ -183,8 +183,10 @@ export function tagsFor(puzzle: Puzzle): PuzzleTag[] {
     .map((piece) => WORTH[piece.type as keyof typeof WORTH]);
   if (worth.filter((value) => value >= 3).length >= 2) tags.add("fork");
 
-  if (pinnedPiece(after, solver, enemy)) tags.add("pin");
-  if (skeweredPiece(after, solver, enemy)) tags.add("skewer");
+  // A pin or a skewer can already exist in the position the solver is handed, and the puzzle is
+  // often about exploiting it, so both are measured before the move as well as after it.
+  if (pinnedPiece(start, solver, enemy) || pinnedPiece(after, solver, enemy)) tags.add("pin");
+  if (skeweredPiece(start, solver, enemy) || skeweredPiece(after, solver, enemy)) tags.add("skewer");
   if (discoveredTarget(after, solver, enemy, move.from as Square)) tags.add("discovered");
 
   if (puzzle.theme === "mate") {
