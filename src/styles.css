@@ -311,3 +311,29 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   .coach-mistake { padding: 12px; }
   .coach-mistake-detail { display: grid; }
 }
+
+.coach-practice-button { margin-top: 10px; min-height: 33px; font-size: 10px; }
+.coach-puzzle-panel { display: grid; justify-items: center; gap: 13px; margin-top: 16px; padding: 19px; border: 1px solid var(--line); border-radius: 17px; background: var(--paper); box-shadow: var(--shadow); }
+.coach-puzzle-heading { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.coach-puzzle-heading h2 { margin: 4px 0; font-size: 17px; }
+.coach-puzzle-heading p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.8; }
+.coach-puzzle-board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); width: min(100%, 430px); aspect-ratio: 1; border: 4px solid var(--paper-soft); border-radius: 8px; overflow: hidden; }
+.coach-square { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; }
+.coach-square-light { background: #e9dfc9; }
+.coach-square-dark { background: #77917a; }
+.coach-square-selected { box-shadow: inset 0 0 0 4px #e5b84f; }
+.coach-puzzle-piece { position: relative; z-index: 2; font-family: "Segoe UI Symbol", "Arial Unicode MS", sans-serif; font-size: clamp(23px, 5.5vw, 43px); line-height: 1; pointer-events: none; }
+.coach-puzzle-white { color: #fffdf5; text-shadow: 0 1px 2px #354238, 1px 2px 2px #354238; }
+.coach-puzzle-black { color: #202a24; text-shadow: 0 1px 1px rgba(255,255,255,.4); }
+.coach-puzzle-dot { position: absolute; z-index: 1; width: 24%; height: 24%; border-radius: 50%; background: rgba(30,45,34,.34); }
+.coach-puzzle-ring { position: absolute; z-index: 1; inset: 7%; border: 4px solid rgba(30,45,34,.42); border-radius: 50%; }
+.coach-square-target:hover { filter: brightness(1.08); }
+.coach-puzzle-message { width: min(100%, 430px); padding: 10px 12px; border-radius: 10px; background: var(--paper-soft); color: var(--muted); font-size: 10px; line-height: 1.8; text-align: center; }
+.coach-puzzle-message.coach-puzzle-success { background: var(--green-soft); color: var(--green); font-weight: 800; }
+@media (max-width: 720px) {
+  .coach-puzzle-panel { padding: 13px; }
+  .coach-puzzle-heading { flex-direction: column; }
+  .coach-puzzle-piece { font-size: clamp(23px, 8vw, 39px); }
+  .coach-square-selected { box-shadow: inset 0 0 0 3px #e5b84f; }
+  .coach-puzzle-ring { border-width: 3px; }
+}

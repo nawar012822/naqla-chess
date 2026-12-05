@@ -42,7 +42,7 @@ The build copies the browser Stockfish engine and its license notice to `public/
 
 ## Product roadmap
 
-Not yet implemented: online multiplayer, accounts, player profiles, friends, chat, tournaments, ratings, cloud-saved games, anti-cheat, and server-side administration. Interactive tactical puzzles, verified puzzle solutions, adaptive long-term training plans, AI-generated explanations, and cloud-synced coaching history are not part of this release.
+Not yet implemented: online multiplayer, accounts, player profiles, friends, chat, tournaments, ratings, cloud-saved games, anti-cheat, and server-side administration. A standalone tactical-puzzle library, verified puzzle solutions, adaptive long-term training plans, AI-generated explanations, multiplayer, accounts, and cloud-synced coaching history are not part of this release.
 
 These features must not be presented as available until implemented and tested.
 
