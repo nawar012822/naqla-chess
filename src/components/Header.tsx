@@ -73,7 +73,7 @@ export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: 
         <button type="button" className="icon-button language-button" onClick={toggleLocale} aria-label={t("nav.switchLanguage")}>
           {isRtl ? "EN" : "عربي"}
         </button>
-        <button type="button" className="icon-button" onClick={onToggleTheme} aria-label={t("common.appearance")}>
+        <button type="button" className="icon-button theme-button" onClick={onToggleTheme} aria-label={t("common.appearance")}>
           {dark ? "☼" : "☾"}
         </button>
         <NotificationBell />
