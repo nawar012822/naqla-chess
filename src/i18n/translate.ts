@@ -2,6 +2,8 @@ import { arEG, type Catalog, type MessageKey } from "./locales/ar-EG.ts";
 import { en } from "./locales/en.ts";
 import { fr } from "./locales/fr.ts";
 import { es } from "./locales/es.ts";
+import { de } from "./locales/de.ts";
+import { tr } from "./locales/tr.ts";
 import { LOCALE_CODES, localeMeta, isLocaleCode, type LocaleCode } from "./locales/registry.ts";
 
 export type { Catalog, MessageKey, LocaleCode };
@@ -30,6 +32,8 @@ export const catalogs: Partial<Record<UiLocale, Catalog>> = {
   en,
   fr: fr as Catalog,
   es: es as Catalog,
+  de: de as Catalog,
+  tr: tr as Catalog,
 };
 
 export { isLocaleCode as isLocale };
