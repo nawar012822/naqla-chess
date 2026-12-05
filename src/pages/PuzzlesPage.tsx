@@ -16,6 +16,16 @@ import { useAuth } from "../features/auth/useAuth.ts";
 
 type Filter = { level: PuzzleLevel | "all"; theme: Puzzle["theme"] | "all"; tag: PuzzleTag | "all" };
 
+const PROMISE_KEY = "naqla-puzzle-promise-hidden";
+
+function readPromiseHidden(): boolean {
+  try {
+    return window.localStorage.getItem(PROMISE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function PuzzlesPage() {
   const { t, locale } = useI18n();
   const auth = useAuth();
@@ -24,6 +34,16 @@ export function PuzzlesPage() {
   const [sync, setSync] = useState<"off" | "pending" | "on" | "failed">("off");
   const [filter, setFilter] = useState<Filter>({ level: "all", theme: "all", tag: "all" });
   const [openId, setOpenId] = useState<string | null>(null);
+  // The promise line explains the bank once; a reader who has read it can put it away for good.
+  const [promiseHidden, setPromiseHidden] = useState(readPromiseHidden);
+  function hidePromise() {
+    setPromiseHidden(true);
+    try {
+      window.localStorage.setItem(PROMISE_KEY, "1");
+    } catch {
+      // Stays hidden for this visit when storage is unavailable.
+    }
+  }
   const today = dayKey(new Date());
   // The admin can hide a puzzle; hidden ones leave the list and the daily pick.
   const puzzles = useVisibleContent(puzzleBank, "puzzle");
@@ -146,7 +166,14 @@ export function PuzzlesPage() {
   return (
     <section className="content-page puzzles-page">
       <PageHeading eyebrow={t("puzzles.eyebrow")} title={t("puzzles.title")} intro={t("puzzles.intro")}>
-        <p className="puzzle-promise">{t("puzzles.promise")}</p>
+        {!promiseHidden && (
+          <p className="puzzle-promise">
+            <span>{t("puzzles.promise")}</span>
+            <button type="button" className="puzzle-promise-close" aria-label={t("common.close")} onClick={hidePromise}>
+              ×
+            </button>
+          </p>
+        )}
       </PageHeading>
 
       {open ? (
