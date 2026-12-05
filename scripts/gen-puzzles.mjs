@@ -653,6 +653,108 @@ function collectPinCapture(limit) {
   return found;
 }
 
+/**
+ * Pin puzzles: a slider pins an enemy piece to its king, and the win only works because that piece
+ * cannot move. The pin is proven on the board by the same check the app uses to tag puzzles, so a
+ * puzzle kept here always shows the pin chip.
+ */
+const PIN_SPECS = [
+  { white: ["b", "r"], black: ["n", "r"] },
+  { white: ["b", "q"], black: ["n", "r"] },
+  { white: ["r", "b"], black: ["b", "q"] },
+  { white: ["q", "b"], black: ["n", "b"] },
+  { white: ["r", "q"], black: ["r", "n"] },
+  { white: ["b", "n"], black: ["r", "b"] },
+  { white: ["q"], black: ["n", "r"] },
+  { white: ["r"], black: ["b", "n"] },
+  { white: ["b", "p"], black: ["n", "q"] },
+  { white: ["r", "p"], black: ["b", "r"] },
+];
+
+/** Cheap pre-filter: is one of our sliders pinning an enemy piece to its king? */
+function pinnedToKing(fen) {
+  const at = new Map();
+  for (const row of new Chess(fen).board()) {
+    for (const cell of row) if (cell) at.set(cell.square, cell);
+  }
+  const straight = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const diagonal = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+  const dirs = (type) => (type === "r" ? straight : type === "b" ? diagonal : [...straight, ...diagonal]);
+  for (const [square, piece] of at) {
+    if (piece.color !== "w" || !["r", "b", "q"].includes(piece.type)) continue;
+    const file = FILES.indexOf(square[0]);
+    const rank = Number(square[1]);
+    for (const [df, dr] of dirs(piece.type)) {
+      const seen = [];
+      let f = file + df;
+      let r = rank + dr;
+      while (f >= 0 && f < 8 && r >= 1 && r <= 8 && seen.length < 2) {
+        const hit = at.get(FILES[f] + r);
+        if (hit) seen.push(hit);
+        f += df;
+        r += dr;
+      }
+      if (seen.length !== 2) continue;
+      const [first, second] = seen;
+      if (first.color === "b" && first.type !== "k" && second.color === "b" && second.type === "k") return true;
+    }
+  }
+  return false;
+}
+
+function collectPinExploit(limit) {
+  const found = [];
+  const seenFens = new Set();
+  let tries = 0;
+  while (found.length < limit && tries < TRIES) {
+    tries += 1;
+    const fen = randomPosition(pick(PIN_SPECS));
+    if (!fen) continue;
+    if (seenFens.has(fen)) continue;
+    if (!legal(fen)) continue;
+    if (!pinnedToKing(fen)) continue;
+    const game = new Chess(fen);
+    if (game.moves().length < 3) continue;
+    if (mateMoves(fen).length > 0) continue;
+    // The bank accepts exactly the moves that win on the spot (mate, or material gained at once),
+    // so the unique winner is judged the same way the shipped check judges it.
+    const solver = game.turn();
+    const before = materialOf(fen, solver);
+    const winners = [];
+    for (const candidate of game.moves({ verbose: true })) {
+      const probe = new Chess(fen);
+      probe.move({ from: candidate.from, to: candidate.to, ...(candidate.promotion ? { promotion: candidate.promotion } : {}) });
+      const gained = materialOf(probe.fen(), solver) - before;
+      if (probe.isCheckmate() || gained >= 200) winners.push(candidate);
+    }
+    if (winners.length !== 1) continue;
+    const move = winners[0];
+    if (!move.captured) continue;
+    if (gainOf(fen, move) < 200) continue;
+    const line = [uciOf(move)];
+    const probe = {
+      id: "probe",
+      theme: "tactic",
+      level: 2,
+      rating: 900,
+      fen,
+      line,
+      goal: { "ar-EG": "", en: "" },
+      explain: { "ar-EG": "", en: "" },
+    };
+    let tags = [];
+    try {
+      tags = tagsFor(probe);
+    } catch {
+      continue;
+    }
+    if (!tags.includes("pin")) continue;
+    seenFens.add(fen);
+    found.push({ fen, line, target: move.captured, targetSquare: move.to, subtype: "pin" });
+  }
+  return found;
+}
+
 function collectDefense(limit) {
   const found = [];
   let tries = 0;
@@ -818,6 +920,34 @@ function collectRace(limit) {
 
 // ---------------------------------------------------------------- assembly
 
+/** 32-bit FNV hash: ids, and every choice that must not change between two runs. */
+function hash32(text) {
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  return hash >>> 0;
+}
+
+const unit = (text) => hash32(text) / 4294967296;
+
+/** A short id that follows the position itself, so it survives every regeneration of the bank. */
+function stableId(entry, used) {
+  const base = hash32(entry.fen + "|" + entry.line.join(","))
+    .toString(36)
+    .padStart(7, "0")
+    .slice(-7);
+  if (!used.has(base)) {
+    used.add(base);
+    return base;
+  }
+  let suffix = 2;
+  while (used.has(`${base}${suffix}`)) suffix += 1;
+  used.add(`${base}${suffix}`);
+  return `${base}${suffix}`;
+}
+
 const argValue = (name) => {
   const index = process.argv.indexOf(name);
   return index >= 0 ? process.argv[index + 1] : undefined;
@@ -830,6 +960,7 @@ const KINDS = {
   capture: { theme: "tactic", collect: collectCapture },
   fork: { theme: "tactic", collect: collectCheckWin, keep: (entry) => entry.piece === "n" },
   pincap: { theme: "tactic", collect: collectPinCapture },
+  pinx: { theme: "tactic", collect: collectPinExploit },
   checkwin: { theme: "attack", collect: collectCheckWin, keep: (entry) => entry.piece !== "n" },
   parry: { theme: "defense", collect: collectDefense },
   promotion: { theme: "endgame", collect: collectPromotion },
@@ -933,6 +1064,8 @@ export { forcedMate, cornerPosition, mateMoves, legal, flipTurn, randomPosition,
 async function main() {
   const kind = argValue("--kind");
   const out = argValue("--out") ?? "src/content/puzzle-bank.ts";
+  const seed = argValue("--seed");
+  if (seed) rng = Number(seed);
 
   if (kind) {
     const spec = KINDS[kind];
@@ -946,7 +1079,7 @@ async function main() {
     console.error(`${kind}: pool ${pool.length}, kept ${kept.length} in ${TRIES} tries`);
   } else {
     const { readFile } = await import("node:fs/promises");
-    const order = ["mate1", "capture", "promotion", "race", "fork", "pincap", "parry", "checkwin", "mate2", "quiet2"];
+    const order = ["mate1", "capture", "promotion", "race", "fork", "pincap", "pinx", "parry", "checkwin", "mate2", "quiet2"];
     const used = new Set();
     const collected = [];
     for (const name of order) {
@@ -962,7 +1095,7 @@ async function main() {
         if (used.has(signature)) continue;
         used.add(signature);
         collected.push({ name, theme: payload.theme, entry });
-        const mirrored = rnd() < 0.4 ? mirrorEntry(entry) : null;
+        const mirrored = unit(signature + "|mirror") < 0.4 ? mirrorEntry(entry) : null;
         if (!mirrored) continue;
         const mirroredSignature = mirrored.fen + "|" + mirrored.line.join(",");
         if (used.has(mirroredSignature)) continue;
@@ -973,18 +1106,25 @@ async function main() {
 
     // Difficulty order first, then a rating that follows it, so the levels fill evenly and a
     // harder puzzle never carries a lower number than an easier one.
-    const weight = { mate1: 1, capture: 1, promotion: 1.6, race: 2.2, fork: 3, pincap: 2.4, parry: 3.1, checkwin: 3.3 };
+    const weight = { mate1: 1, capture: 1, promotion: 1.6, race: 2.2, fork: 3, pincap: 2.4, pinx: 2.4, parry: 3.1, checkwin: 3.3 };
     for (const item of collected) {
       const pieces = pieceCount(item.entry.fen, "w") + pieceCount(item.entry.fen, "b");
-      item.score = (weight[item.name] ?? 2) + pieces * 0.12 + item.entry.line.length * 0.05 + rnd() * 0.35;
+      item.score =
+        (weight[item.name] ?? 2) +
+        pieces * 0.12 +
+        item.entry.line.length * 0.05 +
+        unit(item.entry.fen + "|" + item.entry.line.join(",") + "|score") * 0.35;
     }
     collected.sort((a, b) => a.score - b.score);
+    // An id comes from the position and its line, not from its place in the list, so growing the
+    // bank never renumbers a puzzle that players already have progress on.
+    const usedIds = new Set();
     const bank = collected.map((item, index) => {
       const spread = collected.length > 1 ? index / (collected.length - 1) : 0;
       const rating = Math.round(700 + spread * 1180 + (rnd() * 20 - 10));
       const text = withText(item.entry, item.name, rating);
       return {
-        id: `p-${item.theme}-${String(index + 1).padStart(3, "0")}`,
+        id: `p-${item.theme}-${stableId(item.entry, usedIds)}`,
         theme: item.theme,
         level: levelFor(rating),
         rating,
