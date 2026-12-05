@@ -13,6 +13,18 @@ function handleFromLocation(): string {
   return (params.get("u") ?? "").trim().toLowerCase();
 }
 
+const RATING_LABELS: Record<string, "social.categoryBullet" | "social.categoryBlitz" | "social.categoryRapid" | "social.categoryClassical"> = {
+  bullet: "social.categoryBullet",
+  blitz: "social.categoryBlitz",
+  rapid: "social.categoryRapid",
+  classical: "social.categoryClassical",
+};
+
+const ENTRY_LABELS: Record<string, "player.entryRegistered" | "player.entryWithdrawn"> = {
+  registered: "player.entryRegistered",
+  withdrawn: "player.entryWithdrawn",
+};
+
 /** What a visitor sees: only the parts the owner published, decided by the database. */
 export function PublicProfilePage() {
   const { t, locale } = useI18n();
@@ -53,6 +65,8 @@ export function PublicProfilePage() {
 
   const lessonsDone = profile.learning?.lessons ?? 0;
   const levelIndex = levelFromLessonsDone(lessonsDone);
+  // An entry the organiser removed is not part of anyone's record.
+  const tournaments = (profile.tournaments ?? []).filter((row) => row.entry_status !== "removed");
 
   return (
     <section className="content-page narrow-page player-page">
@@ -95,6 +109,48 @@ export function PublicProfilePage() {
         </section>
       )}
 
+      {profile.ratings && profile.ratings.length > 0 && (
+        <section className="ratings-panel">
+          <div className="card-heading">
+            <div>
+              <span className="card-kicker">NAQLA / RATINGS</span>
+              <h2>{t("player.ratings")}</h2>
+            </div>
+          </div>
+          <ul className="rating-grid">
+            {profile.ratings.map((rating) => (
+              <li key={rating.category}>
+                <span>{RATING_LABELS[rating.category] ? t(RATING_LABELS[rating.category]) : rating.category}</span>
+                <strong>{rating.rating}</strong>
+                <small>{t("social.boardGamesShort", { count: rating.games })}</small>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {tournaments.length > 0 && (
+        <section className="public-games">
+          <div className="card-heading">
+            <div>
+              <span className="card-kicker">NAQLA / TOURNAMENTS</span>
+              <h2>{t("player.tournaments")}</h2>
+            </div>
+          </div>
+          <ul className="public-game-list">
+            {tournaments.map((row, index) => (
+              <li key={row.name + "-" + index}>
+                <strong>{row.name}</strong>
+                <span className="public-game-meta">
+                  {row.starts_at ? formatDate(locale, new Date(row.starts_at)) : ""}
+                  {ENTRY_LABELS[row.entry_status ?? ""] ? " · " + t(ENTRY_LABELS[row.entry_status ?? ""]) : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className="achievements-panel">
         <div className="card-heading">
           <div>
@@ -106,7 +162,7 @@ export function PublicProfilePage() {
           activity={{
             games: profile.stats?.games ?? 0,
             reviews: profile.stats?.reviews ?? 0,
-            tournaments: 0,
+            tournaments: tournaments.length,
             activeDays: 0,
             lessons: lessonsDone,
             quizPassed: profile.learning?.quiz_passed ?? false,

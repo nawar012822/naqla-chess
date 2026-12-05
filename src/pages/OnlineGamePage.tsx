@@ -27,7 +27,7 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
     void currentUserId().then(setUserId);
   }, []);
 
-  const { loading, error, game, moves, fen, clockMs, myColor, sendMove } = useOnlineGame(gameId, userId);
+  const { loading, error, game, moves, fen, clockMs, myColor, offline, sendMove } = useOnlineGame(gameId, userId);
 
   const chess = useMemo(() => {
     try {
@@ -97,6 +97,7 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
       <div className="content-heading">
         <span className="eyebrow"><span className="eyebrow-dot" /> NAQLA / ONLINE</span>
         <h1>{t("online.title")}</h1>
+        {offline && <p className="online-offline" role="alert">{t("online.offline")}</p>}
         <p>{t("online.intro")}</p>
       </div>
 
