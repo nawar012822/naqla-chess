@@ -10,3 +10,5 @@ public/engine
 *.tsbuildinfo
 .tmp-*.mjs
 backups/
+test-results/
+playwright-report/
