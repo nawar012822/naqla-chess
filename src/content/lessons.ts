@@ -36,17 +36,17 @@ export const levels: Level[] = [
     icon: "\u265E",
     title: { "ar-EG": "المستوى التالت: التكتيكات", en: "Level 3: tactics" },
     goal: {
-      "ar-EG": "الشوكة والتثبيت والكشف، ونهايات بسيطة. تخرج بتشوف الخطة قبل ما تلعبها.",
-      en: "Forks, pins, discoveries and simple endgames. You leave seeing the idea before you play it.",
+      "ar-EG": "الشوكة والتثبيت والسيخ والكشف وكش المات في الصف الأخير. تخرج بتشوف الخطة قبل ما تلعبها.",
+      en: "Forks, pins, skewers, discoveries and mate on the back row. You leave seeing the idea before you play it.",
     },
   },
   {
     id: "advanced",
     icon: "\u265B",
-    title: { "ar-EG": "المستوى الرابع: التخطيط", en: "Level 4: planning" },
+    title: { "ar-EG": "المستوى الرابع: التضحية والنهايات والخطة", en: "Level 4: sacrifice, endings and planning" },
     goal: {
-      "ar-EG": "تحسين القطع وبناء خطة من غير استعجال. المستوى ده بيكبر درس ورا درس.",
-      en: "Improving pieces and building a plan without rushing. This level grows lesson by lesson.",
+      "ar-EG": "تضحي عشان تكسب، وتكسب النهايات البسيطة، وتحط خطة لقطعك. تخرج بتلعب بهدف مش بس بتبص على نقلة واحدة.",
+      en: "Sacrifice to win, win the simple endings, and give your pieces a plan. You leave playing with a goal, not only looking one move ahead.",
     },
   },
   {
@@ -744,44 +744,6 @@ export const lessons: Lesson[] = [
     },
   },
   {
-    id: "discovered",
-    level: "intermediate",
-    index: "07",
-    icon: "\u2658",
-    title: { "ar-EG": "الكشف المزدوج", en: "Double check" },
-    goal: {
-      "ar-EG": "تحرّك قطعة فتفتح الطريق لقطعة تانية تكش، والاتنين يكشّوا مع بعض.",
-      en: "Move one piece out of the way so another checks too, with both attacking at once.",
-    },
-    points: {
-      "ar-EG": [
-        "الكشف لما قطعة تتحرك وتفتح الطريق لقطعة تانية على نفس الخط.",
-        "لو الاتنين كشّوا مع بعض، ده كشف مزدوج: الملك لازم يتحرك، مفيش صد ولا أخذ.",
-        "الكشف المزدوج أقوى نقلة كش في الشطرنج.",
-        "دور على قطعة واقفة قدام رخ أو فيل بتاعك.",
-      ],
-      en: [
-        "A discovery is when one piece moves and opens the line for another.",
-        "If both pieces check at once, it is a double check: the king must move, nothing else helps.",
-        "Double check is the strongest kind of check in chess.",
-        "Look for your own piece standing in front of your rook or bishop.",
-      ],
-    },
-    practice: {
-      fen: "6k1/8/8/8/6N1/8/8/6RK w - - 0 1",
-      solutions: ["Nf6+"],
-      prompt: {
-        "ar-EG": "دور الأبيض. الحصان واقف قدام الرخ. إيه النقلة اللي تكش بيهم الاتنين؟",
-        en: "White to move. The knight blocks the rook. Which move checks with both?",
-      },
-      hint: {
-        "ar-EG": "الحصان على g4 بيشوف f6، وf6 بتكش الملك على g8.",
-        en: "The knight on g4 sees f6, and f6 checks the king on g8.",
-      },
-      expect: "check",
-    },
-  },
-  {
     id: "skewer",
     level: "intermediate",
     index: "",
@@ -836,6 +798,44 @@ export const lessons: Lesson[] = [
       solutions: ["Nxc3+"],
       prompt: { "ar-EG": "دور الأبيض. حصانك واقف قدام الرخ. خد الوزير الأسود بالحصان، والرخ هيكش.", en: "White to move. Your knight blocks your rook. Take the black queen with the knight, and the rook gives check." },
       hint: { "ar-EG": "الحصان بياخد الوزير على c3.", en: "The knight takes the queen on c3." },
+      expect: "check",
+    },
+  },
+  {
+    id: "discovered",
+    level: "intermediate",
+    index: "07",
+    icon: "\u2658",
+    title: { "ar-EG": "الكشف المزدوج", en: "Double check" },
+    goal: {
+      "ar-EG": "تحرّك قطعة فتفتح الطريق لقطعة تانية تكش، والاتنين يكشّوا مع بعض.",
+      en: "Move one piece out of the way so another checks too, with both attacking at once.",
+    },
+    points: {
+      "ar-EG": [
+        "الكشف لما قطعة تتحرك وتفتح الطريق لقطعة تانية على نفس الخط.",
+        "لو الاتنين كشّوا مع بعض، ده كشف مزدوج: الملك لازم يتحرك، مفيش صد ولا أخذ.",
+        "الكشف المزدوج أقوى نقلة كش في الشطرنج.",
+        "دور على قطعة واقفة قدام رخ أو فيل بتاعك.",
+      ],
+      en: [
+        "A discovery is when one piece moves and opens the line for another.",
+        "If both pieces check at once, it is a double check: the king must move, nothing else helps.",
+        "Double check is the strongest kind of check in chess.",
+        "Look for your own piece standing in front of your rook or bishop.",
+      ],
+    },
+    practice: {
+      fen: "6k1/8/8/8/6N1/8/8/6RK w - - 0 1",
+      solutions: ["Nf6+"],
+      prompt: {
+        "ar-EG": "دور الأبيض. الحصان واقف قدام الرخ. إيه النقلة اللي تكش بيهم الاتنين؟",
+        en: "White to move. The knight blocks the rook. Which move checks with both?",
+      },
+      hint: {
+        "ar-EG": "الحصان على g4 بيشوف f6، وf6 بتكش الملك على g8.",
+        en: "The knight on g4 sees f6, and f6 checks the king on g8.",
+      },
       expect: "check",
     },
   },
