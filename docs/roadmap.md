@@ -162,12 +162,14 @@ The site has three levels and eleven lessons today.
 - 6 asks for date and number formatting per language, plural forms, and no untranslated strings.
 The i18n system and RTL/LTR exist; the formatting and plural rules are not done.
 
-## Decisions the owner needs to make (nothing here blocks building)
-1. Email confirmation needs a free SMTP provider (Brevo or similar) and a sender address.
-2. Backups: what the free plan gives, and whether he wants a paid plan for point-in-time restore.
-3. Whether he wants a custom domain (cost) or stays on the vercel.app address.
-4. Whether the PWA/offline part should be built now or after online play.
-5. The AI explanation part of the adaptive coach: only if a free, stable service exists.
+## Owner decisions (5:35 PM, recorded here as given)
+1. Email confirmation: he will send from his own personal address through SMTP, based on a setup
+   that worked on an earlier project. What is needed when we get there: SMTP host, port, username
+   and the sender address; the password comes through a vault link, never through chat.
+2. Backups: postponed to the very end - one full backup once the site is finished.
+3. Domain: stay on the vercel.app address; no custom domain.
+4. PWA and offline: after online play.
+5. AI explanation inside the adaptive coach: last, while he researches a free service.
 
 ## Order of work
 1. Coach report gaps (5.8): phase summary, critical positions, export.
