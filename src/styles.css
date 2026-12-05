@@ -1584,3 +1584,9 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 /* A small picture inside a list row: leaderboard, and anything else that lists people. */
 .board-avatar { width: 24px; height: 24px; border-radius: 8px; font-size: 11px; }
 .board-name { display: inline-flex; align-items: center; gap: 7px; }
+
+/* Add-friend chip for other people's rows in the community (posts, comments, chat). */
+.friend-chip { display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px; border-radius: 13px; border: 1px solid var(--line); background: var(--paper); color: var(--green-dark); font: 800 10px "DM Sans", "Cairo", sans-serif; white-space: nowrap; }
+.friend-chip.is-add { border-color: var(--green); background: var(--green-soft); }
+.friend-chip.is-add:hover:not(:disabled) { background: var(--green); color: var(--paper); }
+.friend-chip.is-done { border-color: var(--line); background: var(--paper-soft); color: var(--muted); }
