@@ -53,3 +53,12 @@ test("PGN export and import preserve the final position", () => {
   assert.equal(imported.fen(), original.fen());
   assert.deepEqual(imported.history(), original.history());
 });
+
+test("pinned Stockfish browser engine package includes its single-threaded assets and GPL notice", async () => {
+  const { access } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  const root = process.cwd();
+  await access(join(root, "node_modules/stockfish/bin/stockfish-19-lite-single.js"));
+  await access(join(root, "node_modules/stockfish/bin/stockfish-19-lite-single.wasm"));
+  await access(join(root, "node_modules/stockfish/Copying.txt"));
+});
