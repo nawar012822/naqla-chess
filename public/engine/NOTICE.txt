@@ -1,0 +1,11 @@
+NAQLA — THIRD-PARTY SOFTWARE NOTICE
+
+Computer opponent: Stockfish.js 19.0.1, lite single-threaded WebAssembly build.
+Copyright and upstream attribution: Nathan Rugg / Chess.com and Stockfish contributors.
+Upstream source: https://github.com/nmrugg/stockfish.js
+Exact release: https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.1
+License: GNU GPL version 3.0 (GPL-3.0).
+Full license text: /engine/COPYING.txt
+The engine JavaScript and WebAssembly files are copied unmodified from the npm package.
+
+Stockfish.js is a separate engine program communicating with NAQLA through the UCI protocol in a browser Web Worker. Its license applies to the engine files. This notice is not legal advice and does not decide the license of the rest of the application.
