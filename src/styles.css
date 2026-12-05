@@ -1625,3 +1625,7 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 /* 5.15: achievements grouped by category */
 .achievement-group { display: grid; gap: 6px; margin-top: 10px; }
 .achievement-category { margin: 0; font: 800 11px "DM Sans", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+/* The picture in the editor is tappable, because that is what people try first. */
+.avatar-pick { border: 0; background: none; padding: 0; cursor: pointer; line-height: 0; border-radius: 22px; }
+.avatar-pick:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
