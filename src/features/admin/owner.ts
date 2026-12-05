@@ -1,5 +1,17 @@
 import { supabaseClient } from "../../lib/supabase.ts";
 
+export async function loadMyRoles(): Promise<StaffRole[]> {
+  try {
+    const client = await supabaseClient();
+    if (!client) return [];
+    const { data, error } = await client.rpc("my_roles");
+    if (error || !data) return [];
+    return (data as string[]).filter((role): role is StaffRole => typeof role === "string") as StaffRole[];
+  } catch {
+    return [];
+  }
+}
+
 export type OwnerStats = { profiles: number; games: number; reviews: number; admins: number };
 export type StaffRole = "owner" | "admin" | "moderator" | "coach" | "user";
 export type ManagedUser = { id: string; email: string; role: StaffRole; status: string; games: number };

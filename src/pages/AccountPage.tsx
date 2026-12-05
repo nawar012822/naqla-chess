@@ -3,23 +3,23 @@ import { PageHeading } from "../components/PageHeading.tsx";
 import { Link } from "../lib/router.tsx";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n } from "../i18n/index.tsx";
-import { loadOwnerStats } from "../features/admin/owner.ts";
+import { loadMyRoles, type StaffRole } from "../features/admin/owner.ts";
 import { useEffect, useState } from "react";
 
 /** The one place to sign in or create an account, reachable from the header. */
 export function AccountPage() {
   const { t } = useI18n();
   const auth = useAuth();
-  const [isOwner, setIsOwner] = useState(false);
+  const [roles, setRoles] = useState<StaffRole[]>([]);
   useEffect(() => {
     let cancelled = false;
     void (async () => {
       if (auth.status !== "signedIn") {
-        setIsOwner(false);
+        setRoles([]);
         return;
       }
-      const stats = await loadOwnerStats();
-      if (!cancelled) setIsOwner(Boolean(stats));
+      const mine = await loadMyRoles();
+      if (!cancelled) setRoles(mine);
     })();
     return () => {
       cancelled = true;
@@ -32,9 +32,10 @@ export function AccountPage() {
       {auth.status === "signedIn" && (
         <p className="account-note"><Link to="/profile">{t("account.goToProfile")}</Link></p>
       )}
-      {auth.status === "signedIn" && isOwner && (
+      {auth.status === "signedIn" && roles.length > 0 && (
         <p className="account-note owner-line">
-          <span className="owner-badge">{t("admin.ownerBadge")}</span> <Link to="/admin">{t("admin.open")}</Link>
+          <span className="owner-badge">{t(("admin.role." + roles[0]) as never)}</span>
+          {(roles.includes("owner") || roles.includes("admin")) && <Link to="/admin">{t("admin.open")}</Link>}
         </p>
       )}
       <ul className="check-list account-benefits">
