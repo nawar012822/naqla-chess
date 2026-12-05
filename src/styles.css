@@ -529,3 +529,30 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 @media (max-width: 720px) {
   .account-button span:last-child { font-size: 11px; }
 }
+
+.academy-progress { display: flex; align-items: baseline; gap: 8px; margin: 8px 0 24px; color: var(--muted); font-size: 12px; }
+.academy-progress strong { font-size: 22px; color: inherit; }
+.lesson-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.lesson-card { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 20px; display: grid; gap: 10px; align-content: start; }
+.lesson-card h2 { font-size: 17px; margin: 0; }
+.lesson-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.9; }
+.lesson-done { border-color: var(--accent, #c9a227); }
+.lesson-top { display: flex; align-items: center; gap: 10px; }
+.lesson-index { font-size: 11px; letter-spacing: .12em; color: var(--muted); }
+.lesson-top b { font-size: 20px; }
+.lesson-badge { margin-inline-start: auto; font-size: 10px; padding: 3px 8px; border-radius: 999px; background: rgba(201,162,39,.16); color: var(--accent, #c9a227); }
+.lesson-view { display: grid; gap: 18px; max-width: 620px; }
+.lesson-view h2 { margin: 0; }
+.lesson-goal { color: var(--muted); margin: 0; line-height: 1.9; }
+.lesson-points h3, .lesson-practice h3 { font-size: 13px; margin: 0 0 8px; }
+.lesson-board { max-width: 420px; }
+.lesson-actions { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
+.lesson-result { font-size: 13px; margin: 10px 0 0; }
+.lesson-ok { color: #2f7d4f; }
+.lesson-bad { color: #c0563f; }
+.lesson-hint { color: var(--muted); font-size: 12px; line-height: 1.9; }
+.lesson-finish { border-top: 1px solid var(--line); padding-top: 16px; }
+
+/* Keep the account entry visible on narrow headers: the generic rule hides every
+   span in .settings-button, which left the account link as a blank box. */
+.settings-button.account-button > span:first-child { display: inline; }

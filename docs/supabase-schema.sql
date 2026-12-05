@@ -19,6 +19,7 @@ create table if not exists public.profiles (
   chesscom_username text,
   piece_set text not null default 'classic' check (piece_set in ('classic', 'outline', 'solid')),
   board_style text not null default '2d' check (board_style in ('2d', '3d')),
+  academy_progress jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
