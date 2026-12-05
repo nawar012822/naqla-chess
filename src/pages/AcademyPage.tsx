@@ -4,6 +4,8 @@ import { Board } from "../components/Board.tsx";
 import { useBoardStyle } from "../lib/boardStyle.tsx";
 import { showMeFor } from "../features/academy/showme.ts";
 import { PageHeading } from "../components/PageHeading.tsx";
+import { Link } from "../lib/router.tsx";
+import { pathFor } from "../lib/routes.ts";
 import { lessons, levels, type Lesson, type LessonPractice } from "../content/lessons.ts";
 import { quizForLevel, type Quiz } from "../content/quizzes.ts";
 import { useI18n } from "../i18n/index.tsx";
@@ -322,6 +324,11 @@ function LessonView({ lesson, done, onFinish, onBack, locale }: { lesson: Lesson
           </div>
         )}
       </div>
+      {lesson.cta === "coach" && (
+        <div className="lesson-actions">
+          <Link className="secondary-button" to={pathFor("coach")}>{t("academy.openCoach")}</Link>
+        </div>
+      )}
       <div className="lesson-finish">
         {done ? <p className="lesson-result lesson-ok">{t("academy.alreadyDone")}</p> : <button type="button" className="primary-button" onClick={onFinish}>{t("academy.markComplete")}</button>}
       </div>

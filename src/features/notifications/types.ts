@@ -1,5 +1,5 @@
 export type NotificationKind =
-  | "friend_request" | "friend_accepted" | "challenge" | "message"
+  | "friend_request" | "friend_accepted" | "challenge" | "message" | "comment" | "reaction" | "challenge_accepted" | "challenge_declined"
   | "tournament_started" | "tournament_reminder" | "tournament_result"
   | "learning_reminder" | "lesson_unlocked" | "achievement"
   | "moderation_action" | "appeal_result" | "moderation_mute" | "moderation_warning" | "moderation_ban" | "moderation_hide"
@@ -15,6 +15,8 @@ export const switchable: SwitchableCategory[] = ["social", "tournament", "learni
 
 export const categoryOf: Record<NotificationKind, NotificationCategory> = {
   friend_request: "social", friend_accepted: "social", challenge: "social", message: "social",
+  comment: "social", reaction: "social",
+  challenge_accepted: "social", challenge_declined: "social",
   tournament_started: "tournament", tournament_reminder: "tournament", tournament_result: "tournament",
   learning_reminder: "learning", lesson_unlocked: "learning", achievement: "learning",
   moderation_action: "moderation", appeal_result: "moderation",

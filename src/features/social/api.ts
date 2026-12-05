@@ -14,6 +14,8 @@ export type ChallengeCategory = RatingCategory | "custom";
 export type ColorChoice = "white" | "black" | "random";
 export type Visibility = "public" | "friends" | "private";
 export type ChallengePolicy = "anyone" | "friends" | "nobody";
+/** Who may start a direct message with me. The database enforces it through dm_can_talk, per direction. */
+export type MessagePolicy = "anyone" | "friends" | "nobody";
 export type ChallengeStatus = "pending" | "accepted" | "declined" | "canceled" | "expired";
 export type RequestStatus = "pending" | "accepted" | "declined" | "canceled";
 
@@ -78,6 +80,7 @@ export function privacyRow(userId: string, settings: Partial<PrivacySettings>) {
   return {
     user_id: userId,
     allow_challenges: settings.allowChallenges ?? "friends",
+    allow_messages: settings.allowMessages ?? "friends",
   };
 }
 
@@ -204,6 +207,8 @@ export type ChallengeRow = {
 /** Only the social setting is ours; profile visibility and the public page belong to the accounts batch. */
 export type PrivacySettings = {
   allowChallenges: ChallengePolicy;
+  /** Directional: it limits who may message me, never who I may message. */
+  allowMessages: MessagePolicy;
 };
 export type LeaderboardRow = {
   user_id: string;
@@ -439,12 +444,13 @@ export async function loadPrivacy(): Promise<PrivacySettings> {
   const me = await currentUserId(client);
   const { data, error } = await client
     .from("profile_privacy")
-    .select("allow_challenges")
+    .select("allow_challenges, allow_messages")
     .eq("user_id", me)
     .maybeSingle();
   if (error) throw error;
-  if (!data) return { allowChallenges: "friends" };
-  return { allowChallenges: (data as { allow_challenges: ChallengePolicy }).allow_challenges };
+  if (!data) return { allowChallenges: "friends", allowMessages: "friends" };
+  const row = data as { allow_challenges: ChallengePolicy | null; allow_messages: MessagePolicy | null };
+  return { allowChallenges: row.allow_challenges ?? "friends", allowMessages: row.allow_messages ?? "friends" };
 }
 
 export async function savePrivacy(settings: PrivacySettings): Promise<void> {

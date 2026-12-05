@@ -1439,6 +1439,19 @@ D
 .online-status-mine { background: var(--green-soft); color: var(--green); font-weight: 800; }
 .online-game-side { display: grid; gap: 12px; }
 .online-meta { margin: 0 0 6px; color: var(--muted); font-size: 11.5px; line-height: 1.7; }
+
+/* Spec 5.6: the draw offer banner and the game actions, readable at 390px. */
+.online-custom-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin: 10px 0 0; }
+.online-custom-row label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; font-weight: 800; color: var(--muted); }
+.online-custom-row input { width: 96px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); font: 800 13px "DM Sans", "Cairo", sans-serif; color: var(--ink); }
+.online-custom-row p { flex: 1 1 100%; margin: 0; }
+.online-draw-offer { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; justify-content: space-between; margin: 10px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-soft); font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.online-draw-offer > span:first-child { flex: 1 1 100%; min-width: 0; }
+.online-draw-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.online-game-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.online-resign-confirm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.online-resign-confirm p { flex: 1 1 100%; margin: 0; font-size: 12.5px; color: var(--muted); }
+.online-resign-confirm .primary-button, .online-resign-confirm .secondary-button { flex: 1 1 auto; }
 @media (max-width: 820px) {
   .online-game-grid { grid-template-columns: 1fr; }
   .online-clock strong { font-size: 19px; }
@@ -1685,3 +1698,163 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .admin-ach-reason { display: grid; gap: 6px; margin: 16px 0 4px; }
 .admin-ach-reason label { font-weight: 600; font-size: 14px; }
 .admin-ach-reason input { width: 100%; }
+
+.dashboard-sub { margin: 18px 0 8px; font-size: 13px; color: var(--muted); font-weight: 700; }
+.dashboard-panel .card-heading { align-items: center; gap: 10px; }
+
+/* A running tournament the player is in stays one tap away from the top of the list. */
+.tournament-mine { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; margin: 0 0 12px; border: 1px solid var(--green); border-radius: 14px; background: var(--green-soft); color: var(--green-dark); font-size: 13px; font-weight: 700; }
+.tournament-mine .secondary-button { flex: 0 0 auto; }
+
+/* Community and tournament surfaces: 44px tap targets and text that clears 4.5:1 at 390px. */
+.tournament-tab, .chat-room-tab { min-height: 44px; }
+.media-button { width: 44px; height: 44px; }
+.composer .primary-button, .saved-actions .secondary-button { min-height: 44px; }
+.tournament-tab, .chat-room-tab, .chat-room-note, .chat-empty, .tournament-empty, .composer-hint { color: #5c6357; }
+.theme-dark .tournament-tab, .theme-dark .chat-room-tab, .theme-dark .chat-room-note, .theme-dark .chat-empty, .theme-dark .tournament-empty, .theme-dark .composer-hint { color: #c6cec5; }
+
+/* Community and tournament surfaces: remaining muted text at 4.5:1 and 44px action rows. */
+.tournaments-page .content-heading p, .community-page .content-heading p,
+.post-meta, .post-action, .media-button, .post-card .report-form label { color: #5c6357; }
+.theme-dark .tournaments-page .content-heading p, .theme-dark .community-page .content-heading p,
+.theme-dark .post-meta, .theme-dark .post-action, .theme-dark .media-button, .theme-dark .post-card .report-form label { color: #c6cec5; }
+.post-action { min-height: 44px; }
+@media (max-width: 480px) { .friend-chip { width: 36px; height: 36px; } }
+.post-vis { color: #5c6357; font-size: 10px; }
+.theme-dark .post-vis { color: #c6cec5; }
+.composer-visibility > span, .post-game span { color: #5c6357; }
+.theme-dark .composer-visibility > span, .theme-dark .post-game span { color: #c6cec5; }
+.post-action { min-width: 44px; }
+@media (max-width: 480px) { .friend-chip { width: 40px; height: 40px; } }
+.theme-dark .tournament-tab.is-active, .theme-dark .chat-room-tab.is-active, .theme-dark .community-switch button.is-active { color: #14231b; }
+.theme-dark .chat-room-tab.is-active .chat-room-count { background: rgba(0,0,0,.18); color: #14231b; }
+.theme-dark .community-page .primary-button { color: #14231b; }
+/* Follow control on a player profile, and the followed-players feed. */
+.follow-wrap { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.follow-button.is-on { border-color: var(--green); color: var(--green-dark); }
+.follow-count { font-size: 11px; color: var(--muted); }
+.following-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.following-post { border: 1px solid var(--line); border-radius: 14px; background: var(--paper); padding: 10px 12px; display: grid; gap: 6px; }
+.following-post p { margin: 0; font-size: 13px; line-height: 1.7; }
+.following-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.following-head time { font-size: 10px; color: var(--muted); }
+
+.player-follow-row { margin: 10px 0 4px; }
+.side-row .side-hint { margin-inline-start: auto; color: var(--accent, #c9a227); font-size: 10px; letter-spacing: .02em; }
+
+
+/* Share a game or an analysis into the community feed. */
+.share-box { display: grid; gap: 8px; }
+.share-sheet { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+
+/* Profile badges (5.14): a compact strip, at most six plus a fold. */
+.badges-block { display: grid; gap: 8px; }
+.badge-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font-size: 11px; line-height: 1.2; }
+.badge-icon { display: inline-flex; align-items: center; justify-content: center; min-width: 16px; font-weight: 700; color: var(--accent, #c9a227); }
+.badge-more { color: var(--muted); }
+/* Profile: every label on the page clears 4.5:1 at 390px, in light and dark. */
+.profile-page .content-heading p,
+.profile-page .profile-meta,
+.profile-page .profile-stat span,
+.profile-page .panel-intro,
+.profile-page .panel-empty,
+.profile-page .field-hint,
+.profile-page .dashboard-sub,
+.profile-page .rating-grid span,
+.profile-page .rating-grid small,
+.profile-page .public-game-meta,
+.profile-page .saved-note,
+.profile-page .privacy-row small { color: #5c6357; }
+.theme-dark .profile-page .content-heading p,
+.theme-dark .profile-page .profile-meta,
+.theme-dark .profile-page .profile-stat span,
+.theme-dark .profile-page .panel-intro,
+.theme-dark .profile-page .panel-empty,
+.theme-dark .profile-page .field-hint,
+.theme-dark .profile-page .dashboard-sub,
+.theme-dark .profile-page .rating-grid span,
+.theme-dark .profile-page .rating-grid small,
+.theme-dark .profile-page .public-game-meta,
+.theme-dark .profile-page .saved-note,
+.theme-dark .profile-page .privacy-row small { color: #c6cec5; }
+
+/* The copper accents stay copper, one step darker so they clear 4.5:1 on paper and on the page background. */
+.profile-page .card-kicker,
+.profile-page .profile-handle { color: #875530; }
+.theme-dark .profile-page .card-kicker,
+.theme-dark .profile-page .profile-handle { color: #d19a6a; }
+
+/* The level pill and the achievements counter sat at 4.48:1 in dark: a lighter green keeps them green and clears 4.5. */
+.theme-dark .level-pill,
+.theme-dark .move-count { color: #93b9a0; }
+
+/* Locked achievements dimmed the whole card, which dragged their labels down to 2.38:1. Dim the surface, not the text. */
+.achievement.locked { opacity: 1; }
+.achievement-category { color: #5c6357; }
+.achievement-copy small { color: #5c6357; }
+.achievement.locked .achievement-copy strong { color: #5c6357; }
+.theme-dark .achievement-category { color: #c6cec5; }
+.theme-dark .achievement-copy small { color: #c6cec5; }
+.theme-dark .achievement.locked .achievement-copy strong { color: #c6cec5; }
+
+/* An inactive privacy row still has to be readable. */
+.profile-page .privacy-row.disabled strong,
+.profile-page .privacy-row.disabled small { opacity: .8; }
+
+/* 44px targets on this page; the switches keep their 46x27 look inside the bigger hit area. */
+.profile-page .secondary-button { min-height: 44px; }
+.profile-page .switch {
+  position: relative; width: 46px; height: 44px; padding: 3px;
+  border: 0; background: transparent; align-items: center; justify-content: flex-start;
+}
+.profile-page .switch::before {
+  content: ""; position: absolute; inset-inline: 0; top: 50%; transform: translateY(-50%);
+  height: 27px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper-soft);
+  transition: background .18s ease, border-color .18s ease;
+}
+.profile-page .switch.on::before { background: var(--green); border-color: var(--green); }
+.profile-page .switch span { position: relative; z-index: 1; }
+[dir="rtl"] .profile-page .switch.on span { transform: translateX(-19px); }
+
+/* Champion and knockout qualifier markers, derived from confirmed results only. */
+.standing-pill { display: inline-block; margin-inline-start: 7px; padding: 1px 7px; border-radius: 99px; background: var(--paper-soft); color: var(--green-dark); font-size: 10px; font-weight: 800; }
+.standing-pill.is-champion { background: var(--green); color: #fff; }
+.theme-dark .standing-pill.is-champion { background: var(--green); color: #14231b; }
+
+/* Analysis: one saved review, drawn from stored rows (additive, scoped to the new blocks). */
+.stored-review { display: grid; gap: 18px; }
+.review-graph { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 12px; overflow-x: auto; }
+.review-board { display: grid; gap: 10px; justify-items: center; }
+.review-jump { display: flex; align-items: center; gap: 16px; }
+.review-ply { font-variant-numeric: tabular-nums; color: var(--muted); }
+.review-limits { display: grid; gap: 4px; color: var(--muted); font-size: .9rem; }
+.review-accuracy-list { display: grid; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.review-accuracy-list li { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
+.review-accuracy-list strong { font-size: 1.15rem; }
+.review-move-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; list-style: none; padding: 0; margin: 0; }
+.review-move-button { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; text-align: start; color: var(--ink); cursor: pointer; }
+.review-move-button[aria-current="true"] { border-color: var(--green); box-shadow: 0 0 0 1px var(--green) inset; }
+.review-move-blunder .review-move-button { border-color: #c2453a; }
+.review-move-mistake .review-move-button { border-color: var(--copper); }
+.review-move-inaccuracy .review-move-button { border-color: #c9a227; }
+.review-move-tag { font-size: .75rem; color: var(--muted); }
+.review-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Friends activity feed: one line per event, newest first. */
+.community-switch { grid-template-columns: repeat(3, 1fr); }
+.activity-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.activity-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.activity-row .post-author { font-size: 13px; font-weight: 800; }
+.activity-text { grid-column: 1 / 2; font-size: 12px; color: #5c6357; }
+.activity-meta { margin-inline-start: 6px; font-size: 10px; font-style: normal; color: #5c6357; }
+.activity-when { grid-row: 1; grid-column: 2; font-size: 11px; font-weight: 700; color: #5c6357; }
+.activity-more { margin-top: 10px; width: 100%; min-height: 44px; }
+.theme-dark .activity-text, .theme-dark .activity-meta, .theme-dark .activity-when { color: #c6cec5; }
+.player-clock { font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+.player-clock.running { color: var(--accent, #c9a227); }
+.clock-row .clock-options { flex-wrap: wrap; }
+.clock-row .clock-note { flex-basis: 100%; margin-inline-start: 0; }
+
+.board-row { row-gap: 8px; }
+.board-row > span:not(:first-child) { margin-inline-start: 6px; }

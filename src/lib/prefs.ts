@@ -4,6 +4,8 @@ const LOCALE_KEY = "naqla-locale";
 const THEME_KEY = "naqla-theme";
 const PIECE_SET_KEY = "naqla-piece-set";
 const BOARD_STYLE_KEY = "naqla-board-style";
+const PLAY_COLOR_KEY = "naqla-play-color";
+const PLAY_CLOCK_KEY = "naqla-play-clock";
 
 function read(key: string): string | null {
   try {
@@ -58,4 +60,22 @@ export function readBoardStyle(): BoardStyle {
 
 export function writeBoardStyle(style: BoardStyle) {
   write(BOARD_STYLE_KEY, style);
+}
+
+
+export function readPlayColor(): "w" | "b" | "random" {
+  const stored = read(PLAY_COLOR_KEY);
+  return stored === "w" || stored === "b" || stored === "random" ? stored : "w";
+}
+
+export function writePlayColor(choice: "w" | "b" | "random") {
+  write(PLAY_COLOR_KEY, choice);
+}
+
+export function readPlayClock(): string {
+  return read(PLAY_CLOCK_KEY) ?? "rapid-10-0";
+}
+
+export function writePlayClock(id: string) {
+  write(PLAY_CLOCK_KEY, id);
 }

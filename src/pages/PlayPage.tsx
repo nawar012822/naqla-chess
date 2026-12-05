@@ -5,12 +5,16 @@ import { MoveList } from "../components/MoveList.tsx";
 import { useGame } from "../features/game/GameProvider.tsx";
 import { Link } from "../lib/router.tsx";
 import { SKILL_PRESETS } from "../features/game/useChessGame.ts";
+import { OFFLINE_TIME_CONTROLS, formatClock } from "../features/game/clock.ts";
+import { useBoardStyle } from "../lib/boardStyle.tsx";
 
 const PROMOTION_CHOICES = ["q", "r", "b", "n"] as const;
 
 export function PlayPage() {
   const { t } = useI18n();
   const game = useGame();
+  // The same store /settings writes, so the two screens can never disagree.
+  const { pieceSet, boardStyle, setPieceSet, setBoardStyle } = useBoardStyle();
 
   const promotionLabel = (choice: "q" | "r" | "b" | "n") =>
     choice === "q" ? t("play.queen") : choice === "r" ? t("play.rook") : choice === "b" ? t("play.bishop") : t("play.knight");
@@ -41,6 +45,40 @@ export function PlayPage() {
             <button type="button" className={game.gameMode === "computer" ? "chosen" : ""} onClick={() => game.startMode("computer")}>♞ {t("play.computerMode")}</button>
           </div>
 
+          <div className="difficulty-row side-row">
+            <span>{t("play.sideLabel")}</span>
+            <div className="difficulty-options" role="group" aria-label={t("play.sideLabel")}>
+              <button type="button" className={game.colorChoice === "w" ? "chosen" : ""} onClick={() => game.setColorChoice("w")}>{t("play.sideWhite")}</button>
+              <button type="button" className={game.colorChoice === "random" ? "chosen" : ""} onClick={() => game.setColorChoice("random")}>{t("play.sideRandom")}</button>
+              <button type="button" className={game.colorChoice === "b" ? "chosen" : ""} onClick={() => game.setColorChoice("b")}>{t("play.sideBlack")}</button>
+            </div>
+            <small className="side-hint" data-side={game.playerColor}>{game.playerColor === "w" ? t("play.youPlayWhite") : t("play.youPlayBlack")}</small>
+          </div>
+
+          <div className="difficulty-row clock-row">
+            <span>{t("play.clockLabel")}</span>
+            <div className="difficulty-options clock-options" role="group" aria-label={t("play.clockLabel")}>
+              {OFFLINE_TIME_CONTROLS.map((item) => (
+                <button type="button" key={item.id} className={game.timeControlId === item.id ? "chosen" : ""} onClick={() => game.setTimeControl(item.id)}>{item.label}</button>
+              ))}
+            </div>
+            <small className="side-hint clock-note">{t("play.clockNote")}</small>
+          </div>
+
+          <div className="difficulty-row board-row">
+            <span>{t("settings.pieceSet")}</span>
+            <div className="difficulty-options" role="group" aria-label={t("settings.pieceSet")}>
+              <button type="button" className={pieceSet === "classic" ? "chosen" : ""} onClick={() => setPieceSet("classic")}>{t("settings.setClassic")}</button>
+              <button type="button" className={pieceSet === "outline" ? "chosen" : ""} onClick={() => setPieceSet("outline")}>{t("settings.setOutline")}</button>
+              <button type="button" className={pieceSet === "solid" ? "chosen" : ""} onClick={() => setPieceSet("solid")}>{t("settings.setSolid")}</button>
+            </div>
+            <span>{t("settings.display")}</span>
+            <div className="difficulty-options" role="group" aria-label={t("settings.display")}>
+              <button type="button" className={boardStyle === "2d" ? "chosen" : ""} onClick={() => setBoardStyle("2d")}>{t("settings.display2d")}</button>
+              <button type="button" className={boardStyle === "3d" ? "chosen" : ""} onClick={() => setBoardStyle("3d")}>{t("settings.display3d")}</button>
+            </div>
+          </div>
+
           {game.gameMode === "computer" && (
             <div className="difficulty-row">
               <span>{t("play.computerDifficulty")}</span>
@@ -56,18 +94,20 @@ export function PlayPage() {
             <div className={game.game.turn() === "b" && !game.ended ? "player-card active-player" : "player-card"}>
               <span className="avatar black-avatar">♚</span>
               <span>
-                <strong>{game.gameMode === "computer" ? t("play.computerName") : t("play.black")}</strong>
-                <small>{game.gameMode === "computer" ? "Stockfish 19 · " + t("play.black") : t("play.darkPieces")}</small>
+                <strong>{game.gameMode === "computer" ? (game.playerColor === "b" ? t("play.you") : t("play.computerName")) : t("play.black")}</strong>
+                <small>{game.gameMode === "computer" && game.playerColor !== "b" ? "Stockfish 19 · " + t("play.black") : t("play.darkPieces")}</small>
               </span>
               <span className="player-turn">{game.game.turn() === "b" && !game.ended ? "●" : ""}</span>
+              <span className={game.clockRunning === "b" && !game.ended ? "player-clock running" : "player-clock"} data-side="b">{formatClock(game.clockRemaining("b"))}</span>
             </div>
             <div className={game.game.turn() === "w" && !game.ended ? "player-card active-player" : "player-card"}>
               <span className="avatar white-avatar">♔</span>
               <span>
-                <strong>{game.gameMode === "computer" ? t("play.you") : t("play.white")}</strong>
-                <small>{t("play.lightPieces")}</small>
+                <strong>{game.gameMode === "computer" ? (game.playerColor === "w" ? t("play.you") : t("play.computerName")) : t("play.white")}</strong>
+                <small>{game.gameMode === "computer" && game.playerColor !== "w" ? "Stockfish 19 · " + t("play.white") : t("play.lightPieces")}</small>
               </span>
               <span className="player-turn">{game.game.turn() === "w" && !game.ended ? "●" : ""}</span>
+              <span className={game.clockRunning === "w" && !game.ended ? "player-clock running" : "player-clock"} data-side="w">{formatClock(game.clockRemaining("w"))}</span>
             </div>
           </div>
 
@@ -77,7 +117,7 @@ export function PlayPage() {
             selected={game.selected}
             legalTargets={game.legalTargets}
             lastMove={game.lastMove}
-            disabled={game.ended || Boolean(game.promotion) || game.engineThinking || (game.gameMode === "computer" && game.game.turn() !== "w")}
+            disabled={game.ended || Boolean(game.promotion) || game.engineThinking || (game.gameMode === "computer" && game.game.turn() !== game.playerColor)}
             onSelect={game.chooseSquare}
             label={t("play.boardLabel")}
           />
@@ -103,8 +143,8 @@ export function PlayPage() {
 
           <div className="board-controls">
             <button type="button" className="primary-button" onClick={game.resetGame}><span>＋</span>{t("play.newGame")}</button>
-            <button type="button" className="secondary-button" onClick={game.undoMove} disabled={game.history.length === 0 || game.engineThinking}>↶ {t("play.undo")}</button>
-            <button type="button" className="secondary-button" onClick={() => game.setFlipped(!game.flipped)}>⇅ {t("play.flip")}</button>
+            <button type="button" className="secondary-button" onClick={game.undoMove} disabled={game.history.length === 0 || game.engineThinking || game.ended}>↶ {t("play.undo")}</button>
+            <button type="button" className="secondary-button" aria-label={t("settings.orientation")} onClick={() => game.setFlipped(!game.flipped)}>⇅ {t("play.flip")}</button>
             <button type="button" className="secondary-button export-button" onClick={game.downloadPgn}>↓ {t("play.export")}</button>
           </div>
         </div>

@@ -25,6 +25,9 @@ export type OnlineGameRow = {
   last_move_at: string | null;
   time_category: string;
   rated: boolean;
+  /** The player who has a draw offer standing, if any (spec 5.6). */
+  draw_offered_by: string | null;
+  draw_offered_at: string | null;
 };
 
 export type OnlineMoveRow = { ply: number; color: Color; san: string; uci: string; fen_after: string; clock_ms: number };
@@ -46,6 +49,10 @@ export type OnlineGameState = {
   /** The other player, as their public profile allows it to be seen (spec 5.6). */
   opponent: OpponentInfo | null;
   sendMove: (uci: string) => Promise<{ ok: boolean; error?: string }>;
+  /** Spec 5.6: resign, offer a draw, and answer the opponent's offer. */
+  resign: () => Promise<{ ok: boolean; error?: string }>;
+  offerDraw: () => Promise<{ ok: boolean; error?: string }>;
+  answerDraw: (accept: boolean) => Promise<{ ok: boolean; error?: string }>;
 };
 
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -225,6 +232,25 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
     }
   }
 
+  async function sendAction(action: string, extra: Record<string, unknown> = {}) {
+    const client = await supabaseClient();
+    const token = client ? (await client.auth.getSession()).data.session?.access_token : null;
+    if (!token) return { ok: false, error: "not-signed-in" };
+    try {
+      const response = await fetch("/api/move", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ gameId, action, ...extra }),
+      });
+      const body = (await response.json()) as { error?: string };
+      if (!response.ok) return { ok: false, error: body.error ?? "action-refused" };
+      setRefreshKey((value) => value + 1);
+      return { ok: true };
+    } catch {
+      return { ok: false, error: "network" };
+    }
+  }
+
   return {
     loading,
     error,
@@ -236,5 +262,8 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
     offline,
     opponent,
     sendMove,
+    resign: () => sendAction("resign"),
+    offerDraw: () => sendAction("draw-offer"),
+    answerDraw: (accept: boolean) => sendAction("draw-answer", { accept }),
   };
 }

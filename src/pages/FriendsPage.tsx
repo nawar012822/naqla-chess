@@ -37,9 +37,10 @@ import {
   type RequestRow,
 } from "../features/social/api.ts";
 import { isOnline, loadFriendsPresence } from "../features/social/presence.ts";
+import { FollowingFeed } from "../components/social/FollowingFeed.tsx";
 import type { MessageKey } from "../i18n/translate.ts";
 
-type Tab = "friends" | "requests" | "challenges" | "board" | "search" | "privacy";
+type Tab = "friends" | "requests" | "challenges" | "board" | "search" | "following" | "privacy";
 
 const CATEGORY_KEY = {
   bullet: "social.categoryBullet",
@@ -203,6 +204,7 @@ export function FriendsPage() {
               ["challenges", "social.tabChallenges", incomingChallenges.length],
               ["board", "social.tabBoard", 0],
               ["search", "social.tabSearch", 0],
+              ["following", "social.tabFollowing", 0],
               ["privacy", "social.tabPrivacy", 0],
             ] as [Tab, MessageKey, number][]).map(([id, key, count]) => (
               <button
@@ -219,6 +221,7 @@ export function FriendsPage() {
             ))}
           </div>
 
+          {tab === "following" ? <FollowingFeed /> : null}
           {errorKey ? <p className="error-message" role="alert">{t(errorKey)}</p> : null}
           {notice ? <p className="social-ok" role="status">{notice}</p> : null}
 
@@ -564,8 +567,6 @@ function PrivacyPanel() {
     <div className="social-panel social-privacy">
       <p className="social-muted">{t("social.privacyIntro")}</p>
 
-      <p className="social-muted">{t("social.privacyOwnedByProfile")}</p>
-
       <label className="field">
         <span>{t("social.allowChallenges")}</span>
         <select value={settings.allowChallenges} onChange={(event) => setSettings({ ...settings, allowChallenges: event.target.value as PrivacySettings["allowChallenges"] })}>
@@ -574,6 +575,17 @@ function PrivacyPanel() {
           <option value="nobody">{t("social.challengesNobody")}</option>
         </select>
       </label>
+
+      <label className="field">
+        <span>{t("social.allowMessages")}</span>
+        <select value={settings.allowMessages} onChange={(event) => setSettings({ ...settings, allowMessages: event.target.value as PrivacySettings["allowMessages"] })}>
+          <option value="anyone">{t("social.messagesAnyone")}</option>
+          <option value="friends">{t("social.messagesFriends")}</option>
+          <option value="nobody">{t("social.messagesNobody")}</option>
+        </select>
+      </label>
+      <p className="field-hint">{t("social.messagesDirection")}</p>
+
 
       {errorKey ? <p className="error-message" role="alert">{t(errorKey)}</p> : null}
       {saved ? <p className="social-ok" role="status">{t("social.privacySaved")}</p> : null}

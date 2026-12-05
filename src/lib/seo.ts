@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { htmlLangFor, translate, type Locale } from "../i18n/translate.ts";
 import type { RouteDef } from "./routes.ts";
+import { SITE_NAME, SITE_URL } from "./site.ts";
 
-export const SITE_URL = "https://naqla-chess.vercel.app";
-export const SITE_NAME = "نَقْلة | NAQLA";
+export { SITE_NAME, SITE_URL };
 
 function upsertMeta(selector: string, attribute: "name" | "property", key: string, content: string) {
   let element = document.head.querySelector<HTMLMetaElement>(selector);

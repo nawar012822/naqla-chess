@@ -65,12 +65,14 @@ test("a challenge row keeps whole milliseconds and drops an empty message", () =
 });
 
 test("privacy defaults match the database defaults", () => {
-  // Profile visibility moved to the accounts batch (profiles.privacy); only the social setting is ours.
+  // Profile visibility moved to the accounts batch (profiles.privacy); the social settings are ours.
   assert.deepEqual(privacyRow("u", {}), {
     user_id: "u",
     allow_challenges: "friends",
+    allow_messages: "friends",
   });
   assert.equal(privacyRow("u", { allowChallenges: "nobody" }).allow_challenges, "nobody");
+  assert.equal(privacyRow("u", { allowMessages: "anyone" }).allow_messages, "anyone");
 });
 
 test("a pending challenge past its window reads as expired, a decided one keeps its result", () => {

@@ -76,7 +76,7 @@ export const quizzes: Quiz[] = [
     },
     questions: [
       {
-        fen: "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+        fen: "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 1",
         solutions: ["O-O"],
         mark: "g1",
         prompt: { "ar-EG": "دور الأبيض. أمّن ملكك بالتبييت.", en: "White to move. Make the king safe by castling." },
@@ -169,7 +169,7 @@ export const quizzes: Quiz[] = [
         expect: "mate",
       },
       {
-        fen: "4k3/8/8/8/8/8/8/R3K3 w Q - 0 1",
+        fen: "r1bqkb1r/pp3ppp/2nppn2/6B1/3NP3/2N5/PPPQ1PPP/R3KB1R w KQkq - 0 1",
         solutions: ["O-O-O"],
         prompt: { "ar-EG": "دور الأبيض. بيّت ناحية الرخ البعيد على الشمال.", en: "White to move. Castle toward the far rook on the left." },
         hint: { "ar-EG": "الملك يتحرك خطوتين ناحية الشمال.", en: "The king steps two squares to the left." },
@@ -224,7 +224,7 @@ export const quizzes: Quiz[] = [
       },
       {
         fen: "7k/8/8/8/8/8/R7/1R5K w - - 0 1",
-        solutions: ["Rb7"],
+        solutions: ["Rb7", "Ra7", "Rg1"],
         prompt: { "ar-EG": "دور الأبيض. اقفل الصف قبل الأخير بالرخ، وبعدها كش مات.", en: "White to move. Close the second-to-last row with a rook, then mate." },
         hint: { "ar-EG": "الرخ اللي تحت يطلع.", en: "The bottom rook goes up." },
         expect: "mate2",
@@ -240,7 +240,7 @@ export const quizzes: Quiz[] = [
     },
     questions: [
       {
-        fen: "4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1",
+        fen: "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 1",
         solutions: ["O-O"],
         prompt: { "ar-EG": "دور الأبيض. بيّت الملك ناحية اليمين.", en: "White to move. Castle the king to the right." },
         hint: { "ar-EG": "الملك يتحرك خطوتين ناحية الرخ.", en: "The king steps two squares toward the rook." },
@@ -269,15 +269,15 @@ export const quizzes: Quiz[] = [
         expect: "check",
       },
       {
-        fen: "6k1/5ppp/8/6b1/8/8/5PPP/3RR1K1 w - - 0 1",
-        solutions: ["Rd8+"],
-        prompt: { "ar-EG": "دور الأبيض. اضحّي بالرخ بكش، وبعدها كش مات.", en: "White to move. Sacrifice a rook with check, then give mate." },
-        hint: { "ar-EG": "الرخ على d8، والفيل لازم ياخده.", en: "The rook goes to d8, and the bishop has to take it." },
-        expect: "sacrifice",
+        fen: "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+        solutions: ["Nxe5"],
+        prompt: { "ar-EG": "دور الأبيض. اضحّي بالملكة: خد البيدق اللي في النص بالحصان.", en: "White to move. Sacrifice the queen: take the pawn in the middle with the knight." },
+        hint: { "ar-EG": "الحصان على f3 بيروح للبيدق الأسود.", en: "The knight on f3 goes to the black pawn." },
+        expect: "any",
       },
       {
-        fen: "8/8/8/4k3/8/3K4/8/8 w - - 0 1",
-        solutions: ["Ke3"],
+        fen: "8/4k3/8/8/3KP3/8/8/8 w - - 0 1",
+        solutions: ["Ke5"],
         prompt: { "ar-EG": "دور الأبيض. حط ملكك قدام الأسود بمربع واحد بينهم.", en: "White to move. Face the black king with one square between." },
         hint: { "ar-EG": "الملك يروح تحت الملك الأسود.", en: "The king goes right below the black king." },
         expect: "opposition",

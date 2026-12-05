@@ -193,6 +193,10 @@ export type Standing = {
   points: number;
   buchholz: number;
   rank: number;
+  /** True only when the tournament is finished and every pairing has a confirmed result. */
+  is_champion: boolean;
+  /** Knockout only: won at least one confirmed pairing, so advanced past a round. */
+  is_qualified: boolean;
 };
 
 export type TournamentDetail = {

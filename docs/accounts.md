@@ -52,8 +52,8 @@ read. That is worth stating in the privacy page before launch.
 Both are built and work when the project has them on. They need three settings the owner controls
 in Supabase (Authentication → URL Configuration, and Authentication → Emails → SMTP Settings):
 
-1. Site URL: `https://naqla-chess.vercel.app` (set, was `http://localhost:3000`)
-2. Redirect URLs: `https://naqla-chess.vercel.app/**`, `http://localhost:5173/**`,
+1. Site URL: `https://naqla-chess-test.pages.dev` (the canonical host; the old `naqla-chess.vercel.app` value predates the move to Cloudflare Pages)
+2. Redirect URLs: `https://naqla-chess-test.pages.dev/**`, `https://naqla-chess.vercel.app/**`, `http://localhost:5173/**`,
    `http://localhost:4173/**` (set; the two localhost entries exist only so a developer can test a
    reset link against a local build, and can be removed when that is no longer needed)
 3. SMTP credentials before turning "Confirm email" back on.
@@ -100,3 +100,20 @@ Every change lands in `audit_log` with the actor, the target and the reason. The
 `src/features/admin/achievements.ts` and `src/components/admin/AchievementsAdminPanel.tsx`; the
 admin shell only has to mount `<AchievementsAdminPanel />` in a tab. Verified locally at 390 px:
 search, select, grant, revoke, history, and a signed-in non-admin being refused.
+
+### Audit rows survive the staff account
+
+`audit_log.actor_id` points at `auth.users` with `ON DELETE SET NULL`, so deleting a staff account
+used to erase who did what. `docs/supabase-admin-achievements-audit.sql` makes the achievements
+functions (grant, revoke) and `admin_remove_avatar` copy the actor's id, email and handle into the
+audit `detail` at write time. The history function returns that name, so the panel still shows who
+made a change after that account is gone.
+
+### Staff badges on a profile reached by handle
+
+`public.profiles` is readable only by its owner and `public.user_roles` only by the person and the
+owner, so a visitor page opened from a shared link has no way to learn the profile belongs to staff.
+`docs/migrations/2026-12-06-public-badges.sql` adds `public_profile_badges(handle)`: it returns
+`{handle, roles}` for a public profile and null otherwise, exposes no user id and no private column,
+and does not widen `public.profiles`. The client helper is `loadPublicBadges(handle)` in
+`src/lib/supabase.ts`.

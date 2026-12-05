@@ -51,6 +51,8 @@ export type ReviewSummary = {
   mistakes: number;
   inaccuracies: number;
   truncated: boolean;
+  /** Shallowest engine depth reached anywhere in the review. */
+  depth?: number;
 };
 
 export type ReviewedMoveForSync = {
@@ -61,6 +63,10 @@ export type ReviewedMoveForSync = {
   bestMoveUci: string;
   lossCp: number;
   category: MoveCategory;
+  /** Evaluation after the move, White perspective; null when the engine gave no score. */
+  evalCp?: number | null;
+  /** The engine's best score for the mover before the move, centipawns. */
+  bestCp?: number | null;
 };
 
 export type GameForSync = {
@@ -97,13 +103,16 @@ export function reviewRowFor(ownerId: string, gameId: string, summary: ReviewSum
     mistakes: summary.mistakes,
     inaccuracies: summary.inaccuracies,
     truncated: summary.truncated,
+    depth: summary.depth ?? null,
   };
 }
 
-/** Only the moves worth keeping: a "good" move teaches nothing when the list is read later. */
+/**
+ * Every move is stored with its evaluation: the flagged ones are what the list highlights, but the quiet
+ * ones are what let a saved review draw its graph and count an accuracy figure with a real denominator.
+ */
 export function moveRowsFor(ownerId: string, reviewId: string, moves: ReviewedMoveForSync[]) {
   return moves
-    .filter((move) => move.category !== "good")
     .map((move) => ({
       owner_id: ownerId,
       review_id: reviewId,
@@ -114,7 +123,14 @@ export function moveRowsFor(ownerId: string, reviewId: string, moves: ReviewedMo
       best_uci: move.bestMoveUci || null,
       loss_cp: Math.max(0, Math.round(move.lossCp)),
       category: move.category,
+      eval_cp: move.evalCp ?? null,
+      best_cp: move.bestCp ?? null,
     }));
+}
+
+/** PostgREST says PGRST204 when a column in the payload does not exist in the table yet. */
+function isMissingColumn(error: { code?: string; message?: string }): boolean {
+  return error.code === "PGRST204" || /could not find the .* column/i.test(error.message ?? "");
 }
 
 async function requireClient(): Promise<SupabaseClient> {
@@ -176,12 +192,23 @@ export async function saveReview(game: GameForSync, summary: ReviewSummary, move
   if (gameError) throw gameError;
 
   // One review per game: reviewing the same game again replaces the previous review.
-  const { data: review, error: reviewError } = await client
+  const reviewRow = reviewRowFor(ownerId, savedGame.id, summary);
+  let { data: review, error: reviewError } = await client
     .from("reviews")
-    .upsert(reviewRowFor(ownerId, savedGame.id, summary), { onConflict: "game_id" })
+    .upsert(reviewRow, { onConflict: "game_id" })
     .select("id")
     .single();
+  if (reviewError && isMissingColumn(reviewError)) {
+    // The depth column arrives with the analysis migration; a client deployed before it must still save.
+    const { depth: _unused, ...withoutDepth } = reviewRow;
+    ({ data: review, error: reviewError } = await client
+      .from("reviews")
+      .upsert(withoutDepth, { onConflict: "game_id" })
+      .select("id")
+      .single());
+  }
   if (reviewError) throw reviewError;
+  if (!review) throw new Error("review-not-saved");
 
   const { error: clearError } = await client.from("review_moves").delete().eq("review_id", review.id);
   if (clearError) throw clearError;
@@ -189,7 +216,14 @@ export async function saveReview(game: GameForSync, summary: ReviewSummary, move
   const rows = moveRowsFor(ownerId, review.id, moves);
   if (rows.length > 0) {
     const { error: moveError } = await client.from("review_moves").insert(rows);
-    if (moveError) throw moveError;
+    if (moveError && isMissingColumn(moveError)) {
+      const { error: retryError } = await client
+        .from("review_moves")
+        .insert(rows.map(({ eval_cp: _evaluation, best_cp: _best, ...rest }) => rest));
+      if (retryError) throw retryError;
+    } else if (moveError) {
+      throw moveError;
+    }
   }
   return { gameId: savedGame.id as string, reviewId: review.id as string };
 }
@@ -202,6 +236,8 @@ export type SavedReviewRow = {
   mistakes: number;
   inaccuracies: number;
   truncated: boolean;
+  depth: number | null;
+  game_id: string;
   games: {
     pgn: string;
     white_name: string | null;
@@ -216,11 +252,74 @@ export async function listReviews(limit = 20): Promise<SavedReviewRow[]> {
   const client = await requireClient();
   const { data, error } = await client
     .from("reviews")
-    .select("id, created_at, plies, blunders, mistakes, inaccuracies, truncated, games(pgn, white_name, black_name, result, time_class, played_at)")
+    .select("id, created_at, plies, blunders, mistakes, inaccuracies, truncated, depth, game_id, games(pgn, white_name, black_name, result, time_class, played_at)")
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error) throw error;
   return (data ?? []) as unknown as SavedReviewRow[];
+}
+
+export type StoredMoveRow = {
+  ply: number;
+  move_number: number;
+  colour: "w" | "b";
+  san: string;
+  best_uci: string | null;
+  loss_cp: number;
+  category: MoveCategory;
+  eval_cp: number | null;
+  best_cp: number | null;
+};
+
+export type GameForReview = {
+  id: string;
+  pgn: string;
+  white_name: string | null;
+  black_name: string | null;
+  result: string | null;
+  time_class: string | null;
+  played_at: string | null;
+  source: string;
+  external_id: string | null;
+};
+
+/** One saved game by id. Row-level security limits this to the signed-in owner's own games. */
+export async function loadGameForReview(gameId: string): Promise<GameForReview | null> {
+  const client = await requireClient();
+  // The owner filter is the guard, not only the row policy: another player's id must read as missing.
+  const ownerId = await currentUserId();
+  if (!ownerId) return null;
+  const { data, error } = await client
+    .from("games")
+    .select("id, pgn, white_name, black_name, result, time_class, played_at, source, external_id")
+    .eq("id", gameId)
+    .eq("owner_id", ownerId)
+    .maybeSingle();
+  if (error) throw error;
+  return (data ?? null) as unknown as GameForReview | null;
+}
+
+/** The stored review for a game and its moves, or null when this game has not been reviewed yet. */
+export async function loadReviewForGame(gameId: string): Promise<{ review: SavedReviewRow; moves: StoredMoveRow[] } | null> {
+  const client = await requireClient();
+  const ownerId = await currentUserId();
+  if (!ownerId) return null;
+  const { data, error } = await client
+    .from("reviews")
+    .select("id, created_at, plies, blunders, mistakes, inaccuracies, truncated, depth, game_id, games(pgn, white_name, black_name, result, time_class, played_at)")
+    .eq("game_id", gameId)
+    .eq("owner_id", ownerId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const review = data as unknown as SavedReviewRow;
+  const { data: moves, error: moveError } = await client
+    .from("review_moves")
+    .select("ply, move_number, colour, san, best_uci, loss_cp, category, eval_cp, best_cp")
+    .eq("review_id", review.id)
+    .order("ply", { ascending: true });
+  if (moveError) throw moveError;
+  return { review, moves: (moves ?? []) as unknown as StoredMoveRow[] };
 }
 
 const PGN_RESULTS = new Set(["1-0", "0-1", "1/2-1/2", "*"]);
@@ -586,6 +685,15 @@ export async function loadPublicProfile(handle: string): Promise<PublicProfile |
   const { data, error } = await client.rpc("public_profile", { handle_input: handle });
   if (error || !data) return null;
   return data as unknown as PublicProfile;
+}
+
+/** The staff badge for a profile reached by handle. Null when the owner has not made it public. */
+export async function loadPublicBadges(handle: string): Promise<{ handle: string; roles: string[] } | null> {
+  const client = await supabaseClient();
+  if (!client) return null;
+  const { data, error } = await client.rpc("public_profile_badges", { handle_input: handle });
+  if (error || !data) return null;
+  return data as unknown as { handle: string; roles: string[] };
 }
 
 export type SavedReviewStatsRow = {

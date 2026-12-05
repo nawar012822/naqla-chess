@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import {
   EQUIVALENT_MOVE_CP,
   LOSS_THRESHOLDS,
+  MIN_ACCURACY_MOVES,
+  storableDepth,
+  accuracyFor,
   classify,
   evaluationLoss,
   formatUciMove,
@@ -84,4 +87,27 @@ test("UCI moves are formatted for people", () => {
   assert.equal(formatUciMove("e2e4"), "e2 → e4");
   assert.equal(formatUciMove("e7e8q"), "e7 → e8=Q");
   assert.equal(formatUciMove(""), "—");
+});
+
+test("accuracy is a share of moves from a real sample, and it refuses a short game", () => {
+  const mine = (categories) => categories.map((category) => ({ colour: "w", category }));
+  assert.equal(accuracyFor(mine(["good", "good", "blunder"]), "w"), null, "three moves is not a sample");
+  const eight = accuracyFor(mine(["good", "good", "good", "good", "good", "good", "mistake", "blunder"]), "w");
+  assert.deepEqual(eight, { percent: 75, sample: 8 });
+  // The other side's moves never enter the sample.
+  const mixed = [
+    ...mine(["good", "good", "good", "good", "good", "good", "good", "good"]),
+    { colour: "b", category: "blunder" },
+  ];
+  assert.deepEqual(accuracyFor(mixed, "w"), { percent: 100, sample: 8 });
+  assert.equal(accuracyFor(mixed, "b"), null);
+  assert.equal(MIN_ACCURACY_MOVES, 8);
+});
+
+test("a stored depth is clamped into the range the database accepts", () => {
+  assert.equal(storableDepth(undefined), null, "no depth is stored as null, not zero");
+  assert.equal(storableDepth(0), null);
+  assert.equal(storableDepth(12.4), 12);
+  assert.equal(storableDepth(61), 60, "above the live check is clamped, never written raw");
+  assert.equal(storableDepth(-3), null);
 });

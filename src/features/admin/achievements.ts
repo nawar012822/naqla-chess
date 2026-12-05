@@ -23,6 +23,8 @@ export type AchievementHistoryEntry = {
   code: string | null;
   reason: string | null;
   handle: string | null;
+  /** Who did it, copied into the row so it survives the deletion of that staff account. */
+  actor?: string | null;
   changed: boolean;
 };
 

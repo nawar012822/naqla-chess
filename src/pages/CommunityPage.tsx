@@ -5,6 +5,7 @@ import { pathForPlayer } from "../lib/routes.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { ChatRooms } from "../features/community/ChatRooms.tsx";
+import { FriendsActivity } from "../components/community/FriendsActivity.tsx";
 import { AuthorAvatar, MediaPicker, MediaView } from "../features/community/MediaBits.tsx";
 import { FriendActionButton } from "../components/social/FriendActionButton.tsx";
 import { loadAvatars, type UploadedImage } from "../features/community/media.ts";
@@ -71,7 +72,7 @@ function timeAgo(locale: string, iso: string): string {
 export function CommunityPage() {
   const { t, locale } = useI18n();
   const auth = useAuth();
-  const [view, setView] = useState<"chat" | "posts">("chat");
+  const [view, setView] = useState<"chat" | "posts" | "activity">("chat");
   const [scope, setScope] = useState<FeedScope>("all");
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [error, setError] = useState<CommunityErrorCode | null>(null);
@@ -256,7 +257,18 @@ export function CommunityPage() {
         >
           {t("community.viewPosts")}
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "activity"}
+          className={view === "activity" ? "is-active" : ""}
+          onClick={() => setView("activity")}
+        >
+          {t("community.viewActivity")}
+        </button>
       </div>
+
+      {view === "activity" && <FriendsActivity />}
 
       {view === "chat" && <ChatRooms />}
 

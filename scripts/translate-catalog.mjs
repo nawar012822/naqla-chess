@@ -37,12 +37,17 @@ function protect(value) {
   const tokens = [];
   const text = value.replace(PLACEHOLDER, (_, name) => {
     tokens.push(name);
-    return `\u2063${tokens.length - 1}\u2063`;
+    return `XQ${tokens.length - 1}QX`;
   });
   return { text, tokens };
 }
 function restore(text, tokens) {
-  return text.replace(/\u2063(\d+)\u2063/g, (_, index) => `{${tokens[Number(index)]}}`);
+  const out = text.replace(/XQ\s*(\d+)\s*QX/gi, (_, index) => `{${tokens[Number(index)]}}`);
+  // A translation that lost or mangled a placeholder is rejected, never cached.
+  const want = tokens.slice().sort().join(",");
+  const got = (out.match(/\{(\w+)\}/g) || []).map((x) => x.slice(1, -1)).sort().join(",");
+  if (want !== got) throw new Error("placeholder mismatch");
+  return out;
 }
 
 // Both endpoints are free and keyless. clients5 answers with a flat array, the gtx one with a

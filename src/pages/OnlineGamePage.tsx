@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { Board } from "../components/Board.tsx";
 import { MoveList } from "../components/MoveList.tsx";
 import { useI18n } from "../i18n/index.tsx";
 import { currentUserId, refreshAchievementsSoon } from "../lib/supabase.ts";
 import { useOnlineGame } from "../features/online/useOnlineGame.ts";
+import { drawOfferState, gameActions } from "../features/online/draw.ts";
 
 function formatClock(ms: number): string {
   const total = Math.max(0, Math.round(ms / 1000));
@@ -22,12 +23,15 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
   const [selected, setSelected] = useState<Square | null>(null);
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
+  const [confirmResign, setConfirmResign] = useState(false);
+  const [notice, setNotice] = useState("");
+  const lastOffer = useRef<"none" | "sent" | "received" | "closed">("none");
 
   useEffect(() => {
     void currentUserId().then(setUserId);
   }, []);
 
-  const { loading, error, game, moves, fen, clockMs, myColor, offline, opponent, sendMove } = useOnlineGame(gameId, userId);
+  const { loading, error, game, moves, fen, clockMs, myColor, offline, opponent, sendMove, resign, offerDraw, answerDraw } = useOnlineGame(gameId, userId);
 
   const finished = game?.status === "finished";
   useEffect(() => {
@@ -67,6 +71,16 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
     setSelected(piece && piece.color === chess.turn() ? square : null);
   }
 
+  // A declined offer simply clears on the game row, so the player who offered only learns about
+  // it from the transition: watch for our own offer disappearing while the game is still live.
+  // Hooks run before the loading and error returns, so this state is derived from the row itself.
+  const offerState = drawOfferState(game?.draw_offered_by ?? null, userId, game?.status ?? "");
+  useEffect(() => {
+    if (lastOffer.current === "sent" && offerState === "none" && game?.status === "active") setNotice(t("online.drawDeclined"));
+    if (offerState === "sent") setNotice("");
+    lastOffer.current = offerState;
+  }, [offerState, game?.status, t]);
+
   if (loading) {
     return (
       <section className="content-page">
@@ -91,11 +105,21 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
     );
   }
 
+  const offer = offerState;
+  const actions = gameActions(game.status, offer);
   const statusLine = game.status === "finished"
     ? `${t("online.finished")} · ${game.result === "draw" ? t("online.draw") : game.result === "white" ? t("online.whiteWins") : t("online.blackWins")}`
+      + (game.result_reason === "resignation" ? " · " + t("online.byResignation") : game.result_reason === "draw_agreed" ? " · " + t("online.byAgreement") : "")
     : myTurn
       ? t("online.yourMove")
       : t("online.opponentMove");
+
+  async function runAction(run: () => Promise<{ ok: boolean; error?: string }>) {
+    setSending(true);
+    const result = await run();
+    setSending(false);
+    setMessage(result.ok ? "" : t("online.actionFailed"));
+  }
 
   return (
     <section className="content-page online-game-page">
@@ -138,6 +162,17 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
             label={t("online.board")}
           />
           <p className={"online-status" + (myTurn ? " online-status-mine" : "")} role="status" aria-live="polite">{statusLine}</p>
+          {offer === "received" && (
+            <div className="online-draw-offer" role="alert">
+              <span>{t("online.drawOfferedBy", { name: opponent?.name || t("online.opponentUnknown") })}</span>
+              <span className="online-draw-actions">
+                <button type="button" className="primary-button" disabled={sending} onClick={() => void runAction(() => answerDraw(true))}>{t("online.drawAccept")}</button>
+                <button type="button" className="secondary-button" disabled={sending} onClick={() => void runAction(() => answerDraw(false))}>{t("online.drawDecline")}</button>
+              </span>
+            </div>
+          )}
+          {offer === "sent" && <p className="online-meta" role="status">{t("online.drawPending")}</p>}
+          {offer === "none" && notice && <p className="online-meta" role="status">{notice}</p>}
           {message && <p className="error-message" role="alert">{message}</p>}
         </div>
 
@@ -154,6 +189,26 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
             <p className="online-meta">{game.time_category} · {game.rated ? t("online.rated") : t("online.casual")} · +{Math.round(game.increment_ms / 1000)}s</p>
             <p className="online-meta">{t("online.serverClock")}</p>
           </div>
+          {(actions.canResign || actions.canOfferDraw) && (
+            <div className="side-card">
+              <div className="card-heading"><div><span className="card-kicker">GAME</span><h2>{t("online.actions")}</h2></div></div>
+              <div className="online-game-actions">
+                {actions.canOfferDraw && (
+                  <button type="button" className="secondary-button" disabled={sending} onClick={() => void runAction(offerDraw)}>{t("online.drawOffer")}</button>
+                )}
+                {actions.canResign && !confirmResign && (
+                  <button type="button" className="secondary-button online-resign" disabled={sending} onClick={() => setConfirmResign(true)}>{t("online.resign")}</button>
+                )}
+                {actions.canResign && confirmResign && (
+                  <div className="online-resign-confirm" role="group" aria-label={t("online.resignConfirm")}>
+                    <p>{t("online.resignConfirm")}</p>
+                    <button type="button" className="primary-button" disabled={sending} onClick={() => { setConfirmResign(false); void runAction(resign); }}>{t("online.resignYes")}</button>
+                    <button type="button" className="secondary-button" disabled={sending} onClick={() => setConfirmResign(false)}>{t("online.resignCancel")}</button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </aside>
       </div>
     </section>

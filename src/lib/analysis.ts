@@ -81,3 +81,31 @@ export function formatUciMove(move: string): string {
   if (!move || move.length < 4) return "—";
   return move.slice(0, 2) + " → " + move.slice(2, 4) + (move[4] ? "=" + move[4].toUpperCase() : "");
 }
+
+/** Below this many of a player's own moves, a rating number would be noise, so the page says so instead. */
+export const MIN_ACCURACY_MOVES = 8;
+
+/**
+ * How often the engine left a player's move unflagged, from the stored review. This is a share of moves,
+ * not an invented rating: it is computed only from the stored categories, which come from the stored
+ * evaluations, and it returns null when the player made too few moves for the number to mean anything.
+ */
+export function accuracyFor(
+  moves: ReadonlyArray<{ colour: "w" | "b"; category: MoveCategory }>,
+  colour: "w" | "b",
+): { percent: number; sample: number } | null {
+  const mine = moves.filter((move) => move.colour === colour);
+  if (mine.length < MIN_ACCURACY_MOVES) return null;
+  const clean = mine.filter((move) => move.category === "good").length;
+  return { percent: Math.round((clean / mine.length) * 100), sample: mine.length };
+}
+
+/** The database accepts a stored depth only between 1 and 60, so a reported depth is clamped, never fatal. */
+export const MIN_STORED_DEPTH = 1;
+export const MAX_STORED_DEPTH = 60;
+
+/** A depth safe to store, or null when the engine never reported one. */
+export function storableDepth(depth: number | undefined | null): number | null {
+  if (depth === undefined || depth === null || !Number.isFinite(depth) || depth <= 0) return null;
+  return Math.min(MAX_STORED_DEPTH, Math.max(MIN_STORED_DEPTH, Math.round(depth)));
+}

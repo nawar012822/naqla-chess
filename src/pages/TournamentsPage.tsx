@@ -87,6 +87,7 @@ export function TournamentsPage() {
   const [details, setDetails] = useState<Record<string, TournamentDetail>>({});
   const [showForm, setShowForm] = useState(false);
   const [reload, setReload] = useState(0);
+  const [myRunning, setMyRunning] = useState<TournamentRow[]>([]);
 
   const signedIn = auth.status === "signedIn";
 
@@ -118,6 +119,19 @@ export function TournamentsPage() {
       cancelled = true;
     };
   }, [scope, reload, signedIn]);
+
+  // A running tournament is only listed under جارية, so a player who registered and came back
+  // later would not see it at all. This keeps it one tap away from the top of the page.
+  useEffect(() => {
+    if (!signedIn) { setMyRunning([]); return; }
+    let cancelled = false;
+    void (async () => {
+      const result = await listTournaments("running");
+      if (cancelled) return;
+      setMyRunning(result.ok ? result.rows.filter((row) => row.my_entry === "registered") : []);
+    })();
+    return () => { cancelled = true; };
+  }, [signedIn, reload]);
 
   const refresh = useCallback(() => {
     setDetails({});
@@ -215,6 +229,23 @@ export function TournamentsPage() {
   return (
     <section className="content-page tournaments-page">
       <PageHeading eyebrow={t("tournaments.eyebrow")} title={t("tournaments.title")} intro={t("tournaments.intro")} />
+
+      {myRunning.length > 0 && scope !== "running" && (
+        <div className="tournament-mine" role="status">
+          <span>{t("tournaments.yourRunning", { name: myRunning[0].name })}</span>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => {
+              setScope("running");
+              setExpanded(myRunning[0].id);
+              void loadDetail(myRunning[0]);
+            }}
+          >
+            {t("tournaments.openRunning")}
+          </button>
+        </div>
+      )}
 
       <div className="tournament-tabs" role="tablist" aria-label={t("tournaments.title")}>
         {SCOPES.map((item) => (
@@ -544,7 +575,11 @@ function TournamentDetailPanel({
               {detail.standings.map((standing) => (
                 <tr key={standing.user_id} className={standing.user_id === userId ? "is-me" : ""}>
                   <td>{standing.rank}</td>
-                  <td>{standing.display_name}</td>
+                  <td>
+                    {standing.display_name}
+                    {standing.is_champion && <span className="standing-pill is-champion">{t("tournaments.championPill")}</span>}
+                    {!standing.is_champion && standing.is_qualified && <span className="standing-pill">{t("tournaments.qualifiedPill")}</span>}
+                  </td>
                   <td>{standing.played}</td>
                   <td>{standing.points}</td>
                   <td>{standing.buchholz}</td>

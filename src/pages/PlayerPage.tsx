@@ -6,6 +6,7 @@ import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { Link, useRouter } from "../lib/router.tsx";
 import { PublicProfileBlocks } from "../components/PublicProfileBlocks.tsx";
+import { BadgesBlock } from "../components/profile/BadgesBlock.tsx";
 import { loadPublicProfile } from "../lib/supabase.ts";
 import {
   blockPlayer,
@@ -27,6 +28,8 @@ import {
   type PlayerRating,
   type PublicProfile,
 } from "../features/social/api.ts";
+import { FollowButton } from "../components/social/FollowButton.tsx";
+import { gamesCountText } from "../features/profile/counts.ts";
 import type { MessageKey } from "../i18n/translate.ts";
 
 const CATEGORY_KEY = {
@@ -46,7 +49,7 @@ function errorKeyFor(error: unknown): MessageKey {
 
 /** A player's public page (5.14): what they chose to show, and the actions a visitor can take. */
 export function PlayerPage({ playerId }: { playerId: string }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const auth = useAuth();
   const { navigate } = useRouter();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
@@ -61,6 +64,7 @@ export function PlayerPage({ playerId }: { playerId: string }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [requestRefused, setRequestRefused] = useState(false);
   const [showChallenge, setShowChallenge] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [reason, setReason] = useState<(typeof REASONS)[number]>("abuse");
@@ -167,7 +171,10 @@ export function PlayerPage({ playerId }: { playerId: string }) {
       ) : (
         <>
           {published ? (
-            <PublicProfileBlocks profile={published} />
+            <>
+              <PublicProfileBlocks profile={published} />
+              <BadgesBlock userId={playerId} />
+            </>
           ) : (
             <>
               <h2 className="social-section-title">{t("social.playerRatings")}</h2>
@@ -179,7 +186,7 @@ export function PlayerPage({ playerId }: { playerId: string }) {
                     <li key={rating.category}>
                       <span>{t(CATEGORY_KEY[rating.category])}</span>
                       <strong>{formatRating(rating.rating)}</strong>
-                      <small>{t("social.boardGamesShort", { count: rating.games })}</small>
+                      <small>{gamesCountText(t, locale, rating.games)}</small>
                     </li>
                   ))}
                 </ul>
@@ -188,6 +195,12 @@ export function PlayerPage({ playerId }: { playerId: string }) {
           )}
         </>
       )}
+
+      {!isMe ? (
+        <div className="player-follow-row">
+          <FollowButton playerId={playerId} />
+        </div>
+      ) : null}
 
       {signedIn && !isMe ? (
         <div className="player-social-actions">
@@ -239,6 +252,8 @@ export function PlayerPage({ playerId }: { playerId: string }) {
             >
               {t("social.requestPending")}
             </button>
+          ) : requestRefused ? (
+            <p className="social-muted">{t("social.requestUnavailable")}</p>
           ) : (
             <div className="social-add-form">
               <input
@@ -253,7 +268,16 @@ export function PlayerPage({ playerId }: { playerId: string }) {
                 type="button"
                 className="primary-button"
                 disabled={busy}
-                onClick={() => void act(async () => { await sendFriendRequest(playerId, message); setMessage(""); }, t("social.requestSent"))}
+                onClick={() => void act(async () => {
+                  try {
+                    await sendFriendRequest(playerId, message);
+                    setMessage("");
+                  } catch (error) {
+                    // A block on their side is not ours to reveal: the control just goes away.
+                    setRequestRefused(true);
+                    throw error;
+                  }
+                }, t("social.requestSent"))}
               >
                 {t("social.addFriend")}
               </button>

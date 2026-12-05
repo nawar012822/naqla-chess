@@ -85,6 +85,8 @@ export type Lesson = {
   goal: Localized;
   points: Record<Locale, string[]>;
   practice: LessonPractice;
+  /** When set, the lesson offers a button that opens the named page. */
+  cta?: "coach";
 };
 
 const TAP_EN = "Tap the piece, then tap the green circle. If you are stuck, press Show me.";
@@ -95,7 +97,7 @@ const beginnerLessons: Lesson[] = [
   {
     id: "board",
     level: "beginner",
-    index: "",
+    index: "01",
     icon: "▦",
     title: { "ar-EG": "الرقعة والمربعات", en: "The board and its squares" },
     goal: {
@@ -131,7 +133,7 @@ const beginnerLessons: Lesson[] = [
   {
     id: "rook",
     level: "beginner",
-    index: "",
+    index: "02",
     icon: "♖",
     title: { "ar-EG": "الرخ (القلعة)", en: "The rook" },
     goal: {
@@ -165,7 +167,7 @@ const beginnerLessons: Lesson[] = [
   {
     id: "bishop",
     level: "beginner",
-    index: "",
+    index: "03",
     icon: "♗",
     title: { "ar-EG": "الفيل", en: "The bishop" },
     goal: {
@@ -199,7 +201,7 @@ const beginnerLessons: Lesson[] = [
   {
     id: "queen",
     level: "beginner",
-    index: "",
+    index: "04",
     icon: "♕",
     title: { "ar-EG": "الوزير", en: "The queen" },
     goal: {
@@ -233,7 +235,7 @@ const beginnerLessons: Lesson[] = [
   {
     id: "knight",
     level: "beginner",
-    index: "",
+    index: "05",
     icon: "♘",
     title: { "ar-EG": "الحصان", en: "The knight" },
     goal: {
@@ -267,7 +269,7 @@ const beginnerLessons: Lesson[] = [
   {
     id: "king",
     level: "beginner",
-    index: "",
+    index: "06",
     icon: "♔",
     title: { "ar-EG": "الملك", en: "The king" },
     goal: {
@@ -301,7 +303,7 @@ const beginnerLessons: Lesson[] = [
   {
     id: "pawn",
     level: "beginner",
-    index: "",
+    index: "07",
     icon: "♙",
     title: { "ar-EG": "البيدق", en: "The pawn" },
     goal: {
@@ -337,7 +339,7 @@ const beginnerLessons: Lesson[] = [
   {
     id: "capture",
     level: "beginner",
-    index: "",
+    index: "08",
     icon: "✕",
     title: { "ar-EG": "الأكل", en: "Capturing" },
     goal: {
@@ -381,7 +383,7 @@ export const lessons: Lesson[] = [
   {
     id: "check",
     level: "rules",
-    index: "05",
+    index: "09",
     icon: "\u2654",
     title: { "ar-EG": "الكش والكش مات", en: "Check and checkmate" },
     goal: {
@@ -419,7 +421,7 @@ export const lessons: Lesson[] = [
   {
     id: "mate",
     level: "rules",
-    index: "03",
+    index: "10",
     icon: "♖",
     title: { "ar-EG": "الكش مات في نقلة", en: "Mate in one" },
     goal: {
@@ -457,7 +459,7 @@ export const lessons: Lesson[] = [
   {
     id: "stalemate",
     level: "rules",
-    index: "",
+    index: "11",
     icon: "♔",
     title: { "ar-EG": "الخنق: لما اللعبة تتعادل", en: "Stalemate: when the game is a draw" },
     goal: { "ar-EG": "تعرف إن الملك اللي مالوش نقلة ومش في كش معناه تعادل، مش فوز.", en: "Know that a king with no move who is not in check means a draw, not a win." },
@@ -486,7 +488,7 @@ export const lessons: Lesson[] = [
   {
     id: "promotion",
     level: "rules",
-    index: "08",
+    index: "12",
     icon: "\u2659",
     title: { "ar-EG": "الترقية", en: "Promotion" },
     goal: {
@@ -524,7 +526,7 @@ export const lessons: Lesson[] = [
   {
     id: "enpassant",
     level: "rules",
-    index: "09",
+    index: "13",
     icon: "\u265F",
     title: { "ar-EG": "الأخذ بالتجاوز", en: "En passant" },
     goal: {
@@ -563,7 +565,7 @@ export const lessons: Lesson[] = [
   {
     id: "castling",
     level: "rules",
-    index: "",
+    index: "14",
     icon: "♖",
     title: { "ar-EG": "التبييت: الملك والرخ مع بعض", en: "Castling: the king and rook together" },
     goal: { "ar-EG": "تحط ملكك في أمان وتطلع الرخ للعب في نقلة واحدة.", en: "Tuck your king away and bring your rook into play in one move." },
@@ -582,7 +584,7 @@ export const lessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1",
+      fen: "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 1",
       solutions: ["O-O"],
       prompt: { "ar-EG": "دور الأبيض. بيّت الملك ناحية الرخ اللي على اليمين (التبييت القصير).", en: "White to move. Castle the king toward the rook on the right (short castling)." },
       hint: { "ar-EG": "حرّك الملك خطوتين ناحية اليمين. الرخ هيتحرك لوحده.", en: "Move the king two squares to the right. The rook moves by itself." },
@@ -592,7 +594,7 @@ export const lessons: Lesson[] = [
   {
     id: "castlelong",
     level: "rules",
-    index: "",
+    index: "15",
     icon: "♖",
     title: { "ar-EG": "التبييت الطويل", en: "Long castling" },
     goal: { "ar-EG": "تبيّت ناحية الرخ البعيد، والملك بيتحرك خطوتين برضه.", en: "Castle toward the far rook, where the king also moves two squares." },
@@ -611,7 +613,7 @@ export const lessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "4k3/8/8/8/8/8/8/R3K3 w Q - 0 1",
+      fen: "r1bqkb1r/pp3ppp/2nppn2/6B1/3NP3/2N5/PPPQ1PPP/R3KB1R w KQkq - 0 1",
       solutions: ["O-O-O"],
       prompt: { "ar-EG": "دور الأبيض. بيّت ناحية الرخ اللي على الشمال (التبييت الطويل).", en: "White to move. Castle toward the rook on the left (long castling)." },
       hint: { "ar-EG": "حرّك الملك خطوتين ناحية الشمال.", en: "Move the king two squares to the left." },
@@ -621,7 +623,7 @@ export const lessons: Lesson[] = [
   {
     id: "opening",
     level: "rules",
-    index: "01",
+    index: "16",
     icon: "♙",
     title: { "ar-EG": "أول ست نقلات", en: "The first six moves" },
     goal: {
@@ -659,7 +661,7 @@ export const lessons: Lesson[] = [
   {
     id: "values",
     level: "rules",
-    index: "02",
+    index: "17",
     icon: "♗",
     title: { "ar-EG": "قيمة القطع", en: "What the pieces are worth" },
     goal: {
@@ -681,8 +683,8 @@ export const lessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
-      solutions: ["Nxe5"],
+      fen: "4k3/8/4p3/3r4/8/2N5/8/4K3 w - - 0 1",
+      solutions: ["Nxd5"],
       prompt: {
         "ar-EG": "دور الأبيض. فيه قطعة سوداء مكشوفة، تقدر تاخدها بأمان؟",
         en: "White to move. A black piece is loose. Can you take it safely?",
@@ -697,7 +699,7 @@ export const lessons: Lesson[] = [
   {
     id: "fork",
     level: "intermediate",
-    index: "04",
+    index: "18",
     icon: "♘",
     title: { "ar-EG": "الشوكة", en: "The fork" },
     goal: {
@@ -736,7 +738,7 @@ export const lessons: Lesson[] = [
   {
     id: "pin",
     level: "intermediate",
-    index: "06",
+    index: "19",
     icon: "\u2657",
     title: { "ar-EG": "التثبيت", en: "The pin" },
     goal: {
@@ -775,7 +777,7 @@ export const lessons: Lesson[] = [
   {
     id: "skewer",
     level: "intermediate",
-    index: "",
+    index: "20",
     icon: "♖",
     title: { "ar-EG": "السيخ: الكبيرة الأول", en: "The skewer: the big piece first" },
     goal: { "ar-EG": "تهاجم قطعة كبيرة، ولما تهرب تاخد اللي وراها.", en: "Attack a big piece, and when it runs away, take the one behind it." },
@@ -804,7 +806,7 @@ export const lessons: Lesson[] = [
   {
     id: "discoveredattack",
     level: "intermediate",
-    index: "",
+    index: "21",
     icon: "♘",
     title: { "ar-EG": "الكشف: تتحرك وتفتح الطريق", en: "The discovery: move and open the line" },
     goal: { "ar-EG": "تحرك قطعة وتاخد بيها حاجة، والقطعة اللي وراها تكش في نفس الوقت.", en: "Move a piece and take something with it, while the piece behind it gives check." },
@@ -833,7 +835,7 @@ export const lessons: Lesson[] = [
   {
     id: "discovered",
     level: "intermediate",
-    index: "07",
+    index: "22",
     icon: "\u2658",
     title: { "ar-EG": "الكشف المزدوج", en: "Double check" },
     goal: {
@@ -871,7 +873,7 @@ export const lessons: Lesson[] = [
   {
     id: "pawnfork",
     level: "intermediate",
-    index: "",
+    index: "23",
     icon: "♙",
     title: { "ar-EG": "شوكة البيدق: أرخص قطعة بتهاجم اتنين", en: "The pawn fork: the cheapest piece hits two" },
     goal: { "ar-EG": "تحرك بيدق لمربع يهاجم قطعتين كبار مع بعض.", en: "Move a pawn to a square that attacks two bigger pieces at once." },
@@ -879,28 +881,28 @@ export const lessons: Lesson[] = [
       "ar-EG": [
         "البيدق بياخد قطري لقدام، يعني مربعين جنب بعض.",
         "لو قطعتين للخصم واقفين على المربعين دول، البيدق يهاجمهم الاتنين.",
-        "الخصم مش هيرضى يخسر قطعة كبيرة قصاد بيدق، فهيجري بواحدة وانت تاخد التانية.",
+        "هنا البيدق كمان بيفتح الطريق للملكة تكش: الخصم لازم يرد على الكش، وبعدين تاخد رخ.",
         "قبل ما تلعب، اتأكد إن مفيش قطعة هتاخد البيدق.",
       ],
       en: [
         "A pawn takes diagonally forward, so it attacks two squares side by side.",
         "If two enemy pieces stand on those squares, the pawn attacks both.",
-        "He will not give a big piece for a pawn, so he saves one and you take the other.",
+        "Here the pawn also opens the line for the queen to give check: he must answer the check, and then you take a rook.",
         "Before you play it, make sure nothing can take the pawn.",
       ],
     },
     practice: {
-      fen: "4k3/8/2r1r3/8/3P4/8/8/6K1 w - - 0 1",
-      solutions: ["d5"],
-      prompt: { "ar-EG": "دور الأبيض. حرّك البيدق خطوة لقدام بحيث يهاجم الرخين مع بعض.", en: "White to move. Push the pawn one step so that it attacks both rooks." },
-      hint: { "ar-EG": "البيدق يتقدم خطوة واحدة.", en: "The pawn goes forward one step." },
-      expect: "any",
+      fen: "7k/8/2r1r3/8/3P4/8/8/Q5K1 w - - 0 1",
+      solutions: ["d5+"],
+      prompt: { "ar-EG": "دور الأبيض. حرّك البيدق خطوة: الملكة هتكش، والبيدق يهاجم الرخين مع بعض.", en: "White to move. Push the pawn one step: the queen gives check, and the pawn attacks both rooks." },
+      hint: { "ar-EG": "البيدق يتقدم خطوة وبيفتح طريق الملكة.", en: "The pawn goes forward one step and opens the queen's line." },
+      expect: "check",
     },
   },
   {
     id: "queenfork",
     level: "intermediate",
-    index: "",
+    index: "24",
     icon: "♕",
     title: { "ar-EG": "شوكة الملكة: كش وهجوم", en: "The queen fork: check and attack" },
     goal: { "ar-EG": "الملكة تعمل كش على الملك وتهاجم رخ في نفس الوقت.", en: "The queen gives check and attacks a rook at the same time." },
@@ -929,7 +931,7 @@ export const lessons: Lesson[] = [
   {
     id: "backrank",
     level: "intermediate",
-    index: "",
+    index: "25",
     icon: "♖",
     title: { "ar-EG": "كش مات في الصف الأخير", en: "Mate on the back row" },
     goal: { "ar-EG": "تعمل كش مات على ملك محبوس ورا بيادقه.", en: "Checkmate a king trapped behind its own pawns." },
@@ -958,7 +960,7 @@ export const lessons: Lesson[] = [
   {
     id: "ladder",
     level: "intermediate",
-    index: "",
+    index: "26",
     icon: "♖",
     title: { "ar-EG": "السلم: رخين يدفعوا الملك لآخر الرقعة", en: "The ladder: two rooks push the king to the edge" },
     goal: { "ar-EG": "تستخدم رخين عشان تقفل صف كامل وبعده تدّي كش مات.", en: "Use two rooks to close off a whole row, then give checkmate." },
@@ -978,7 +980,7 @@ export const lessons: Lesson[] = [
     },
     practice: {
       fen: "7k/8/8/8/8/8/R7/1R5K w - - 0 1",
-      solutions: ["Rb7"],
+      solutions: ["Rb7", "Ra7", "Rg1"],
       prompt: { "ar-EG": "دور الأبيض. حط رخ على الصف قبل الأخير عشان الملك ميعدّيش. بعدها الرخ التاني هيدّي كش مات.", en: "White to move. Put a rook on the second-to-last row so the king cannot cross. After that the other rook gives mate." },
       hint: { "ar-EG": "الرخ اللي تحت يطلع للصف السابع.", en: "The bottom rook goes up to the seventh row." },
       expect: "mate2",
@@ -987,7 +989,7 @@ export const lessons: Lesson[] = [
   {
     id: "luft",
     level: "intermediate",
-    index: "",
+    index: "27",
     icon: "♔",
     title: { "ar-EG": "اعمل شباك لملكك", en: "Make a window for your king" },
     goal: { "ar-EG": "تشوف تهديد كش مات على ملكك وتفتحله مربع يهرب له.", en: "See a mate threat against your king and open a square for it to run to." },
@@ -1016,7 +1018,7 @@ export const lessons: Lesson[] = [
   {
     id: "endgame",
     level: "intermediate",
-    index: "10",
+    index: "28",
     icon: "\u265A",
     title: { "ar-EG": "النهايات: الملك بيوقف البيدق", en: "Endgames: the king stops the pawn" },
     goal: {
@@ -1055,7 +1057,7 @@ export const lessons: Lesson[] = [
   {
     id: "sacrifice",
     level: "advanced",
-    index: "",
+    index: "29",
     icon: "♕",
     title: { "ar-EG": "التضحية: تدفع قطعة عشان تكسب كل حاجة", en: "The sacrifice: pay a piece to win everything" },
     goal: { "ar-EG": "تسيب قطعة تتاخد عشان توصل لكش مات.", en: "Let a piece be taken in order to reach checkmate." },
@@ -1064,27 +1066,27 @@ export const lessons: Lesson[] = [
         "التضحية إنك تدّي قطعة بإرادتك، لسبب أكبر.",
         "السبب ممكن يكون كش مات، أو كسب قطعة أغلى.",
         "قبل ما تضحي، احسب كل رد ممكن للخصم، مش رد واحد.",
-        "لو الخصم مجبر ياخد، فهو بيبعد قطعته عن الدفاع.",
+        "في المثال ده لو الأسود أخد الملكة: فيل بياخد بيدق بكش، وبعدين الحصان يكش مات.",
       ],
       en: [
         "A sacrifice is giving up a piece on purpose, for a bigger reason.",
         "The reason can be checkmate, or winning something worth more.",
         "Before you sacrifice, count every reply the opponent has, not just one.",
-        "If the opponent is forced to take, he drags his piece away from defending.",
+        "In this example, if Black takes the queen: the bishop takes a pawn with check, and then the knight gives mate.",
       ],
     },
     practice: {
-      fen: "6k1/5ppp/8/6b1/8/8/5PPP/3RR1K1 w - - 0 1",
-      solutions: ["Rd8+"],
-      prompt: { "ar-EG": "دور الأبيض. الفيل الأسود بيحمي d8. اضحّي بالرخ هناك بكش، وبعد ما ياخده في كش مات.", en: "White to move. The black bishop guards d8. Sacrifice a rook there with check, and after he takes it there is mate." },
-      hint: { "ar-EG": "الرخ ينزل على d8 بكش. الفيل لازم ياخده، وبعدها الرخ التاني على e8.", en: "The rook goes to d8 with check. The bishop must take it, and then the other rook goes to e8." },
-      expect: "sacrifice",
+      fen: "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+      solutions: ["Nxe5"],
+      prompt: { "ar-EG": "دور الأبيض. الأسود لسه خد حصانك بالفيل. اضحّي بالملكة: خد البيدق بالحصان. لو الأسود خد الملكة، في كش مات في تلات نقلات.", en: "White to move. Black just pinned your knight with his bishop. Sacrifice the queen: take the pawn with the knight. If Black takes the queen, there is mate in three moves." },
+      hint: { "ar-EG": "الحصان على f3 بيروح للبيدق الأسود اللي في النص.", en: "The knight on f3 goes to the black pawn in the middle." },
+      expect: "any",
     },
   },
   {
     id: "kingpawn",
     level: "advanced",
-    index: "",
+    index: "30",
     icon: "♚",
     title: { "ar-EG": "نهاية الملك والبيدق: الملك قدام", en: "King and pawn ending: king in front" },
     goal: { "ar-EG": "تكسب نهاية فيها ملك وبيدق ضد ملك بس.", en: "Win an ending with a king and a pawn against a lone king." },
@@ -1113,7 +1115,7 @@ export const lessons: Lesson[] = [
   {
     id: "rook7",
     level: "advanced",
-    index: "",
+    index: "31",
     icon: "♖",
     title: { "ar-EG": "الرخ على الصف السابع", en: "The rook on the seventh row" },
     goal: { "ar-EG": "تحط الرخ في صف بيادق الخصم وتهاجم أكتر من بيدق.", en: "Put the rook on the row of the enemy pawns and attack more than one." },
@@ -1132,7 +1134,7 @@ export const lessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "6k1/pp3ppp/8/8/8/8/PP3PPP/3R2K1 w - - 0 1",
+      fen: "7k/pp3pp1/7p/8/8/8/PP3PPP/3R2K1 w - - 0 1",
       solutions: ["Rd7"],
       prompt: { "ar-EG": "دور الأبيض. اطلع بالرخ لصف بيادق الأسود وهاجم أكتر من بيدق.", en: "White to move. Take the rook up to the row of the black pawns and attack more than one." },
       hint: { "ar-EG": "الرخ على عمود d. اطلع لحد الصف السابع.", en: "The rook is on the d-file. Go up to the seventh row." },
@@ -1142,7 +1144,7 @@ export const lessons: Lesson[] = [
   {
     id: "queenking",
     level: "advanced",
-    index: "",
+    index: "32",
     icon: "♕",
     title: { "ar-EG": "الملكة والملك: ضيّق الخناق", en: "King and queen: tighten the net" },
     goal: { "ar-EG": "تستخدم ملكك كمان عشان تقفل الملك التاني، وبعدين الملكة تدّي كش مات.", en: "Use your king too, to shut the other king in, then the queen gives mate." },
@@ -1171,7 +1173,7 @@ export const lessons: Lesson[] = [
   {
     id: "tradeahead",
     level: "advanced",
-    index: "",
+    index: "33",
     icon: "♕",
     title: { "ar-EG": "اتبادل لما تكون كسبان", en: "Trade when you are ahead" },
     goal: { "ar-EG": "لما تكون معاك قطع أكتر، بدّل الملكة بالملكة عشان تبسّط اللعبة.", en: "When you have more pieces, trade queen for queen to simplify the game." },
@@ -1200,7 +1202,7 @@ export const lessons: Lesson[] = [
   {
     id: "strategy",
     level: "advanced",
-    index: "11",
+    index: "34",
     icon: "\u2656",
     title: { "ar-EG": "التخطيط: حسّن أسوأ قطعة", en: "Strategy: improve your worst piece" },
     goal: {
@@ -1236,9 +1238,67 @@ export const lessons: Lesson[] = [
     },
   },
   {
+    id: "passer",
+    level: "advanced",
+    index: "35",
+    icon: "\u2659",
+    title: { "ar-EG": "البيدق الحر: امشي بيه", en: "The passed pawn: run it" },
+    goal: { "ar-EG": "تعرف البيدق الحر وتحركه في الوقت الصح قبل ما الخصم يوصلك.", en: "Know a passed pawn and push it at the right moment, before the opponent gets there." },
+    points: {
+      "ar-EG": [
+        "البيدق الحر هو اللي مفيش بيدق للخصم قدامه ولا على العمودين اللي جنبه، فمفيش حاجة بتوقفه غير القطع.",
+        "في النهاية أول شغلة: قدّم البيدق الحر خطوة. كل خطوة بتقربك من الترقية.",
+        "لو الخصم بيجري ببيدق في الناحية التانية، احسب مين يوصل الأول: بيدق فاضله خطوتين بيكسب اللي فاضله تلاتة.",
+        "ملكك يمشي ورا البيدق ويحميه، والبيدق بيفتح الطريق للملك.",
+      ],
+      en: [
+        "A passed pawn has no enemy pawn in front of it or on the files beside it, so only pieces can stop it.",
+        "In the ending the first job is to push it one square: every step brings promotion closer.",
+        "If the opponent runs with a pawn on the other side, count who arrives first: a pawn needing two moves beats one needing three.",
+        "Your king walks behind the pawn and protects it, and the pawn makes room for the king.",
+      ],
+    },
+    practice: {
+      fen: "8/6k1/1P6/8/7p/8/8/6K1 w - - 0 1",
+      solutions: ["b7"],
+      prompt: { "ar-EG": "دور الأبيض. عندك بيدق حر على b6، وبيدق الخصم على h4 فاضله تلات نقلات. قدّم بيدقك دلوقتي.", en: "White to move. Your passed pawn is on b6 and the opponent's pawn on h4 is three moves away. Push yours now." },
+      hint: { "ar-EG": "البيدق في b6، والخطوة اللي بعدها b7، وبعدها b8 يترقى.", en: "The pawn is on b6. One step is b7, and after that b8 promotes." },
+      expect: "any",
+    },
+  },
+  {
+    id: "defendmate",
+    level: "advanced",
+    index: "36",
+    icon: "\u265A",
+    title: { "ar-EG": "اسد تهديد المات", en: "Stop the mate threat" },
+    goal: { "ar-EG": "تشوف مات جاي في نقلة واحدة وتلاقي النقلة اللي بتقفله.", en: "See a mate coming in one move and find the move that stops it." },
+    points: {
+      "ar-EG": [
+        "قبل أي نقلة، بص على ملكك انت الأول: إيه أخطر نقلة ممكنة للخصم؟",
+        "لو الخصم بيهدد مات في نقلة، مفيش نقلة أهم من إنك تسده.",
+        "أسهل سد: تدّي ملكك مربع يهرب فيه بخطوة بيدق صغيرة، أو تقفل الخط اللي جاي منه الهجوم.",
+        "بعد ما تسد المات، أي هجوم تاني بيستنى. الملك الأول دايمًا.",
+      ],
+      en: [
+        "Before any move, look at your own king first: what is the opponent's most dangerous reply?",
+        "If the opponent threatens mate in one, no move matters more than stopping it.",
+        "The easiest way is to give your king an escape square with a small pawn move, or to close the line the attack comes down.",
+        "Once the mate is stopped, every other plan can wait. The king comes first.",
+      ],
+    },
+    practice: {
+      fen: "6k1/2b2ppp/8/1b6/7q/8/PPP2PPP/R1RQ2K1 w - - 0 1",
+      solutions: ["h3", "g3"],
+      prompt: { "ar-EG": "دور الأبيض. الوزير الأسود على h4 والفيل على c7 بيهددوا مات على h2. العب نقلة بتقفل المات.", en: "White to move. The black queen on h4 and the bishop on c7 threaten mate on h2. Play a move that stops it." },
+      hint: { "ar-EG": "الفيل على c7 بيحمي h2، فالملك مش هيقدر ياخد. ادّي ملكك مربع يهرب فيه.", en: "The bishop on c7 defends h2, so your king cannot take. Give the king a square to run to." },
+      expect: "defend",
+    },
+  },
+  {
     id: "analysis",
     level: "expert",
-    index: "",
+    index: "37",
     icon: "♛",
     title: { "ar-EG": "تحليل لعبتك: دور على الغلطة", en: "Analysing your game: find the mistake" },
     goal: { "ar-EG": "تقرأ الموقف وتلاقي اللي الخصم سابه من غير حماية.", en: "Read the position and find what the opponent left unprotected." },
@@ -1265,9 +1325,99 @@ export const lessons: Lesson[] = [
     },
   },
   {
+    id: "evalgraph",
+    level: "expert",
+    index: "38",
+    icon: "\u2261",
+    title: { "ar-EG": "شريط التقييم: إيه اللي بيقوله", en: "The evaluation bar: what it tells you" },
+    goal: { "ar-EG": "تقرأ شريط التقييم وتعرف إمتى اللعبة اتقلبت وإيه النقلة اللي قلبتها.", en: "Read the evaluation bar, know when the game turned, and which move turned it." },
+    points: {
+      "ar-EG": [
+        "شريط التقييم رقم بيقول مين أحسن دلوقتي: الموجب للأبيض والسالب للأسود، والواحد معناه بيدق زيادة.",
+        "الشريط مش بيقول مين هيكسب. بيقول مين أحسن في اللحظة دي، واللاعب بيكمل غلط بعدها عادي.",
+        "أهم حاجة في الشريط هي النطة: النقلة اللي الرقم بيتغير فيها فجأة هي اللي تستاهل إنك تقف عندها.",
+        "لما الرقم ينط لصالحك، فيه حاجة اتفتحت في الموقف: قطعة من غير حماية، أو كش بيكسب مادة.",
+      ],
+      en: [
+        "The bar is a number for who stands better: plus is White, minus is Black, and one means a pawn up.",
+        "It does not say who will win, only who is better right now. A player can still go wrong after it.",
+        "The part that matters is the jump: the move where the number moves suddenly is the one worth stopping at.",
+        "When the number jumps your way, something opened in the position: a loose piece, or a check that wins material.",
+      ],
+    },
+    practice: {
+      fen: "3q3k/8/8/4N3/8/8/8/6K1 w - - 0 1",
+      solutions: ["Nf7+"],
+      prompt: { "ar-EG": "دور الأبيض. في الموقف ده الشريط بينط لصالحك بنقلة واحدة. لاقيها.", en: "White to move. In this position the bar jumps your way with one move. Find it." },
+      hint: { "ar-EG": "حصانك على e5. المربع f7 بيعمل كش وبيشوف الوزير على d8 في نفس الوقت.", en: "Your knight is on e5. The square f7 gives check and sees the queen on d8 at the same time." },
+      expect: "check",
+    },
+    cta: "coach",
+  },
+  {
+    id: "reviewgame",
+    level: "expert",
+    index: "39",
+    icon: "\u21BA",
+    title: { "ar-EG": "راجع لعبتك: النقلة اللي كلفتك", en: "Review your game: the move that cost you" },
+    goal: { "ar-EG": "ترجع للموقف اللي اللعبة اتقلبت فيه وتلاقي النقلة الصح اللي كانت تتلعب.", en: "Go back to the position where the game turned and find the move you should have played." },
+    points: {
+      "ar-EG": [
+        "بعد اللعبة ابدأ من النقلة اللي حسيت إن اللعبة اتقلبت فيها، مش من أول نقلة.",
+        "في كل موقف اسأل سؤال واحد: القطعة اللي هاخدها، مين بيحميها؟",
+        "الأخذ اللي بيخلي قطعتك تتاخد بعده مش مكسب، ده خسارة. الأخذ الآمن بس هو اللي بيتحسب.",
+        "اكتب غلطتك في سطر واحد بعد كل لعبة، واقراها قبل اللعبة الجاية.",
+      ],
+      en: [
+        "After the game, start from the move where it turned, not from the first move.",
+        "In every position ask one question: the piece I am about to take, who defends it?",
+        "A capture that lets your own piece be taken back is not a win. Only the safe capture counts.",
+        "Write the mistake in one line after each game, and read those lines before the next one.",
+      ],
+    },
+    practice: {
+      fen: "r4k2/p2n1ppp/8/8/Q7/8/PP3PPP/6K1 w - - 0 1",
+      solutions: ["Qxd7"],
+      prompt: { "ar-EG": "دور الأبيض. البيدق اللي على a7 طُعم: الرخ بيحميه. خد البيدق التاني اللي محدش بيحميه.", en: "White to move. The pawn on a7 is bait: the rook defends it. Take the other pawn that nothing defends." },
+      hint: { "ar-EG": "الوزير على a4. عمود a بيوصلك لـ a7، والقطر بيوصلك لـ d7.", en: "The queen is on a4. The a-file reaches a7, and the diagonal reaches d7." },
+      expect: "safecapture",
+    },
+    cta: "coach",
+  },
+  {
+    id: "mistakes",
+    level: "expert",
+    index: "40",
+    icon: "!",
+    title: { "ar-EG": "أخطاء المبتدئين: المربع f7", en: "Beginner mistakes: the f7 square" },
+    goal: { "ar-EG": "تعرف أشهر غلطة في البدايات وتعاقبها، ومتعملهاش في لعبتك.", en: "Know the most common opening mistake, punish it, and never allow it in your own game." },
+    points: {
+      "ar-EG": [
+        "أشهر مات في البدايات بينزل على f7، لأن الوزير والفيل بيضربوا المربع ده مع بعض.",
+        "الغلطة مش إنك تلعب قطعة جديدة، الغلطة إنك تسيب المربع ده ضعيف وأنت مش واخد بالك.",
+        "قبل أي نقلة في البداية اسأل: الخصم بيهدد إيه؟ لو فيه مات في نقلة، سده الأول.",
+        "أشهر سد: خطوة بيدق صغيرة قدام الملك (g6)، أو وزيرك في e7 يدافع، أو بيدق d5 يفتح الطريق لقطعك.",
+      ],
+      en: [
+        "The most common mate in the opening lands on f7, because the queen and the bishop hit that square together.",
+        "The mistake is not playing a new piece; it is leaving that square weak without noticing.",
+        "Before any opening move ask what the opponent threatens. If there is a mate in one, stop it first.",
+        "The usual fix is a small pawn move in front of the king (g6), your queen on e7 to defend, or d5 to open your pieces.",
+      ],
+    },
+    practice: {
+      fen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/5N2/PPPP1PPP/RNB1K2R w KQkq - 4 3",
+      solutions: ["Qxf7#"],
+      prompt: { "ar-EG": "دور الأبيض. الخصم ساب f7 محمي بملكه بس. اضرب المربع ده بالوزير.", en: "White to move. The opponent left f7 defended by the king alone. Hit that square with the queen." },
+      hint: { "ar-EG": "الوزير على h5 والفيل على c4 بيحموا f7 مع بعض.", en: "The queen on h5 and the bishop on c4 cover f7 together." },
+      expect: "mate",
+    },
+    cta: "coach",
+  },
+  {
     id: "opposition",
     level: "expert",
-    index: "",
+    index: "41",
     icon: "♚",
     title: { "ar-EG": "المواجهة: الملوك وجه لوجه", en: "The opposition: kings face to face" },
     goal: { "ar-EG": "تحط ملكك قدام ملك الخصم بمربع واحد بينهم، فهو اللي يتراجع.", en: "Put your king facing the enemy king with one square between, so he has to give way." },
@@ -1286,17 +1436,17 @@ export const lessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "8/8/8/4k3/8/3K4/8/8 w - - 0 1",
-      solutions: ["Ke3"],
-      prompt: { "ar-EG": "دور الأبيض. حط ملكك قدام الأسود بمربع واحد بينهم.", en: "White to move. Place your king facing the black king, with one square between them." },
-      hint: { "ar-EG": "الملك يروح تحت الملك الأسود بالظبط.", en: "The king goes right below the black king, with a gap of one." },
+      fen: "8/4k3/8/8/3KP3/8/8/8 w - - 0 1",
+      solutions: ["Ke5"],
+      prompt: { "ar-EG": "دور الأبيض. حط ملكك قدام الملك الأسود بمربع واحد بينهم، عشان البيدق يعدي.", en: "White to move. Place your king facing the black king with one square between them, so the pawn can get through." },
+      hint: { "ar-EG": "الملك يتحرك قدام وناحية العمود اللي فيه الملك الأسود.", en: "The king goes forward onto the file of the black king." },
       expect: "opposition",
     },
   },
   {
     id: "smothered",
     level: "expert",
-    index: "",
+    index: "42",
     icon: "♘",
     title: { "ar-EG": "الخنق بالحصان: تضحي بالملكة", en: "The smothered mate: give up the queen" },
     goal: { "ar-EG": "تضحي بالملكة عشان الحصان يدّي كش مات والملك محبوس بقطعه هو.", en: "Give up the queen so the knight gives mate while the king is shut in by his own pieces." },
@@ -1316,7 +1466,7 @@ export const lessons: Lesson[] = [
     },
     practice: {
       fen: "5r1k/6pp/4Q3/4N3/2B5/8/5PPP/6K1 w - - 0 1",
-      solutions: ["Qg8+"],
+      solutions: ["Qg8+", "Ng6+"],
       prompt: { "ar-EG": "دور الأبيض. الملكة تروح للركن بكش. الرخ لازم ياخدها، وبعدها الحصان يكش مات.", en: "White to move. The queen goes to the corner with check. The rook has to take it, and then the knight gives mate." },
       hint: { "ar-EG": "الملكة على g8 بكش. الفيل بيحميها.", en: "The queen goes to g8 with check. The bishop protects it." },
       expect: "sacrifice",
@@ -1325,7 +1475,7 @@ export const lessons: Lesson[] = [
   {
     id: "anastasia",
     level: "expert",
-    index: "",
+    index: "43",
     icon: "♘",
     title: { "ar-EG": "مات أنستاسيا: الحصان والرخ", en: "Anastasia's mate: knight and rook" },
     goal: { "ar-EG": "تستخدم الحصان يقفل المربعات، والرخ يدّي كش مات على الحافة.", en: "Use the knight to shut squares, and the rook gives mate on the edge." },
@@ -1354,7 +1504,7 @@ export const lessons: Lesson[] = [
   {
     id: "safecapture",
     level: "expert",
-    index: "",
+    index: "44",
     icon: "♘",
     title: { "ar-EG": "خد اللي مش محمي", en: "Take what is not protected" },
     goal: { "ar-EG": "بين قطعتين تتاخدوا، تختار اللي ملهاش حماية.", en: "Out of two pieces you can take, choose the one with no protection." },
