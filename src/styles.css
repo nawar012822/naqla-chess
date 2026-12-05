@@ -1661,5 +1661,11 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .avatar-pick:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
 .phone-menu-admin { font-weight: 800; color: var(--green-dark); }
 
+/* Two actions on a saved review: reopen it, or share it with the community as a draft. */
+.saved-actions { display: inline-flex; flex-wrap: wrap; gap: 8px; }
 /* Online dot next to a friend name (presence heartbeat). */
 .presence-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #2f9e5f; margin-inline-end: 5px; vertical-align: middle; }
+
+.admin-errors li { overflow-wrap: anywhere; }
+.admin-errors small { flex-basis: 100%; opacity: 0.8; }
+.admin-errors + .secondary-button { margin-top: 12px; }

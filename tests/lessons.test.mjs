@@ -16,6 +16,14 @@ function checkSpecial(item, probe, played, label) {
     const dy = Math.abs(Number(a.square[1]) - Number(b.square[1]));
     assert.ok((dx === 0 && dy === 2) || (dy === 0 && dx === 2), label + ": kings must face each other with one square between");
   }
+  if (item.expect === "safecapture") {
+    assert.ok(played.captured, label + ": must capture");
+    assert.ok(!probe.moves({ verbose: true }).some((m) => m.to === played.to), label + ": the capturing piece must be safe");
+  }
+  if (item.expect === "defend") {
+    assert.ok(!probe.isCheck(), label + ": a defence is not a check");
+    assert.ok(!mateInOne(probe.fen()), label + ": after " + played.san + " black must have no mate in one");
+  }
   if (item.expect === "mate2") {
     assert.ok(!probe.isCheckmate() && probe.moves().length > 0, label + ": a two-move mate is not mate yet");
     for (const reply of probe.moves()) {
@@ -211,4 +219,44 @@ test("the stalemate lesson answer mates, and the tempting wrong move really is a
   const right = new Chess(lesson.practice.fen);
   right.move(lesson.practice.solutions[0]);
   assert.ok(right.isCheckmate());
+});
+
+test("the pawn fork forks, the rook reaches the seventh row, and the trade really trades queens", () => {
+  const get = (id) => lessons.find((l) => l.id === id).practice;
+  const fork = new Chess(get("pawnfork").fen);
+  fork.move(get("pawnfork").solutions[0]);
+  const hit = fork.moves({ verbose: true }).length; // black to move; the pawn must attack both rooks
+  const attackers = (sq) => fork.attackers(sq, "w");
+  assert.ok(attackers("c6").includes("d5") && attackers("e6").includes("d5"), "the pawn must attack both rooks");
+  assert.ok(!fork.attackers("d5", "b").length, "nothing may be able to take the pawn: " + hit);
+  const rook = new Chess(get("rook7").fen);
+  rook.move(get("rook7").solutions[0]);
+  assert.ok(rook.attackers("b7", "w").includes("d7") && rook.attackers("f7", "w").includes("d7"), "the rook must attack two pawns");
+  assert.ok(!rook.attackers("d7", "b").length, "the rook must be safe");
+  const trade = new Chess(get("tradeahead").fen);
+  trade.move(get("tradeahead").solutions[0]);
+  assert.ok(trade.moves().includes("Kxd8"), "black can take back");
+  trade.move("Kxd8");
+  assert.equal(trade.board().flat().filter((sq) => sq && sq.type === "q").length, 0, "both queens must be gone");
+});
+
+test("the queen fork checks the king and attacks the rook, and the luft lesson needs a real mate threat first", () => {
+  const fork = lessons.find((l) => l.id === "queenfork").practice;
+  const board = new Chess(fork.fen);
+  board.move(fork.solutions[0]);
+  assert.ok(board.isCheck());
+  assert.ok(board.attackers("c4", "w").includes("d5"), "the queen must attack the rook");
+  assert.ok(!board.attackers("d5", "b").length, "the queen must be safe");
+  const luft = lessons.find((l) => l.id === "luft").practice;
+  const before = new Chess(luft.fen);
+  const black = new Chess(luft.fen.replace(" w ", " b "));
+  assert.ok(mateInOne(black.fen()), "black really does threaten mate in one");
+  assert.ok(before.moves().length > 0);
+});
+
+test("the safe-capture lesson has a tempting protected capture that is only a trade", () => {
+  const lesson = lessons.find((l) => l.id === "safecapture").practice;
+  const trap = new Chess(lesson.fen);
+  const played = trap.move("Nxd5");
+  assert.ok(trap.moves({ verbose: true }).some((m) => m.to === played.to), "Nxd5 must be recapturable");
 });

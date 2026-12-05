@@ -121,8 +121,8 @@ export const quizzes: Quiz[] = [
     level: "intermediate",
     title: { "ar-EG": "الاختبار الشامل للمستوى التالت", en: "Level 3 comprehensive quiz" },
     intro: {
-      "ar-EG": "ست مواقف من كل اللي قبل المستوى التالت. لو حليتهم كلهم، المستوى التالت يفتح ليك والدروس اللي قبله تتحسب خلصت.",
-      en: "Six positions covering everything before level 3. Solve them all and level 3 opens for you, with the earlier lessons counted as done.",
+      "ar-EG": "سبع مواقف من كل اللي قبل المستوى التالت. لو حليتهم كلهم، المستوى التالت يفتح ليك والدروس اللي قبله تتحسب خلصت.",
+      en: "Seven positions covering everything before level 3. Solve them all and level 3 opens for you, with the earlier lessons counted as done.",
     },
     questions: [
       {
@@ -167,6 +167,13 @@ export const quizzes: Quiz[] = [
         prompt: { "ar-EG": "دور الأبيض. كش مات في نقلة. خلي بالك من الخنق: لو الملك مالوش نقلة من غير كش، تعادل.", en: "White to move. Mate in one. Beware of stalemate: a king with no move and no check is a draw." },
         hint: { "ar-EG": "الملكة جنب ملكك.", en: "The queen next to your king." },
         expect: "mate",
+      },
+      {
+        fen: "4k3/8/8/8/8/8/8/R3K3 w Q - 0 1",
+        solutions: ["O-O-O"],
+        prompt: { "ar-EG": "دور الأبيض. بيّت ناحية الرخ البعيد على الشمال.", en: "White to move. Castle toward the far rook on the left." },
+        hint: { "ar-EG": "الملك يتحرك خطوتين ناحية الشمال.", en: "The king steps two squares to the left." },
+        expect: "castle",
       },
     ],
   },

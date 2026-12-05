@@ -8,6 +8,7 @@ import { ChatRooms } from "../features/community/ChatRooms.tsx";
 import { AuthorAvatar, MediaPicker, MediaView } from "../features/community/MediaBits.tsx";
 import { FriendActionButton } from "../components/social/FriendActionButton.tsx";
 import { loadAvatars, type UploadedImage } from "../features/community/media.ts";
+import { takeCommunityDraft } from "../features/community/draft.ts";
 import type { MyGame } from "../features/community/api.ts";
 import type { MessageKey } from "../i18n/translate.ts";
 import {
@@ -94,6 +95,15 @@ export function CommunityPage() {
   const [avatars, setAvatars] = useState<Record<string, string>>({});
 
   const signedIn = auth.status === "signedIn";
+
+  // A draft handed over by another page (a saved analysis, for example) opens the posts tab.
+  useEffect(() => {
+    if (!signedIn) return;
+    const draft = takeCommunityDraft();
+    if (!draft) return;
+    setBody(draft);
+    setView("posts");
+  }, [signedIn]);
 
   useEffect(() => {
     let cancelled = false;

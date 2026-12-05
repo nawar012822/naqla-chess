@@ -24,7 +24,7 @@ Tick each line only when it was checked on the live site. "Owner" means it needs
 - [ ] Custom domain with HTTPS (free on Cloudflare Pages), then update Site URL, the redirect list and the `sitemap.xml` and `robots.txt` hosts.
 - [ ] Cloudflare Web Analytics.
 - [ ] Supabase leaked-password protection (paid plans only; not available now).
-- [ ] Error reporting: a free option is a small `client_errors` table filled by a rate-limited function; not built yet.
+- [ ] Error reporting: built in; apply `docs/migrations/2026-12-05-client-errors.sql` (steps in `docs/operations.md`) and check one test error arrives.
 
 ## Quick smoke test after every deploy
 

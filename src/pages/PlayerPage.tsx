@@ -5,6 +5,8 @@ import { ChallengeDialog } from "../components/social/ChallengeDialog.tsx";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { Link, useRouter } from "../lib/router.tsx";
+import { PublicProfileBlocks } from "../components/PublicProfileBlocks.tsx";
+import { loadPublicProfile } from "../lib/supabase.ts";
 import {
   blockPlayer,
   cancelRequest,
@@ -50,6 +52,9 @@ export function PlayerPage({ playerId }: { playerId: string }) {
   const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [ratings, setRatings] = useState<PlayerRating[]>([]);
   const [ownerProfile, setOwnerProfile] = useState<OwnerPublicProfile | null>(null);
+  // The published blocks (achievements, tournaments, games) come from the same call the shared
+  // link uses, so the player page and /player?u=<handle> cannot drift apart.
+  const [published, setPublished] = useState<Awaited<ReturnType<typeof loadPublicProfile>>>(null);
   const [state, setState] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [friendState, setFriendState] = useState<FriendState | null>(null);
   const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
@@ -78,6 +83,7 @@ export function PlayerPage({ playerId }: { playerId: string }) {
       const handle = await loadHandleForPlayer(playerId).catch(() => null);
       const owner = handle ? await loadOwnerPublicProfile(handle).catch(() => null) : null;
       setOwnerProfile(owner);
+      setPublished(handle ? await loadPublicProfile(handle).catch(() => null) : null);
       if (signedIn) {
         setFriendState(await loadFriendState(playerId));
         if (!isMe && owner) {
@@ -145,6 +151,7 @@ export function PlayerPage({ playerId }: { playerId: string }) {
                   date: new Intl.DateTimeFormat("ar-EG", { dateStyle: "long" }).format(new Date(ownerProfile?.joined_at ?? profile.created_at)),
                 })}
           </p>
+          {published?.bio ? <p className="profile-bio">{published.bio}</p> : null}
           <p className="social-muted">{t("social.friendCount", { count: profile.friend_count })}</p>
         </div>
       </div>
@@ -159,21 +166,26 @@ export function PlayerPage({ playerId }: { playerId: string }) {
         </div>
       ) : (
         <>
-          <h2 className="social-section-title">{t("social.playerRatings")}</h2>
-          {ratings.length === 0 ? (
-            <p className="social-muted">{t("social.playerNoRatings")}</p>
+          {published ? (
+            <PublicProfileBlocks profile={published} />
           ) : (
-            <ul className="rating-grid">
-              {ratings.map((rating) => (
-                <li key={rating.category}>
-                  <span>{t(CATEGORY_KEY[rating.category])}</span>
-                  <strong>{formatRating(rating.rating)}</strong>
-                  <small>{t("social.boardGamesShort", { count: rating.games })}</small>
-                </li>
-              ))}
-            </ul>
+            <>
+              <h2 className="social-section-title">{t("social.playerRatings")}</h2>
+              {ratings.length === 0 ? (
+                <p className="social-muted">{t("social.playerNoRatings")}</p>
+              ) : (
+                <ul className="rating-grid">
+                  {ratings.map((rating) => (
+                    <li key={rating.category}>
+                      <span>{t(CATEGORY_KEY[rating.category])}</span>
+                      <strong>{formatRating(rating.rating)}</strong>
+                      <small>{t("social.boardGamesShort", { count: rating.games })}</small>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
           )}
-
         </>
       )}
 

@@ -12,7 +12,6 @@
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
-import { PGlite } from "@electric-sql/pglite";
 
 const q = (id) => `"${id.replace(/"/g, '""')}"`;
 const sha = (text) => createHash("sha256").update(text).digest("hex");
@@ -54,6 +53,7 @@ if (process.argv[1] && import.meta.url === new URL(`file://${path.resolve(proces
     console.error("Usage: node scripts/restore-check.mjs <backup directory>");
     process.exit(2);
   }
+  const { PGlite } = await import("@electric-sql/pglite");
   const db = new PGlite();
   const result = await restoreInto(db, dir);
   if (result.problems.length) {

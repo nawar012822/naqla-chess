@@ -63,6 +63,20 @@ All 46 public tables have RLS switched on. 36 have policies. The other 10 have n
 - Supabase: Reports and Logs in the dashboard (API, Auth, Postgres). Watch database size against the 500 MB free limit and egress against the free quota.
 - Moderation inbox: the Admin page shows open reports and alerts.
 
+## Browser error reporting (free, built in)
+
+The app reports unhandled errors (at most 5 per visit, no email, no user id, no query string) to the database. It stays quiet until the SQL is applied; before that, the first failed report switches it off for the visit.
+
+Apply once, with the owner's tooling (additive: one table, three functions, nothing dropped):
+
+1. Take a backup first (`npm run backup`).
+2. Supabase dashboard, SQL Editor, paste `docs/migrations/2026-12-05-client-errors.sql`, Run. It is safe to run twice.
+3. Check: `select count(*) from public.client_errors;` returns 0 (run as the project owner in the SQL editor).
+4. Open the live site, run `throw new Error("test")` in the browser console, wait a few seconds, rerun the count: 1.
+5. Staff read the list with `select public.admin_client_errors(50);` while signed in as owner or admin (an Admin page tab can call the same function). `select public.admin_clear_client_errors();` empties it.
+
+Limits: 30 reports a minute for the whole site, the same error on the same page within an hour counts up on one row, 30 days kept, 2000 rows at most.
+
 ## Incident steps
 
 1. Site broken after a deploy: Cloudflare Pages, Deployments, roll back to the last good one.

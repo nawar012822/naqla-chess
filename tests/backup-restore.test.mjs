@@ -4,7 +4,14 @@ import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { PGlite } from "@electric-sql/pglite";
+
+async function loadPglite() {
+  try {
+    return (await import("@electric-sql/pglite")).PGlite;
+  } catch (error) {
+    throw new Error("The dev dependency @electric-sql/pglite is not installed in this checkout. Run `npm install` and try again.", { cause: error });
+  }
+}
 import { restoreInto, createTableSql } from "../scripts/restore-check.mjs";
 
 const sha = (t) => createHash("sha256").update(t).digest("hex");
@@ -37,7 +44,7 @@ test("createTableSql builds columns and the primary key", () => {
 
 test("a backup restores into an empty scratch database with matching counts", async () => {
   const { dir } = await fixture();
-  const db = new PGlite();
+  const db = new (await loadPglite())();
   const result = await restoreInto(db, dir);
   assert.deepEqual(result.problems, []);
   const { rows } = await db.query("select name, rating::float as r from profiles order by name");
@@ -48,7 +55,7 @@ test("a backup restores into an empty scratch database with matching counts", as
 test("a tampered data file is reported", async () => {
   const { dir } = await fixture();
   await writeFile(path.join(dir, "data/profiles.json"), "[]");
-  const result = await restoreInto(new PGlite(), dir);
+  const result = await restoreInto(new (await loadPglite())(), dir);
   assert.ok(result.problems.some((p) => p.startsWith("checksum mismatch")));
   assert.ok(result.problems.some((p) => p.includes("restored 0 rows")));
 });

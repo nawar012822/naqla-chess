@@ -11,6 +11,8 @@ import {
   SETTING_KEYS,
   loadAnnouncements,
   loadAudit,
+  loadClientErrors,
+  clearClientErrors,
   loadCapabilities,
   loadContentOverrides,
   loadHealth,
@@ -35,6 +37,7 @@ import {
   type AnnouncementDraft,
   type AnnouncementLevel,
   type AuditEntry,
+  type ClientErrorRow,
   type Capabilities,
   type ContentOverride,
   type FailReason,
@@ -59,7 +62,7 @@ import { localeMeta } from "../i18n/locales/registry.ts";
 import { useI18n } from "../i18n/index.tsx";
 import type { Locale } from "../i18n/translate.ts";
 
-type Tab = "overview" | "alerts" | "members" | "reports" | "announcements" | "content" | "tournaments" | "languages" | "settings" | "audit";
+type Tab = "overview" | "alerts" | "members" | "reports" | "announcements" | "content" | "tournaments" | "languages" | "settings" | "errors" | "audit";
 
 const REPORT_FILTERS: (ReportStatus | "all")[] = ["open", "reviewing", "resolved", "dismissed", "all"];
 
@@ -106,6 +109,7 @@ export function AdminPage() {
   const [alerts, setAlerts] = useState<AdminAlert[] | null>(null);
   const [tournaments, setTournaments] = useState<TournamentRow[]>([]);
   const [settings, setSettings] = useState<PlatformSetting[]>([]);
+  const [clientErrors, setClientErrors] = useState<ClientErrorRow[]>([]);
   const [settingDraft, setSettingDraft] = useState<{ key: SettingKey; value: string; note: string }>({ key: "maintenance_message", value: "", note: "" });
   const [tournamentDraft, setTournamentDraft] = useState({ name: "", startsAt: "", maxPlayers: 16, rounds: 5, format: "swiss", timeControl: "10+0", description: "" });
   const [puzzleLevel, setPuzzleLevel] = useState<number | "all">("all");
@@ -126,11 +130,12 @@ export function AdminPage() {
       tournaments: Boolean(caps?.canOrganize) || staff,
       languages: content,
       settings: staff,
+      errors: staff,
       audit: moderate,
     } as Record<Tab, boolean>;
   }, [caps]);
 
-  const tabs = useMemo(() => (["overview", "alerts", "members", "reports", "announcements", "content", "tournaments", "languages", "settings", "audit"] as Tab[]).filter((id) => canSee[id]), [canSee]);
+  const tabs = useMemo(() => (["overview", "alerts", "members", "reports", "announcements", "content", "tournaments", "languages", "settings", "errors", "audit"] as Tab[]).filter((id) => canSee[id]), [canSee]);
 
   const say = useCallback((key: string, vars?: Record<string, string | number>) => {
     setMessage(t(key as never, vars));
@@ -195,6 +200,10 @@ export function AdminPage() {
     setSettings(await loadSettings());
   }, []);
 
+  const refreshErrors = useCallback(async () => {
+    setClientErrors(await loadClientErrors(50));
+  }, []);
+
   const refreshAudit = useCallback(async () => {
     setAudit(await loadAudit(30));
   }, []);
@@ -225,9 +234,10 @@ export function AdminPage() {
     if (tab === "alerts" && canSee.alerts) void refreshAlerts();
     if (tab === "tournaments" && canSee.tournaments) void refreshTournaments();
     if (tab === "settings" && canSee.settings) void refreshSettings();
+    if (tab === "errors" && canSee.errors) void refreshErrors();
     if (tab === "audit" && canSee.audit) void refreshAudit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, caps, reportFilter, canSee.overview, canSee.alerts, canSee.members, canSee.reports, canSee.announcements, canSee.content, canSee.tournaments, canSee.settings, canSee.audit, refreshOverview, refreshReports, refreshAnnouncements, refreshOverrides, refreshAlerts, refreshTournaments, refreshSettings, refreshAudit]);
+  }, [tab, caps, reportFilter, canSee.overview, canSee.alerts, canSee.members, canSee.reports, canSee.announcements, canSee.content, canSee.tournaments, canSee.settings, canSee.errors, canSee.audit, refreshErrors, refreshOverview, refreshReports, refreshAnnouncements, refreshOverrides, refreshAlerts, refreshTournaments, refreshSettings, refreshAudit]);
 
   async function togglePuzzle(id: string, hidden: boolean) {
     setBusy(true);
@@ -971,6 +981,42 @@ export function AdminPage() {
               );
             })}
           </ul>
+        </>
+      )}
+
+      {tab === "errors" && canSee.errors && (
+        <>
+          <p className="account-note">{t("admin.errorsNote")}</p>
+          {clientErrors.length === 0 ? <p className="account-note">{t("admin.errorsEmpty")}</p> : (
+            <>
+              <ul className="admin-audit admin-errors">
+                {clientErrors.map((row) => (
+                  <li key={row.id}>
+                    <b dir="ltr">{row.message}</b>
+                    <span dir="ltr">{row.route}</span>
+                    <span>{t("admin.errorsSeen", { n: row.seen_count })}</span>
+                    {row.build && <span dir="ltr">{row.build}</span>}
+                    <time dateTime={row.last_seen}>{stamp(locale, row.last_seen)}</time>
+                    {row.user_agent && <small dir="ltr">{row.user_agent}</small>}
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                className="secondary-button"
+                disabled={busy}
+                onClick={() => void (async () => {
+                  if (!window.confirm(t("admin.errorsClearConfirm"))) return;
+                  setBusy(true);
+                  const done = await clearClientErrors();
+                  setBusy(false);
+                  if (done.ok) { setMessage(t("admin.errorsCleared")); await refreshErrors(); } else sayFailure(done.reason);
+                })()}
+              >
+                {t("admin.errorsClear")}
+              </button>
+            </>
+          )}
         </>
       )}
 
