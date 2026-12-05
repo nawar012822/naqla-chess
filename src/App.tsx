@@ -11,6 +11,7 @@ import { useGame } from "./features/game/GameProvider.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
 import { PlayPage } from "./pages/PlayPage.tsx";
 import { OnlineGamePage } from "./pages/OnlineGamePage.tsx";
+import { OnlineLobbyPage } from "./pages/OnlineLobbyPage.tsx";
 import { CoachPage } from "./pages/CoachPage.tsx";
 import { AnalysisPage } from "./pages/AnalysisPage.tsx";
 import { AcademyPage } from "./pages/AcademyPage.tsx";
@@ -47,6 +48,7 @@ function RouteView({ id, params }: { id: RouteId; params: Record<string, string>
     case "friends": return <FriendsPage />;
     case "leaderboard": return <LeaderboardPage />;
     case "playerById": return <PlayerPage playerId={params.id ?? ""} />;
+    case "onlineLobby": return <OnlineLobbyPage />;
     case "onlineGame": return <OnlineGamePage gameId={params.id ?? ""} />;
     case "account": return <AccountPage />;
     case "forgotPassword": return <ForgotPasswordPage />;
