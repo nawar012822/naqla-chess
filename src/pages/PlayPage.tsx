@@ -3,6 +3,7 @@ import { Board } from "../components/Board.tsx";
 import { pieceSymbolFor } from "../lib/pieces.ts";
 import { MoveList } from "../components/MoveList.tsx";
 import { useGame } from "../features/game/GameProvider.tsx";
+import { Link } from "../lib/router.tsx";
 import { SKILL_PRESETS } from "../features/game/useChessGame.ts";
 
 const PROMOTION_CHOICES = ["q", "r", "b", "n"] as const;
@@ -117,10 +118,13 @@ export function PlayPage() {
             <MoveList history={game.history} emptyLabel={t("play.noMoves")} />
             <div className="move-card-footer"><span className="live-indicator" />{game.ended ? t("play.gameOver") : game.status}</div>
           </section>
-          <section className="online-card">
+          <section className="online-card online-card-live">
             <div className="online-symbol">⌁</div>
-            <div><strong>{t("play.onlineTitle")}</strong><p>{t("play.onlineBody")}</p></div>
-            <span className="coming-tag">{t("common.comingSoon")}</span>
+            <div>
+              <strong>{t("play.onlineTitle")}</strong>
+              <p>{t("play.onlineBody")}</p>
+            </div>
+            <Link className="primary-button online-card-cta" to="/play/online">{t("play.onlineCta")}</Link>
           </section>
         </aside>
       </section>
