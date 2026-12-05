@@ -63,13 +63,15 @@ owner's call. Turnstile is the other half and needs a Cloudflare action.
   blocks and JWT-shaped strings. No `.env`, key or credential file was ever
   added. Caveat: the pattern set was not sanity-tested against a known positive
   file, so treat this as strong but not exhaustive.
-- Row level security: all 49 tables in `public` have RLS enabled. 14 have no
+- Row level security: all 50 tables in `public` have RLS enabled (checked again
+  at the end of the pass, after the other tracks had added tables). 13 have no
   policy at all, which means deny-all to the browser roles; they are reached
-  through `SECURITY DEFINER` functions or have no grants (`chat_messages`,
+  through `SECURITY DEFINER` functions or have no grants: `chat_messages`,
   `chat_rooms`, `client_errors`, `community_stickers`, `daily_challenges`,
   `post_comments`, `post_reactions`, `posts`, `push_config`, `puzzles`,
-  `tournament_pairings`, `tournament_rounds`, `user_presence`, and the
-  achievements audit table).
+  `tournament_pairings`, `tournament_rounds`, `user_presence`. Every other table
+  that holds player data has at least one policy, and each of those was read to
+  confirm it scopes to the owner or to staff.
 - Admin and moderation functions: all 33 of `admin_*`, `mod_*`,
   `reports_list`, `report_set_status` and `report_result` were called as anon
   and as a non-staff account. Every one refused or returned empty, and the
