@@ -5,6 +5,7 @@ import { useI18n } from "../i18n/index.tsx";
 import { formatDate } from "../i18n/translate.ts";
 import { levels } from "../content/lessons.ts";
 import { loadPublicLearningLevel, shownLevel, type LearningLevelRow } from "../features/profile/learningLevel.ts";
+import { gamesCountText, lessonsDoneText } from "../features/profile/counts.ts";
 import type { PublicProfile } from "../lib/supabase.ts";
 
 const RATING_LABELS: Record<string, "social.categoryBullet" | "social.categoryBlitz" | "social.categoryRapid" | "social.categoryClassical"> = {
@@ -55,7 +56,7 @@ export function PublicProfileBlocks({ profile }: { profile: PublicProfile }) {
             </div>
             <span className="level-pill">{t("profile.learningLevel", { n: shownLevel(publicLevel.completed, levels.length) })}</span>
           </div>
-          <p className="panel-intro">{t("player.lessons", { count: publicLevel.lessons })}</p>
+          <p className="panel-intro">{lessonsDoneText(t, locale, publicLevel.lessons)}</p>
         </section>
       )}
 
@@ -80,7 +81,7 @@ export function PublicProfileBlocks({ profile }: { profile: PublicProfile }) {
               <li key={rating.category}>
                 <span>{RATING_LABELS[rating.category] ? t(RATING_LABELS[rating.category]) : rating.category}</span>
                 <strong>{rating.rating}</strong>
-                <small>{t("social.boardGamesShort", { count: rating.games })}</small>
+                <small>{gamesCountText(t, locale, rating.games)}</small>
               </li>
             ))}
           </ul>

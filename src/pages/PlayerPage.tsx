@@ -29,6 +29,7 @@ import {
   type PublicProfile,
 } from "../features/social/api.ts";
 import { FollowButton } from "../components/social/FollowButton.tsx";
+import { gamesCountText } from "../features/profile/counts.ts";
 import type { MessageKey } from "../i18n/translate.ts";
 
 const CATEGORY_KEY = {
@@ -48,7 +49,7 @@ function errorKeyFor(error: unknown): MessageKey {
 
 /** A player's public page (5.14): what they chose to show, and the actions a visitor can take. */
 export function PlayerPage({ playerId }: { playerId: string }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const auth = useAuth();
   const { navigate } = useRouter();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
@@ -185,7 +186,7 @@ export function PlayerPage({ playerId }: { playerId: string }) {
                     <li key={rating.category}>
                       <span>{t(CATEGORY_KEY[rating.category])}</span>
                       <strong>{formatRating(rating.rating)}</strong>
-                      <small>{t("social.boardGamesShort", { count: rating.games })}</small>
+                      <small>{gamesCountText(t, locale, rating.games)}</small>
                     </li>
                   ))}
                 </ul>

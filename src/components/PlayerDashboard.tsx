@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "../lib/router.tsx";
 import { useI18n } from "../i18n/index.tsx";
 import { formatDate } from "../i18n/translate.ts";
+import { gamesCountText } from "../features/profile/counts.ts";
 import { supabaseClient } from "../lib/supabase.ts";
 import {
   bestRatings,
@@ -166,7 +167,7 @@ export function PlayerDashboard({ userId }: { userId: string }) {
               <li key={row.category}>
                 <span>{categoryName(row.category)}</span>
                 <strong>{Math.round(Number(row.rating))}</strong>
-                <small>{t("dash.best", { rating: Math.round(best[row.category] ?? Number(row.rating)) })} · {t("social.boardGamesShort", { count: row.games })}</small>
+                <small>{t("dash.best", { rating: Math.round(best[row.category] ?? Number(row.rating)) })} · {gamesCountText(t, locale, Number(row.games))}</small>
               </li>
             ))}
           </ul>
