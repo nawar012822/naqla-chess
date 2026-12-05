@@ -11,6 +11,7 @@
  * the solver's moves; odd indices are the replies the puzzle plays for the opponent.
  */
 import type { Locale } from "../i18n/translate.ts";
+import { generatedPuzzles } from "./puzzle-bank.ts";
 
 export type Localized = Record<Locale, string>;
 
@@ -45,7 +46,7 @@ export const themeLabels: Record<PuzzleTheme, Localized> = {
   endgame: { "ar-EG": "نهايات", en: "Endgame" },
 };
 
-export const puzzles: Puzzle[] = [
+const curatedPuzzles: Puzzle[] = [
   {
     id: "p-tac-hang-01",
     theme: "tactic",
@@ -337,3 +338,6 @@ export function puzzleById(id: string): Puzzle | undefined {
 }
 
 export const themeOrder: PuzzleTheme[] = ["tactic", "mate", "attack", "defense", "endgame"];
+
+/** The shipped bank: the curated positions above, then the generated and proven ones. */
+export const puzzles: Puzzle[] = [...curatedPuzzles, ...generatedPuzzles];
