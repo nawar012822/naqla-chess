@@ -1440,6 +1440,10 @@ D
 .online-meta { margin: 0 0 6px; color: var(--muted); font-size: 11.5px; line-height: 1.7; }
 
 /* Spec 5.6: the draw offer banner and the game actions, readable at 390px. */
+.online-custom-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin: 10px 0 0; }
+.online-custom-row label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; font-weight: 800; color: var(--muted); }
+.online-custom-row input { width: 96px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); font: 800 13px "DM Sans", "Cairo", sans-serif; color: var(--ink); }
+.online-custom-row p { flex: 1 1 100%; margin: 0; }
 .online-draw-offer { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; justify-content: space-between; margin: 10px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-soft); font-size: 12.5px; font-weight: 700; color: var(--ink); }
 .online-draw-offer > span:first-child { flex: 1 1 100%; min-width: 0; }
 .online-draw-actions { display: flex; flex-wrap: wrap; gap: 8px; }

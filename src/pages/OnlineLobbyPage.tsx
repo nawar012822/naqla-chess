@@ -4,6 +4,7 @@ import { useI18n } from "../i18n/index.tsx";
 import { currentUserId, supabaseClient } from "../lib/supabase.ts";
 import { useGame } from "../features/game/GameProvider.tsx";
 import { SKILL_PRESETS } from "../features/game/useChessGame.ts";
+import { categoryFor, customTimeControl, CUSTOM_LIMITS, type Category } from "../features/online/time-control.ts";
 
 /**
  * The online lobby (spec 5.6): pick a time control, pick rated or casual, and find an opponent.
@@ -11,17 +12,24 @@ import { SKILL_PRESETS } from "../features/game/useChessGame.ts";
  * a game appears. Nothing here decides who plays whom or which colour anyone gets.
  */
 
-type Category = "bullet" | "blitz" | "rapid" | "classical";
-
 type TimeControl = { id: string; category: Category; initialMs: number; incrementMs: number; label: string };
 
+/** Presets only carry their numbers: the category is derived the same way the database derives it. */
+function preset(id: string, minutes: number, incrementSeconds: number): TimeControl {
+  const initialMs = minutes * 60000;
+  const incrementMs = incrementSeconds * 1000;
+  return { id, category: categoryFor(initialMs, incrementMs), initialMs, incrementMs, label: minutes + "+" + incrementSeconds };
+}
+
 const TIME_CONTROLS: TimeControl[] = [
-  { id: "bullet-1-0", category: "bullet", initialMs: 60000, incrementMs: 0, label: "1+0" },
-  { id: "bullet-2-1", category: "bullet", initialMs: 120000, incrementMs: 1000, label: "2+1" },
-  { id: "blitz-3-2", category: "blitz", initialMs: 180000, incrementMs: 2000, label: "3+2" },
-  { id: "blitz-5-3", category: "blitz", initialMs: 300000, incrementMs: 3000, label: "5+3" },
-  { id: "blitz-10-0", category: "blitz", initialMs: 600000, incrementMs: 0, label: "10+0" },
-  { id: "rapid-15-10", category: "rapid", initialMs: 900000, incrementMs: 10000, label: "15+10" },
+  preset("bullet-1-0", 1, 0),
+  preset("bullet-2-1", 2, 1),
+  preset("blitz-3-2", 3, 2),
+  preset("blitz-5-3", 5, 3),
+  preset("rapid-10-0", 10, 0),
+  preset("rapid-15-10", 15, 10),
+  preset("classical-30-0", 30, 0),
+  preset("classical-25-10", 25, 10),
 ];
 
 type Phase = "idle" | "searching" | "matched" | "failed";
@@ -43,6 +51,13 @@ export function OnlineLobbyPage() {
   const [userId, setUserId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [control, setControl] = useState<TimeControl>(TIME_CONTROLS[3]);
+  const [customOn, setCustomOn] = useState(false);
+  const [customMinutes, setCustomMinutes] = useState(15);
+  const [customIncrement, setCustomIncrement] = useState(10);
+  const custom = customTimeControl(customMinutes, customIncrement);
+  const active: TimeControl | null = customOn
+    ? custom ? { id: "custom", category: custom.category, initialMs: custom.initialMs, incrementMs: custom.incrementMs, label: custom.label } : null
+    : control;
   const [rated, setRated] = useState(true);
   const [phase, setPhase] = useState<Phase>("idle");
   const [seconds, setSeconds] = useState(0);
@@ -86,13 +101,14 @@ export function OnlineLobbyPage() {
   }
 
   async function startSearch() {
+    if (!active) return;
     setError("");
     setPhase("searching");
     setSeconds(0);
     const joined = await call("queue-join", {
-      category: control.category,
-      initialMs: control.initialMs,
-      incrementMs: control.incrementMs,
+      category: active.category,
+      initialMs: active.initialMs,
+      incrementMs: active.incrementMs,
       rated,
     });
     if (!joined.ok) {
@@ -121,12 +137,13 @@ export function OnlineLobbyPage() {
   }
 
   async function createInvite() {
+    if (!active) return;
     setInviteError("");
     setCopied(false);
     const created = await call("invite-create", {
-      category: control.category,
-      initialMs: control.initialMs,
-      incrementMs: control.incrementMs,
+      category: active.category,
+      initialMs: active.initialMs,
+      incrementMs: active.incrementMs,
       rated,
     });
     if (!created.ok || typeof created.body.code !== "string") {
@@ -179,16 +196,60 @@ export function OnlineLobbyPage() {
             <button
               key={item.id}
               type="button"
-              className={item.id === control.id ? "online-control-chip chosen" : "online-control-chip"}
-              aria-pressed={item.id === control.id}
-              onClick={() => setControl(item)}
+              className={!customOn && item.id === control.id ? "online-control-chip chosen" : "online-control-chip"}
+              aria-pressed={!customOn && item.id === control.id}
+              onClick={() => { setCustomOn(false); setControl(item); }}
               disabled={phase === "searching"}
             >
               <strong>{item.label}</strong>
               <small>{t(CATEGORY_LABEL[item.category])}</small>
             </button>
           ))}
+          <button
+            type="button"
+            className={customOn ? "online-control-chip chosen" : "online-control-chip"}
+            aria-pressed={customOn}
+            onClick={() => setCustomOn(true)}
+            disabled={phase === "searching"}
+          >
+            <strong>{t("online.custom")}</strong>
+            <small>{custom ? t(CATEGORY_LABEL[custom.category]) : t("online.customInvalid")}</small>
+          </button>
         </div>
+
+        {customOn && (
+          <div className="online-custom-row">
+            <label>
+              <span>{t("online.minutes")}</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                dir="ltr"
+                min={CUSTOM_LIMITS.minMinutes}
+                max={CUSTOM_LIMITS.maxMinutes}
+                value={customMinutes}
+                disabled={phase === "searching"}
+                onChange={(event) => setCustomMinutes(Number(event.target.value))}
+              />
+            </label>
+            <label>
+              <span>{t("online.increment")}</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                dir="ltr"
+                min={0}
+                max={CUSTOM_LIMITS.maxIncrementSeconds}
+                value={customIncrement}
+                disabled={phase === "searching"}
+                onChange={(event) => setCustomIncrement(Number(event.target.value))}
+              />
+            </label>
+            <p className="online-meta" role="status">
+              {custom ? custom.label + " · " + t(CATEGORY_LABEL[custom.category]) : t("online.customInvalid")}
+            </p>
+          </div>
+        )}
 
         <h2 className="online-lobby-sub">{t("online.mode")}</h2>
         <div className="online-mode-row" role="group" aria-label={t("online.mode")}>
@@ -207,8 +268,8 @@ export function OnlineLobbyPage() {
             <button type="button" className="secondary-button" onClick={() => void cancelSearch()}>{t("online.cancelSearch")}</button>
           </div>
         ) : (
-          <button type="button" className="primary-button online-find" onClick={() => void startSearch()}>
-            {t("online.findOpponent")} · {control.label}
+          <button type="button" className="primary-button online-find" disabled={!active} onClick={() => void startSearch()}>
+            {t("online.findOpponent")} · {active ? active.label : t("online.customInvalid")}
           </button>
         )}
 

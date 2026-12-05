@@ -1476,6 +1476,10 @@ export const arEG = {
   "online.byAgreement": "بالاتفاق",
   "online.actions": "إجراءات المباراة",
   "online.actionFailed": "الإجراء متمّش. جرّب تاني.",
+  "online.custom": "وقت مخصص",
+  "online.minutes": "الدقايق",
+  "online.increment": "الزيادة (ث)",
+  "online.customInvalid": "استخدم أرقام صحيحة: من ١ لـ ١٨٠ دقيقة، ومن ٠ لـ ٦٠ ثانية.",
 } as const;
 
 export type MessageKey = keyof typeof arEG;

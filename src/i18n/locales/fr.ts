@@ -1449,4 +1449,8 @@ export const fr = {
   "online.byAgreement": "par accord",
   "online.actions": "Actions de la partie",
   "online.actionFailed": "L'action n'a pas abouti. Réessaie.",
+  "online.custom": "Personnalisé",
+  "online.minutes": "Minutes",
+  "online.increment": "Incrément (s)",
+  "online.customInvalid": "Utilise des nombres entiers : 1-180 minutes, 0-60 secondes.",
 } as const;

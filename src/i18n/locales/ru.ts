@@ -1449,4 +1449,8 @@ export const ru = {
   "online.byAgreement": "по соглашению",
   "online.actions": "Действия в партии",
   "online.actionFailed": "Действие не выполнено. Попробуйте снова.",
+  "online.custom": "Своё время",
+  "online.minutes": "Минуты",
+  "online.increment": "Добавка (с)",
+  "online.customInvalid": "Целые числа: 1-180 минут, 0-60 секунд.",
 } as const;

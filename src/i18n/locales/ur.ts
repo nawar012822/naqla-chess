@@ -1449,4 +1449,8 @@ export const ur = {
   "online.byAgreement": "معاہدے سے",
   "online.actions": "گیم کے اعمال",
   "online.actionFailed": "عمل مکمل نہیں ہوا۔ دوبارہ کوشش کریں۔",
+  "online.custom": "اپنا وقت",
+  "online.minutes": "منٹ",
+  "online.increment": "اضافہ (سیکنڈ)",
+  "online.customInvalid": "پورے نمبر استعمال کریں: 1-180 منٹ، 0-60 سیکنڈ۔",
 } as const;

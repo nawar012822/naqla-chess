@@ -1449,4 +1449,8 @@ export const tr = {
   "online.byAgreement": "anlaşma ile",
   "online.actions": "Oyun işlemleri",
   "online.actionFailed": "İşlem tamamlanmadı. Tekrar dene.",
+  "online.custom": "Özel",
+  "online.minutes": "Dakika",
+  "online.increment": "Ek süre (sn)",
+  "online.customInvalid": "Tam sayı kullan: 1-180 dakika, 0-60 saniye.",
 } as const;

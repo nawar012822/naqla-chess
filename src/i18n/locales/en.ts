@@ -1475,4 +1475,8 @@ export const en: Catalog = {
   "online.byAgreement": "by agreement",
   "online.actions": "Game actions",
   "online.actionFailed": "The action did not go through. Try again.",
+  "online.custom": "Custom",
+  "online.minutes": "Minutes",
+  "online.increment": "Increment (s)",
+  "online.customInvalid": "Use whole numbers: 1-180 minutes, 0-60 seconds.",
 };

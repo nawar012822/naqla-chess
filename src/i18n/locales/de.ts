@@ -1449,4 +1449,8 @@ export const de = {
   "online.byAgreement": "durch Einigung",
   "online.actions": "Partieaktionen",
   "online.actionFailed": "Die Aktion ist fehlgeschlagen. Versuche es erneut.",
+  "online.custom": "Eigene Zeit",
+  "online.minutes": "Minuten",
+  "online.increment": "Inkrement (s)",
+  "online.customInvalid": "Ganze Zahlen verwenden: 1-180 Minuten, 0-60 Sekunden.",
 } as const;

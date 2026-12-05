@@ -1449,4 +1449,8 @@ export const id = {
   "online.byAgreement": "atas kesepakatan",
   "online.actions": "Aksi permainan",
   "online.actionFailed": "Aksi tidak berhasil. Coba lagi.",
+  "online.custom": "Kustom",
+  "online.minutes": "Menit",
+  "online.increment": "Tambahan (dtk)",
+  "online.customInvalid": "Pakai angka bulat: 1-180 menit, 0-60 detik.",
 } as const;

@@ -1449,4 +1449,8 @@ export const pt = {
   "online.byAgreement": "por acordo",
   "online.actions": "Ações da partida",
   "online.actionFailed": "A ação não foi concluída. Tente de novo.",
+  "online.custom": "Personalizado",
+  "online.minutes": "Minutos",
+  "online.increment": "Incremento (s)",
+  "online.customInvalid": "Use números inteiros: 1-180 minutos, 0-60 segundos.",
 } as const;
