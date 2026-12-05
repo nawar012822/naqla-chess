@@ -100,12 +100,20 @@ export function writeProgress(progress: PuzzleProgress): void {
   }
 }
 
-export type AttemptInput = { solved: boolean; hints: number; at?: string; day?: string };
+export type AttemptInput = { solved: boolean; hints: number; at?: string; day?: string; rate?: boolean };
 
-/** Add one attempt and move the rating by its measured result. Pure, so tests can drive it. */
+/**
+ * Add one attempt and move the rating by its measured result. Pure, so tests can drive it.
+ *
+ * `rate: false` records the attempt without touching the rating: a retry of a puzzle the player
+ * already attempted in this session costs nothing, while the first attempt still measures.
+ */
 export function recordAttempt(progress: PuzzleProgress, puzzle: Puzzle, input: AttemptInput): { progress: PuzzleProgress; attempt: PuzzleAttempt; delta: number } {
   const score = scoreFor(input.solved, input.hints);
-  const change = nextRating({ rating: progress.rating, attempts: progress.attempts, puzzleRating: puzzle.rating, score });
+  const change =
+    input.rate === false
+      ? { rating: progress.rating, delta: 0 }
+      : nextRating({ rating: progress.rating, attempts: progress.attempts, puzzleRating: puzzle.rating, score });
   const attempt: PuzzleAttempt = {
     id: puzzle.id,
     at: input.at ?? new Date().toISOString(),
