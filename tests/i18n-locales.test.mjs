@@ -43,13 +43,13 @@ test("the picker offers every registry language, in registry order", () => {
 
 test("a language without a catalog shows the English text, then Arabic, never a raw key", () => {
   const key = "brand.tagline";
-  assert.equal(translate("ru", key), catalogs.en[key]);
+  assert.equal(translate("pt", key), catalogs.en[key]);
   assert.equal(translate("pt", key), catalogs.en[key]);
   assert.equal(translate("ar-EG", key), arEG[key]);
   // A key that exists in neither catalog still comes back as the key, not as undefined.
-  assert.equal(translate("ru", "no.such.key"), "no.such.key");
-  // ru has no catalog yet, so it resolves through English and then Arabic.
-  assert.deepEqual(fallbackChain("ru"), ["en", "ar-EG"]);
+  assert.equal(translate("pt", "no.such.key"), "no.such.key");
+  // pt has no catalog yet, so it resolves through English and then Arabic.
+  assert.deepEqual(fallbackChain("pt"), ["en", "ar-EG"]);
   // fr does have one now, so it is asked first.
   assert.deepEqual(fallbackChain("fr"), ["fr", "en", "ar-EG"]);
   // Arabic falls back to English for a key that is missing there.
@@ -65,7 +65,7 @@ test("only a language that has a catalog can be marked machine translated", () =
   assert.equal(isMachineTranslated("es"), true);
   assert.equal(isMachineTranslated("de"), true);
   assert.equal(isMachineTranslated("tr"), true);
-  assert.equal(isMachineTranslated("ru"), false);
+  assert.equal(isMachineTranslated("pt"), false);
 });
 
 test("content falls back to English for a language whose content is not written", () => {
@@ -101,8 +101,8 @@ test("numbers and dates follow each language", () => {
 });
 
 test("a registry language without a catalog is not silently claimed as translated", () => {
-  assert.equal(localeMeta("ru").machineTranslated, true);
-  assert.equal(catalogs.ru, undefined);
-  assert.ok(catalogs.fr && catalogs.es && catalogs.de && catalogs.tr, "fr, es, de and tr catalogs are in place");
+  assert.equal(localeMeta("pt").machineTranslated, true);
+  assert.equal(catalogs.pt, undefined);
+  assert.ok(catalogs.fr && catalogs.es && catalogs.de && catalogs.tr && catalogs.ru && catalogs.ur, "fr, es, de, tr, ru and ur catalogs are in place");
   for (const code of Object.keys(catalogs)) assert.ok(LOCALE_CODES.includes(code), `${code} is not in the registry`);
 });
