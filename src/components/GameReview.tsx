@@ -51,7 +51,7 @@ function readSavedReviews(): SavedReview[] {
   }
 }
 
-export function GameReview({ pgn }: { pgn: string }) {
+export function GameReview({ pgn, autoStart = false }: { pgn: string; autoStart?: boolean }) {
   const { t } = useI18n();
   const [phase, setPhase] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [progress, setProgress] = useState({ done: 0, total: 0 });
@@ -65,6 +65,7 @@ export function GameReview({ pgn }: { pgn: string }) {
   const [trainingSolved, setTrainingSolved] = useState(false);
   const [trainingFen, setTrainingFen] = useState<string | null>(null);
   const runId = useRef(0);
+  const autoStarted = useRef(false);
   const analyzerRef = useRef<StockfishAnalyzer | null>(null);
   const practiceRef = useRef<StockfishAnalyzer | null>(null);
 
@@ -75,6 +76,13 @@ export function GameReview({ pgn }: { pgn: string }) {
     practiceRef.current?.terminate();
     practiceRef.current = null;
   }, []);
+
+  useEffect(() => {
+    if (!autoStart || autoStarted.current || !pgn.trim()) return;
+    autoStarted.current = true;
+    void startAnalysis();
+    // startAnalysis is rebuilt every render; the ref keeps the automatic run to one per mount.
+  }, [autoStart, pgn]);
 
   const totals = savedReviews.reduce(
     (accumulator, review) => ({
@@ -248,13 +256,7 @@ export function GameReview({ pgn }: { pgn: string }) {
   const categoryLabel = (category: MoveCategory) => t(CATEGORY_KEYS[category]);
 
   return (
-    <section className="content-page coach-page">
-      <div className="content-heading">
-        <span className="eyebrow"><span className="eyebrow-dot" /> NAQLA / COACH</span>
-        <h1>{t("coach.title")}</h1>
-        <p>{t("coach.intro")}</p>
-      </div>
-
+    <>
       <div className="coach-stats">
         <article className="coach-stat"><span>{t("coach.games")}</span><strong>{totals.games}</strong></article>
         <article className="coach-stat"><span>{t("coach.blunders")}</span><strong>{totals.blunders}</strong></article>
@@ -364,6 +366,6 @@ export function GameReview({ pgn }: { pgn: string }) {
       <p className="coach-note coach-method-note">{t("coach.puzzleTolerance")}</p>
 
       <div className="privacy-note coach-privacy"><span>⌑</span><div><strong>{t("coach.privacy")}</strong></div></div>
-    </section>
+    </>
   );
 }

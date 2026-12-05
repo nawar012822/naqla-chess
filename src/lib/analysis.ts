@@ -20,7 +20,10 @@ export function scoreAsWhite(analysis: Pick<EngineAnalysis, "scoreCp" | "mate">,
   let score = analysis.scoreCp;
   if (score === null && analysis.mate !== null) {
     const distance = Math.min(900, Math.abs(analysis.mate));
-    score = Math.sign(analysis.mate) * (MATE_SCORE_BASE - distance * 10);
+    // "mate 0" means the side to move is already checkmated. Reading it as Math.sign(0) = 0
+    // would score a delivered mate as a neutral position and label the mating move a blunder.
+    const sign = analysis.mate === 0 ? -1 : Math.sign(analysis.mate);
+    score = sign * (MATE_SCORE_BASE - distance * 10);
   }
   if (score === null) return null;
   return sideToMove === "w" ? score : -score;

@@ -219,8 +219,9 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   .top-actions { padding-bottom: 10px; }
   .settings-button span { display: none; }
   .settings-button { width: 40px; justify-content: center; padding: 0; }
-  .main-nav { order: 3; width: 100%; height: 42px; flex-basis: 100%; gap: 3px; }
-  .nav-link { flex: 1; padding-inline: 5px; font-size: 11px; }
+  .main-nav { order: 3; width: 100%; height: 42px; flex-basis: 100%; gap: 3px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .main-nav::-webkit-scrollbar { display: none; }
+  .nav-link { flex: 0 0 auto; padding-inline: 8px; font-size: 11px; white-space: nowrap; }
   .page-wrap { width: min(100% - 26px, 600px); padding: 30px 0 44px; }
   .intro-row { align-items: flex-start; margin-bottom: 20px; }
   .intro-row h1, .content-heading h1 { font-size: 29px; }
@@ -432,8 +433,8 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 @media (max-width: 900px) {
   .topbar { height: auto; flex-wrap: wrap; gap: 10px; padding-block: 10px; }
   .brand { min-width: 0; flex: 1 1 auto; }
-  .main-nav { order: 3; width: 100%; height: 44px; gap: 2px; border-top: 1px solid var(--line); }
-  .main-nav .nav-link { height: 44px; padding-inline: 11px; font-size: 12px; }
+  .main-nav { order: 3; width: 100%; height: 44px; gap: 2px; border-top: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .main-nav .nav-link { height: 44px; padding-inline: 11px; font-size: 12px; flex: 0 0 auto; white-space: nowrap; }
   .settings-button span { display: none; }
   .page-hero { padding: 22px; }
   .hero-art { display: none; }
@@ -447,3 +448,27 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
 .coach-method-note { margin-top: 18px; }
+
+/* Chess.com import panel */
+.import-panel { display: grid; gap: 14px; margin: 0 0 18px; padding: 22px; border: 1px solid var(--line); border-radius: 19px; background: var(--paper); box-shadow: var(--shadow); }
+.import-copy h2 { margin: 5px 0 4px; font-size: 19px; }
+.import-copy p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.9; }
+.import-form { display: grid; gap: 7px; }
+.import-form label { color: var(--muted); font-size: 10px; font-weight: 800; }
+.import-row { display: flex; flex-wrap: wrap; gap: 9px; }
+.import-input { flex: 1 1 220px; min-width: 0; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-soft); color: var(--ink); font: 600 13px "DM Sans", "Cairo", sans-serif; }
+.import-input:focus-visible { outline: 3px solid rgba(49,95,75,.35); outline-offset: 2px; }
+.import-error { grid-column: auto; }
+.import-results { display: grid; gap: 10px; }
+.import-summary { margin: 0; color: var(--muted); font-size: 10px; }
+.import-games { display: grid; gap: 8px; max-height: 430px; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.import-game { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper-soft); }
+.import-game-main { display: grid; gap: 4px; min-width: 0; }
+.import-game-main strong { font: 800 13px "DM Sans", "Cairo", sans-serif; overflow-wrap: anywhere; }
+.import-game-meta { color: var(--muted); font-size: 10px; }
+.import-game .secondary-button { white-space: nowrap; }
+.import-privacy { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); }
+@media (max-width: 620px) {
+  .import-game { flex-direction: column; align-items: stretch; }
+  .import-game .secondary-button { width: 100%; }
+}
