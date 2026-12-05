@@ -637,6 +637,8 @@ export const arEG = {
   "puzzles.filterTheme": "فلتر النوع",
   "puzzles.allLevels": "كل المستويات",
   "puzzles.allThemes": "كل الأنواع",
+  "puzzles.filterTag": "فلتر المهارة",
+  "puzzles.allTags": "كل المهارات",
   "puzzles.empty": "مفيش ألغاز في الفلتر ده.",
   "puzzles.notTried": "لسه مجربتوش",
   "puzzles.triedNotSolved": "جربته ولسه",

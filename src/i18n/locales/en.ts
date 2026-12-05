@@ -636,6 +636,8 @@ export const en: Catalog = {
   "puzzles.filterTheme": "Filter by kind",
   "puzzles.allLevels": "All levels",
   "puzzles.allThemes": "All kinds",
+  "puzzles.filterTag": "Filter by motif",
+  "puzzles.allTags": "All motifs",
   "puzzles.empty": "No puzzles in this filter.",
   "puzzles.notTried": "Not tried yet",
   "puzzles.triedNotSolved": "Tried, not solved",

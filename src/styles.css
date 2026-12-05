@@ -1293,3 +1293,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Puzzle motifs: the tags the position itself proves. */
+.puzzle-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.puzzle-tag { font-size: 10px; font-weight: 800; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 2px 8px; background: var(--paper); }
