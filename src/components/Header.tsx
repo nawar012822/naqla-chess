@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n/index.tsx";
 import { Link, useRouter } from "../lib/router.tsx";
 import { navRoutes } from "../lib/routes.ts";
+import { NotificationBell } from "./NotificationBell.tsx";
 import { useAuth } from "../features/auth/useAuth.ts";
 
 /**
@@ -75,6 +76,7 @@ export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: 
         <button type="button" className="icon-button" onClick={onToggleTheme} aria-label={t("common.appearance")}>
           {dark ? "☼" : "☾"}
         </button>
+        <NotificationBell />
         <Link className={`settings-button account-button ${auth.status === "signedIn" ? "account-button-in" : ""}`} to="/account" aria-label={accountLabel} title={accountLabel}>
           <span aria-hidden="true">{auth.status === "signedIn" ? "◉" : "◎"}</span>
           <span className="account-long">{accountLabel}</span>
@@ -93,6 +95,7 @@ export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: 
           </nav>
           <div className="phone-menu-actions">
             <Link to="/account" className="phone-menu-link">{accountLabel}</Link>
+            {auth.status === "signedIn" && <Link to="/notifications" className="phone-menu-link">{t("nav.notifications")}</Link>}
             <button type="button" className="phone-menu-link" onClick={toggleLocale}>{t("nav.switchLanguage")}</button>
             <button type="button" className="phone-menu-link" onClick={onToggleTheme}>{dark ? t("common.light") : t("common.dark")}</button>
           </div>

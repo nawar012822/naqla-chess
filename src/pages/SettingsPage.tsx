@@ -2,6 +2,8 @@ import { useI18n } from "../i18n/index.tsx";
 import { useTheme } from "../lib/theme.tsx";
 import { useBoardStyle } from "../lib/boardStyle.tsx";
 import { useGame } from "../features/game/GameProvider.tsx";
+import { NotificationSettings } from "../components/NotificationSettings.tsx";
+import { ExperienceSettings } from "../components/ExperienceSettings.tsx";
 import { PageHeading } from "../components/PageHeading.tsx";
 import { SecurityPanel } from "../components/SecurityPanel.tsx";
 import { useAuth } from "../features/auth/useAuth.ts";
@@ -54,6 +56,10 @@ export function SettingsPage() {
           </div>
         </div>
       </div>
+      <h2 className="settings-subhead">{t("exp.title")}</h2>
+      <ExperienceSettings />
+      <h2 className="settings-subhead">{t("notif.settingsTitle")}</h2>
+      <NotificationSettings />
       <div className="privacy-note">
         <span>⌑</span>
         <div><strong>{t("settings.privacyTitle")}</strong><p>{t("settings.privacyBody")}</p></div>

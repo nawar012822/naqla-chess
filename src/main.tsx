@@ -6,7 +6,10 @@ import { ThemeProvider } from "./lib/theme.tsx";
 import { BoardStyleProvider } from "./lib/boardStyle.tsx";
 import { RouterProvider } from "./lib/router.tsx";
 import { GameProvider } from "./features/game/GameProvider.tsx";
+import { initExperience } from "./lib/experience.ts";
 import "./styles.css";
+
+initExperience();
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   // A new deploy must take over on the next visit: ask for the update explicitly, and reload once
