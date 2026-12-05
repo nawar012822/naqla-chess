@@ -1,0 +1,58 @@
+name: NAQLA checks
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Unit tests
+        run: npm test
+      - name: Type-check
+        run: npm run typecheck
+      - name: Build production bundle
+        run: npm run build
+
+  rls-probe:
+    # Reads with the public anon key only (it is public by design, see docs/operations.md).
+    # Fails if a signed-out visitor can read any table or call a staff function.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Signed-out RLS probe against the live project
+        env:
+          SUPABASE_URL: https://kitkcnprrplukogmyddk.supabase.co
+          SUPABASE_ANON_KEY: sb_publishable_Qz8zva0geDbdn5OneHzVCQ__j2LmLtj
+        run: node scripts/rls-live.mjs
+
+  e2e:
+    # Browser smoke tests against the deployed test site (use BASE_URL for another address).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e

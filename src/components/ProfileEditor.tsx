@@ -157,7 +157,17 @@ export function ProfileEditor({ profile, onSaved }: { profile: ProfileRow; onSav
   return (
     <form className="profile-editor" onSubmit={(event) => void submit(event)}>
       <div className="avatar-row">
-        <Avatar url={avatar} name={displayName} className="avatar-large profile-avatar" decorative={false} />
+        {/* The picture itself is a button too: on a phone, tapping the empty circle is the first
+            thing people try, and a dead circle reads as a broken page. */}
+        <button
+          type="button"
+          className="avatar-pick"
+          onClick={() => fileInput.current?.click()}
+          aria-label={t("profile.avatarChange")}
+          disabled={uploading}
+        >
+          <Avatar url={avatar} name={displayName} className="avatar-large profile-avatar" decorative={false} />
+        </button>
         <div className="avatar-controls">
           <strong>{t("profile.avatar")}</strong>
           <small>{t("profile.avatarHint")}</small>
@@ -182,7 +192,15 @@ export function ProfileEditor({ profile, onSaved }: { profile: ProfileRow; onSav
               </button>
             )}
           </div>
-          <input ref={fileInput} type="file" accept={AVATAR_ACCEPT} hidden onChange={(event) => void pickAvatar(event)} />
+          {/* Visually hidden rather than `hidden`: some phone browsers ignore a click on a display:none input. */}
+          <input
+            ref={fileInput}
+            type="file"
+            accept={AVATAR_ACCEPT}
+            className="media-file"
+            aria-label={t("profile.avatarChange")}
+            onChange={(event) => void pickAvatar(event)}
+          />
         </div>
       </div>
 

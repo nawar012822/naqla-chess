@@ -57,7 +57,8 @@ export async function checkImage(file: File): Promise<MediaError | null> {
 }
 
 /** Pictures are shrunk to this before upload; a 12 MB camera shot becomes a few hundred KB. */
-const MAX_UPLOAD_SIDE = 1600;
+const MAX_UPLOAD_SIDE = 1280;
+const UPLOAD_QUALITY = 0.85;
 
 export async function uploadCommunityImage(file: File): Promise<{ ok: true; image: UploadedImage } | { ok: false; error: MediaError }> {
   const problem = await checkImage(file);
@@ -71,7 +72,7 @@ export async function uploadCommunityImage(file: File): Promise<{ ok: true; imag
   const kind = await detectImageKind(file);
   let picture: Blob = file;
   try {
-    picture = await downscale(file, MAX_UPLOAD_SIDE);
+    picture = await downscale(file, MAX_UPLOAD_SIDE, UPLOAD_QUALITY);
   } catch {
     // The phone cannot decode it here: iPhone HEIC in a browser without HEIC support is the usual one.
     return { ok: false, error: kind === "heic" ? "heic" : "failed" };

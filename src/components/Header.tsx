@@ -4,6 +4,7 @@ import { Link, useRouter } from "../lib/router.tsx";
 import { navRoutes } from "../lib/routes.ts";
 import { NotificationBell } from "./NotificationBell.tsx";
 import { useAuth } from "../features/auth/useAuth.ts";
+import { useStaffAccess } from "../features/admin/access.ts";
 
 /**
  * Desktop header shows the eight oldest destinations inline; the rest (friends, profile, settings)
@@ -16,6 +17,8 @@ export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: 
   const { path } = useRouter();
   const auth = useAuth();
   const accountLabel = auth.status === "signedIn" ? t("nav.accountIn") : t("nav.account");
+  // The admin link is for accounts the database says may administer; everyone else never sees it.
+  const staff = useStaffAccess(auth.status === "signedIn");
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -97,6 +100,7 @@ export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: 
             <Link to="/account" className="phone-menu-link">{accountLabel}</Link>
             {auth.status === "signedIn" && <Link to="/notifications" className="phone-menu-link">{t("nav.notifications")}</Link>}
             {auth.status === "signedIn" && <Link to="/messages" className="phone-menu-link">{t("social.dmTitle")}</Link>}
+            {staff && <Link to="/admin" className="phone-menu-link phone-menu-admin">{t("nav.admin")}</Link>}
             <button type="button" className="phone-menu-link" onClick={toggleLocale}>{t("nav.switchLanguage")}</button>
             <button type="button" className="phone-menu-link" onClick={onToggleTheme}>{dark ? t("common.light") : t("common.dark")}</button>
           </div>

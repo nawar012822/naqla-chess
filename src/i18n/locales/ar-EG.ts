@@ -274,6 +274,7 @@ export const arEG = {
   "account.resent": "بعتناه تاني. بص على صندوق الوارد أو الـ spam.",
   "account.resendFailed": "الإيميل ما اتبعتش. استنى شوية وجرّب تاني.",
   "nav.settings": "الإعدادات",
+  "nav.admin": "لوحة الإدارة",
   "nav.main": "القائمة الرئيسية",
   "nav.menu": "القائمة",
   "nav.switchLanguage": "تغيير اللغة",
