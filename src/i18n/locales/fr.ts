@@ -1241,6 +1241,7 @@ export const fr = {
   "social.dmOpen": "Message",
   "social.alreadyFriends": "Déjà amis",
   "social.onlineNow": "En ligne",
+  "social.requestUnavailable": "Impossible d'envoyer une demande à ce joueur pour le moment.",
   "social.bandAll": "Tous niveaux",
   "social.bandUnder": "Moins de 1200",
   "social.bandMid": "1200–1600",

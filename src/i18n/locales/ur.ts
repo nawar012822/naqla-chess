@@ -1241,6 +1241,7 @@ export const ur = {
   "social.dmOpen": "پیغام",
   "social.alreadyFriends": "پہلے سے ہی دوست",
   "social.onlineNow": "آن لائن",
+  "social.requestUnavailable": "اس کھلاڑی کو ابھی درخواست نہیں بھیج سکتے۔",
   "social.bandAll": "تمام لیول",
   "social.bandUnder": "1200 سے کم",
   "social.bandMid": "1200–1600",
