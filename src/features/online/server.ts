@@ -82,6 +82,10 @@ const STATUS_FOR_RPC_ERROR: Record<string, number> = {
   "not-flagged": 409,
   "bad-time-control": 400,
   "bad-category": 400,
+  "invite-not-found": 404,
+  "invite-not-open": 409,
+  "invite-expired": 409,
+  "own-invite": 409,
   unauthorized: 500,
 };
 
@@ -151,7 +155,8 @@ export async function handleGameRequest(request: ServerRequest): Promise<ServerR
   const action = typeof body?.action === "string" ? body.action : "move";
   const gameId = typeof body?.gameId === "string" ? body.gameId : "";
   const queueAction = action === "queue-join" || action === "queue-status" || action === "queue-leave";
-  if (!queueAction && !gameId) return { status: 400, body: { error: "missing-fields" } };
+  const inviteAction = action === "invite-create" || action === "invite-preview" || action === "invite-accept";
+  if (!queueAction && !inviteAction && !gameId) return { status: 400, body: { error: "missing-fields" } };
 
   async function loadRow(): Promise<GameRow | null> {
     const { data, error } = await asUser.from("online_games").select(GAME_COLUMNS).eq("id", gameId).maybeSingle();
@@ -178,6 +183,30 @@ export async function handleGameRequest(request: ServerRequest): Promise<ServerR
         return { status: 200, body: data as Record<string, unknown> };
       }
       const { data, error } = await asUser.rpc("online_queue_status", { p_secret: secret });
+      if (error) return rpcFailure(error);
+      return { status: 200, body: data as Record<string, unknown> };
+    }
+
+    if (inviteAction) {
+      const code = typeof body?.code === "string" ? body.code : "";
+      if (action === "invite-create") {
+        const { data, error } = await asUser.rpc("online_create_invite", {
+          p_secret: secret,
+          p_category: String(body?.category ?? "blitz"),
+          p_initial_ms: Number(body?.initialMs ?? 300000),
+          p_increment_ms: Number(body?.incrementMs ?? 0),
+          p_rated: body?.rated === true,
+        });
+        if (error) return rpcFailure(error);
+        return { status: 200, body: data as Record<string, unknown> };
+      }
+      if (!code) return { status: 400, body: { error: "missing-fields" } };
+      if (action === "invite-preview") {
+        const { data, error } = await asUser.rpc("online_invite_preview", { p_secret: secret, p_code: code });
+        if (error) return rpcFailure(error);
+        return { status: 200, body: data as Record<string, unknown> };
+      }
+      const { data, error } = await asUser.rpc("online_accept_invite", { p_secret: secret, p_code: code });
       if (error) return rpcFailure(error);
       return { status: 200, body: data as Record<string, unknown> };
     }
