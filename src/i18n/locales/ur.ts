@@ -736,6 +736,8 @@ export const ur = {
   "profile.reviewsEmpty": "ابھی تک کوئی محفوظ شدہ جائزے نہیں ہیں۔ کوچ کے صفحے پر شروع کریں اور کھیل کا جائزہ لیں۔",
   "profile.reviewsError": "آپ کے جائزے لوڈ نہیں کیے جا سکے۔ صفحہ کو ریفریش کرنے کی کوشش کریں۔",
   "profile.reviewsMoves": "چالیں",
+  "profile.reviewsShare": "کمیونٹی میں شیئر کریں",
+  "profile.reviewsShareDraft": "میں نے ایک گیم کا تجزیہ کیا",
   "profile.reviewsOpen": "کوچ میں کھولیں۔",
   "profile.localTitle": "آج جو بچ گیا ہے۔",
   "profile.localBody": "سائن آؤٹ ہو گیا، ترتیبات صرف اس آلہ پر رہتی ہیں۔",

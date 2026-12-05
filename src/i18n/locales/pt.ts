@@ -736,6 +736,8 @@ export const pt = {
   "profile.reviewsEmpty": "Ainda não há avaliações salvas. Comece na página do treinador e analise um jogo.",
   "profile.reviewsError": "Não foi possível carregar seus comentários. Tente atualizar a página.",
   "profile.reviewsMoves": "movimentos",
+  "profile.reviewsShare": "Compartilhar com a comunidade",
+  "profile.reviewsShareDraft": "Analisei uma partida",
   "profile.reviewsOpen": "Aberto no ônibus",
   "profile.localTitle": "O que está salvo hoje",
   "profile.localBody": "Desconectado, as configurações permanecem apenas neste dispositivo.",

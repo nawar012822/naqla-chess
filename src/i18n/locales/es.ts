@@ -736,6 +736,8 @@ export const es = {
   "profile.reviewsEmpty": "Aún no hay reseñas guardadas. Comience en la página del entrenador y revise un juego.",
   "profile.reviewsError": "No se pudieron cargar tus reseñas. Intente actualizar la página.",
   "profile.reviewsMoves": "se mueve",
+  "profile.reviewsShare": "Compartir con la comunidad",
+  "profile.reviewsShareDraft": "Analicé una partida",
   "profile.reviewsOpen": "Abierto en el autocar",
   "profile.localTitle": "Lo que se salva hoy",
   "profile.localBody": "Al cerrar sesión, la configuración permanece solo en este dispositivo.",

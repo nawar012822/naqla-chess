@@ -736,6 +736,8 @@ export const de = {
   "profile.reviewsEmpty": "Noch keine Bewertungen gespeichert. Beginnen Sie auf der Trainerseite und überprüfen Sie ein Spiel.",
   "profile.reviewsError": "Ihre Bewertungen konnten nicht geladen werden. Versuchen Sie, die Seite zu aktualisieren.",
   "profile.reviewsMoves": "bewegt sich",
+  "profile.reviewsShare": "Mit der Community teilen",
+  "profile.reviewsShareDraft": "Ich habe eine Partie analysiert",
   "profile.reviewsOpen": "Offen im Bus",
   "profile.localTitle": "Was heute gerettet wird",
   "profile.localBody": "Abgemeldet, die Einstellungen bleiben nur auf diesem Gerät.",

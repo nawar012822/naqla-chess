@@ -736,6 +736,8 @@ export const fr = {
   "profile.reviewsEmpty": "Aucun avis enregistré pour l'instant. Commencez sur la page de l'entraîneur et passez en revue un match.",
   "profile.reviewsError": "Vos avis n'ont pas pu être chargés. Essayez d'actualiser la page.",
   "profile.reviewsMoves": "bouge",
+  "profile.reviewsShare": "Partager avec la communauté",
+  "profile.reviewsShareDraft": "J'ai analysé une partie",
   "profile.reviewsOpen": "Ouvert dans le car",
   "profile.localTitle": "Ce qui est sauvé aujourd'hui",
   "profile.localBody": "Déconnecté, les paramètres restent sur cet appareil uniquement.",

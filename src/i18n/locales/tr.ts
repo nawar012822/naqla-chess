@@ -736,6 +736,8 @@ export const tr = {
   "profile.reviewsEmpty": "Henüz kayıtlı yorum yok. Antrenör sayfasından başlayın ve bir oyunu inceleyin.",
   "profile.reviewsError": "Yorumlarınız yüklenemedi. Sayfayı yenilemeyi deneyin.",
   "profile.reviewsMoves": "hamle",
+  "profile.reviewsShare": "Toplulukla paylaş",
+  "profile.reviewsShareDraft": "Bir maçı analiz ettim",
   "profile.reviewsOpen": "Antrenörde açık",
   "profile.localTitle": "Bugün kaydedilenler",
   "profile.localBody": "Oturum kapatıldı, ayarlar yalnızca bu cihazda kalacak.",

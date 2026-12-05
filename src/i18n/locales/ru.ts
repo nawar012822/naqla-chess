@@ -736,6 +736,8 @@ export const ru = {
   "profile.reviewsEmpty": "Сохраненных отзывов пока нет. Начните со страницы тренера и просмотрите игру.",
   "profile.reviewsError": "Не удалось загрузить ваши отзывы. Попробуйте обновить страницу.",
   "profile.reviewsMoves": "движется",
+  "profile.reviewsShare": "Поделиться с сообществом",
+  "profile.reviewsShareDraft": "Я разобрал партию",
   "profile.reviewsOpen": "Открыть в тренере",
   "profile.localTitle": "Что сохраняется сегодня",
   "profile.localBody": "Если выйти из аккаунта, настройки останутся только на этом устройстве.",

@@ -736,6 +736,8 @@ export const id = {
   "profile.reviewsEmpty": "Belum ada ulasan tersimpan. Mulai di halaman pelatih dan ulas permainan.",
   "profile.reviewsError": "Ulasan Anda tidak dapat dimuat. Coba segarkan halaman.",
   "profile.reviewsMoves": "bergerak",
+  "profile.reviewsShare": "Bagikan ke komunitas",
+  "profile.reviewsShareDraft": "Saya menganalisis sebuah permainan",
   "profile.reviewsOpen": "Buka di pelatih",
   "profile.localTitle": "Apa yang disimpan hari ini",
   "profile.localBody": "Keluar, setelan tetap di perangkat ini saja.",
