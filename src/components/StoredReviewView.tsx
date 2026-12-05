@@ -142,7 +142,7 @@ export function StoredReviewView({ review, moves }: { review: SavedReviewRow; mo
       </div>
 
       <div className="review-actions">
-        <button type="button" className="secondary-button" onClick={() => shareReviewDraft(review, t, navigate)}>
+        <button type="button" className="secondary-button" onClick={() => shareReviewDraft(review, t, locale, navigate)}>
           {t("analysis.share")}
         </button>
       </div>

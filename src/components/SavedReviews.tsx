@@ -5,6 +5,7 @@ import { useI18n } from "../i18n/index.tsx";
 import { useRouter } from "../lib/router.tsx";
 import { listReviews, type SavedReviewRow } from "../lib/supabase.ts";
 import { shareReviewDraft } from "../features/community/review-share.ts";
+import { countLabel } from "../i18n/plural.ts";
 
 type Phase = "loading" | "ready" | "error";
 
@@ -50,7 +51,7 @@ export function SavedReviews() {
 
   /** Hand the review to the community page as a draft the person can edit before publishing. */
   function share(row: SavedReviewRow) {
-    shareReviewDraft(row, t, navigate);
+    shareReviewDraft(row, t, locale, navigate);
   }
 
   function reopen(row: SavedReviewRow) {
@@ -84,9 +85,9 @@ export function SavedReviews() {
                 </span>
               </div>
               <div className="saved-counts">
-                <span>{row.plies} {t("profile.reviewsMoves")}</span>
-                <span>{row.blunders} {t("coach.blunders")}</span>
-                <span>{row.mistakes} {t("coach.mistakes")}</span>
+                <span>{countLabel(locale, row.plies, { one: t("coach.moveOne"), two: t("coach.moveTwo"), many: t("profile.reviewsMoveMany") })}</span>
+                <span>{countLabel(locale, row.blunders, { one: t("coach.blunderOne"), two: t("coach.blunderTwo"), many: t("coach.blunders") })}</span>
+                <span>{countLabel(locale, row.mistakes, { one: t("coach.mistakeOne"), two: t("coach.mistakeTwo"), many: t("coach.mistakes") })}</span>
               </div>
               <div className="saved-actions">
                 <button type="button" className="secondary-button" onClick={() => reopen(row)}>
