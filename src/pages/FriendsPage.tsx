@@ -36,6 +36,7 @@ import {
   type PublicProfile,
   type RequestRow,
 } from "../features/social/api.ts";
+import { isOnline, loadFriendsPresence } from "../features/social/presence.ts";
 import type { MessageKey } from "../i18n/translate.ts";
 
 type Tab = "friends" | "requests" | "challenges" | "board" | "search" | "privacy";
@@ -70,6 +71,7 @@ export function FriendsPage() {
   const [requests, setRequests] = useState<RequestRow[]>([]);
   const [challenges, setChallenges] = useState<ChallengeRow[]>([]);
   const [blocked, setBlocked] = useState<string[]>([]);
+  const [presence, setPresence] = useState<Record<string, string>>({});
   const [profiles, setProfiles] = useState<Record<string, PublicProfile>>({});
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
@@ -84,11 +86,12 @@ export function FriendsPage() {
     if (!userId) return;
     setState("loading");
     try {
-      const [friendRows, requestRows, challengeRows, blockedIds] = await Promise.all([
+      const [friendRows, requestRows, challengeRows, blockedIds, presence] = await Promise.all([
         loadFriendRows(),
         loadRequests(),
         loadChallenges(),
         loadBlockedIds(),
+        loadFriendsPresence().catch(() => ({})),
       ]);
       const ids = new Set<string>();
       friendRows.forEach((row) => ids.add(otherSide(row, userId)));
@@ -101,6 +104,7 @@ export function FriendsPage() {
       setRequests(requestRows);
       setChallenges(challengeRows);
       setBlocked(blockedIds);
+      setPresence(presence);
       setState("ready");
     } catch (error) {
       setErrorKey(errorKeyFor(error));
@@ -234,7 +238,16 @@ export function FriendsPage() {
                     <Avatar url={avatarFor(friend.id)} name={nameFor(friend.id)} className="player-avatar" />
                     <div className="player-main">
                       <Link className="player-name" to={`/players/${friend.id}`}>{nameFor(friend.id)}</Link>
-                      <span className="player-meta">{t("social.friendSince", { date: shortDate(friend.since) })}</span>
+                      <span className="player-meta">
+                        {isOnline(presence[friend.id]) ? (
+                          <>
+                            <span className="presence-dot" aria-hidden="true" />
+                            {t("social.onlineNow")}
+                          </>
+                        ) : (
+                          t("social.friendSince", { date: shortDate(friend.since) })
+                        )}
+                      </span>
                     </div>
                     <div className="player-actions">
                       <button

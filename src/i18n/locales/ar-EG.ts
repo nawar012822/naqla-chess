@@ -1254,6 +1254,7 @@ export const arEG = {
   "social.errGameLayer": "التحدي اتقبل بس المباراة لسه بتتجهز. جرّب تاني بعد لحظة.",
   "social.dmOpen": "كلّمه",
   "social.alreadyFriends": "أصحاب بالفعل",
+  "social.onlineNow": "متصل الآن",
   "social.dmTitle": "الرسايل",
   "social.dmIntro": "كلّمني أصحابك هنا، بعيد عن الترتيب.",
   "social.dmEmpty": "لسه مفيش رسايل",

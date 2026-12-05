@@ -1227,6 +1227,7 @@ export const ru = {
   "social.errGameLayer": "Вызов принят, но игра все еще готовится. Повторите попытку через минуту.",
   "social.dmOpen": "Сообщение",
   "social.alreadyFriends": "Уже друзья",
+  "social.onlineNow": "В сети",
   "social.dmTitle": "Сообщения",
   "social.dmIntro": "Поговорите с друзьями вне доски.",
   "social.dmEmpty": "Пока нет разговоров",

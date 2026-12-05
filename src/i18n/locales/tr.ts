@@ -1227,6 +1227,7 @@ export const tr = {
   "social.errGameLayer": "Meydan okuma kabul edildi ancak oyun hâlâ hazırlanıyor. Birazdan tekrar deneyin.",
   "social.dmOpen": "Mesaj",
   "social.alreadyFriends": "Zaten arkadaşlar",
+  "social.onlineNow": "Çevrimiçi",
   "social.dmTitle": "Mesajlar",
   "social.dmIntro": "Arkadaşlarınızla tahtadan uzakta konuşun.",
   "social.dmEmpty": "Henüz görüşme yok",
