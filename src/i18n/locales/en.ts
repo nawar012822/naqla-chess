@@ -1296,6 +1296,7 @@ export const en: Catalog = {
   "social.dmOpen": "Message",
   "social.alreadyFriends": "Already friends",
   "social.onlineNow": "Online now",
+  "social.requestUnavailable": "You can't send a friend request to this player right now.",
   "social.bandAll": "All levels",
   "social.bandUnder": "Under 1200",
   "social.bandMid": "1200–1600",

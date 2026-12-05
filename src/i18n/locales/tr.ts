@@ -1243,6 +1243,7 @@ export const tr = {
   "social.dmOpen": "Mesaj",
   "social.alreadyFriends": "Zaten arkadaşlar",
   "social.onlineNow": "Çevrimiçi",
+  "social.requestUnavailable": "Bu oyuncuya şu anda istek gönderemezsin.",
   "social.bandAll": "Tüm seviyeler",
   "social.bandUnder": "1200 altı",
   "social.bandMid": "1200–1600",

@@ -1243,6 +1243,7 @@ export const id = {
   "social.dmOpen": "Pesan",
   "social.alreadyFriends": "Sudah berteman",
   "social.onlineNow": "Online",
+  "social.requestUnavailable": "Tidak bisa mengirim permintaan ke pemain ini sekarang.",
   "social.bandAll": "Semua level",
   "social.bandUnder": "Di bawah 1200",
   "social.bandMid": "1200–1600",

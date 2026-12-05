@@ -1243,6 +1243,7 @@ export const ru = {
   "social.dmOpen": "Сообщение",
   "social.alreadyFriends": "Уже друзья",
   "social.onlineNow": "В сети",
+  "social.requestUnavailable": "Сейчас нельзя отправить этому игроку заявку.",
   "social.bandAll": "Все уровни",
   "social.bandUnder": "До 1200",
   "social.bandMid": "1200–1600",

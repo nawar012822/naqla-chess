@@ -1243,6 +1243,7 @@ export const de = {
   "social.dmOpen": "Nachricht",
   "social.alreadyFriends": "Schon Freunde",
   "social.onlineNow": "Online",
+  "social.requestUnavailable": "Du kannst diesem Spieler gerade keine Anfrage senden.",
   "social.bandAll": "Alle Stufen",
   "social.bandUnder": "Unter 1200",
   "social.bandMid": "1200–1600",

@@ -1297,6 +1297,7 @@ export const arEG = {
   "social.dmOpen": "كلّمه",
   "social.alreadyFriends": "أصحاب بالفعل",
   "social.onlineNow": "متصل الآن",
+  "social.requestUnavailable": "مش متاح تبعتله طلب صداقة دلوقتي.",
   "social.bandAll": "كل المستويات",
   "social.bandUnder": "تحت 1200",
   "social.bandMid": "1200–1600",

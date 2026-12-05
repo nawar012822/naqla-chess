@@ -61,6 +61,7 @@ export function PlayerPage({ playerId }: { playerId: string }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [requestRefused, setRequestRefused] = useState(false);
   const [showChallenge, setShowChallenge] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [reason, setReason] = useState<(typeof REASONS)[number]>("abuse");
@@ -239,6 +240,8 @@ export function PlayerPage({ playerId }: { playerId: string }) {
             >
               {t("social.requestPending")}
             </button>
+          ) : requestRefused ? (
+            <p className="social-muted">{t("social.requestUnavailable")}</p>
           ) : (
             <div className="social-add-form">
               <input
@@ -253,7 +256,16 @@ export function PlayerPage({ playerId }: { playerId: string }) {
                 type="button"
                 className="primary-button"
                 disabled={busy}
-                onClick={() => void act(async () => { await sendFriendRequest(playerId, message); setMessage(""); }, t("social.requestSent"))}
+                onClick={() => void act(async () => {
+                  try {
+                    await sendFriendRequest(playerId, message);
+                    setMessage("");
+                  } catch (error) {
+                    // A block on their side is not ours to reveal: the control just goes away.
+                    setRequestRefused(true);
+                    throw error;
+                  }
+                }, t("social.requestSent"))}
               >
                 {t("social.addFriend")}
               </button>
