@@ -244,8 +244,8 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   .language-button { min-width: 38px; font-size: 10px; }
   .settings-button { width: 32px; padding: 0; justify-content: center; }
   .settings-button span { display: none; }
-  .account-button .account-long { display: none; }
-  .account-button .account-short { display: inline; }
+  .topbar .account-button .account-long { display: none; }
+  .topbar .account-button .account-short { display: inline; }
   .settings-button { width: 40px; justify-content: center; padding: 0; }
   .main-nav { order: 3; width: 100%; height: 42px; flex-basis: 100%; gap: 3px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .main-nav::-webkit-scrollbar { display: none; }
@@ -468,8 +468,8 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   .main-nav { order: 3; width: 100%; height: 44px; gap: 2px; border-top: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .main-nav .nav-link { height: 44px; padding-inline: 11px; font-size: 12px; flex: 0 0 auto; white-space: nowrap; }
   .settings-button span { display: none; }
-  .account-button .account-long { display: none; }
-  .account-button .account-short { display: inline; }
+  .topbar .account-button .account-long { display: none; }
+  .topbar .account-button .account-short { display: inline; }
   .page-hero { padding: 22px; }
   .hero-art { display: none; }
 }
