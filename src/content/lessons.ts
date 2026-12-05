@@ -2,6 +2,46 @@ import type { Locale } from "../i18n/translate.ts";
 
 export type Localized = Record<Locale, string>;
 
+export type LevelId = "beginner" | "intermediate" | "advanced";
+
+export type Level = {
+  id: LevelId;
+  title: Localized;
+  goal: Localized;
+  icon: string;
+};
+
+/** The academy is a path: each level builds on the one before it. */
+export const levels: Level[] = [
+  {
+    id: "beginner",
+    icon: "\u265F",
+    title: { "ar-EG": "المستوى الأول: الأساسيات", en: "Level 1: the basics" },
+    goal: {
+      "ar-EG": "القواعد، القطع، والحركات الخاصة. تخرج من هنا عارف إيه اللي بيحصل على الرقعة.",
+      en: "The rules, the pieces and the special moves. You leave this level knowing what is happening on the board.",
+    },
+  },
+  {
+    id: "intermediate",
+    icon: "\u265E",
+    title: { "ar-EG": "المستوى التاني: التكتيكات", en: "Level 2: tactics" },
+    goal: {
+      "ar-EG": "الشوكة والتثبيت والكشف، ونهايات بسيطة. تخرج بتشوف الخطة قبل ما تلعبها.",
+      en: "Forks, pins, discoveries and simple endgames. You leave seeing the idea before you play it.",
+    },
+  },
+  {
+    id: "advanced",
+    icon: "\u265B",
+    title: { "ar-EG": "المستوى التالت: التخطيط", en: "Level 3: planning" },
+    goal: {
+      "ar-EG": "تحسين القطع وبناء خطة من غير استعجال. المستوى ده بيكبر درس ورا درس.",
+      en: "Improving pieces and building a plan without rushing. This level grows lesson by lesson.",
+    },
+  },
+];
+
 export type LessonPractice = {
   fen: string;
   /** Every accepted answer, in SAN. */
@@ -9,13 +49,16 @@ export type LessonPractice = {
   prompt: Localized;
   hint: Localized;
   /** What the move should achieve, checked by the tests. */
-  expect: "check" | "mate" | "any" | "promotion" | "enpassant" | "pin";
+  expect: "check" | "mate" | "any" | "promotion" | "enpassant" | "pin" | "approach" | "openfile";
   /** For expect: "pin", the square of the piece that must be left with no legal move. */
   pins?: string;
+  /** For expect: "approach", the square the king must move closer to. */
+  target?: string;
 };
 
 export type Lesson = {
   id: string;
+  level: LevelId;
   index: string;
   icon: string;
   title: Localized;
@@ -31,6 +74,7 @@ export type Lesson = {
 export const lessons: Lesson[] = [
   {
     id: "opening",
+    level: "beginner",
     index: "01",
     icon: "♙",
     title: { "ar-EG": "أول ست نقلات", en: "The first six moves" },
@@ -68,6 +112,7 @@ export const lessons: Lesson[] = [
   },
   {
     id: "values",
+    level: "beginner",
     index: "02",
     icon: "♗",
     title: { "ar-EG": "قيمة القطع", en: "What the pieces are worth" },
@@ -105,6 +150,7 @@ export const lessons: Lesson[] = [
   },
   {
     id: "mate",
+    level: "beginner",
     index: "03",
     icon: "♖",
     title: { "ar-EG": "الكش مات في نقلة", en: "Mate in one" },
@@ -142,6 +188,7 @@ export const lessons: Lesson[] = [
   },
   {
     id: "fork",
+    level: "intermediate",
     index: "04",
     icon: "♘",
     title: { "ar-EG": "الشوكة", en: "The fork" },
@@ -180,6 +227,7 @@ export const lessons: Lesson[] = [
 
   {
     id: "check",
+    level: "beginner",
     index: "05",
     icon: "\u2654",
     title: { "ar-EG": "الكش والكش مات", en: "Check and checkmate" },
@@ -217,6 +265,7 @@ export const lessons: Lesson[] = [
   },
   {
     id: "pin",
+    level: "intermediate",
     index: "06",
     icon: "\u2657",
     title: { "ar-EG": "التثبيت", en: "The pin" },
@@ -255,6 +304,7 @@ export const lessons: Lesson[] = [
   },
   {
     id: "discovered",
+    level: "intermediate",
     index: "07",
     icon: "\u2658",
     title: { "ar-EG": "الكشف المزدوج", en: "Double check" },
@@ -292,6 +342,7 @@ export const lessons: Lesson[] = [
   },
   {
     id: "promotion",
+    level: "beginner",
     index: "08",
     icon: "\u2659",
     title: { "ar-EG": "الترقية", en: "Promotion" },
@@ -329,6 +380,7 @@ export const lessons: Lesson[] = [
   },
   {
     id: "enpassant",
+    level: "beginner",
     index: "09",
     icon: "\u265F",
     title: { "ar-EG": "الأخذ بالتجاوز", en: "En passant" },
@@ -362,6 +414,84 @@ export const lessons: Lesson[] = [
         en: "The white pawn on e5 steps diagonally to an empty square: d6.",
       },
       expect: "enpassant",
+    },
+  },
+
+  {
+    id: "endgame",
+    level: "intermediate",
+    index: "10",
+    icon: "\u265A",
+    title: { "ar-EG": "النهايات: الملك بيوقف البيدق", en: "Endgames: the king stops the pawn" },
+    goal: {
+      "ar-EG": "تعرف امتى ملكك يقدر يلحق البيدق قبل ما يترقّى.",
+      en: "Know when your king can catch a running pawn before it promotes.",
+    },
+    points: {
+      "ar-EG": [
+        "الملك بيقف قدام البيدق، مش وراه.",
+        "قاعدة المربع: ارسم مربع من البيدق للصف الأخير، لو ملكك جواه يبقى بيلحقه.",
+        "قرب ملكك خطوة كل نقلة، ومتستعجلش بالبيدق.",
+        "في النهاية، الملك قطعة قوية زي أي قطعة تانية.",
+      ],
+      en: [
+        "The king belongs in front of the pawn, not behind it.",
+        "The square rule: draw the square from the pawn to its promotion rank. If your king is inside it, the pawn is caught.",
+        "Walk your king one square closer every move instead of rushing with a pawn.",
+        "In the endgame the king is a strong piece, not a liability.",
+      ],
+    },
+    practice: {
+      fen: "7k/8/8/8/1p6/8/8/K7 w - - 0 1",
+      solutions: ["Kb2"],
+      prompt: {
+        "ar-EG": "دور الأبيض. بيدق الأسود على b4 جاي يترقّى. قرّب ملكك خطوة ناحيته.",
+        en: "White to move. The black pawn on b4 is running. Step your king closer to it.",
+      },
+      hint: {
+        "ar-EG": "الملك على a1. المربع اللي بيلحق البيدق هو b2.",
+        en: "The king is on a1. The square that catches the pawn is b2.",
+      },
+      expect: "approach",
+      target: "b4",
+    },
+  },
+  {
+    id: "strategy",
+    level: "advanced",
+    index: "11",
+    icon: "\u2656",
+    title: { "ar-EG": "التخطيط: حسّن أسوأ قطعة", en: "Strategy: improve your worst piece" },
+    goal: {
+      "ar-EG": "تلاقي القطعة اللي مش بتعمل حاجة وتحطها في مكان بتشتغل فيه.",
+      en: "Find the piece that does nothing and put it where it works.",
+    },
+    points: {
+      "ar-EG": [
+        "قبل أي خطة، اسأل: إيه أسوأ قطعة عندي؟",
+        "الرخ المحبوس ورا بيادقه مالهوش قيمة. حطّه على عمود مفتوح.",
+        "العمود المفتوح مفيش عليه بيادق، فالرخ بيوصل لآخر الرقعة.",
+        "حسّن أسوأ قطعة الأول، وبعدها فكّر في الهجوم.",
+      ],
+      en: [
+        "Before any plan, ask which of your pieces is doing the least.",
+        "A rook stuck behind its own pawns is worth almost nothing. Put it on an open file.",
+        "An open file has no pawns on it, so the rook reaches the whole board.",
+        "Improve your worst piece first, then think about attacking.",
+      ],
+    },
+    practice: {
+      fen: "6k1/5ppp/8/8/8/8/PP6/R5K1 w - - 0 1",
+      solutions: ["Rd1"],
+      prompt: {
+        "ar-EG": "دور الأبيض. الرخ واقف ورا بيدقه. حطّه على العمود المفتوح.",
+        en: "White to move. The rook sits behind its own pawn. Put it on the open file.",
+      },
+      hint: {
+        "ar-EG": "عمود d فاضي من البيادق. الرخ يقدر يوصل له في نقلة.",
+        en: "The d-file has no pawns. The rook can reach it in one move.",
+      },
+      expect: "openfile",
     },
   },
 ];

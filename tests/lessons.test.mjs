@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Chess } from "chess.js";
-import { lessons } from "../src/content/lessons.ts";
+import { lessons, levels } from "../src/content/lessons.ts";
 
 test("every lesson has an id, both languages and a practice position", () => {
   const ids = new Set();
@@ -27,6 +27,17 @@ test("every practice position is legal and every answer is the move it claims", 
       if (lesson.practice.expect === "mate") assert.ok(probe.isCheckmate(), lesson.id + ": " + solution + " should mate");
       if (lesson.practice.expect === "promotion") assert.ok(played.promotion, lesson.id + ": " + solution + " should promote");
       if (lesson.practice.expect === "enpassant") assert.ok(played.flags.includes("e"), lesson.id + ": " + solution + " should capture en passant");
+      if (lesson.practice.expect === "approach") {
+        const target = lesson.practice.target;
+        assert.ok(target, lesson.id + ": an approach lesson must name a target square");
+        const cheb = (a, b) => Math.max(Math.abs(a.charCodeAt(0) - b.charCodeAt(0)), Math.abs(Number(a[1]) - Number(b[1])));
+        assert.ok(cheb(played.to, target) < cheb(played.from, target), lesson.id + ": the king must move closer to " + target);
+      }
+      if (lesson.practice.expect === "openfile") {
+        const file = played.to[0];
+        const pawns = probe.board().flat().filter((sq) => sq && sq.type === "p" && sq.square[0] === file);
+        assert.equal(pawns.length, 0, lesson.id + ": the destination file must have no pawns on it");
+      }
       if (lesson.practice.expect === "pin") {
         assert.ok(lesson.practice.pins, lesson.id + ": a pin lesson must name the pinned square");
         assert.equal(probe.moves({ square: lesson.practice.pins }).length, 0, lesson.id + ": the piece on " + lesson.practice.pins + " must be frozen");
@@ -60,4 +71,19 @@ test("the check lesson is a check but not a mate, and the double check is a real
   assert.ok(attackers.includes("f6"), "the knight itself must give check");
   assert.ok(attackers.includes("g1"), "the rook must give check through the vacated square");
   assert.equal(played.san, "Nf6+");
+});
+
+test("the academy is a leveled path: every lesson has a level, every level has lessons, numbers are unique", () => {
+  const levelIds = levels.map((level) => level.id);
+  assert.equal(new Set(levelIds).size, levelIds.length, "level ids must be unique");
+  for (const level of levels) {
+    assert.ok(level.title["ar-EG"] && level.title.en, "level needs both languages: " + level.id);
+    assert.ok(level.goal["ar-EG"] && level.goal.en, "level needs a goal in both languages: " + level.id);
+    assert.ok(lessons.some((lesson) => lesson.level === level.id), "level has no lessons: " + level.id);
+  }
+  for (const lesson of lessons) {
+    assert.ok(levelIds.includes(lesson.level), lesson.id + " has an unknown level: " + lesson.level);
+  }
+  const indexes = lessons.map((lesson) => lesson.index);
+  assert.equal(new Set(indexes).size, indexes.length, "lesson numbers must be unique");
 });
