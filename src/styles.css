@@ -1856,5 +1856,20 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .clock-row .clock-options { flex-wrap: wrap; }
 .clock-row .clock-note { flex-basis: 100%; margin-inline-start: 0; }
 
+.board-row { row-gap: 8px; }
+.board-row > span:not(:first-child) { margin-inline-start: 6px; }
+
+/* Private tournaments: the code the creator shares, and the box that redeems one. */
+.tournament-code { display: grid; gap: 8px; margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--green); border-radius: 14px; background: var(--green-soft); color: var(--green-dark); font-size: 13px; }
+.tournament-code p { margin: 0; }
+.tournament-code-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tournament-code-row b { font: 800 18px "DM Sans", "Cairo", sans-serif; letter-spacing: 3px; }
+.tournament-code-join { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 0 0 14px; }
+.tournament-code-join .import-input { min-height: 44px; text-transform: uppercase; letter-spacing: 1px; }
+.tournament-code-join .secondary-button { min-height: 44px; }
+
+.tournament-code-inline { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.tournament-code-inline p { margin: 0; font-size: 13px; font-weight: 600; }
+.tournament-code-inline .secondary-button { min-height: 44px; }
 .play-board-controls { display: grid; gap: 8px; margin: 0 0 12px; }
 .play-board-controls .difficulty-row { margin: 0; }

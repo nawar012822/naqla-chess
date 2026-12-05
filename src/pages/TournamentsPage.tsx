@@ -12,6 +12,7 @@ import {
   finishTournament,
   generateRound,
   getTournamentDetail,
+  joinTournamentByCode,
   listTournaments,
   pairingAction,
   registerForTournament,
@@ -27,13 +28,14 @@ import {
   type TournamentScope,
 } from "../features/tournaments/api.ts";
 
-const SCOPES: TournamentScope[] = ["open", "upcoming", "running", "past"];
+const SCOPES: TournamentScope[] = ["open", "upcoming", "running", "past", "mine"];
 
 const scopeKey: Record<TournamentScope, MessageKey> = {
   open: "tournaments.tabOpen",
   upcoming: "tournaments.tabUpcoming",
   running: "tournaments.tabRunning",
   past: "tournaments.tabPast",
+  mine: "tournaments.tabMine",
 };
 
 const emptyKey: Record<TournamentScope, MessageKey> = {
@@ -41,6 +43,7 @@ const emptyKey: Record<TournamentScope, MessageKey> = {
   upcoming: "tournaments.emptyUpcoming",
   running: "tournaments.emptyRunning",
   past: "tournaments.emptyPast",
+  mine: "tournaments.emptyMine",
 };
 
 const formatKey: Record<TournamentFormat, MessageKey> = {
@@ -78,11 +81,14 @@ export function TournamentsPage() {
   const { t, locale } = useI18n();
   const auth = useAuth();
   const [scope, setScope] = useState<TournamentScope>("open");
+  const [codeInput, setCodeInput] = useState("");
+  const [joinBusy, setJoinBusy] = useState(false);
   const [rows, setRows] = useState<TournamentRow[] | null>(null);
   const [loadCode, setLoadCode] = useState<TournamentErrorCode | null>(null);
   const [roles, setRoles] = useState<StaffRole[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [details, setDetails] = useState<Record<string, TournamentDetail>>({});
   const [showForm, setShowForm] = useState(false);
@@ -226,6 +232,22 @@ export function TournamentsPage() {
 
   const canCreate = roles.includes("owner") || roles.includes("admin");
 
+  async function joinByCode() {
+    if (joinBusy) return;
+    setJoinBusy(true);
+    setNotice(null);
+    const result = await joinTournamentByCode(codeInput);
+    setJoinBusy(false);
+    if (!result.ok) {
+      setNotice(t(result.code === "closed" ? "tournaments.codeNotFound" : "tournaments.joinFailed"));
+      return;
+    }
+    setCodeInput("");
+    setNotice(t("tournaments.joinedNotice"));
+    setScope("open");
+    setReload((value) => value + 1);
+  }
+
   return (
     <section className="content-page tournaments-page">
       <PageHeading eyebrow={t("tournaments.eyebrow")} title={t("tournaments.title")} intro={t("tournaments.intro")} />
@@ -262,6 +284,27 @@ export function TournamentsPage() {
         ))}
       </div>
 
+      <form
+        className="tournament-code-join"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void joinByCode();
+        }}
+      >
+        <input
+          className="import-input"
+          dir="ltr"
+          value={codeInput}
+          onChange={(event) => setCodeInput(event.target.value.toUpperCase())}
+          placeholder={t("tournaments.codePlaceholder")}
+          aria-label={t("tournaments.codeJoin")}
+          maxLength={12}
+        />
+        <button type="submit" className="secondary-button" disabled={joinBusy || codeInput.trim().length < 4}>
+          {t("tournaments.codeJoin")}
+        </button>
+      </form>
+
       {notice && <p className="account-notice" role="status">{notice}</p>}
       {loadCode && <p className="import-error" role="alert">{t(errorKey[loadCode])}</p>}
 
@@ -270,9 +313,9 @@ export function TournamentsPage() {
           {showForm ? (
             <TournamentForm
               onClose={() => setShowForm(false)}
-              onCreated={(name) => {
+              onCreated={(name, visibility) => {
                 setShowForm(false);
-                setNotice(t("tournaments.createdNotice", { name }));
+                setNotice(t(visibility === "private" ? "tournaments.createdNoticePrivate" : "tournaments.createdNotice", { name }));
                 setScope("open");
                 refresh();
               }}
@@ -308,6 +351,24 @@ export function TournamentsPage() {
                 <div><dt>{t("tournaments.factPlayers")}</dt><dd>{t("tournaments.playersCount", { n: row.players, max: row.max_players })}</dd></div>
                 <div><dt>{t("tournaments.factStarts")}</dt><dd>{formatDateTime(locale, row.starts_at)}</dd></div>
               </dl>
+
+              {row.visibility === "private" && row.invite_code && (
+                <div className="tournament-code-inline">
+                  <p>{t("tournaments.codeLine", { code: row.invite_code })}</p>
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={() => {
+                      void navigator.clipboard
+                        ?.writeText(row.invite_code as string)
+                        .then(() => setCopiedId(row.id))
+                        .catch(() => setCopiedId(null));
+                    }}
+                  >
+                    {copiedId === row.id ? t("tournaments.codeCopied") : t("tournaments.codeCopy")}
+                  </button>
+                </div>
+              )}
 
               {row.status === "published" && new Date(row.registration_opens_at).getTime() > Date.now() && (
                 <p className="tournament-when">{t("tournaments.registrationOpensAt", { date: formatDateTime(locale, row.registration_opens_at) })}</p>
@@ -387,7 +448,7 @@ function isoToLocalInput(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-function TournamentForm({ onClose, onCreated }: { onClose: () => void; onCreated: (name: string) => void }) {
+function TournamentForm({ onClose, onCreated }: { onClose: () => void; onCreated: (name: string, visibility: "public" | "private") => void }) {
   const { t } = useI18n();
   const [name, setName] = useState("");
   const [format, setFormat] = useState<TournamentFormat>("swiss");
@@ -396,8 +457,11 @@ function TournamentForm({ onClose, onCreated }: { onClose: () => void; onCreated
   const [rounds, setRounds] = useState("");
   const [startsAt, setStartsAt] = useState(() => isoToLocalInput(new Date(Date.now() + 24 * 60 * 60 * 1000)));
   const [description, setDescription] = useState("");
+  const [visibility, setVisibility] = useState<"public" | "private">("public");
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState<TournamentErrorCode | null>(null);
+  const [inviteCode, setInviteCode] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -416,10 +480,41 @@ function TournamentForm({ onClose, onCreated }: { onClose: () => void; onCreated
       startsAt: iso,
       rounds: rounds ? Number(rounds) : undefined,
       description,
+      visibility,
     });
     setBusy(false);
-    if (result.ok) onCreated(name.trim());
-    else setCode(result.code);
+    if (result.ok) {
+      // A private tournament hands the creator a code: show it before the form closes,
+      // otherwise the code never reaches the screen.
+      if (result.inviteCode) setInviteCode(result.inviteCode);
+      else onCreated(name.trim(), visibility);
+    } else setCode(result.code);
+  }
+
+  if (inviteCode) {
+    return (
+      <div className="tournament-form">
+        <h2>{t("tournaments.createTitle")}</h2>
+        <div className="tournament-code" role="status">
+          <p>{t("tournaments.codeHint")}</p>
+          <div className="tournament-code-row">
+            <b dir="ltr">{inviteCode}</b>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => {
+                void navigator.clipboard?.writeText(inviteCode).then(() => setCopied(true)).catch(() => setCopied(false));
+              }}
+            >
+              {copied ? t("tournaments.codeCopied") : t("tournaments.codeCopy")}
+            </button>
+            <button type="button" className="primary-button" onClick={() => onCreated(name.trim(), visibility)}>
+              {t("common.close")}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -454,6 +549,12 @@ function TournamentForm({ onClose, onCreated }: { onClose: () => void; onCreated
       </label>
       <label>{t("tournaments.fieldDescription")}
         <textarea className="import-input tournament-textarea" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={400} rows={2} />
+      </label>
+      <label>{t("tournaments.fieldVisibility")}
+        <select className="import-input" value={visibility} onChange={(event) => setVisibility(event.target.value as "public" | "private")}>
+          <option value="public">{t("tournaments.visPublic")}</option>
+          <option value="private">{t("tournaments.visPrivate")}</option>
+        </select>
       </label>
       {code && <p className="import-error" role="alert">{t(errorKey[code])}</p>}
       <div className="tournament-form-actions">
