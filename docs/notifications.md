@@ -43,7 +43,7 @@ Flow: a row lands in `notifications` -> trigger `notifications_push` (pg_net) PO
 - The push text is a generic line per category and language. It never carries message content.
 - Only subscriptions on known push hosts are contacted. 404/410 subscriptions are removed with `push_forget`.
 - Database setup: `docs/migration-push.sql` (additive, re-runnable). Row `push_config(id=1)` holds the shared secret and the endpoint URL; it has no grants. To move the site to Cloudflare, update `endpoint_url`.
-- Server env (Vercel, set already; mirror on Cloudflare): `PUSH_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`. Supabase URL and anon key are read from `SUPABASE_*` or `VITE_SUPABASE_*`.
+- Server env (set on Cloudflare Pages project naqla-chess-test, the live host; Vercel has an older pair that no longer matches the database secret): `PUSH_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`. Supabase URL and anon key are read from `SUPABASE_*` or `VITE_SUPABASE_*`.
 - The public key is also in `src/features/push/config.ts`. Changing the VAPID pair invalidates existing subscriptions.
 - The per-device switch is in notification settings. iPhone needs the site added to the Home Screen first.
 - Failure never loses a notification: the trigger swallows errors and the in-app center always has the row.
