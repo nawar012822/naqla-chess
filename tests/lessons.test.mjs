@@ -16,6 +16,10 @@ function checkSpecial(item, probe, played, label) {
     const dy = Math.abs(Number(a.square[1]) - Number(b.square[1]));
     assert.ok((dx === 0 && dy === 2) || (dy === 0 && dx === 2), label + ": kings must face each other with one square between");
   }
+  if (item.expect === "safecapture") {
+    assert.ok(played.captured, label + ": must capture");
+    assert.ok(!probe.moves({ verbose: true }).some((m) => m.to === played.to), label + ": the capturing piece must be safe");
+  }
   if (item.expect === "defend") {
     assert.ok(!probe.isCheck(), label + ": a defence is not a check");
     assert.ok(!mateInOne(probe.fen()), label + ": after " + played.san + " black must have no mate in one");
@@ -248,4 +252,11 @@ test("the queen fork checks the king and attacks the rook, and the luft lesson n
   const black = new Chess(luft.fen.replace(" w ", " b "));
   assert.ok(mateInOne(black.fen()), "black really does threaten mate in one");
   assert.ok(before.moves().length > 0);
+});
+
+test("the safe-capture lesson has a tempting protected capture that is only a trade", () => {
+  const lesson = lessons.find((l) => l.id === "safecapture").practice;
+  const trap = new Chess(lesson.fen);
+  const played = trap.move("Nxd5");
+  assert.ok(trap.moves({ verbose: true }).some((m) => m.to === played.to), "Nxd5 must be recapturable");
 });

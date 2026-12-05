@@ -67,7 +67,7 @@ export type LessonPractice = {
   prompt: Localized;
   hint: Localized;
   /** What the move should achieve, checked by the tests. */
-  expect: "check" | "mate" | "any" | "promotion" | "enpassant" | "pin" | "approach" | "openfile" | "castle" | "sacrifice" | "opposition" | "mate2" | "defend";
+  expect: "check" | "mate" | "any" | "promotion" | "enpassant" | "pin" | "approach" | "openfile" | "castle" | "sacrifice" | "opposition" | "mate2" | "defend" | "safecapture";
   /** For expect: "pin", the square of the piece that must be left with no legal move. */
   pins?: string;
   /** For expect: "approach", the square the king must move closer to. */
@@ -586,6 +586,35 @@ export const lessons: Lesson[] = [
       solutions: ["O-O"],
       prompt: { "ar-EG": "دور الأبيض. بيّت الملك ناحية الرخ اللي على اليمين (التبييت القصير).", en: "White to move. Castle the king toward the rook on the right (short castling)." },
       hint: { "ar-EG": "حرّك الملك خطوتين ناحية اليمين. الرخ هيتحرك لوحده.", en: "Move the king two squares to the right. The rook moves by itself." },
+      expect: "castle",
+    },
+  },
+  {
+    id: "castlelong",
+    level: "rules",
+    index: "",
+    icon: "♖",
+    title: { "ar-EG": "التبييت الطويل", en: "Long castling" },
+    goal: { "ar-EG": "تبيّت ناحية الرخ البعيد، والملك بيتحرك خطوتين برضه.", en: "Castle toward the far rook, where the king also moves two squares." },
+    points: {
+      "ar-EG": [
+        "فيه تبييت قصير ناحية الرخ القريب، وتبييت طويل ناحية الرخ البعيد.",
+        "في الطويل الملك بيتحرك خطوتين ناحية الشمال، والرخ يقفز جنبه.",
+        "لازم المربعات اللي بين الملك والرخ تكون فاضية.",
+        "القواعد زي القصير: لا ملك اتحرك، ولا رخ اتحرك، ولا كش.",
+      ],
+      en: [
+        "There is short castling toward the near rook and long castling toward the far rook.",
+        "In long castling the king moves two squares to the left and the rook jumps beside it.",
+        "Every square between the king and the rook must be empty.",
+        "The rules are the same as short castling: neither the king nor the rook has moved, and no check.",
+      ],
+    },
+    practice: {
+      fen: "4k3/8/8/8/8/8/8/R3K3 w Q - 0 1",
+      solutions: ["O-O-O"],
+      prompt: { "ar-EG": "دور الأبيض. بيّت ناحية الرخ اللي على الشمال (التبييت الطويل).", en: "White to move. Castle toward the rook on the left (long castling)." },
+      hint: { "ar-EG": "حرّك الملك خطوتين ناحية الشمال.", en: "Move the king two squares to the left." },
       expect: "castle",
     },
   },
@@ -1291,6 +1320,64 @@ export const lessons: Lesson[] = [
       prompt: { "ar-EG": "دور الأبيض. الملكة تروح للركن بكش. الرخ لازم ياخدها، وبعدها الحصان يكش مات.", en: "White to move. The queen goes to the corner with check. The rook has to take it, and then the knight gives mate." },
       hint: { "ar-EG": "الملكة على g8 بكش. الفيل بيحميها.", en: "The queen goes to g8 with check. The bishop protects it." },
       expect: "sacrifice",
+    },
+  },
+  {
+    id: "anastasia",
+    level: "expert",
+    index: "",
+    icon: "♘",
+    title: { "ar-EG": "مات أنستاسيا: الحصان والرخ", en: "Anastasia's mate: knight and rook" },
+    goal: { "ar-EG": "تستخدم الحصان يقفل المربعات، والرخ يدّي كش مات على الحافة.", en: "Use the knight to shut squares, and the rook gives mate on the edge." },
+    points: {
+      "ar-EG": [
+        "بيدق الخصم جنب ملكه بيقفل عليه مربع، وانت تقفل الباقي.",
+        "الحصان بيغطي مربعين مهمين حوالين الملك.",
+        "الرخ بيدّي الكش على العمود لحد الحافة.",
+        "شكل الفكرة: اقفل كل المربعات، وبعدين كش.",
+      ],
+      en: [
+        "The enemy's own pawn beside his king shuts one square, and you shut the rest.",
+        "The knight covers two key squares around the king.",
+        "The rook gives check along the file to the edge.",
+        "The idea: shut every square, then give check.",
+      ],
+    },
+    practice: {
+      fen: "8/4N1pk/8/8/8/8/1K6/R7 w - - 0 1",
+      solutions: ["Rh1#"],
+      prompt: { "ar-EG": "دور الأبيض. الحصان بيقفل مربعات حوالين الملك الأسود. الرخ يدّي كش مات على العمود.", en: "White to move. The knight shuts squares around the black king. The rook gives mate along the file." },
+      hint: { "ar-EG": "الرخ يروح للركن اللي تحت ناحية اليمين.", en: "The rook goes to the bottom corner on the right." },
+      expect: "mate",
+    },
+  },
+  {
+    id: "safecapture",
+    level: "expert",
+    index: "",
+    icon: "♘",
+    title: { "ar-EG": "خد اللي مش محمي", en: "Take what is not protected" },
+    goal: { "ar-EG": "بين قطعتين تتاخدوا، تختار اللي ملهاش حماية.", en: "Out of two pieces you can take, choose the one with no protection." },
+    points: {
+      "ar-EG": [
+        "قبل ما تاخد، اسأل: لو خدت، هل أي قطعة هتاخد قطعتي؟",
+        "القطعة المحمية لما تاخدها، الخصم بيرجّع ياخد، فبتبقى تبادل بس.",
+        "القطعة اللي مفيش حد بيحميها بتتاخد ببلاش.",
+        "ده أهم سؤال بعد اللعبة كمان: كان فيه قطعة مش محمية فوّتناها؟",
+      ],
+      en: [
+        "Before you take, ask: if I take, can anything take my piece back?",
+        "A protected piece, when you take it, gets taken back, so it is only a trade.",
+        "A piece nobody protects is won for free.",
+        "This is also the key question after a game: was there an unprotected piece we missed?",
+      ],
+    },
+    practice: {
+      fen: "4k3/8/2p5/3n3b/5N2/8/8/4K3 w - - 0 1",
+      solutions: ["Nxh5"],
+      prompt: { "ar-EG": "دور الأبيض. حصانك يقدر ياخد قطعتين. خد اللي مفيش حد بيحميها.", en: "White to move. Your knight can take two pieces. Take the one nobody protects." },
+      hint: { "ar-EG": "الفيل الأسود على الحافة من غير حماية.", en: "The black bishop on the edge has no protection." },
+      expect: "safecapture",
     },
   },
 ];
