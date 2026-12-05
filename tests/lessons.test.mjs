@@ -281,3 +281,53 @@ test("the values lesson trades a knight for a rook", () => {
   assert.equal(played.captured, "r");
   assert.ok(game.moves().includes("exd5"), "the pawn takes the knight back");
 });
+
+test("the analysis and endgame lessons claim only what is true, and the analysis ones open the coach", () => {
+  const get = (id) => lessons.find((lesson) => lesson.id === id);
+  const mateInOne = (fen) => {
+    const board = new Chess(fen);
+    return board.moves().some((move) => { const after = new Chess(fen); after.move(move); return after.isCheckmate(); });
+  };
+
+  const passer = get("passer").practice;
+  const run = new Chess(passer.fen);
+  run.move(passer.solutions[0]);
+  assert.equal(run.attackers("b8", "b").length, 0, "nothing may guard the promotion square");
+  assert.ok(!run.moves().some((move) => move.to === "b7" || move.to === "b8"), "black cannot step onto the pawn's path");
+
+  const dm = get("defendmate").practice;
+  const threat = new Chess(dm.fen);
+  threat.move("Kh1");
+  assert.ok(mateInOne(threat.fen()), "black must really threaten mate in one");
+  for (const move of dm.solutions) {
+    const after = new Chess(dm.fen);
+    after.move(move);
+    assert.ok(!mateInOne(after.fen()), "still mate after " + move);
+  }
+
+  const mk = get("mistakes").practice;
+  for (const move of mk.solutions) {
+    const after = new Chess(mk.fen);
+    after.move(move);
+    assert.ok(after.isCheckmate(), "the punished mistake must be mate: " + move);
+  }
+  assert.ok(!new Chess(mk.fen).isCheckmate(), "the starting position is not already mate");
+
+  const eg = get("evalgraph").practice;
+  const fork = new Chess(eg.fen);
+  const played = fork.move(eg.solutions[0]);
+  assert.ok(fork.isCheck(), "the evaluation lesson must be a check");
+  assert.ok(fork.attackers("d8", "w").includes(played.to), "the knight must attack the queen");
+  assert.equal(fork.moves({ verbose: true }).filter((move) => move.to === played.to).length, 0, "the knight must be safe on f7");
+
+  const rg = get("reviewgame").practice;
+  const safe = new Chess(rg.fen);
+  const taken = safe.move(rg.solutions[0]);
+  assert.ok(taken.captured, "the lesson must be a capture");
+  assert.equal(safe.moves({ verbose: true }).filter((move) => move.to === taken.to).length, 0, "the capture must be safe");
+  const bait = new Chess(rg.fen);
+  bait.move("Qxa7");
+  assert.ok(bait.moves().includes("Rxa7"), "the tempting capture must really lose the queen");
+
+  for (const id of ["evalgraph", "reviewgame", "mistakes"]) assert.equal(get(id).cta, "coach", id + " must offer the coach link");
+});

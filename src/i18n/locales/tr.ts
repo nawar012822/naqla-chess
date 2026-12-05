@@ -565,6 +565,7 @@ export const tr = {
   "academy.reset": "Konumu sıfırla",
   "academy.markComplete": "Bu dersi bitirdim",
   "academy.alreadyDone": "Bu ders zaten tamamlandı olarak işaretlendi.",
+  "academy.openCoach": "Antrenör sayfasını aç",
   "tournaments.eyebrow": "Turnuvalar",
   "tournaments.title": "Turnuvalar ve yarışmalar",
   "tournaments.intro": "NAQLA turnuvaları: Nelerin açık olduğunu, nelerin geleceğini görün, yerinizi alın ve sahayı takip edin.",

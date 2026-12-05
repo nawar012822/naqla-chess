@@ -599,6 +599,7 @@ export const en: Catalog = {
   "academy.reset": "Reset the position",
   "academy.markComplete": "I finished this lesson",
   "academy.alreadyDone": "This lesson is already marked as finished.",
+  "academy.openCoach": "Open the Coach page",
 
   "tournaments.eyebrow": "Tournaments",
   "tournaments.title": "Tournaments and competitions",

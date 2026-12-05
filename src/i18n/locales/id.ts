@@ -565,6 +565,7 @@ export const id = {
   "academy.reset": "Atur ulang posisinya",
   "academy.markComplete": "Saya menyelesaikan pelajaran ini",
   "academy.alreadyDone": "Pelajaran ini sudah ditandai selesai.",
+  "academy.openCoach": "Buka halaman pelatih",
   "tournaments.eyebrow": "Turnamen",
   "tournaments.title": "Turnamen dan kompetisi",
   "tournaments.intro": "Turnamen NAQLA: lihat apa yang terbuka dan apa yang akan datang, ambil tempat Anda, dan ikuti lapangan.",

@@ -565,6 +565,7 @@ export const ru = {
   "academy.reset": "Сбросить положение",
   "academy.markComplete": "Я закончил этот урок",
   "academy.alreadyDone": "Этот урок уже помечен как завершенный.",
+  "academy.openCoach": "Открыть страницу тренера",
   "tournaments.eyebrow": "Турниры",
   "tournaments.title": "Турниры и соревнования",
   "tournaments.intro": "Турниры NAQLA: смотрите, что открыто и что будет, занимайте свое место и следите за полем.",

@@ -565,6 +565,7 @@ export const ur = {
   "academy.reset": "پوزیشن کو دوبارہ ترتیب دیں۔",
   "academy.markComplete": "میں نے یہ سبق ختم کیا۔",
   "academy.alreadyDone": "اس سبق کو پہلے ہی ختم کے طور پر نشان زد کیا گیا ہے۔",
+  "academy.openCoach": "کوچ صفحہ کھولیں",
   "tournaments.eyebrow": "ٹورنامنٹس",
   "tournaments.title": "ٹورنامنٹ اور مقابلے",
   "tournaments.intro": "NAQLA ٹورنامنٹ: دیکھیں کہ کیا کھلا ہے اور کیا آ رہا ہے، اپنی جگہ لیں، اور میدان کی پیروی کریں۔",
