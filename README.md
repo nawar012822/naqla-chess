@@ -42,13 +42,13 @@ The build copies the browser Stockfish engine and its license notice to `public/
 
 ## Product roadmap
 
-Not yet implemented: online multiplayer, accounts, player profiles, friends, chat, tournaments, ratings, cloud-saved games, anti-cheat, and server-side administration. Engine-based analysis and verified interactive puzzles are also not part of this release.
+Not yet implemented: online multiplayer, accounts, player profiles, friends, chat, tournaments, ratings, cloud-saved games, anti-cheat, and server-side administration. Interactive tactical puzzles, verified puzzle solutions, adaptive long-term training plans, AI-generated explanations, and cloud-synced coaching history are not part of this release.
 
 These features must not be presented as available until implemented and tested.
 
 ## Privacy and security
 
-The current version is browser-based. Moves, PGN parsing, and computer play run on the user's device. Language and theme preferences are stored in local browser storage. There is no authentication service or cloud database.
+The current version is browser-based. Moves, PGN parsing, and computer play run on the user's device. Language and theme preferences plus a compact game-review summary are stored in local browser storage. The review does not upload PGN files or game moves. There is no authentication service or cloud database.
 
 See [SECURITY.md](SECURITY.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No credentials or API keys are required.
 
