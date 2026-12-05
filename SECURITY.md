@@ -2,11 +2,12 @@
 
 ## Current release scope
 
-NAQLA 0.1 is a browser-only local-play application. It does not provide accounts, multiplayer networking, chat, cloud storage, payment processing, or server APIs.
+NAQLA is a browser-based chess application. It supports local two-player play and a local Stockfish computer opponent. It does not provide accounts, multiplayer networking, chat, cloud storage, payments, or server APIs.
 
 ## Data handling
 
-- Game moves and PGN import are processed in the browser.
+- Game moves, PGN import, and Stockfish computer moves are processed in the browser.
+- The engine runs in a Web Worker and does not require a NAQLA server connection.
 - Interface language and theme preferences are stored in local browser storage.
 - PGN export is initiated by the user as a local download.
 - Do not paste private information into PGN headers.
@@ -16,7 +17,8 @@ NAQLA 0.1 is a browser-only local-play application. It does not provide accounts
 - Never commit API keys, tokens, passwords, service-role keys, or private credentials.
 - Do not add authentication or multiplayer until server-side authorization, rate limits, abuse controls, and data retention policies are designed and tested.
 - Treat imported PGN as untrusted user input and keep parsing on the client unless there is a reviewed reason to move it server-side.
-- Do not describe local play as online play or static educational tips as engine analysis.
+- Do not describe local play as online play, Stockfish strength presets as a user rating, or static educational tips as engine analysis.
+- Keep the Stockfish engine unmodified when copying it from its pinned package version, and preserve the GPL-3.0 license text and attribution.
 
 ## Reporting
 
