@@ -107,10 +107,12 @@ export function reviewRowFor(ownerId: string, gameId: string, summary: ReviewSum
   };
 }
 
-/** Only the moves worth keeping: a "good" move teaches nothing when the list is read later. */
+/**
+ * Every move is stored with its evaluation: the flagged ones are what the list highlights, but the quiet
+ * ones are what let a saved review draw its graph and count an accuracy figure with a real denominator.
+ */
 export function moveRowsFor(ownerId: string, reviewId: string, moves: ReviewedMoveForSync[]) {
   return moves
-    .filter((move) => move.category !== "good")
     .map((move) => ({
       owner_id: ownerId,
       review_id: reviewId,
@@ -235,6 +237,7 @@ export type SavedReviewRow = {
   inaccuracies: number;
   truncated: boolean;
   depth: number | null;
+  game_id: string;
   games: {
     pgn: string;
     white_name: string | null;
@@ -249,11 +252,67 @@ export async function listReviews(limit = 20): Promise<SavedReviewRow[]> {
   const client = await requireClient();
   const { data, error } = await client
     .from("reviews")
-    .select("id, created_at, plies, blunders, mistakes, inaccuracies, truncated, depth, games(pgn, white_name, black_name, result, time_class, played_at)")
+    .select("id, created_at, plies, blunders, mistakes, inaccuracies, truncated, depth, game_id, games(pgn, white_name, black_name, result, time_class, played_at)")
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error) throw error;
   return (data ?? []) as unknown as SavedReviewRow[];
+}
+
+export type StoredMoveRow = {
+  ply: number;
+  move_number: number;
+  colour: "w" | "b";
+  san: string;
+  best_uci: string | null;
+  loss_cp: number;
+  category: MoveCategory;
+  eval_cp: number | null;
+  best_cp: number | null;
+};
+
+export type GameForReview = {
+  id: string;
+  pgn: string;
+  white_name: string | null;
+  black_name: string | null;
+  result: string | null;
+  time_class: string | null;
+  played_at: string | null;
+  source: string;
+  external_id: string | null;
+};
+
+/** One saved game by id. Row-level security limits this to the signed-in owner's own games. */
+export async function loadGameForReview(gameId: string): Promise<GameForReview | null> {
+  const client = await requireClient();
+  const { data, error } = await client
+    .from("games")
+    .select("id, pgn, white_name, black_name, result, time_class, played_at, source, external_id")
+    .eq("id", gameId)
+    .maybeSingle();
+  if (error) throw error;
+  return (data ?? null) as unknown as GameForReview | null;
+}
+
+/** The stored review for a game and its moves, or null when this game has not been reviewed yet. */
+export async function loadReviewForGame(gameId: string): Promise<{ review: SavedReviewRow; moves: StoredMoveRow[] } | null> {
+  const client = await requireClient();
+  const { data, error } = await client
+    .from("reviews")
+    .select("id, created_at, plies, blunders, mistakes, inaccuracies, truncated, depth, game_id, games(pgn, white_name, black_name, result, time_class, played_at)")
+    .eq("game_id", gameId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const review = data as unknown as SavedReviewRow;
+  const { data: moves, error: moveError } = await client
+    .from("review_moves")
+    .select("ply, move_number, colour, san, best_uci, loss_cp, category, eval_cp, best_cp")
+    .eq("review_id", review.id)
+    .order("ply", { ascending: true });
+  if (moveError) throw moveError;
+  return { review, moves: (moves ?? []) as unknown as StoredMoveRow[] };
 }
 
 const PGN_RESULTS = new Set(["1-0", "0-1", "1/2-1/2", "*"]);
