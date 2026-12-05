@@ -1472,3 +1472,9 @@ D
   .online-control-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .online-offline { margin: 10px 0 0; padding: 10px 12px; border: 1px solid #b3402f; border-radius: 12px; background: #fbeeea; color: #7d2f20; font-size: 12px; font-weight: 700; }
+.online-opponent { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.online-opponent-avatar { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--green-soft); color: var(--green); font-weight: 800; flex: 0 0 auto; }
+.online-opponent-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.online-opponent-text { display: grid; gap: 2px; min-width: 0; }
+.online-opponent-text strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.online-opponent-text small { font-size: 10px; color: var(--muted); }

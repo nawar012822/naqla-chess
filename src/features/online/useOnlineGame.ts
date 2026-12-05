@@ -29,6 +29,8 @@ export type OnlineGameRow = {
 
 export type OnlineMoveRow = { ply: number; color: Color; san: string; uci: string; fen_after: string; clock_ms: number };
 
+export type OpponentInfo = { id: string; name: string; avatarUrl: string | null; rating: number | null };
+
 export type OnlineGameState = {
   loading: boolean;
   error: string;
@@ -41,6 +43,8 @@ export type OnlineGameState = {
   myColor: Color | null;
   /** True while the browser knows it has no network: the page keeps the last good state. */
   offline: boolean;
+  /** The other player, as their public profile allows it to be seen (spec 5.6). */
+  opponent: OpponentInfo | null;
   sendMove: (uci: string) => Promise<{ ok: boolean; error?: string }>;
 };
 
@@ -75,6 +79,7 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
   const [now, setNow] = useState(() => Date.now());
   const [offline, setOffline] = useState(() => typeof navigator !== "undefined" && navigator.onLine === false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [opponent, setOpponent] = useState<OpponentInfo | null>(null);
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -163,6 +168,42 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
     };
   }, [gameId, refreshKey]);
 
+  const gameIdForOpponent = game?.id ?? "";
+  const category = game?.time_category ?? "";
+
+  useEffect(() => {
+    if (!game || !userId) {
+      setOpponent(null);
+      return;
+    }
+    const opponentId = game.white_id === userId ? game.black_id : game.white_id;
+    if (!opponentId) {
+      setOpponent(null);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const client = await supabaseClient();
+      if (!client) return;
+      const [profileResult, ratingResult] = await Promise.all([
+        client.from("public_profiles").select("id, display_name, handle, avatar_url").eq("id", opponentId).maybeSingle(),
+        client.from("user_ratings").select("rating").eq("user_id", opponentId).eq("category", category).maybeSingle(),
+      ]);
+      if (cancelled) return;
+      const profile = profileResult.data as { display_name: string | null; handle: string | null; avatar_url: string | null } | null;
+      const rating = ratingResult.data as { rating: number } | null;
+      setOpponent({
+        id: opponentId,
+        name: profile?.display_name || profile?.handle || "",
+        avatarUrl: profile?.avatar_url ?? null,
+        rating: rating ? Math.round(Number(rating.rating)) : null,
+      });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [gameIdForOpponent, category, userId, game]);
+
   const myColor: Color | null = !game || !userId ? null : game.white_id === userId ? "w" : game.black_id === userId ? "b" : null;
   const fen = moves.length === 0 ? (game?.fen ?? START_FEN) : rebuild(moves);
 
@@ -193,6 +234,7 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
     clockMs: game ? clocksFor(game, now) : { w: 0, b: 0 },
     myColor,
     offline,
+    opponent,
     sendMove,
   };
 }
