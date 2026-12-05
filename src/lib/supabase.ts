@@ -283,6 +283,26 @@ export type GameForReview = {
   external_id: string | null;
 };
 
+/**
+ * The review row the bridge wrote for a finished online game, for this owner only. The online game
+ * and the saved game are different rows in different tables: the saved one carries the online id as
+ * external_id, so the page must translate before it can offer a review.
+ */
+export async function loadReviewIdForOnlineGame(onlineGameId: string): Promise<string | null> {
+  const client = await requireClient();
+  const ownerId = await currentUserId();
+  if (!ownerId) return null;
+  const { data, error } = await client
+    .from("games")
+    .select("id")
+    .eq("external_id", onlineGameId)
+    .eq("source", "online")
+    .eq("owner_id", ownerId)
+    .maybeSingle();
+  if (error) throw error;
+  return (data as { id?: string } | null)?.id ?? null;
+}
+
 /** One saved game by id. Row-level security limits this to the signed-in owner's own games. */
 export async function loadGameForReview(gameId: string): Promise<GameForReview | null> {
   const client = await requireClient();

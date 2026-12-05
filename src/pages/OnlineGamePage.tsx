@@ -9,7 +9,7 @@ import { drawOfferState, gameActions } from "../features/online/draw.ts";
 import { reviewGameIdFor } from "../features/online/game-over-actions.ts";
 import { ShareToCommunity } from "../components/social/ShareToCommunity.tsx";
 import { Link } from "../lib/router.tsx";
-import { loadGameForReview } from "../lib/supabase.ts";
+import { loadReviewIdForOnlineGame } from "../lib/supabase.ts";
 
 function formatClock(ms: number): string {
   const total = Math.max(0, Math.round(ms / 1000));
@@ -94,8 +94,8 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
     if (game?.status !== "finished" || !myColor) return;
     let cancelled = false;
     void (async () => {
-      const saved = await loadGameForReview(gameId).catch(() => null);
-      if (!cancelled) setSavedGameId(saved?.id ?? null);
+      const saved = await loadReviewIdForOnlineGame(gameId).catch(() => null);
+      if (!cancelled) setSavedGameId(saved);
     })();
     return () => { cancelled = true; };
   }, [game?.status, myColor, gameId]);

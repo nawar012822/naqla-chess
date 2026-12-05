@@ -24,8 +24,8 @@ test("the online game page declares every hook above its loading and error retur
 });
 
 test("the saved-game lookup hook is present exactly once", () => {
-  const matches = lines.filter((line) => line.includes("loadGameForReview("));
-  assert.equal(matches.length, 1, "expected one loadGameForReview call in the page");
-  const hookIndex = lines.findIndex((line) => line.includes("loadGameForReview("));
+  const matches = lines.filter((line) => line.includes("loadReviewIdForOnlineGame("));
+  assert.equal(matches.length, 1, "expected one saved-game lookup in the page");
+  const hookIndex = lines.findIndex((line) => line.includes("loadReviewIdForOnlineGame("));
   assert.ok(hookIndex < firstEarlyReturn, "the saved-game lookup must run above the early returns");
 });
