@@ -67,3 +67,21 @@ test("both reads of a game settle it first, and the dashboard settles the player
   assert.ok(settleCalls >= 3, "load, refresh and the falling flag each settle");
   assert.match(dashboard, /settle_my_expired_online_games/);
 });
+
+const ratingMigration = readFileSync(new URL("../docs/migrations/2026-12-06-online-settle-rating.sql", import.meta.url), "utf8");
+
+test("a settled game is rated from the stored ratings, not from anything a client sends", () => {
+  // A losing player must not be able to escape the rating loss by letting the clock run out.
+  assert.match(ratingMigration, /perform private\.rate_settled_game\(g\.id\)/, "the settle rates the game it finishes");
+  const rateFn = ratingMigration.slice(ratingMigration.indexOf("create or replace function private.rate_settled_game"));
+  assert.match(rateFn.slice(0, 3000), /from public\.user_ratings where user_id = g\.white_id/);
+  assert.match(rateFn.slice(0, 3000), /from public\.user_ratings where user_id = g\.black_id/);
+  assert.doesNotMatch(rateFn.slice(0, 3000), /p_ratings/, "no client-supplied ratings on this path");
+});
+
+test("the server Glicko-2 keeps the constants the played path uses", () => {
+  assert.match(ratingMigration, /c_scale numeric := 173\.7178/);
+  assert.match(ratingMigration, /c_tau numeric := 0\.5/);
+  assert.match(ratingMigration, /coalesce\(max\(rating\), 1200\)/);
+  assert.match(ratingMigration, /then 40::numeric/);
+});
