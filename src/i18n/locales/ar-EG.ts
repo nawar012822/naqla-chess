@@ -1180,6 +1180,19 @@ export const arEG = {
   "exp.reduceMotionHint": "يوقف الانتقالات والحركة. بيتبع إعداد جهازك لوحده.",
   "notif.settingsTitle": "الإشعارات",
   "notif.dismiss": "إخفاء",
+  "notif.moderation_mute.title": "اتكتم الشات عندك مؤقتًا",
+  "notif.moderation_mute.body": "لحد {until}. {message}",
+  "notif.moderation_warning.title": "تنبيه من الإشراف",
+  "notif.moderation_warning.body": "{message}",
+  "notif.moderation_ban.title": "اتمنعت من المشاركة",
+  "notif.moderation_ban.body": "{message}",
+  "notif.moderation_hide.title": "محتوى ليك اتخفى",
+  "notif.moderation_hide.body": "{message}",
+  "notif.push": "تنبيهات على الموبايل",
+  "notif.push.hint": "توصلك التنبيهات حتى لو التطبيق مقفول. الإعداد ده لجهازك بس.",
+  "notif.push.unsupported": "المتصفح ده مش بيدعم التنبيهات. على الآيفون ضيف الموقع للشاشة الرئيسية الأول.",
+  "notif.push.denied": "التنبيهات متقفلة من إعدادات المتصفح. افتحها من هناك وارجع.",
+  "notif.push.failed": "معرفناش نفعّل التنبيهات. جرّب تاني.",
 } as const;
 
 export type MessageKey = keyof typeof arEG;

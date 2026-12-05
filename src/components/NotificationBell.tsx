@@ -61,7 +61,7 @@ function useTournamentReminders(userId: string | null) {
 
 /** A short banner when something new arrives while the app is open. */
 function FreshToast() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { navigate } = useRouter();
   const { fresh, dismissFresh, read } = useNotifications();
   useEffect(() => {
@@ -70,7 +70,7 @@ function FreshToast() {
     return () => window.clearTimeout(timer);
   }, [fresh, dismissFresh]);
   if (!fresh) return null;
-  const text = renderNotification(fresh, t, (k) => k in catalogs["ar-EG"]);
+  const text = renderNotification(fresh, t, (k) => k in catalogs["ar-EG"], locale);
   return (
     <div className="notif-toast" role="status" aria-live="polite">
       <button type="button" className="notif-toast-main" onClick={() => { void read([fresh.id]); dismissFresh(); navigate("/notifications"); }}>

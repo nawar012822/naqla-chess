@@ -33,3 +33,17 @@ Database: `select public.notify_internal(target, kind, params, link, dedupe_key,
 ## Known limits
 - No push (browser or phone) notifications. Reminders appear when the app is opened. Real push needs a service worker push channel and a provider; the free Web Push standard works without a paid service and is a possible later step.
 - No block list check in `emit_notification` itself; the friends layer applies blocks before it calls it.
+
+## Web Push (free)
+
+Reminders reach a phone with the app closed through the browser's own push service (FCM, Mozilla, Apple, Windows). No paid provider.
+
+Flow: a row lands in `notifications` -> trigger `notifications_push` (pg_net) POSTs `{user_id, category}` with header `x-push-secret` to `/api/push` -> the handler (`api/push.ts` on Vercel, `functions/api/push.ts` on Cloudflare Pages, shared logic in `src/features/push/server.ts`) calls RPC `push_targets` and sends an encrypted push (RFC 8291, VAPID, WebCrypto only) -> `public/sw.js` shows it; tap opens `/notifications`.
+
+- The push text is a generic line per category and language. It never carries message content.
+- Only subscriptions on known push hosts are contacted. 404/410 subscriptions are removed with `push_forget`.
+- Database setup: `docs/migration-push.sql` (additive, re-runnable). Row `push_config(id=1)` holds the shared secret and the endpoint URL; it has no grants. To move the site to Cloudflare, update `endpoint_url`.
+- Server env (Vercel, set already; mirror on Cloudflare): `PUSH_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`. Supabase URL and anon key are read from `SUPABASE_*` or `VITE_SUPABASE_*`.
+- The public key is also in `src/features/push/config.ts`. Changing the VAPID pair invalidates existing subscriptions.
+- The per-device switch is in notification settings. iPhone needs the site added to the Home Screen first.
+- Failure never loses a notification: the trigger swallows errors and the in-app center always has the row.

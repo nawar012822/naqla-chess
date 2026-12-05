@@ -76,3 +76,12 @@ test("achievement codes are validated before they reach a catalog key", () => {
   assert.equal(achievementKey(""), null);
   assert.ok(catalogs["ar-EG"][achievementKey("first_game")]);
 });
+
+test("moderation notices from the community track render with their message and mute time", () => {
+  const warn = describeNotification({ kind: "moderation_warning", params: { message: "كلام مش لطيف" } });
+  assert.equal(warn.vars.message, "كلام مش لطيف");
+  const mute = describeNotification({ kind: "moderation_mute", params: { until: "2026-12-06T10:00:00Z", note: "سبام" } }, "en");
+  assert.ok(mute.vars.until.length > 5);
+  assert.equal(mute.vars.message, "سبام");
+  assert.equal(categoryOf.moderation_ban, "moderation");
+});
