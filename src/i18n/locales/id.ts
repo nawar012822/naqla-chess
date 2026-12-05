@@ -1462,4 +1462,11 @@ export const id = {
   "online.minutes": "Menit",
   "online.increment": "Tambahan (dtk)",
   "online.customInvalid": "Pakai angka bulat: 1-180 menit, 0-60 detik.",
+  "play.sideLabel": "Sisi Anda",
+  "play.sideWhite": "Putih",
+  "play.sideBlack": "Hitam",
+  "play.sideRandom": "Acak",
+  "play.youPlayWhite": "Anda memainkan Putih",
+  "play.youPlayBlack": "Anda memainkan Hitam",
+  "play.sideNote": "Berlaku pada permainan berikutnya; orientasi papan dan urutan langkah mengikuti sisi Anda.",
 } as const;

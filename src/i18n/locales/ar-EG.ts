@@ -1489,6 +1489,13 @@ export const arEG = {
   "online.minutes": "الدقايق",
   "online.increment": "الزيادة (ث)",
   "online.customInvalid": "استخدم أرقام صحيحة: من ١ لـ ١٨٠ دقيقة، ومن ٠ لـ ٦٠ ثانية.",
+  "play.sideLabel": "لونك",
+  "play.sideWhite": "أبيض",
+  "play.sideBlack": "أسود",
+  "play.sideRandom": "عشوائي",
+  "play.youPlayWhite": "أنت تلعب بالأبيض",
+  "play.youPlayBlack": "أنت تلعب بالأسود",
+  "play.sideNote": "يُطبَّق في المباراة القادمة؛ اتجاه الرقعة وترتيب الأدوار يتبعان لونك.",
 } as const;
 
 export type MessageKey = keyof typeof arEG;

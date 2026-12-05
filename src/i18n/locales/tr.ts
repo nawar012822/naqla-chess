@@ -1462,4 +1462,11 @@ export const tr = {
   "online.minutes": "Dakika",
   "online.increment": "Ek süre (sn)",
   "online.customInvalid": "Tam sayı kullan: 1-180 dakika, 0-60 saniye.",
+  "play.sideLabel": "Tarafınız",
+  "play.sideWhite": "Beyaz",
+  "play.sideBlack": "Siyah",
+  "play.sideRandom": "Rastgele",
+  "play.youPlayWhite": "Beyaz oynuyorsunuz",
+  "play.youPlayBlack": "Siyah oynuyorsunuz",
+  "play.sideNote": "Bir sonraki oyunda geçerli; tahta yönü ve sıra sizin tarafınıza göre.",
 } as const;

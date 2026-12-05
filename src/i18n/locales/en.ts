@@ -1488,4 +1488,11 @@ export const en: Catalog = {
   "online.minutes": "Minutes",
   "online.increment": "Increment (s)",
   "online.customInvalid": "Use whole numbers: 1-180 minutes, 0-60 seconds.",
+  "play.sideLabel": "Your side",
+  "play.sideWhite": "White",
+  "play.sideBlack": "Black",
+  "play.sideRandom": "Random",
+  "play.youPlayWhite": "You are White",
+  "play.youPlayBlack": "You are Black",
+  "play.sideNote": "Takes effect in the next game; the board turns and the move order follow your side.",
 };

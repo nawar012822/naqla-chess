@@ -1462,4 +1462,11 @@ export const ur = {
   "online.minutes": "منٹ",
   "online.increment": "اضافہ (سیکنڈ)",
   "online.customInvalid": "پورے نمبر استعمال کریں: 1-180 منٹ، 0-60 سیکنڈ۔",
+  "play.sideLabel": "آپ کی طرف",
+  "play.sideWhite": "سفید",
+  "play.sideBlack": "سیاہ",
+  "play.sideRandom": "بے ترتیب",
+  "play.youPlayWhite": "آپ سفید مہروں سے کھیل رہے ہیں",
+  "play.youPlayBlack": "آپ سیاہ مہروں سے کھیل رہے ہیں",
+  "play.sideNote": "اگلی بازی پر لاگو ہوگا؛ بورڈ کی سمت اور چال کی باری آپ کی طرف کے مطابق ہوگی۔",
 } as const;

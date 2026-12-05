@@ -1462,4 +1462,11 @@ export const de = {
   "online.minutes": "Minuten",
   "online.increment": "Inkrement (s)",
   "online.customInvalid": "Ganze Zahlen verwenden: 1-180 Minuten, 0-60 Sekunden.",
+  "play.sideLabel": "Deine Seite",
+  "play.sideWhite": "Weiß",
+  "play.sideBlack": "Schwarz",
+  "play.sideRandom": "Zufällig",
+  "play.youPlayWhite": "Du spielst Weiß",
+  "play.youPlayBlack": "Du spielst Schwarz",
+  "play.sideNote": "Gilt ab der nächsten Partie; Brettausrichtung und Zugreihenfolge folgen deiner Seite.",
 } as const;

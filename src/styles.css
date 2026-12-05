@@ -1716,3 +1716,4 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .following-head time { font-size: 10px; color: var(--muted); }
 
 .player-follow-row { margin: 10px 0 4px; }
+.side-row .side-hint { margin-inline-start: auto; color: var(--accent, #c9a227); font-size: 10px; letter-spacing: .02em; }

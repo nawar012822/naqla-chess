@@ -1462,4 +1462,11 @@ export const ru = {
   "online.minutes": "Минуты",
   "online.increment": "Добавка (с)",
   "online.customInvalid": "Целые числа: 1-180 минут, 0-60 секунд.",
+  "play.sideLabel": "Ваша сторона",
+  "play.sideWhite": "Белые",
+  "play.sideBlack": "Чёрные",
+  "play.sideRandom": "Случайно",
+  "play.youPlayWhite": "Вы играете белыми",
+  "play.youPlayBlack": "Вы играете чёрными",
+  "play.sideNote": "Действует со следующей партии; ориентация доски и очередь хода следуют вашей стороне.",
 } as const;

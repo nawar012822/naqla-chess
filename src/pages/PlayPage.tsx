@@ -41,6 +41,16 @@ export function PlayPage() {
             <button type="button" className={game.gameMode === "computer" ? "chosen" : ""} onClick={() => game.startMode("computer")}>♞ {t("play.computerMode")}</button>
           </div>
 
+          <div className="difficulty-row side-row">
+            <span>{t("play.sideLabel")}</span>
+            <div className="difficulty-options" role="group" aria-label={t("play.sideLabel")}>
+              <button type="button" className={game.colorChoice === "w" ? "chosen" : ""} onClick={() => game.setColorChoice("w")}>{t("play.sideWhite")}</button>
+              <button type="button" className={game.colorChoice === "random" ? "chosen" : ""} onClick={() => game.setColorChoice("random")}>{t("play.sideRandom")}</button>
+              <button type="button" className={game.colorChoice === "b" ? "chosen" : ""} onClick={() => game.setColorChoice("b")}>{t("play.sideBlack")}</button>
+            </div>
+            <small className="side-hint" data-side={game.playerColor}>{game.playerColor === "w" ? t("play.youPlayWhite") : t("play.youPlayBlack")}</small>
+          </div>
+
           {game.gameMode === "computer" && (
             <div className="difficulty-row">
               <span>{t("play.computerDifficulty")}</span>
@@ -56,16 +66,16 @@ export function PlayPage() {
             <div className={game.game.turn() === "b" && !game.ended ? "player-card active-player" : "player-card"}>
               <span className="avatar black-avatar">♚</span>
               <span>
-                <strong>{game.gameMode === "computer" ? t("play.computerName") : t("play.black")}</strong>
-                <small>{game.gameMode === "computer" ? "Stockfish 19 · " + t("play.black") : t("play.darkPieces")}</small>
+                <strong>{game.gameMode === "computer" ? (game.playerColor === "b" ? t("play.you") : t("play.computerName")) : t("play.black")}</strong>
+                <small>{game.gameMode === "computer" && game.playerColor !== "b" ? "Stockfish 19 · " + t("play.black") : t("play.darkPieces")}</small>
               </span>
               <span className="player-turn">{game.game.turn() === "b" && !game.ended ? "●" : ""}</span>
             </div>
             <div className={game.game.turn() === "w" && !game.ended ? "player-card active-player" : "player-card"}>
               <span className="avatar white-avatar">♔</span>
               <span>
-                <strong>{game.gameMode === "computer" ? t("play.you") : t("play.white")}</strong>
-                <small>{t("play.lightPieces")}</small>
+                <strong>{game.gameMode === "computer" ? (game.playerColor === "w" ? t("play.you") : t("play.computerName")) : t("play.white")}</strong>
+                <small>{game.gameMode === "computer" && game.playerColor !== "w" ? "Stockfish 19 · " + t("play.white") : t("play.lightPieces")}</small>
               </span>
               <span className="player-turn">{game.game.turn() === "w" && !game.ended ? "●" : ""}</span>
             </div>
@@ -77,7 +87,7 @@ export function PlayPage() {
             selected={game.selected}
             legalTargets={game.legalTargets}
             lastMove={game.lastMove}
-            disabled={game.ended || Boolean(game.promotion) || game.engineThinking || (game.gameMode === "computer" && game.game.turn() !== "w")}
+            disabled={game.ended || Boolean(game.promotion) || game.engineThinking || (game.gameMode === "computer" && game.game.turn() !== game.playerColor)}
             onSelect={game.chooseSquare}
             label={t("play.boardLabel")}
           />

@@ -1462,4 +1462,11 @@ export const es = {
   "online.minutes": "Minutos",
   "online.increment": "Incremento (s)",
   "online.customInvalid": "Usa números enteros: 1-180 minutos, 0-60 segundos.",
+  "play.sideLabel": "Tu lado",
+  "play.sideWhite": "Blancas",
+  "play.sideBlack": "Negras",
+  "play.sideRandom": "Aleatorio",
+  "play.youPlayWhite": "Juegas con blancas",
+  "play.youPlayBlack": "Juegas con negras",
+  "play.sideNote": "Se aplica en la próxima partida; la orientación del tablero y el orden de jugadas siguen tu lado.",
 } as const;

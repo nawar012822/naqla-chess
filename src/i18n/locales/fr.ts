@@ -1462,4 +1462,11 @@ export const fr = {
   "online.minutes": "Minutes",
   "online.increment": "Incrément (s)",
   "online.customInvalid": "Utilise des nombres entiers : 1-180 minutes, 0-60 secondes.",
+  "play.sideLabel": "Votre camp",
+  "play.sideWhite": "Blancs",
+  "play.sideBlack": "Noirs",
+  "play.sideRandom": "Aléatoire",
+  "play.youPlayWhite": "Vous jouez les blancs",
+  "play.youPlayBlack": "Vous jouez les noirs",
+  "play.sideNote": "S'applique à la prochaine partie ; l'orientation de l'échiquier et l'ordre des coups suivent votre camp.",
 } as const;
