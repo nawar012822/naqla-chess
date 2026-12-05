@@ -1127,6 +1127,11 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 }
 .public-game-list strong { font-size: 12px; overflow-wrap: anywhere; }
 .public-game-meta { color: var(--muted); font-size: 10px; }
+.public-game-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  flex: 1 1 auto; min-height: 44px; text-decoration: none; color: inherit;
+}
+.public-game-link:hover strong { text-decoration: underline; }
 .player-page .profile-hero { margin-bottom: 16px; }
 
 @media (max-width: 720px) {

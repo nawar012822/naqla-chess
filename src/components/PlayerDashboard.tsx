@@ -199,11 +199,15 @@ export function PlayerDashboard({ userId }: { userId: string }) {
               const outcome = outcomeFor(userId, game);
               return (
                 <li key={game.id}>
-                  <strong>{t("dash.vs", { name: nameOf(opponentId(userId, game)) })}</strong>
-                  <span className="public-game-meta">
-                    {outcome ? outcomeLabel[outcome] : ""} · {categoryName(game.time_category)}
-                    {game.ended_at ? " · " + formatDate(locale, new Date(game.ended_at)) : ""}
-                  </span>
+                  {/* The row opens the game itself, so a finished game is reachable from the player's
+                      own history and its review entry is one click away, not a URL they must know. */}
+                  <Link className="public-game-link" to={`/play/online/${game.id}`}>
+                    <strong>{t("dash.vs", { name: nameOf(opponentId(userId, game)) })}</strong>
+                    <span className="public-game-meta">
+                      {outcome ? outcomeLabel[outcome] : ""} · {categoryName(game.time_category)}
+                      {game.ended_at ? " · " + formatDate(locale, new Date(game.ended_at)) : ""}
+                    </span>
+                  </Link>
                 </li>
               );
             })}
