@@ -994,7 +994,7 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 }
 .profile-bio-input:focus-visible { outline: 3px solid rgba(49,95,75,.35); outline-offset: 2px; }
 
-.profile-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.profile-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 10px; margin-bottom: 16px; }
 .profile-stat {
   display: grid; gap: 3px; padding: 14px 15px; border: 1px solid var(--line); border-radius: 16px;
   background: var(--paper); box-shadow: var(--shadow);

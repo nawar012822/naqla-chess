@@ -503,6 +503,15 @@ export type PublicProfile = {
   joined_at: string | null;
   learning: { lessons: number; quiz_passed: boolean } | null;
   stats: { games: number; reviews: number } | null;
+  ratings?: { category: string; rating: number; games: number }[];
+  tournaments?: {
+    name: string;
+    format: string | null;
+    time_control: string | null;
+    starts_at: string | null;
+    status: string | null;
+    entry_status: string | null;
+  }[];
   achievements: { code: string; earned_at: string }[];
   games: {
     id: string;
