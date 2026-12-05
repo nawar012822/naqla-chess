@@ -1660,3 +1660,6 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .avatar-pick { border: 0; background: none; padding: 0; cursor: pointer; line-height: 0; border-radius: 22px; }
 .avatar-pick:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
 .phone-menu-admin { font-weight: 800; color: var(--green-dark); }
+
+/* Online dot next to a friend name (presence heartbeat). */
+.presence-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #2f9e5f; margin-inline-end: 5px; vertical-align: middle; }

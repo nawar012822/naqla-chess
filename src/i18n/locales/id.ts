@@ -1227,6 +1227,7 @@ export const id = {
   "social.errGameLayer": "Tantangannya diterima tetapi permainannya masih dipersiapkan. Coba lagi sebentar lagi.",
   "social.dmOpen": "Pesan",
   "social.alreadyFriends": "Sudah berteman",
+  "social.onlineNow": "Online",
   "social.dmTitle": "Pesan",
   "social.dmIntro": "Bicaralah dengan teman Anda jauh dari papan.",
   "social.dmEmpty": "Belum ada percakapan",

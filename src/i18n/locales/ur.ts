@@ -1227,6 +1227,7 @@ export const ur = {
   "social.errGameLayer": "چیلنج قبول کر لیا گیا لیکن کھیل ابھی بھی تیار ہو رہا ہے۔ ایک لمحے میں دوبارہ کوشش کریں۔",
   "social.dmOpen": "پیغام",
   "social.alreadyFriends": "پہلے سے ہی دوست",
+  "social.onlineNow": "آن لائن",
   "social.dmTitle": "پیغامات",
   "social.dmIntro": "بورڈ سے دور اپنے دوستوں سے بات کریں۔",
   "social.dmEmpty": "ابھی تک کوئی بات چیت نہیں ہے۔",

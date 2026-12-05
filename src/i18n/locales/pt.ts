@@ -1227,6 +1227,7 @@ export const pt = {
   "social.errGameLayer": "O desafio foi aceito mas o jogo ainda está em preparação. Tente novamente em alguns instantes.",
   "social.dmOpen": "Mensagem",
   "social.alreadyFriends": "Já amigos",
+  "social.onlineNow": "Online",
   "social.dmTitle": "Mensagens",
   "social.dmIntro": "Converse com seus amigos fora do tabuleiro.",
   "social.dmEmpty": "Ainda não há conversas",

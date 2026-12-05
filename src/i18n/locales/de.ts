@@ -1227,6 +1227,7 @@ export const de = {
   "social.errGameLayer": "Die Herausforderung wurde angenommen, aber das Spiel wird noch vorbereitet. Versuchen Sie es gleich noch einmal.",
   "social.dmOpen": "Nachricht",
   "social.alreadyFriends": "Schon Freunde",
+  "social.onlineNow": "Online",
   "social.dmTitle": "Nachrichten",
   "social.dmIntro": "Sprechen Sie mit Ihren Freunden außerhalb des Forums.",
   "social.dmEmpty": "Noch keine Gespräche",
