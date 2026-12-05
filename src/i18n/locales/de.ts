@@ -1500,6 +1500,8 @@ export const de = {
   "adminAch.earnedMany": "Erfolge",
   "kicker.account": "NAQLA / KONTO",
   "kicker.ratings": "NAQLA / WERTUNGEN",
+  "kicker.learning": "NAQLA / LERNEN",
+  "kicker.tournaments": "NAQLA / TURNIERE",
   "adminAch.reason": "Grund der Änderung (optional)",
   "adminAch.reasonPlaceholder": "Beispiel: Korrektur eines Datensatzes nach einem Bericht",
   "adminAch.reasonHint": "Der Grund erscheint im Audit-Protokoll und wird dem Spieler nicht angezeigt.",

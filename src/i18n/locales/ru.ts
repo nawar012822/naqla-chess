@@ -1500,6 +1500,8 @@ export const ru = {
   "adminAch.earnedMany": "достижений",
   "kicker.account": "NAQLA / АККАУНТ",
   "kicker.ratings": "NAQLA / РЕЙТИНГИ",
+  "kicker.learning": "NAQLA / ОБУЧЕНИЕ",
+  "kicker.tournaments": "NAQLA / ТУРНИРЫ",
   "adminAch.reason": "Причина изменения (необязательно)",
   "adminAch.reasonPlaceholder": "Например: исправление записи после отчета",
   "adminAch.reasonHint": "Причина отображается в журнале аудита и не отображается игроку.",

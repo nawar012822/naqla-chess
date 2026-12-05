@@ -1500,6 +1500,8 @@ export const ur = {
   "adminAch.earnedMany": "کامیابیاں",
   "kicker.account": "NAQLA / اکاؤنٹ",
   "kicker.ratings": "NAQLA / ریٹنگز",
+  "kicker.learning": "NAQLA / سیکھنا",
+  "kicker.tournaments": "NAQLA / ٹورنامنٹس",
   "adminAch.reason": "تبدیلی کی وجہ (اختیاری)",
   "adminAch.reasonPlaceholder": "مثال کے طور پر: رپورٹ کے بعد ریکارڈ درست کرنا",
   "adminAch.reasonHint": "وجہ آڈٹ لاگ میں ظاہر ہوتی ہے اور کھلاڑی کو نہیں دکھائی جاتی ہے۔",

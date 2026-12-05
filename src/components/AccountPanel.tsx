@@ -69,7 +69,7 @@ export function AccountPanel() {
   if (auth.status === "loading") {
     return (
       <section className="account-panel" aria-live="polite">
-        <span className="card-kicker">NAQLA / ACCOUNT</span>
+        <span className="card-kicker">{t("kicker.account")}</span>
         <p role="status">{t("account.loading")}</p>
       </section>
     );
@@ -78,7 +78,7 @@ export function AccountPanel() {
   if (auth.status === "signedIn") {
     return (
       <section className="account-panel">
-        <span className="card-kicker">NAQLA / ACCOUNT</span>
+        <span className="card-kicker">{t("kicker.account")}</span>
         <h2>{t("account.signedInTitle")}</h2>
         <p className="account-email" dir="ltr">{auth.email}</p>
         <p className={auth.emailConfirmed ? "account-notice" : "account-warning"} role="status">
@@ -106,7 +106,7 @@ export function AccountPanel() {
 
   return (
     <section className="account-panel">
-      <span className="card-kicker">NAQLA / ACCOUNT</span>
+      <span className="card-kicker">{t("kicker.account")}</span>
       <h2>{mode === "signIn" ? t("account.signInTitle") : t("account.signUpTitle")}</h2>
       <p>{t("account.intro")}</p>
       <form className="account-form" onSubmit={(event) => void submit(event)}>

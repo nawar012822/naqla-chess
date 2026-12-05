@@ -246,7 +246,7 @@ export function PlayerDashboard({ userId }: { userId: string }) {
       <section className="public-games dashboard-panel" aria-labelledby="dash-tournaments-title">
         <div className="card-heading">
           <div>
-            <span className="card-kicker">NAQLA / TOURNAMENTS</span>
+            <span className="card-kicker">{t("kicker.tournaments")}</span>
             <h2 id="dash-tournaments-title">{t("dash.tournaments")}</h2>
           </div>
           <Link className="secondary-button" to="/tournaments">{t("dash.toTournaments")}</Link>

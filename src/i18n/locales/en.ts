@@ -33,6 +33,8 @@ export const en: Catalog = {
   "adminAch.earnedMany": "achievements",
   "kicker.account": "NAQLA / ACCOUNT",
   "kicker.ratings": "NAQLA / RATINGS",
+  "kicker.learning": "NAQLA / LEARNING",
+  "kicker.tournaments": "NAQLA / TOURNAMENTS",
   "adminAch.reason": "Reason for the change (optional)",
   "adminAch.reasonPlaceholder": "For example: correcting a record after a report",
   "adminAch.reasonHint": "The reason appears in the audit log and is not shown to the player.",

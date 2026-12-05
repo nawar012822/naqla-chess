@@ -1500,6 +1500,8 @@ export const id = {
   "adminAch.earnedMany": "pencapaian",
   "kicker.account": "NAQLA / AKUN",
   "kicker.ratings": "NAQLA / PERINGKAT",
+  "kicker.learning": "NAQLA / PEMBELAJARAN",
+  "kicker.tournaments": "NAQLA / TURNAMEN",
   "adminAch.reason": "Alasan perubahan (opsional)",
   "adminAch.reasonPlaceholder": "Misalnya: mengoreksi catatan setelah laporan",
   "adminAch.reasonHint": "Alasannya muncul di log audit dan tidak diperlihatkan kepada pemain.",

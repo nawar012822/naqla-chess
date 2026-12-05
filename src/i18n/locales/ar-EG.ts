@@ -34,6 +34,8 @@ export const arEG = {
   "adminAch.earnedMany": "إنجازات",
   "kicker.account": "نقلة / الحساب",
   "kicker.ratings": "نقلة / التقييمات",
+  "kicker.learning": "نقلة / التعلم",
+  "kicker.tournaments": "نقلة / البطولات",
   "adminAch.reason": "سبب التغيير (اختياري)",
   "adminAch.reasonPlaceholder": "مثال: تصحيح سجل بعد بلاغ",
   "adminAch.reasonHint": "السبب بيظهر في سجل التدقيق ومش بيوصل للاعب.",

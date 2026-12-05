@@ -1500,6 +1500,8 @@ export const tr = {
   "adminAch.earnedMany": "başarı",
   "kicker.account": "NAQLA / HESAP",
   "kicker.ratings": "NAQLA / DERECELER",
+  "kicker.learning": "NAQLA / ÖĞRENME",
+  "kicker.tournaments": "NAQLA / TURNUVALAR",
   "adminAch.reason": "Değişikliğin nedeni (isteğe bağlı)",
   "adminAch.reasonPlaceholder": "Örneğin: bir rapordan sonra bir kaydı düzeltmek",
   "adminAch.reasonHint": "Bunun nedeni denetim günlüğünde görünür ve oyuncuya gösterilmez.",
