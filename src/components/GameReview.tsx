@@ -470,7 +470,7 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
                   <span>{t("coach.mistakes")} {summary.mistakes}</span>
                   <span>{t("coach.inaccuracies")} {summary.inaccuracies}</span>
                   {summary.mateLosses > 0 && <span>{t("coach.lossMate")} {summary.mateLosses}</span>}
-                  <span className="coach-phase-avg">{t("coach.avgLoss")} {(summary.averageLossCp / 100).toFixed(2)}</span>
+                  <span className="coach-phase-avg">{t("coach.avgLoss")} <bdi dir="ltr">{(summary.averageLossCp / 100).toFixed(2)}</bdi></span>
                 </li>
               ))}
             </ul>
@@ -500,14 +500,14 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
             </div>
             <div className="coach-replay-side">
               <div className="coach-replay-status" role="status" aria-live="polite">
-                <strong>{viewMove ? `${viewMove.moveNumber}${viewMove.color === "w" ? "." : "..."} ${viewMove.san}` : t("coach.startPosition")}</strong>
-                <span>{viewPly} / {moves.length} {t("coach.phaseMoves")}</span>
+                <strong>{viewMove ? <bdi dir="ltr">{`${viewMove.moveNumber}${viewMove.color === "w" ? "." : "..."} ${viewMove.san}`}</bdi> : t("coach.startPosition")}</strong>
+                <span><bdi dir="ltr">{viewPly} / {moves.length}</bdi> {t("coach.phaseMoves")}</span>
                 {viewMove && (
                   <span className={"coach-replay-tag"} data-category={viewMove.category}>
                     {categoryLabel(viewMove.category)} · {isMateLoss(viewMove.lossCp) ? t("coach.lossMate") : formatLossPawns(viewMove.lossCp)}
                   </span>
                 )}
-                {viewMove && viewMove.bestMove !== "—" && <span>{t("coach.best")}: {viewMove.bestMove}</span>}
+                {viewMove && viewMove.bestMove !== "—" && <span>{t("coach.best")}: <bdi dir="ltr">{viewMove.bestMove}</bdi></span>}
               </div>
               <div className="coach-replay-controls">
                 <button type="button" className="secondary-button" onClick={() => { setPlaying(false); setViewPly(0); }} aria-label={t("coach.first")}>⏮</button>

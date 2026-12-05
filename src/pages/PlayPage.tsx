@@ -102,6 +102,8 @@ export function PlayPage() {
                 <small>{game.gameMode === "computer" && game.playerColor !== "b" ? "Stockfish 19 · " + t("play.black") : t("play.darkPieces")}</small>
               </span>
               <span className="player-turn">{game.game.turn() === "b" && !game.ended ? "●" : ""}</span>
+              {/* mm:ss has no spaces and the colon binds the digits, so it renders correctly in RTL.
+                  Checked 2026-12-06; do not add dir here. */}
               <span className={game.clockRunning === "b" && !game.ended ? "player-clock running" : "player-clock"} data-side="b">{formatClock(game.clockRemaining("b"))}</span>
             </div>
             <div className={game.game.turn() === "w" && !game.ended ? "player-card active-player" : "player-card"}>

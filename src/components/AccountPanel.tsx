@@ -58,7 +58,7 @@ export function AccountPanel() {
   if (auth.status === "unconfigured") {
     return (
       <section className="account-panel" aria-live="polite">
-        <span className="card-kicker">NAQLA / ACCOUNT</span>
+        <span className="card-kicker">{t("kicker.account")}</span>
         <h2>{t("account.offTitle")}</h2>
         <p>{t("account.offBody")}</p>
         <p className="account-note">{t("account.localNote")}</p>

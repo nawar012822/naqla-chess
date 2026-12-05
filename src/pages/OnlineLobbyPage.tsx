@@ -264,7 +264,7 @@ export function OnlineLobbyPage() {
 
         {phase === "searching" ? (
           <div className="online-search-row">
-            <p className="online-search-live" role="status">{t("online.searching")} · {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</p>
+            <p className="online-search-live" role="status">{t("online.searching")} · <bdi dir="ltr">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</bdi></p>
             <button type="button" className="secondary-button" onClick={() => void cancelSearch()}>{t("online.cancelSearch")}</button>
           </div>
         ) : (

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "../lib/router.tsx";
+import { isolate } from "../lib/bidi.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { formatDate } from "../i18n/translate.ts";
 import { gamesCountText } from "../features/profile/counts.ts";
@@ -180,7 +181,7 @@ export function PlayerDashboard({ userId }: { userId: string }) {
           <ul className="public-game-list">
             {running.map((game) => (
               <li key={game.id}>
-                <strong>{t("dash.vs", { name: nameOf(opponentId(userId, game)) })}</strong>
+                <strong>{t("dash.vs", { name: isolate(nameOf(opponentId(userId, game))) })}</strong>
                 <span className="public-game-meta">
                   {categoryName(game.time_category)} · <Link to={`/play/online/${game.id}`}>{t("dash.open")}</Link>
                 </span>

@@ -72,7 +72,7 @@ export function PublicProfileBlocks({ profile }: { profile: PublicProfile }) {
         <section className="ratings-panel">
           <div className="card-heading">
             <div>
-              <span className="card-kicker">NAQLA / RATINGS</span>
+              <span className="card-kicker">{t("kicker.ratings")}</span>
               <h2>{t("player.ratings")}</h2>
             </div>
           </div>

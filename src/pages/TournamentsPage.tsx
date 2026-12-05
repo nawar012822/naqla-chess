@@ -67,6 +67,11 @@ const errorKey: Record<TournamentErrorCode, MessageKey> = {
   failed: "tournaments.err.failed",
 };
 
+/**
+ * Checked for bidi: ar-EG formats to Arabic-Indic digits with an Arabic month name
+ * ("٨ ديسمبر في ٠٨:٣٠ م"), so the time sits correctly after the preposition and needs
+ * no isolation. Rendered both in the facts list and in the "registration opens" line.
+ */
 function formatDateTime(locale: string, iso: string): string {
   return new Intl.DateTimeFormat(locale === "ar-EG" ? "ar-EG" : "en", {
     day: "numeric",

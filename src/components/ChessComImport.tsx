@@ -141,6 +141,8 @@ export function ChessComImport({ onImport }: { onImport: (pgn: string, summary: 
             {games.map((game) => (
               <li className="import-game" key={game.summary.url || `${game.summary.endTime}-${game.summary.opponent.username}`}>
                 <div className="import-game-main">
+                  {/* Latin name then a dot then digits: both are level 2, so this reads correctly in
+                      RTL. Checked 2026-12-06; do not add dir here. */}
                   <strong>
                     {game.summary.opponent.username}
                     {game.summary.opponent.rating ? ` · ${game.summary.opponent.rating}` : ""}
