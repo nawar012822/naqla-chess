@@ -567,8 +567,6 @@ function PrivacyPanel() {
     <div className="social-panel social-privacy">
       <p className="social-muted">{t("social.privacyIntro")}</p>
 
-      <p className="social-muted">{t("social.privacyOwnedByProfile")}</p>
-
       <label className="field">
         <span>{t("social.allowChallenges")}</span>
         <select value={settings.allowChallenges} onChange={(event) => setSettings({ ...settings, allowChallenges: event.target.value as PrivacySettings["allowChallenges"] })}>

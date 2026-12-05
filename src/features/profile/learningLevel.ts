@@ -27,3 +27,17 @@ export async function loadLearningLevel(userId: string): Promise<LearningLevelRo
 export function shownLevel(completed: number, maxLevel: number): number {
   return Math.min(completed + 1, maxLevel);
 }
+
+/**
+ * The same level for a visitor looking at a shared profile link. The database decides whether the
+ * owner published it: a private profile, or one that hid its learning, returns no row, and the
+ * caller then shows no level at all rather than inventing one.
+ */
+export async function loadPublicLearningLevel(handle: string): Promise<LearningLevelRow | null> {
+  const client = await supabaseClient();
+  if (!client) return null;
+  const { data, error } = await client.rpc("public_profile_learning_level", { handle_input: handle });
+  if (error || !data) return null;
+  const row = data as { learning_level?: number | null; lessons_done?: number | null };
+  return { completed: Number(row.learning_level ?? 0), lessons: Number(row.lessons_done ?? 0) };
+}

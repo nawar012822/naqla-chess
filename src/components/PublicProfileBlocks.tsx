@@ -1,8 +1,10 @@
+import { useEffect, useState } from "react";
 import { EMPTY_ACTIVITY } from "../features/account/profile.ts";
 import { AchievementsPanel } from "./AchievementsPanel.tsx";
 import { useI18n } from "../i18n/index.tsx";
 import { formatDate } from "../i18n/translate.ts";
-import { levelFromLessonsDone } from "../content/lessons.ts";
+import { levels } from "../content/lessons.ts";
+import { loadPublicLearningLevel, shownLevel, type LearningLevelRow } from "../features/profile/learningLevel.ts";
 import type { PublicProfile } from "../lib/supabase.ts";
 
 const RATING_LABELS: Record<string, "social.categoryBullet" | "social.categoryBlitz" | "social.categoryRapid" | "social.categoryClassical"> = {
@@ -26,23 +28,33 @@ const ENTRY_LABELS: Record<string, "player.entryRegistered" | "player.entryWithd
 export function PublicProfileBlocks({ profile }: { profile: PublicProfile }) {
   const { t, locale } = useI18n();
   const lessonsDone = profile.learning?.lessons ?? 0;
-  const levelIndex = levelFromLessonsDone(lessonsDone);
+  // The level comes from the database's own view, keyed by handle, so a private or hidden-learning
+  // profile simply has none and the block stays off the page.
+  const [publicLevel, setPublicLevel] = useState<LearningLevelRow | null>(null);
+  useEffect(() => {
+    let alive = true;
+    if (!profile.handle) return;
+    loadPublicLearningLevel(profile.handle)
+      .then((row) => { if (alive) setPublicLevel(row); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [profile.handle]);
   // An entry the organiser removed is not part of anyone's record.
   const tournaments = (profile.tournaments ?? []).filter((row) => row.entry_status !== "removed");
   const ratings = profile.ratings ?? [];
 
   return (
     <>
-      {profile.learning && (
+      {profile.learning && publicLevel && (
         <section className="learning-panel">
           <div className="card-heading">
             <div>
               <span className="card-kicker">NAQLA / LEARNING</span>
               <h2>{t("player.learning")}</h2>
             </div>
-            <span className="level-pill">{t("profile.learningLevel", { n: levelIndex })}</span>
+            <span className="level-pill">{t("profile.learningLevel", { n: shownLevel(publicLevel.completed, levels.length) })}</span>
           </div>
-          <p className="panel-intro">{t("player.lessons", { count: lessonsDone })}</p>
+          <p className="panel-intro">{t("player.lessons", { count: publicLevel.lessons })}</p>
         </section>
       )}
 
