@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { StockfishAnalyzer, type EngineAnalysis } from "../lib/StockfishAnalyzer.ts";
 import { classify, evaluationLoss, formatUciMove, isEquivalentMove, scoreAsWhite, scoreForMover, type MoveCategory } from "../lib/analysis.ts";
+import { currentUserId, gameForSave, isConfigured, saveReview, type GameForSync } from "../lib/supabase.ts";
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
 
 type ReviewedMove = {
@@ -51,9 +52,22 @@ function readSavedReviews(): SavedReview[] {
   }
 }
 
-export function GameReview({ pgn, autoStart = false }: { pgn: string; autoStart?: boolean }) {
+type SaveState = "off" | "saving" | "saved" | "signin" | "failed";
+
+/** A stalled network must not leave the panel saying "saving" forever. */
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    work,
+    new Promise<T>((_, reject) => {
+      window.setTimeout(() => reject(new Error("timeout")), ms);
+    }),
+  ]);
+}
+
+export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; autoStart?: boolean; origin?: GameForSync }) {
   const { t } = useI18n();
   const [phase, setPhase] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [saveState, setSaveState] = useState<SaveState>("off");
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [moves, setMoves] = useState<ReviewedMove[]>([]);
   const [savedReviews, setSavedReviews] = useState<SavedReview[]>(readSavedReviews);
@@ -94,6 +108,43 @@ export function GameReview({ pgn, autoStart = false }: { pgn: string; autoStart?
     { games: 0, blunders: 0, mistakes: 0, inaccuracies: 0 },
   );
 
+  // Saving to the account is the default for a finished review; signed-out visitors keep it on the device.
+  async function saveToAccount(reviewed: ReviewedMove[], wasTruncated: boolean, headers: Record<string, string | null>) {
+    if (!isConfigured()) {
+      setSaveState("off");
+      return;
+    }
+    setSaveState("saving");
+    try {
+      if (!(await withTimeout(currentUserId(), 8000))) {
+        setSaveState("signin");
+        return;
+      }
+      await withTimeout(saveReview(
+        gameForSave(origin, headers, pgn),
+        {
+          plies: reviewed.length,
+          blunders: reviewed.filter((move) => move.category === "blunder").length,
+          mistakes: reviewed.filter((move) => move.category === "mistake").length,
+          inaccuracies: reviewed.filter((move) => move.category === "inaccuracy").length,
+          truncated: wasTruncated,
+        },
+        reviewed.map((move) => ({
+          ply: move.ply,
+          moveNumber: move.moveNumber,
+          color: move.color,
+          san: move.san,
+          bestMoveUci: move.bestMoveUci,
+          lossCp: move.lossCp,
+          category: move.category,
+        })),
+      ), 20000);
+      setSaveState("saved");
+    } catch {
+      setSaveState("failed");
+    }
+  }
+
   async function startAnalysis() {
     if (!pgn.trim()) return;
     runId.current += 1;
@@ -111,7 +162,7 @@ export function GameReview({ pgn, autoStart = false }: { pgn: string; autoStart?
         return;
       }
 
-      const headers = source.header();
+      const headers: Record<string, string | null> = source.header();
       const initialFen = headers.FEN || new Chess().fen();
       const replay = new Chess(initialFen);
       const gameMoves = allMoves.slice(0, MAX_REVIEW_PLIES);
@@ -121,8 +172,9 @@ export function GameReview({ pgn, autoStart = false }: { pgn: string; autoStart?
         fens.push(replay.fen());
       }
 
+      const wasTruncated = allMoves.length > gameMoves.length;
       setError("");
-      setTruncated(allMoves.length > gameMoves.length);
+      setTruncated(wasTruncated);
       setMoves([]);
       setPhase("loading");
       setProgress({ done: 0, total: fens.length });
@@ -176,6 +228,7 @@ export function GameReview({ pgn, autoStart = false }: { pgn: string; autoStart?
         }
         return next;
       });
+      void saveToAccount(reviewed, wasTruncated, headers);
     } catch {
       if (id === runId.current) {
         setError(t("coach.engineError"));
@@ -286,6 +339,10 @@ export function GameReview({ pgn, autoStart = false }: { pgn: string; autoStart?
         )}
         {phase === "error" && <p className="coach-error" role="alert">{error}</p>}
         {phase === "done" && truncated && <p className="coach-note">{t("coach.firstPart")}</p>}
+        {phase === "done" && saveState === "saving" && <p className="coach-save" role="status">{t("coach.saveSaving")}</p>}
+        {phase === "done" && saveState === "saved" && <p className="coach-save coach-save-ok" role="status">{t("coach.saveSaved")}</p>}
+        {phase === "done" && saveState === "signin" && <p className="coach-save">{t("coach.saveSignin")}</p>}
+        {phase === "done" && saveState === "failed" && <p className="coach-save coach-save-error" role="alert">{t("coach.saveFailed")}</p>}
         {phase === "done" && <p className="coach-note">{t("coach.note")}</p>}
       </div>
 
