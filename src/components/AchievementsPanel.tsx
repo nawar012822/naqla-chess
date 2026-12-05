@@ -1,5 +1,5 @@
 import { useI18n } from "../i18n/index.tsx";
-import { achievementProgress, type ActivitySummary } from "../features/account/profile.ts";
+import { ACHIEVEMENT_CATEGORIES, achievementProgress, type ActivitySummary } from "../features/account/profile.ts";
 import type { MessageKey } from "../i18n/translate.ts";
 
 /** A code from the database turned into a sentence, with a safe fallback for an unknown code. */
@@ -35,20 +35,29 @@ export function AchievementsPanel({ activity, earned, earnedOnly = false }: Prop
       {visible.length === 0 ? (
         <p className="panel-empty">{t("profile.achievementLocked")}</p>
       ) : (
-        <ul className="achievement-grid">
-          {visible.map((item) => (
-            <li key={item.code} className={item.earned ? "achievement earned" : "achievement locked"}>
-              <span className="achievement-icon" aria-hidden="true">{item.icon}</span>
-              <div className="achievement-copy">
-                <strong>{achievementTitle(item.code, t)}</strong>
-                {!item.earned && (
-                  <small>{t("profile.achievementProgress", { current: item.current, goal: item.goal })}</small>
-                )}
-              </div>
-              {item.earned && <span className="achievement-tick" aria-hidden="true">✓</span>}
-            </li>
-          ))}
-        </ul>
+        ACHIEVEMENT_CATEGORIES.map((category) => {
+          const group = visible.filter((item) => item.category === category);
+          if (group.length === 0) return null;
+          return (
+            <div className="achievement-group" key={category}>
+              <h3 className="achievement-category">{t(("ach.cat." + category) as MessageKey)}</h3>
+              <ul className="achievement-grid">
+                {group.map((item) => (
+                  <li key={item.code} className={item.earned ? "achievement earned" : "achievement locked"}>
+                    <span className="achievement-icon" aria-hidden="true">{item.icon}</span>
+                    <div className="achievement-copy">
+                      <strong>{achievementTitle(item.code, t)}</strong>
+                      {!item.earned && (
+                        <small>{t("profile.achievementProgress", { current: item.current, goal: item.goal })}</small>
+                      )}
+                    </div>
+                    {item.earned && <span className="achievement-tick" aria-hidden="true">✓</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })
       )}
     </section>
   );

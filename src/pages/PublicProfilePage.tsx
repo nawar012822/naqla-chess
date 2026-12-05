@@ -1,3 +1,4 @@
+import { EMPTY_ACTIVITY } from "../features/account/profile.ts";
 import { useEffect, useState } from "react";
 import { PageHeading } from "../components/PageHeading.tsx";
 import { AchievementsPanel } from "../components/AchievementsPanel.tsx";
@@ -155,6 +156,7 @@ export function PublicProfilePage() {
         </div>
         <AchievementsPanel
           activity={{
+            ...EMPTY_ACTIVITY,
             games: profile.stats?.games ?? 0,
             reviews: profile.stats?.reviews ?? 0,
             tournaments: tournaments.length,

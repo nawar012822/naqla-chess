@@ -1621,3 +1621,7 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .academy-daily .academy-streak { font-weight: 700; color: inherit; }
 .academy-daily button { flex: none; }
 @media (max-width: 420px) { .academy-daily { flex-direction: column; align-items: stretch; } }
+
+/* 5.15: achievements grouped by category */
+.achievement-group { display: grid; gap: 6px; margin-top: 10px; }
+.achievement-category { margin: 0; font: 800 11px "DM Sans", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
