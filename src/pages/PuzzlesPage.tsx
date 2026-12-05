@@ -1,0 +1,403 @@
+import { useEffect, useMemo, useState } from "react";
+import { Chess, type Square } from "chess.js";
+import { Board } from "../components/Board.tsx";
+import { PageHeading } from "../components/PageHeading.tsx";
+import { puzzles, themeLabels, themeOrder, type Puzzle, type PuzzleLevel } from "../content/puzzles.ts";
+import { useI18n } from "../i18n/index.tsx";
+import { levelInfo, levelForRating, puzzleLevels, puzzlesForLevel } from "../features/puzzles/rating.ts";
+import { applyMove, hintFor, solverColor, solutionText, startSolve, type SolveState } from "../features/puzzles/solve.ts";
+import { dailyPuzzle, dayKey, streakFrom } from "../features/puzzles/daily.ts";
+import { isSolved, readProgress, recordAttempt, solvedCount, writeProgress, type PuzzleProgress } from "../features/puzzles/progress.ts";
+import { loadAccountProgress, mergeAccountProgress, pushLocalHistory, sendAttempt } from "../features/puzzles/account.ts";
+import { useAuth } from "../features/auth/useAuth.ts";
+
+type Filter = { level: PuzzleLevel | "all"; theme: Puzzle["theme"] | "all" };
+
+export function PuzzlesPage() {
+  const { t, locale } = useI18n();
+  const auth = useAuth();
+  const [progress, setProgress] = useState<PuzzleProgress>(readProgress);
+  const [sync, setSync] = useState<"off" | "pending" | "on" | "failed">("off");
+  const [filter, setFilter] = useState<Filter>({ level: "all", theme: "all" });
+  const [openId, setOpenId] = useState<string | null>(null);
+  const today = dayKey(new Date());
+  const daily = useMemo(() => dailyPuzzle(today, puzzles), [today]);
+  const streak = streakFrom(progress.dailyDays, today);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [openId]);
+
+  /** Signed in, the account is the record: adopt its rating, and carry a device history into it once. */
+  useEffect(() => {
+    if (auth.status !== "signedIn") {
+      setSync("off");
+      return;
+    }
+    let cancelled = false;
+    setSync("pending");
+    void (async () => {
+      const account = await loadAccountProgress();
+      if (cancelled) return;
+      if (!account) {
+        setSync("failed");
+        return;
+      }
+      if (account.attempts === 0 && progress.attempts > 0) {
+        const carried = await pushLocalHistory(progress.recent);
+        if (cancelled) return;
+        if (!carried) {
+          setSync("failed");
+          return;
+        }
+        const merged = mergeAccountProgress(progress, carried);
+        writeProgress(merged);
+        setProgress(merged);
+        setSync("on");
+        return;
+      }
+      const merged = mergeAccountProgress(progress, account);
+      writeProgress(merged);
+      setProgress(merged);
+      setSync("on");
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // Runs when the sign-in state changes; the local progress is read once per run on purpose.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth.status]);
+
+  const shown = useMemo(() => {
+    const list = filter.level === "all" ? puzzles : puzzlesForLevel(puzzles, filter.level);
+    const themed = filter.theme === "all" ? list : list.filter((puzzle) => puzzle.theme === filter.theme);
+    return [...themed].sort((a, b) => a.rating - b.rating);
+  }, [filter]);
+
+  const open = openId ? puzzles.find((puzzle) => puzzle.id === openId) ?? null : null;
+  const level = levelInfo(levelForRating(progress.rating));
+
+  /** Records one attempt and returns the rating it produced, so the puzzle view can show it. */
+  function saveAttempt(puzzle: Puzzle, solved: boolean, hints: number): { rating: number; delta: number } {
+    const result = recordAttempt(progress, puzzle, {
+      solved,
+      hints,
+      day: daily && puzzle.id === daily.id ? today : undefined,
+    });
+    writeProgress(result.progress);
+    setProgress(result.progress);
+    if (auth.status === "signedIn") {
+      setSync("pending");
+      void sendAttempt({ puzzleId: puzzle.id, solved, hints, day: daily && puzzle.id === daily.id ? today : undefined }).then((saved) => {
+        if (!saved) {
+          setSync("failed");
+          return;
+        }
+        setSync("on");
+        setProgress((current) => {
+          const next = { ...current, rating: saved.rating };
+          writeProgress(next);
+          return next;
+        });
+      });
+    }
+    return { rating: result.progress.rating, delta: result.delta };
+  }
+
+  function openPuzzle(id: string) {
+    setOpenId(id);
+  }
+
+  function nextPuzzleAfter(puzzle: Puzzle): Puzzle | null {
+    const list = shown.length > 0 ? shown : puzzles;
+    const index = list.findIndex((item) => item.id === puzzle.id);
+    if (index < 0) return list[0] ?? null;
+    return list[index + 1] ?? null;
+  }
+
+  return (
+    <section className="content-page puzzles-page">
+      <PageHeading eyebrow={t("puzzles.eyebrow")} title={t("puzzles.title")} intro={t("puzzles.intro")} />
+
+      {open ? (
+        <SolveView
+          key={open.id}
+          puzzle={open}
+          rating={progress.rating}
+          isDaily={daily?.id === open.id}
+          onAttempt={(solved, hints) => saveAttempt(open, solved, hints)}
+          onBack={() => setOpenId(null)}
+          onNext={(next) => setOpenId(next.id)}
+          next={nextPuzzleAfter(open)}
+        />
+      ) : (
+        <>
+          <div className="puzzle-stats" role="status" aria-label={t("puzzles.progressLabel")}>
+            <div className="puzzle-stat">
+              <strong>{progress.rating}</strong>
+              <span>{t("puzzles.rating")}</span>
+            </div>
+            <div className="puzzle-stat">
+              <strong>{level.title[locale]}</strong>
+              <span>{t("puzzles.level")}</span>
+            </div>
+            <div className="puzzle-stat">
+              <strong>{solvedCount(progress)} / {puzzles.length}</strong>
+              <span>{t("puzzles.solvedCount")}</span>
+            </div>
+            <div className="puzzle-stat">
+              <strong>{streak}</strong>
+              <span>{t("puzzles.streak")}</span>
+            </div>
+          </div>
+          <p className="puzzle-note">{t("puzzles.ratingNote")}</p>
+
+          {daily && (
+            <section className="puzzle-daily" aria-labelledby="daily-title">
+              <div>
+                <h2 id="daily-title">{t("puzzles.daily")}</h2>
+                <p>{t("puzzles.dailyIntro")}</p>
+                <p className="puzzle-daily-meta">
+                  {themeLabels[daily.theme][locale]} · {daily.rating} · {t("puzzles.level")} {daily.level}
+                </p>
+              </div>
+              <button type="button" className="primary-button" onClick={() => openPuzzle(daily.id)}>
+                {isSolved(progress, daily.id) ? t("puzzles.dailyAgain") : t("puzzles.dailyStart")}
+              </button>
+            </section>
+          )}
+
+          <div className="puzzle-filters">
+            <div className="puzzle-filter-row" role="group" aria-label={t("puzzles.filterLevel")}>
+              <button
+                type="button"
+                className={filter.level === "all" ? "puzzle-chip chosen" : "puzzle-chip"}
+                aria-pressed={filter.level === "all"}
+                onClick={() => setFilter((current) => ({ ...current, level: "all" }))}
+              >
+                {t("puzzles.allLevels")}
+              </button>
+              {puzzleLevels.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={filter.level === item.id ? "puzzle-chip chosen" : "puzzle-chip"}
+                  aria-pressed={filter.level === item.id}
+                  onClick={() => setFilter((current) => ({ ...current, level: item.id }))}
+                >
+                  {item.title[locale]}
+                </button>
+              ))}
+            </div>
+            <div className="puzzle-filter-row" role="group" aria-label={t("puzzles.filterTheme")}>
+              <button
+                type="button"
+                className={filter.theme === "all" ? "puzzle-chip chosen" : "puzzle-chip"}
+                aria-pressed={filter.theme === "all"}
+                onClick={() => setFilter((current) => ({ ...current, theme: "all" }))}
+              >
+                {t("puzzles.allThemes")}
+              </button>
+              {themeOrder.map((theme) => (
+                <button
+                  key={theme}
+                  type="button"
+                  className={filter.theme === theme ? "puzzle-chip chosen" : "puzzle-chip"}
+                  aria-pressed={filter.theme === theme}
+                  onClick={() => setFilter((current) => ({ ...current, theme }))}
+                >
+                  {themeLabels[theme][locale]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {shown.length === 0 ? (
+            <p className="puzzle-empty">{t("puzzles.empty")}</p>
+          ) : (
+            <ul className="puzzle-list">
+              {shown.map((puzzle) => {
+                const record = progress.perPuzzle[puzzle.id];
+                return (
+                  <li key={puzzle.id}>
+                    <button type="button" className={record?.solved ? "puzzle-card puzzle-card-done" : "puzzle-card"} onClick={() => openPuzzle(puzzle.id)}>
+                      <span className="puzzle-card-top">
+                        <span className="puzzle-theme">{themeLabels[puzzle.theme][locale]}</span>
+                        <span className="puzzle-rating">{puzzle.rating}</span>
+                      </span>
+                      <span className="puzzle-goal">{puzzle.goal[locale]}</span>
+                      <span className="puzzle-card-bottom">
+                        <span>{t("puzzles.level")} {puzzle.level}</span>
+                        {record?.solved && <span className="puzzle-done">{t("puzzles.solvedBadge")}</span>}
+                        {!record && <span>{t("puzzles.notTried")}</span>}
+                        {record && !record.solved && <span>{t("puzzles.triedNotSolved")}</span>}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <p className="puzzle-note">
+            {sync === "off" ? t("puzzles.syncOff") : sync === "pending" ? t("puzzles.syncPending") : sync === "failed" ? t("puzzles.syncFailed") : t("puzzles.syncOn")}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
+function SolveView({
+  puzzle,
+  rating,
+  isDaily,
+  next,
+  onAttempt,
+  onBack,
+  onNext,
+}: {
+  puzzle: Puzzle;
+  rating: number;
+  isDaily: boolean;
+  next: Puzzle | null;
+  onAttempt: (solved: boolean, hints: number) => { rating: number; delta: number };
+  onBack: () => void;
+  onNext: (puzzle: Puzzle) => void;
+}) {
+  const { t, locale } = useI18n();
+  const [state, setState] = useState<SolveState>(() => startSolve(puzzle));
+  const [selected, setSelected] = useState<Square | null>(null);
+  const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0);
+  const [recorded, setRecorded] = useState(false);
+  const [showSolution, setShowSolution] = useState(false);
+  const [outcome, setOutcome] = useState<{ before: number; after: number; delta: number } | null>(null);
+  const game = useMemo(() => new Chess(state.fen), [state.fen]);
+  const hint = hintLevel === 0 || state.status !== "solving" ? null : hintFor(puzzle, hintLevel === 1 ? 1 : 2);
+
+  const legalTargets = selected
+    ? game.moves({ square: selected, verbose: true }).map((move) => move.to)
+    : hint && hint.showTarget
+      ? [hint.to]
+      : [];
+
+  function finish(solved: boolean, hintsUsed: number) {
+    if (recorded) return;
+    setRecorded(true);
+    const before = rating;
+    const result = onAttempt(solved, hintsUsed);
+    setOutcome({ before, after: result.rating, delta: result.delta });
+  }
+
+  useEffect(() => {
+    if (state.status === "solved" && !recorded) finish(true, hintLevel);
+    if (state.status === "failed" && !recorded) finish(false, hintLevel);
+    // finish is stable enough for this effect: it only fires on a status change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.status]);
+
+  function pick(square: Square) {
+    if (state.status !== "solving") return;
+    if (selected) {
+      const legal = game.moves({ square: selected, verbose: true }).filter((move) => move.to === square);
+      if (legal.length > 0) {
+        const move = legal[0];
+        setSelected(null);
+        setState((current) =>
+          applyMove(puzzle, current, { from: move.from, to: move.to, ...(move.promotion ? { promotion: move.promotion } : {}) }),
+        );
+        return;
+      }
+    }
+    const piece = game.get(square);
+    setSelected(piece && piece.color === game.turn() ? square : null);
+  }
+
+  function reset() {
+    setState(startSolve(puzzle));
+    setSelected(null);
+    setHintLevel(0);
+    setRecorded(false);
+    setShowSolution(false);
+    setOutcome(null);
+  }
+
+  const boardSelected = selected ?? (hint ? hint.from : null);
+
+  return (
+    <div className="puzzle-solve">
+      <button type="button" className="text-button" onClick={onBack}>{t("puzzles.back")}</button>
+      <div className="puzzle-solve-head">
+        <span className="puzzle-theme">{themeLabels[puzzle.theme][locale]}</span>
+        <span className="puzzle-rating">{puzzle.rating}</span>
+        {isDaily && <span className="puzzle-daily-badge">{t("puzzles.daily")}</span>}
+      </div>
+      <p className="puzzle-solve-goal">{puzzle.goal[locale]}</p>
+
+      <div className="puzzle-board">
+        <Board
+          board={game.board()}
+          flipped={solverColor(puzzle) === "b"}
+          selected={boardSelected}
+          legalTargets={legalTargets}
+          lastMove={state.lastMove}
+          disabled={state.status !== "solving"}
+          onSelect={pick}
+          label={t("puzzles.board")}
+        />
+      </div>
+
+      {state.status === "solving" && (
+        <div className="puzzle-actions">
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => setHintLevel((current) => (current === 0 ? 1 : 2))}
+            disabled={hintLevel === 2}
+          >
+            {hintLevel === 0 ? t("puzzles.hint") : hintLevel === 1 ? t("puzzles.hintMore") : t("puzzles.hintDone")}
+          </button>
+          <button type="button" className="text-button" onClick={reset}>{t("puzzles.reset")}</button>
+        </div>
+      )}
+
+      {state.status === "solving" && hintLevel > 0 && (
+        <p className="puzzle-hint-note" role="status">{hintLevel === 1 ? t("puzzles.hintPiece") : t("puzzles.hintTarget")}</p>
+      )}
+
+      {state.status === "solved" && (
+        <div className="puzzle-result puzzle-result-ok" role="status">
+          <p className="puzzle-result-line">{t("puzzles.correct")}</p>
+          <p className="puzzle-rating-line">
+            {t("puzzles.ratingNow")}: {outcome ? outcome.before : rating}
+            {outcome ? ` → ${outcome.after} (${outcome.delta > 0 ? "+" : ""}${outcome.delta})` : ""}
+          </p>
+          <p className="puzzle-explain">{puzzle.explain[locale]}</p>
+          <div className="puzzle-actions">
+            {next && <button type="button" className="primary-button" onClick={() => onNext(next)}>{t("puzzles.next")}</button>}
+            <button type="button" className="text-button" onClick={onBack}>{t("puzzles.back")}</button>
+          </div>
+        </div>
+      )}
+
+      {state.status === "failed" && (
+        <div className="puzzle-result puzzle-result-bad" role="alert">
+          <p className="puzzle-result-line">{t("puzzles.wrong")}</p>
+          <p className="puzzle-rating-line">
+            {t("puzzles.ratingNow")}: {outcome ? outcome.before : rating}
+            {outcome ? ` → ${outcome.after} (${outcome.delta > 0 ? "+" : ""}${outcome.delta})` : ""}
+          </p>
+          {showSolution ? (
+            <p className="puzzle-solution">{t("puzzles.solution")}: <strong>{solutionText(puzzle)}</strong></p>
+          ) : (
+            <button type="button" className="secondary-button" onClick={() => setShowSolution(true)}>{t("puzzles.showSolution")}</button>
+          )}
+          {showSolution && <p className="puzzle-explain">{puzzle.explain[locale]}</p>}
+          <div className="puzzle-actions">
+            <button type="button" className="primary-button" onClick={reset}>{t("puzzles.tryAgain")}</button>
+            <button type="button" className="text-button" onClick={onBack}>{t("puzzles.back")}</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
