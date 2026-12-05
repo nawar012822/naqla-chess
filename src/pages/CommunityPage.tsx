@@ -1,19 +1,339 @@
-import { useI18n } from "../i18n/index.tsx";
+import { useCallback, useEffect, useState } from "react";
 import { PageHeading } from "../components/PageHeading.tsx";
-import { DevelopmentNotice } from "../components/PlannedList.tsx";
+import { Link } from "../lib/router.tsx";
+import { useAuth } from "../features/auth/useAuth.ts";
+import { useI18n } from "../i18n/index.tsx";
+import type { MessageKey } from "../i18n/translate.ts";
+import {
+  addComment,
+  createPost,
+  deleteComment,
+  deletePost,
+  loadComments,
+  loadFeed,
+  reportPost,
+  setReaction,
+  type Comment,
+  type CommunityErrorCode,
+  type FeedScope,
+  type Post,
+  type PostVisibility,
+  type ReportReason,
+} from "../features/community/api.ts";
 
+const SCOPES: FeedScope[] = ["all", "friends", "mine"];
+const VISIBILITIES: PostVisibility[] = ["public", "friends", "private"];
+const REPORT_REASONS: ReportReason[] = ["abuse", "spam", "cheating", "privacy", "content", "other"];
+
+const scopeKey: Record<FeedScope, MessageKey> = {
+  all: "community.scopeAll",
+  friends: "community.scopeFriends",
+  mine: "community.scopeMine",
+};
+
+const visibilityKey: Record<PostVisibility, MessageKey> = {
+  public: "community.visPublic",
+  friends: "community.visFriends",
+  private: "community.visPrivate",
+};
+
+const errorKey: Record<CommunityErrorCode, MessageKey> = {
+  notSignedIn: "community.errNotSignedIn",
+  suspended: "community.errSuspended",
+  tooMany: "community.errTooMany",
+  tooShort: "community.errTooShort",
+  tooLong: "community.errTooLong",
+  notVisible: "community.errNotVisible",
+  forbidden: "community.errForbidden",
+  ownGameOnly: "community.errOwnGame",
+  failed: "community.errFailed",
+};
+
+function timeAgo(locale: string, iso: string): string {
+  const then = new Date(iso).getTime();
+  const minutes = Math.max(0, Math.round((Date.now() - then) / 60000));
+  const rtf = new Intl.RelativeTimeFormat(locale === "ar-EG" ? "ar-EG" : "en", { numeric: "auto" });
+  if (minutes < 60) return rtf.format(-minutes, "minute");
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return rtf.format(-hours, "hour");
+  return rtf.format(-Math.round(hours / 24), "day");
+}
+
+/** The community feed: real posts from real accounts, with the rules enforced by the database. */
 export function CommunityPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const auth = useAuth();
+  const [scope, setScope] = useState<FeedScope>("all");
+  const [posts, setPosts] = useState<Post[] | null>(null);
+  const [error, setError] = useState<CommunityErrorCode | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [body, setBody] = useState("");
+  const [visibility, setVisibility] = useState<PostVisibility>("public");
+  const [busy, setBusy] = useState(false);
+  const [openComments, setOpenComments] = useState<string | null>(null);
+  const [comments, setComments] = useState<Record<string, Comment[]>>({});
+  const [commentText, setCommentText] = useState("");
+  const [reporting, setReporting] = useState<string | null>(null);
+  const [reportReason, setReportReason] = useState<ReportReason>("abuse");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reload, setReload] = useState(0);
+
+  const signedIn = auth.status === "signedIn";
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const result = await loadFeed(scope);
+      if (cancelled) return;
+      if (result.ok) {
+        setPosts(result.posts);
+        setError(null);
+      } else {
+        setPosts([]);
+        setError(result.code);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [scope, reload, signedIn]);
+
+  const refresh = useCallback(() => setReload((value) => value + 1), []);
+
+  async function publish(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setNotice(null);
+    const result = await createPost(body.trim(), visibility);
+    setBusy(false);
+    if (result.ok) {
+      setBody("");
+      setNotice(t("community.posted"));
+      refresh();
+    } else {
+      setNotice(t(errorKey[result.code]));
+    }
+  }
+
+  async function remove(post: Post) {
+    if (!window.confirm(t("community.deleteConfirm"))) return;
+    const result = await deletePost(post.id);
+    setNotice(result.ok ? t("community.deleted") : t(errorKey[result.code]));
+    if (result.ok) refresh();
+  }
+
+  async function react(post: Post) {
+    if (!signedIn) {
+      setNotice(t("community.errNotSignedIn"));
+      return;
+    }
+    const result = await setReaction(post.id, post.my_reaction);
+    if (!result.ok) setNotice(t(errorKey[result.code]));
+    refresh();
+  }
+
+  async function toggleComments(post: Post) {
+    if (openComments === post.id) {
+      setOpenComments(null);
+      return;
+    }
+    setOpenComments(post.id);
+    setCommentText("");
+    const result = await loadComments(post.id);
+    if (result.ok) setComments((current) => ({ ...current, [post.id]: result.comments }));
+  }
+
+  async function submitComment(event: React.FormEvent, post: Post) {
+    event.preventDefault();
+    const text = commentText.trim();
+    if (!text) return;
+    setBusy(true);
+    const result = await addComment(post.id, text);
+    setBusy(false);
+    if (result.ok) {
+      setCommentText("");
+      const refreshed = await loadComments(post.id);
+      if (refreshed.ok) setComments((current) => ({ ...current, [post.id]: refreshed.comments }));
+      refresh();
+    } else {
+      setNotice(t(errorKey[result.code]));
+    }
+  }
+
+  async function removeComment(post: Post, comment: Comment) {
+    const result = await deleteComment(comment.id);
+    if (result.ok) {
+      const refreshed = await loadComments(post.id);
+      if (refreshed.ok) setComments((current) => ({ ...current, [post.id]: refreshed.comments }));
+      refresh();
+    } else {
+      setNotice(t(errorKey[result.code]));
+    }
+  }
+
+  async function sendReport(event: React.FormEvent, post: Post) {
+    event.preventDefault();
+    setBusy(true);
+    const result = await reportPost(post, reportReason, reportDetails.trim());
+    setBusy(false);
+    if (result.ok) {
+      setReporting(null);
+      setReportDetails("");
+      setNotice(t("community.reported"));
+    } else {
+      setNotice(t(errorKey[result.code]));
+    }
+  }
+
   return (
-    <section className="content-page">
+    <section className="content-page community-page">
       <PageHeading eyebrow={t("community.eyebrow")} title={t("community.title")} intro={t("community.intro")} />
-      <DevelopmentNotice
-        title={t("community.planned")}
-        body={t("community.intro")}
-        badge={t("common.inDevelopment")}
-        items={[t("community.planned1"), t("community.planned2"), t("community.planned3"), t("community.planned4")]}
-        dependsOn={t("community.depends")}
-      />
+
+      {signedIn ? (
+        <form className="composer" onSubmit={(event) => void publish(event)}>
+          <textarea
+            className="import-input composer-text"
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+            placeholder={t("community.composerPlaceholder")}
+            maxLength={2000}
+            rows={3}
+            aria-label={t("community.composerPlaceholder")}
+          />
+          <div className="composer-row">
+            <label className="composer-visibility">
+              <span>{t("community.visibilityLabel")}</span>
+              <select className="import-input" value={visibility} onChange={(event) => setVisibility(event.target.value as PostVisibility)}>
+                {VISIBILITIES.map((item) => (
+                  <option key={item} value={item}>{t(visibilityKey[item])}</option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" className="primary-button" disabled={busy || body.trim().length < 3}>
+              {t("community.post")}
+            </button>
+          </div>
+          <p className="composer-hint">{t(visibility === "public" ? "community.visPublicHint" : visibility === "friends" ? "community.visFriendsHint" : "community.visPrivateHint")}</p>
+        </form>
+      ) : (
+        <p className="community-signin">
+          {t("community.signInToPost")} <Link to="/account">{t("community.signInLink")}</Link>
+        </p>
+      )}
+
+      <div className="tournament-tabs community-tabs" role="tablist" aria-label={t("community.title")}>
+        {SCOPES.map((item) => (
+          <button
+            key={item}
+            type="button"
+            role="tab"
+            aria-selected={scope === item}
+            className={`tournament-tab${scope === item ? " is-active" : ""}`}
+            onClick={() => setScope(item)}
+          >
+            {t(scopeKey[item])}
+          </button>
+        ))}
+      </div>
+
+      {notice && <p className="account-notice" role="status">{notice}</p>}
+      {error && <p className="import-error" role="alert">{t(errorKey[error])}</p>}
+      {posts === null && <p className="account-note">{t("community.loading")}</p>}
+      {posts !== null && posts.length === 0 && !error && <p className="tournament-empty">{t("community.empty")}</p>}
+
+      <ul className="post-list">
+        {(posts ?? []).map((post) => (
+          <li className="post-card" key={post.id}>
+            <div className="post-head">
+              <span className="post-author">{post.author_name}</span>
+              <span className="post-meta">
+                <span className={`post-vis vis-${post.visibility}`}>{t(visibilityKey[post.visibility])}</span>
+                <time dateTime={post.created_at}>{timeAgo(locale, post.created_at)}</time>
+              </span>
+            </div>
+            <p className="post-body">{post.body}</p>
+            <div className="post-actions">
+              <button type="button" className={`post-action${post.my_reaction ? " is-on" : ""}`} onClick={() => void react(post)} aria-pressed={post.my_reaction}>
+                ♥ {post.reactions}
+              </button>
+              <button type="button" className="post-action" onClick={() => void toggleComments(post)} aria-expanded={openComments === post.id}>
+                {t("community.comments")} {post.comments}
+              </button>
+              {post.mine && (
+                <button type="button" className="post-action danger" onClick={() => void remove(post)}>{t("community.delete")}</button>
+              )}
+              {!post.mine && signedIn && (
+                <button type="button" className="post-action" onClick={() => setReporting(reporting === post.id ? null : post.id)}>{t("community.report")}</button>
+              )}
+            </div>
+
+            {openComments === post.id && (
+              <div className="post-comments">
+                {(comments[post.id] ?? []).length === 0 ? (
+                  <p className="account-note">{t("community.noComments")}</p>
+                ) : (
+                  <ul className="comment-list">
+                    {(comments[post.id] ?? []).map((comment) => (
+                      <li key={comment.id}>
+                        <b>{comment.author_name}</b>
+                        <span>{comment.body}</span>
+                        {comment.can_manage && (
+                          <button type="button" className="comment-delete" onClick={() => void removeComment(post, comment)} aria-label={t("community.delete")}>×</button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {signedIn && (
+                  <form className="comment-form" onSubmit={(event) => void submitComment(event, post)}>
+                    <input
+                      className="import-input"
+                      value={commentText}
+                      onChange={(event) => setCommentText(event.target.value)}
+                      placeholder={t("community.commentPlaceholder")}
+                      maxLength={800}
+                      aria-label={t("community.commentPlaceholder")}
+                    />
+                    <button type="submit" className="secondary-button" disabled={busy || !commentText.trim()}>{t("community.send")}</button>
+                  </form>
+                )}
+              </div>
+            )}
+
+            {reporting === post.id && (
+              <form className="report-form" onSubmit={(event) => void sendReport(event, post)}>
+                <label>
+                  <span>{t("community.reportReason")}</span>
+                  <select className="import-input" value={reportReason} onChange={(event) => setReportReason(event.target.value as ReportReason)}>
+                    {REPORT_REASONS.map((reason) => (
+                      <option key={reason} value={reason}>{t(("community.reason." + reason) as MessageKey)}</option>
+                    ))}
+                  </select>
+                </label>
+                <input
+                  className="import-input"
+                  value={reportDetails}
+                  onChange={(event) => setReportDetails(event.target.value)}
+                  placeholder={t("community.reportDetails")}
+                  maxLength={2000}
+                  aria-label={t("community.reportDetails")}
+                />
+                <button type="submit" className="secondary-button" disabled={busy || reportDetails.trim().length < 3}>{t("community.reportSend")}</button>
+              </form>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <section className="tournament-rules">
+        <h2>{t("community.rulesTitle")}</h2>
+        <ul className="check-list">
+          <li>{t("community.rule1")}</li>
+          <li>{t("community.rule2")}</li>
+          <li>{t("community.rule3")}</li>
+          <li>{t("community.rule4")}</li>
+        </ul>
+      </section>
     </section>
   );
 }
