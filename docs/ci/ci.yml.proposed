@@ -44,3 +44,15 @@ jobs:
           SUPABASE_URL: https://kitkcnprrplukogmyddk.supabase.co
           SUPABASE_ANON_KEY: sb_publishable_Qz8zva0geDbdn5OneHzVCQ__j2LmLtj
         run: node scripts/rls-live.mjs
+
+  e2e:
+    # Browser smoke tests against the deployed test site (use BASE_URL for another address).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
