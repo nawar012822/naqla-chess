@@ -11,6 +11,7 @@ What the product stores and how a request is handled. This describes the system 
 - Moderation: warnings, mutes, report outcomes and an audit log of staff actions.
 
 Profile pictures show only for public profiles or the owner (`public_avatars`). Private profiles show a letter.
+Earned achievements show on a public profile and always to their owner, private profile or not (`user_achievements`). The catalog holds gameplay keys only; an internal or moderation badge must not be added to it without narrowing that policy first.
 
 ## Who can see it
 
