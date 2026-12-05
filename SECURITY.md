@@ -7,8 +7,9 @@ NAQLA is a browser-based chess application. It supports local two-player play an
 ## Data handling
 
 - Game moves, PGN import, and Stockfish computer moves are processed in the browser.
-- The engine runs in a Web Worker and does not require a NAQLA server connection.
-- Interface language and theme preferences are stored in local browser storage.
+- The computer opponent and post-game review run in separate Web Workers and do not require a NAQLA server connection.
+- Interface language, theme preferences, and compact review summaries are stored in local browser storage.
+- PGN files and move histories are not uploaded by the review feature; only aggregate review counts are retained locally.
 - PGN export is initiated by the user as a local download.
 - Do not paste private information into PGN headers.
 
