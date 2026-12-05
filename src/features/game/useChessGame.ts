@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { StockfishClient } from "../../lib/StockfishClient.ts";
+import { readPlayColor, writePlayColor } from "../../lib/prefs.ts";
+import { otherSide, resolveSide, type ColorChoice, type Side } from "./side.ts";
 import { useI18n } from "../../i18n/index.tsx";
 
 export type GameMode = "local" | "computer";
@@ -21,7 +23,7 @@ export function useChessGame() {
   const gameRef = useRef(new Chess());
   const engineRef = useRef<StockfishClient | null>(null);
   const gameSessionRef = useRef(0);
-  const [, setRevision] = useState(0);
+  const [revision, setRevision] = useState(0);
   const [gameMode, setGameMode] = useState<GameMode>("local");
   const [skillLevel, setSkillLevel] = useState<number>(SKILL_PRESETS.medium);
   const [engineThinking, setEngineThinking] = useState(false);
@@ -29,6 +31,12 @@ export function useChessGame() {
   const [selected, setSelected] = useState<Square | null>(null);
   const [promotion, setPromotion] = useState<{ from: Square; to: Square } | null>(null);
   const [flipped, setFlipped] = useState(false);
+  const [colorChoice, setColorChoiceState] = useState<ColorChoice>(() => readPlayColor());
+  /** The side the human actually has this game: a random choice is resolved when the game starts. */
+  const [playerColor, setPlayerColor] = useState<Side>(() => {
+    const stored = readPlayColor();
+    return stored === "b" ? "b" : "w";
+  });
   const [pgnInput, setPgnInput] = useState("");
   const [pgnMessage, setPgnMessage] = useState("");
   const [toast, setToast] = useState("");
@@ -43,6 +51,7 @@ export function useChessGame() {
   );
   const lastMove = history.length ? history[history.length - 1] : null;
   const ended = game.isGameOver();
+  const engineColor = otherSide(playerColor);
 
   const refresh = () => setRevision((value) => value + 1);
 
@@ -68,10 +77,10 @@ export function useChessGame() {
     const side = game.turn() === "w" ? t("play.white") : t("play.black");
     const turn = t("play.turnTemplate", { side });
     return game.isCheck() ? `${t("play.check")} ${turn}` : turn;
-  }, [game, engineThinking, t]);
+  }, [game, engineThinking, t, revision]);
 
-  async function requestComputerMove() {
-    if (gameMode !== "computer" || game.isGameOver() || game.turn() !== "b" || engineThinking) return;
+  async function requestComputerMove(mode: GameMode = gameMode) {
+    if (mode !== "computer" || game.isGameOver() || game.turn() !== engineColor || engineThinking) return;
     const session = gameSessionRef.current;
     const position = game.fen();
     setEngineThinking(true);
@@ -97,11 +106,21 @@ export function useChessGame() {
     }
   }
 
+  /** Start a game on the chosen side: orientation, first move and the engine all follow it. */
+  function beginGame(mode: GameMode) {
+    const side = resolveSide(colorChoice);
+    setPlayerColor(side);
+    setFlipped(side === "b");
+    if (mode === "computer" && side === "b") void requestComputerMove("computer");
+    return side;
+  }
+
   function startMode(mode: GameMode) {
     gameSessionRef.current += 1;
     engineRef.current?.stop();
     game.reset();
     setGameMode(mode);
+    beginGame(mode);
     setEngineThinking(false);
     setEngineError("");
     setSelected(null);
@@ -113,6 +132,7 @@ export function useChessGame() {
     gameSessionRef.current += 1;
     engineRef.current?.stop();
     game.reset();
+    beginGame(gameMode);
     setSelected(null);
     setPromotion(null);
     setEngineThinking(false);
@@ -122,7 +142,7 @@ export function useChessGame() {
 
   function undoMove() {
     if (engineThinking) return;
-    const count = gameMode === "computer" && game.turn() === "w" && game.history().length >= 2 ? 2 : 1;
+    const count = gameMode === "computer" && game.turn() === playerColor && game.history().length >= 2 ? 2 : 1;
     let changed = false;
     for (let index = 0; index < count; index += 1) changed = Boolean(game.undo()) || changed;
     if (changed) {
@@ -136,19 +156,19 @@ export function useChessGame() {
 
   function makeMove(from: Square, to: Square, choice?: PromotionChoice) {
     try {
-      if (gameMode === "computer" && game.turn() !== "w") return;
+      if (gameMode === "computer" && game.turn() !== playerColor) return;
       game.move({ from, to, ...(choice ? { promotion: choice } : {}) });
       setSelected(null);
       setPromotion(null);
       refresh();
-      if (gameMode === "computer" && game.turn() === "b" && !game.isGameOver()) void requestComputerMove();
+      if (gameMode === "computer" && game.turn() === engineColor && !game.isGameOver()) void requestComputerMove();
     } catch {
       setSelected(null);
     }
   }
 
   function chooseSquare(square: Square) {
-    if (ended || promotion || engineThinking || (gameMode === "computer" && game.turn() !== "w")) return;
+    if (ended || promotion || engineThinking || (gameMode === "computer" && game.turn() !== playerColor)) return;
     const piece = game.get(square) as PieceView;
     if (selected) {
       const candidates = game.moves({ square: selected, verbose: true }).filter((move) => move.to === square);
@@ -215,6 +235,23 @@ export function useChessGame() {
     }
   }
 
+  function setColorChoice(choice: ColorChoice) {
+    setColorChoiceState(choice);
+    writePlayColor(choice);
+    gameSessionRef.current += 1;
+    engineRef.current?.stop();
+    game.reset();
+    setSelected(null);
+    setPromotion(null);
+    setEngineThinking(false);
+    setEngineError("");
+    const side = resolveSide(choice);
+    setPlayerColor(side);
+    setFlipped(side === "b");
+    refresh();
+    if (gameMode === "computer" && side === "b") void requestComputerMove("computer");
+  }
+
   return {
     game,
     pgnText: game.pgn({ maxWidth: 80, newline: "\n" }),
@@ -233,6 +270,9 @@ export function useChessGame() {
     promotion,
     flipped,
     setFlipped,
+    playerColor,
+    colorChoice,
+    setColorChoice,
     pgnInput,
     setPgnInput,
     pgnMessage,

@@ -27,6 +27,7 @@ import {
   type PlayerRating,
   type PublicProfile,
 } from "../features/social/api.ts";
+import { FollowButton } from "../components/social/FollowButton.tsx";
 import type { MessageKey } from "../i18n/translate.ts";
 
 const CATEGORY_KEY = {
@@ -189,6 +190,12 @@ export function PlayerPage({ playerId }: { playerId: string }) {
           )}
         </>
       )}
+
+      {!isMe ? (
+        <div className="player-follow-row">
+          <FollowButton playerId={playerId} />
+        </div>
+      ) : null}
 
       {signedIn && !isMe ? (
         <div className="player-social-actions">

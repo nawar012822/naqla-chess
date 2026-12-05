@@ -1728,3 +1728,20 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .theme-dark .tournament-tab.is-active, .theme-dark .chat-room-tab.is-active, .theme-dark .community-switch button.is-active { color: #14231b; }
 .theme-dark .chat-room-tab.is-active .chat-room-count { background: rgba(0,0,0,.18); color: #14231b; }
 .theme-dark .community-page .primary-button { color: #14231b; }
+/* Follow control on a player profile, and the followed-players feed. */
+.follow-wrap { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.follow-button.is-on { border-color: var(--green); color: var(--green-dark); }
+.follow-count { font-size: 11px; color: var(--muted); }
+.following-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.following-post { border: 1px solid var(--line); border-radius: 14px; background: var(--paper); padding: 10px 12px; display: grid; gap: 6px; }
+.following-post p { margin: 0; font-size: 13px; line-height: 1.7; }
+.following-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.following-head time { font-size: 10px; color: var(--muted); }
+
+.player-follow-row { margin: 10px 0 4px; }
+.side-row .side-hint { margin-inline-start: auto; color: var(--accent, #c9a227); font-size: 10px; letter-spacing: .02em; }
+
+
+/* Share a game or an analysis into the community feed. */
+.share-box { display: grid; gap: 8px; }
+.share-sheet { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
