@@ -1564,3 +1564,8 @@ a.post-author:hover { color: var(--green-dark); }
 /* Keyboard focus for notification controls */
 .bell-button:focus-visible, .notif-main:focus-visible, .notif-delete:focus-visible, .notif-select:focus-visible, .notif-prefs input:focus-visible, .notif-toast-close:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-select, .notif-prefs input, .notif-toast-close):focus-visible { outline-width: 4px; outline-color: currentColor; }
+
+.post-who { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.author-avatar { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; display: inline-grid; place-items: center; background: var(--green-soft); color: var(--green-dark); font: 800 12px "DM Sans", "Cairo", sans-serif; }
+.author-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.author-avatar.is-small { width: 20px; height: 20px; font-size: 10px; }

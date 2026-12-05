@@ -125,3 +125,12 @@ export function MediaView({ imagePath, sticker, compact }: { imagePath?: string 
     </a>
   );
 }
+
+/** A small picture beside a name, or the first letter when there is no picture. */
+export function AuthorAvatar({ name, url, small }: { name: string; url?: string | null; small?: boolean }) {
+  return (
+    <span className={`author-avatar${small ? " is-small" : ""}`} aria-hidden="true">
+      {url ? <img src={url} alt="" loading="lazy" /> : <span>{(name || "?").trim().charAt(0)}</span>}
+    </span>
+  );
+}

@@ -5,8 +5,8 @@ import { pathForPlayer } from "../lib/routes.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { ChatRooms } from "../features/community/ChatRooms.tsx";
-import { MediaPicker, MediaView } from "../features/community/MediaBits.tsx";
-import type { UploadedImage } from "../features/community/media.ts";
+import { AuthorAvatar, MediaPicker, MediaView } from "../features/community/MediaBits.tsx";
+import { loadAvatars, type UploadedImage } from "../features/community/media.ts";
 import type { MyGame } from "../features/community/api.ts";
 import type { MessageKey } from "../i18n/translate.ts";
 import {
@@ -89,6 +89,7 @@ export function CommunityPage() {
   const [commentSticker, setCommentSticker] = useState<string | null>(null);
   const [myGames, setMyGames] = useState<MyGame[]>([]);
   const [gameId, setGameId] = useState<string | null>(null);
+  const [avatars, setAvatars] = useState<Record<string, string>>({});
 
   const signedIn = auth.status === "signedIn";
 
@@ -111,6 +112,11 @@ export function CommunityPage() {
   }, [scope, reload, signedIn]);
 
   const refresh = useCallback(() => setReload((value) => value + 1), []);
+
+  useEffect(() => {
+    if (!signedIn || !posts || posts.length === 0) return;
+    void (async () => setAvatars(await loadAvatars(posts.map((post) => post.author_id))))();
+  }, [posts, signedIn]);
 
   useEffect(() => {
     if (!signedIn) {
@@ -297,7 +303,10 @@ export function CommunityPage() {
         {(posts ?? []).map((post) => (
           <li className="post-card" key={post.id}>
             <div className="post-head">
-              <Link className="post-author" to={pathForPlayer(post.author_id)} data-author-id={post.author_id}>{post.author_name}</Link>
+              <span className="post-who">
+                <AuthorAvatar name={post.author_name} url={avatars[post.author_id]} />
+                <Link className="post-author" to={pathForPlayer(post.author_id)} data-author-id={post.author_id}>{post.author_name}</Link>
+              </span>
               <span className="post-meta">
                 <span className={`post-vis vis-${post.visibility}`}>{t(visibilityKey[post.visibility])}</span>
                 <time dateTime={post.created_at}>{timeAgo(locale, post.created_at)}</time>
@@ -335,6 +344,7 @@ export function CommunityPage() {
                   <ul className="comment-list">
                     {(comments[post.id] ?? []).map((comment) => (
                       <li key={comment.id}>
+                        <AuthorAvatar name={comment.author_name} url={avatars[comment.author_id]} small />
                         <b data-author-id={comment.author_id}>{comment.author_name}</b>
                         <span>
                           {comment.body}

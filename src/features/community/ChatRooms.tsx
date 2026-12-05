@@ -13,8 +13,8 @@ import {
   type ChatRoom,
 } from "./chat.ts";
 import type { MessageKey } from "../../i18n/translate.ts";
-import { MediaPicker, MediaView } from "./MediaBits.tsx";
-import type { UploadedImage } from "./media.ts";
+import { AuthorAvatar, MediaPicker, MediaView } from "./MediaBits.tsx";
+import { loadAvatars, type UploadedImage } from "./media.ts";
 
 const errorKey: Record<ChatErrorCode, MessageKey> = {
   notSignedIn: "community.errNotSignedIn",
@@ -46,6 +46,7 @@ export function ChatRooms() {
   const [draft, setDraft] = useState("");
   const [image, setImage] = useState<UploadedImage | null>(null);
   const [sticker, setSticker] = useState<string | null>(null);
+  const [avatars, setAvatars] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLUListElement | null>(null);
@@ -82,6 +83,11 @@ export function ChatRooms() {
     }, 6000);
     return () => window.clearInterval(timer);
   }, [active, refresh]);
+
+  useEffect(() => {
+    if (!signedIn || messages.length === 0) return;
+    void (async () => setAvatars(await loadAvatars(messages.map((message) => message.author_id))))();
+  }, [messages, signedIn]);
 
   useEffect(() => {
     const list = listRef.current;
@@ -162,6 +168,7 @@ export function ChatRooms() {
         {messages.map((message) => (
           <li key={message.id} className={`chat-bubble${message.mine ? " is-mine" : ""}${message.hidden ? " is-hidden" : ""}`}>
             <div className="chat-meta">
+              <AuthorAvatar name={message.author_name} url={avatars[message.author_id]} small />
               <b data-author-id={message.author_id}>{message.author_name}</b>
               <time dateTime={message.created_at}>{clockTime(locale, message.created_at)}</time>
               {message.can_manage && (
