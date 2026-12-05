@@ -35,7 +35,7 @@ Status as of 2026-12-05 late evening, main at abc4efd plus the security fixes be
 | Watch site and database availability | open | No uptime check is set up. Needs a free uptime service account (owner). |
 | Watch auth errors and live play errors | open | Only the dashboards' logs. No alerts. |
 | Alerts when a key service is down | open | None configured. |
-| No passwords, keys or secrets in logs | partial | The reporter sends no secrets; history and tree scanned for key patterns: none found (see security pass). Provider logs were not inspected. |
+| No passwords, keys or secrets in logs | partial | The reporter sends no secrets. `npm run scan:secrets` (`scripts/secret-scan.mjs --history`) covers 312 commits and the tree: no key patterns, and the pattern set is itself tested against a known-positive fixture. Provider logs were not inspected. |
 | Clear way to diagnose and fix outages | done | `docs/operations.md` incident steps. Not exercised in a real incident. |
 
 ## 4. Performance and load
@@ -86,12 +86,26 @@ Status as of 2026-12-05 late evening, main at abc4efd plus the security fixes be
 | Criterion | Status | Evidence or blocker |
 | --- | --- | --- |
 | Rate limits | done | Verified live: 429 under burst on `/api/*`, 413 oversized body. Per isolate, best effort. Friend requests (20 pending, 100 a day) and challenges (20 an hour) are limited in the database. |
-| Protect sign-up and sign-in | partial | Supabase Auth limits on; password minimum 8 verified live. No captcha. **blocked:** Turnstile needs the owner's Cloudflare action. Email confirmation is still OFF (owner action). |
+| Protect sign-up and sign-in | partial | Supabase Auth limits on; password minimum 8 verified live. No captcha. **blocked:** Turnstile needs the owner's Cloudflare action. Email confirmation is still OFF (owner action; see the note under this table). |
 | Limit spam messages and invites | partial | Limits above, friends-only direct messages, blocks. The friend-request bypass found today is fixed (see security pass). Message-rate limits on chat were not verified. |
 | Block and report tools | done | Present; blocked-pair rules enforced in the database. |
 | Moderation decisions and penalties documented | partial | `docs/support-moderation.md` (process proposed, targets not confirmed). Audit log records staff actions. |
 | Appeals | open | Process written; no in-app way to appeal. |
 | No final penalty from one weak cheat signal | n/a for now | No automated cheat detection or automatic penalty was found, but the code was not exhaustively reviewed. |
+
+
+**Email confirmation: what changes the day it is switched on.** It is one
+dashboard setting (Authentication, Providers, Email, "Confirm email"). Nothing in
+the app needs to change: `signUp` already returns `needsEmailConfirmation` when
+Supabase hands back no session, and the account panel already shows the "check
+your email" notice with a resend button (`src/features/auth/useAuth.ts`,
+`src/components/AccountPanel.tsx`). A new player cannot sign in until they click
+the link. Existing accounts are not affected: all 6 accounts in the live
+project are already confirmed, so nobody is locked out. The real cost is email
+delivery: Supabase's built-in sender is rate limited to a few messages an hour,
+so a public sign-up day would hit "email rate limit exceeded" until the owner
+connects a real SMTP provider. Switch it on together with SMTP and Turnstile,
+before opening sign-up, not after.
 
 ## 10. Releases and maintenance
 
@@ -99,7 +113,7 @@ Status as of 2026-12-05 late evening, main at abc4efd plus the security fixes be
 | --- | --- | --- |
 | Update policy | open | Not written. |
 | Track dependency vulnerabilities | partial | `npm audit` 0 vulnerabilities (2026-12-05). Not automated. |
-| Test updates before release | partial | CI runs tests, typecheck and build on every push. 247 unit tests on main. CI jobs for the RLS probe and e2e are written but **blocked**: the GitHub token lacks the workflow scope. |
+| Test updates before release | partial | CI runs tests, typecheck and build on every push. 251 unit tests on main. CI jobs for the RLS probe and e2e are written but **blocked**: the GitHub token lacks the workflow scope. |
 | Rollback plan | partial | Cloudflare Pages rollback described in `docs/operations.md`. Never exercised. |
 | Setup documented | partial | `README.md`, `docs/operations.md`, `docs/accounts.md`, `docs/architecture.md`. Env variable list for Pages not consolidated. |
 | Developer and admin guide | partial | Process docs exist; no admin user guide. |
@@ -109,8 +123,8 @@ Status as of 2026-12-05 late evening, main at abc4efd plus the security fixes be
 
 | Gate | Status |
 | --- | --- |
-| Core function tests | partial: 247 unit tests, e2e smoke suite (8 tests) passed on live; no full regression pass |
-| Accounts and permissions tests | partial: signed-out probe of 46+ tables, 33 admin and moderator functions refused for signed-out and non-staff accounts (live, 2026-12-05); two privilege holes found and fixed today. The suite is not in CI yet (blocked) |
+| Core function tests | partial: 251 unit tests, e2e smoke suite (8 tests) passed on live; no full regression pass |
+| Accounts and permissions tests | partial: signed-out probe of 46+ tables, 33 admin and moderator functions refused for signed-out and non-staff accounts (live, 2026-12-05); four privilege holes found and fixed today. The suite is not in CI yet (blocked) |
 | Live match tests | partial: other tracks verified live two-account games; no soak or load test |
 | Backup and restore verified | partial: data round trip yes, full restore rehearsal blocked on the connection string |
 | Privacy and security policies verified | partial: see sections 2 and the security pass; no legal review |

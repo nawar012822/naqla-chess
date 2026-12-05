@@ -52,17 +52,58 @@ slows this but does not stop it. Turning confirmation on is a one-setting change
 in the dashboard, but it breaks existing unconfirmed accounts, so it is the
 owner's call. Turnstile is the other half and needs a Cloudflare action.
 
+### 4. High, fixed: a player could set their own matchmaking rating
+
+`matchmaking_queue` had one ALL policy for the owner plus INSERT and UPDATE
+grants to `authenticated`, so a player could insert or update their own queue
+row with any `rating`. Proven live: an insert with `rating: 3000` returned 201,
+and an update moved a row from 1200 to 2900 with a 200. The rating on that row
+is what pairing uses, so a player could choose their opponents. The leaderboard
+reads ratings elsewhere, so this is queue integrity rather than a leaderboard
+write, but it is the same class of hole as findings 1 and 2.
+
+Fix: `docs/migrations/2026-12-05-lock-queue-and-invite-writes.sql`. The queue
+is written only by `online_queue_join`, `online_queue_leave` and
+`online_queue_status`, all SECURITY DEFINER, and no browser code reads the table
+directly, so all direct access is revoked from `anon` and `authenticated`. A
+trigger also refuses a browser-role write to `rating`, `user_id`, `game_id` or
+`joined_at` in case a grant is ever added back. Verified live after applying:
+the insert and the update both return 403 permission denied, and joining,
+reading status and leaving the queue through the API still work.
+
+### 5. Medium, fixed: a player could insert a forged invite row
+
+`game_invites` granted INSERT and UPDATE to `authenticated`, with an insert
+policy that only checked `host_id = auth.uid()`. A player could therefore insert
+a row with a chosen `guest_id`, `status = 'accepted'` and any `game_id`. Proven
+live: the forged insert returned 201 with the victim as guest. The UPDATE grant
+turned out not to be exploitable: there is no UPDATE policy on the table, so an
+update matched 0 rows. No browser code reads this table today (invites go
+through `online_create_invite`, `online_invite_preview` and
+`online_accept_invite`), so the practical impact is what a future reader would
+trust, but it is the same consent hole as finding 2.
+
+Fix in the same migration: all direct access revoked, plus a trigger that
+refuses browser-role writes to `host_id`, `guest_id`, `code`, `status`,
+`game_id`, `created_at` and `expires_at`. Verified live after: the forged insert
+returns 403, and create, preview and accept still work end to end, including the
+game they produce.
+
 ## Checked and clean
 
 - Dependencies: `npm audit` reports 0 vulnerabilities, full tree and production
   only. Only major-version drift (vite 6 to 8, `@vitejs/plugin-react` 4 to 6,
   typescript 5 to 7), no advisories.
-- Secrets in history: none. Scanned all 302 commits and the working tree for
+- Secrets in history: none. Scanned all 312 commits (4.2 MB of diff) and the
+  working tree for
   Supabase secret keys, GitHub tokens, AWS keys, Google API keys, OpenAI and
   Anthropic keys, Vercel and Cloudflare tokens, Slack tokens, private key
   blocks and JWT-shaped strings. No `.env`, key or credential file was ever
-  added. Caveat: the pattern set was not sanity-tested against a known positive
-  file, so treat this as strong but not exhaustive.
+  added. The scanner is `scripts/secret-scan.mjs` (`--history` for the full
+  log), and `tests/secret-scan.test.mjs` holds a fabricated key for every
+  pattern, so a regex that stops matching fails a test instead of reporting a
+  clean scan. Verified the history path end to end on a scratch repository with
+  a planted fake key: it was caught and the run exited 1.
 - Row level security: all 50 tables in `public` have RLS enabled (checked again
   at the end of the pass, after the other tracks had added tables). 13 have no
   policy at all, which means deny-all to the browser roles; they are reached
@@ -72,23 +113,28 @@ owner's call. Turnstile is the other half and needs a Cloudflare action.
   `tournament_pairings`, `tournament_rounds`, `user_presence`. Every other table
   that holds player data has at least one policy, and each of those was read to
   confirm it scopes to the owner or to staff.
+- Table privileges: `TRUNCATE`, `REFERENCES` and `TRIGGER` were granted to
+  `anon` and `authenticated` on every table in `public`. PostgREST does not
+  expose them, but they are real privileges. Revoked by
+  `docs/migrations/2026-12-05-revoke-unused-table-grants.sql`, together with the
+  default privileges so new tables do not pick them up. Verified after: zero
+  such grants remain for those roles, and the live signed-out probe still
+  passes 46 tables.
 - Admin and moderation functions: all 33 of `admin_*`, `mod_*`,
   `reports_list`, `report_set_status` and `report_result` were called as anon
   and as a non-staff account. Every one refused or returned empty, and the
   before and after snapshots showed no rows changed by the probes.
 - Anon-callable helpers (`are_friends`, `is_muted`, `is_blocked_pair`,
   `can_see_post`, `community_media_ok`) answer questions about a pair of
-  players. They are needed inside RLS policies and must stay callable; the
-  information they leak is narrow. Left as is.
+  players. They stay callable on purpose: policies on `posts`, `dm_threads` and
+  the rest call them, PostgREST evaluates a policy as the calling role, so
+  revoking EXECUTE would break those policies. What they return is narrow
+  (whether two players are friends, muted or blocked), and none of them returns
+  a row or a message body.
 
 ## Residual notes, not fixed
 
-- `matchmaking_queue` lets a player write their own row, including `rating`.
-  `game_invites` grants broad insert and update to signed-in users. Both rely on
-  column-level checks in the client. Not exploited in testing; worth locking
-  down the same way as findings 1 and 2 when there is time.
-- Default `TRUNCATE`, `REFERENCES` and `TRIGGER` privileges are still granted to
-  `anon` and `authenticated` on many tables. PostgREST does not expose those, so
-  they are not reachable from the browser, but revoking them is good hygiene.
+- Two-account probes leave throwaway accounts behind if a run is interrupted;
+  the accounts and their rows are deleted after each run (see the checklist).
 - Rate limiting on `/api/*` is per-IP and in-memory per edge instance. It stops
   casual abuse, not a distributed one.

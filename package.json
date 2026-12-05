@@ -12,7 +12,8 @@
     "backup": "node scripts/backup.mjs",
     "restore-check": "node scripts/restore-check.mjs",
     "rls-live": "node scripts/rls-live.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "scan:secrets": "node scripts/secret-scan.mjs --history"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
