@@ -34,7 +34,7 @@ publish history and what had to be reviewed.
 | 5.10 Puzzles and challenges | missing | not built |
 | 5.11 Community | missing | in-development page only |
 | 5.12 Messages and notifications | missing | not built |
-| 5.13 Tournaments | partial | verified locally: open/upcoming/running/past lists from the database, registration and withdrawal under published rules, organizer create and cancel for owner/admin, participants list, home strip. Not built yet: rounds, pairings, results, standings and tie-breaks |
+| 5.13 Tournaments | partial | verified locally: open/upcoming/running/past lists from the database, registration and withdrawal under published rules, organizer create and cancel for owner/admin, participants list, home strip. Rounds, pairings, result confirmation and standings are built and verified in the database; their page is next |
 | 5.14 Profile and achievements | partial | profile with real account data; achievements not built |
 | 5.15 Achievements and motivation | missing | depends on 5.6/5.10 |
 | 5.16 Admin panel | partial | roles (owner/admin/moderator/coach), audit log, moderation, real counts done and verified; Academy/puzzle/tournament content management and service monitoring missing |
