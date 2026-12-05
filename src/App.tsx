@@ -25,6 +25,7 @@ import { AccountPage } from "./pages/AccountPage.tsx";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage.tsx";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage.tsx";
 import { SettingsPage } from "./pages/SettingsPage.tsx";
+import { NotificationsPage } from "./pages/NotificationsPage.tsx";
 import { AdminPage } from "./pages/AdminPage.tsx";
 import { LegalPage } from "./pages/LegalPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
@@ -51,6 +52,7 @@ function RouteView({ id, params }: { id: RouteId; params: Record<string, string>
     case "profile": return <ProfilePage />;
     case "player": return <PublicProfilePage />;
     case "settings": return <SettingsPage />;
+    case "notifications": return <NotificationsPage />;
     case "admin": return <AdminPage />;
     case "privacy": return <LegalPage kind="privacy" />;
     case "terms": return <LegalPage kind="terms" />;
