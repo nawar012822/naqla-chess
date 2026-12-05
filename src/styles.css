@@ -1472,6 +1472,14 @@ D
   .online-control-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .online-offline { margin: 10px 0 0; padding: 10px 12px; border: 1px solid #b3402f; border-radius: 12px; background: #fbeeea; color: #7d2f20; font-size: 12px; font-weight: 700; }
+
+.composer-game { flex: 1 1 190px; }
+.post-game { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-soft); font-size: 11px; }
+.post-game span { color: var(--muted); font-weight: 800; }
+.post-game b { font: 800 12px "DM Sans", "Cairo", sans-serif; }
+a.post-author { color: var(--ink); text-decoration: none; }
+a.post-author:hover { color: var(--green-dark); }
+.post-game-result { font: 800 11px "DM Sans", sans-serif; font-style: normal; color: var(--green-dark); background: var(--green-soft); border-radius: 7px; padding: 2px 7px; direction: ltr; unicode-bidi: isolate; }
 .online-opponent { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
 .online-opponent-avatar { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--green-soft); color: var(--green); font-weight: 800; flex: 0 0 auto; }
 .online-opponent-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -1508,6 +1516,7 @@ D
 .role-pill.tour-finished { background: var(--paper-soft); color: var(--muted); }
 .role-pill.role-tournament { background: #ece7f7; color: #4b3b74; border-color: #d6cdee; }
 @media (max-width: 420px) { .admin-inline-fields { grid-template-columns: 1fr; } }
+
 .admin-lang-gaps { margin: 0 0 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); font-size: 12px; }
 .admin-lang-gaps summary { cursor: pointer; font-weight: 800; }
 .admin-lang-gaps ul { margin: 8px 0 0; padding-inline-start: 18px; display: grid; gap: 3px; font-size: 11px; color: var(--muted); }

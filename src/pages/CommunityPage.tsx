@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { PageHeading } from "../components/PageHeading.tsx";
 import { Link } from "../lib/router.tsx";
+import { pathForPlayer } from "../lib/routes.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { ChatRooms } from "../features/community/ChatRooms.tsx";
 import { MediaPicker, MediaView } from "../features/community/MediaBits.tsx";
 import type { UploadedImage } from "../features/community/media.ts";
+import type { MyGame } from "../features/community/api.ts";
 import type { MessageKey } from "../i18n/translate.ts";
 import {
   addComment,
@@ -14,6 +16,7 @@ import {
   deletePost,
   loadComments,
   loadFeed,
+  loadMyGames,
   reportPost,
   setReaction,
   type Comment,
@@ -84,6 +87,8 @@ export function CommunityPage() {
   const [composerSticker, setComposerSticker] = useState<string | null>(null);
   const [commentImage, setCommentImage] = useState<UploadedImage | null>(null);
   const [commentSticker, setCommentSticker] = useState<string | null>(null);
+  const [myGames, setMyGames] = useState<MyGame[]>([]);
+  const [gameId, setGameId] = useState<string | null>(null);
 
   const signedIn = auth.status === "signedIn";
 
@@ -107,16 +112,28 @@ export function CommunityPage() {
 
   const refresh = useCallback(() => setReload((value) => value + 1), []);
 
+  useEffect(() => {
+    if (!signedIn) {
+      setMyGames([]);
+      return;
+    }
+    void (async () => {
+      const result = await loadMyGames();
+      if (result.ok) setMyGames(result.games);
+    })();
+  }, [signedIn]);
+
   async function publish(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     setNotice(null);
-    const result = await createPost(body.trim(), visibility, composerImage?.path ?? null, composerSticker);
+    const result = await createPost(body.trim(), visibility, composerImage?.path ?? null, composerSticker, gameId);
     setBusy(false);
     if (result.ok) {
       setBody("");
       setComposerImage(null);
       setComposerSticker(null);
+      setGameId(null);
       setNotice(t("community.posted"));
       refresh();
     } else {
@@ -233,7 +250,18 @@ export function CommunityPage() {
                 ))}
               </select>
             </label>
-            <button type="submit" className="primary-button" disabled={busy || (body.trim().length < 3 && !composerImage && !composerSticker)}>
+            {myGames.length > 0 && (
+              <label className="composer-visibility composer-game">
+                <span>{t("community.shareGame")}</span>
+                <select className="import-input" value={gameId ?? ""} onChange={(event) => setGameId(event.target.value || null)}>
+                  <option value="">{t("community.noGame")}</option>
+                  {myGames.map((game) => (
+                    <option key={game.id} value={game.id}>{game.label}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <button type="submit" className="primary-button" disabled={busy || (body.trim().length < 3 && !composerImage && !composerSticker && !gameId)}>
               {t("community.post")}
             </button>
           </div>
@@ -269,7 +297,7 @@ export function CommunityPage() {
         {(posts ?? []).map((post) => (
           <li className="post-card" key={post.id}>
             <div className="post-head">
-              <span className="post-author" data-author-id={post.author_id}>{post.author_name}</span>
+              <Link className="post-author" to={pathForPlayer(post.author_id)} data-author-id={post.author_id}>{post.author_name}</Link>
               <span className="post-meta">
                 <span className={`post-vis vis-${post.visibility}`}>{t(visibilityKey[post.visibility])}</span>
                 <time dateTime={post.created_at}>{timeAgo(locale, post.created_at)}</time>
@@ -277,6 +305,13 @@ export function CommunityPage() {
             </div>
             {post.body && <p className="post-body">{post.body}</p>}
             <MediaView imagePath={post.image_path} sticker={post.sticker} />
+            {post.game_id && (
+              <p className="post-game">
+                <span>{t("community.sharedGame")}</span>
+                <b dir="auto">{post.game_label ?? "?"}</b>
+                {post.game_result && <i className="post-game-result" dir="ltr">{post.game_result}</i>}
+              </p>
+            )}
             <div className="post-actions">
               <button type="button" className={`post-action${post.my_reaction ? " is-on" : ""}`} onClick={() => void react(post)} aria-pressed={post.my_reaction}>
                 ♥ {post.reactions}
