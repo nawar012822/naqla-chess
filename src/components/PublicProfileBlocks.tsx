@@ -96,28 +96,21 @@ export function PublicProfileBlocks({ profile }: { profile: PublicProfile }) {
         </section>
       )}
 
-      <section className="achievements-panel">
-        <div className="card-heading">
-          <div>
-            <span className="card-kicker">NAQLA / ACHIEVEMENTS</span>
-            <h2>{t("player.achievementsTitle")}</h2>
-          </div>
-        </div>
-        <AchievementsPanel
-          activity={{
-            ...EMPTY_ACTIVITY,
-            games: profile.stats?.games ?? 0,
-            reviews: profile.stats?.reviews ?? 0,
-            tournaments: tournaments.length,
-            activeDays: 0,
-            lessons: lessonsDone,
-            quizPassed: profile.learning?.quiz_passed ?? false,
-            progress: [],
-          }}
-          earned={profile.achievements.map((item) => item.code)}
-          earnedOnly
-        />
-      </section>
+      {/* The panel carries its own heading, so a wrapper here would print it twice. */}
+      <AchievementsPanel
+        activity={{
+          ...EMPTY_ACTIVITY,
+          games: profile.stats?.games ?? 0,
+          reviews: profile.stats?.reviews ?? 0,
+          tournaments: tournaments.length,
+          activeDays: 0,
+          lessons: lessonsDone,
+          quizPassed: profile.learning?.quiz_passed ?? false,
+          progress: [],
+        }}
+        earned={profile.achievements.map((item) => item.code)}
+        earnedOnly
+      />
 
       <section className="public-games">
         <div className="card-heading">
