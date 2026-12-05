@@ -657,6 +657,8 @@ export const en: Catalog = {
   "tournaments.withdrawnNotice": "You withdrew from \"{name}\".",
   "tournaments.cancelledNotice": "The tournament was canceled.",
   "tournaments.rulesTitle": "Tournament rules",
+  "tournaments.championPill": "Champion",
+  "tournaments.qualifiedPill": "Qualified",
   "tournaments.ruleRegistration": "Registration stays open until the start time, within the player limit.",
   "tournaments.ruleWithdraw": "Withdrawal is open before the start. After it, only the organizer changes the list.",
   "tournaments.rulePoints": "Points: win 1, draw 0.5, loss 0.",

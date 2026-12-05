@@ -575,7 +575,11 @@ function TournamentDetailPanel({
               {detail.standings.map((standing) => (
                 <tr key={standing.user_id} className={standing.user_id === userId ? "is-me" : ""}>
                   <td>{standing.rank}</td>
-                  <td>{standing.display_name}</td>
+                  <td>
+                    {standing.display_name}
+                    {standing.is_champion && <span className="standing-pill is-champion">{t("tournaments.championPill")}</span>}
+                    {!standing.is_champion && standing.is_qualified && <span className="standing-pill">{t("tournaments.qualifiedPill")}</span>}
+                  </td>
                   <td>{standing.played}</td>
                   <td>{standing.points}</td>
                   <td>{standing.buchholz}</td>

@@ -658,6 +658,8 @@ export const arEG = {
   "tournaments.withdrawnNotice": "انسحبت من «{name}».",
   "tournaments.cancelledNotice": "البطولة اتلغت.",
   "tournaments.rulesTitle": "قواعد البطولة",
+  "tournaments.championPill": "البطل",
+  "tournaments.qualifiedPill": "متأهل",
   "tournaments.ruleRegistration": "التسجيل بيفضل مفتوح لحد موعد البداية، والعدد محدود.",
   "tournaments.ruleWithdraw": "الانسحاب متاح قبل البداية. بعد البداية المنظم بس يقدر يعدّل القائمة.",
   "tournaments.rulePoints": "النقاط: فوز ١، تعادل ٠٫٥، خسارة ٠.",

@@ -622,6 +622,8 @@ export const ur = {
   "tournaments.withdrawnNotice": "آپ \"{name}\" سے دستبردار ہو گئے۔",
   "tournaments.cancelledNotice": "ٹورنامنٹ منسوخ کر دیا گیا۔",
   "tournaments.rulesTitle": "ٹورنامنٹ کے قوانین",
+  "tournaments.championPill": "فاتح",
+  "tournaments.qualifiedPill": "کوالیفائی",
   "tournaments.ruleRegistration": "کھلاڑی کی حد کے اندر اندراج شروع ہونے کے وقت تک کھلا رہتا ہے۔",
   "tournaments.ruleWithdraw": "واپسی شروع ہونے سے پہلے کھلی ہے۔ اس کے بعد، صرف منتظم فہرست کو تبدیل کرتا ہے۔",
   "tournaments.rulePoints": "پوائنٹس: جیت 1، ڈرا 0.5، ہار 0۔",

@@ -622,6 +622,8 @@ export const tr = {
   "tournaments.withdrawnNotice": "\"{name}\"dan çekildin.",
   "tournaments.cancelledNotice": "Turnuva iptal edildi.",
   "tournaments.rulesTitle": "Turnuva kuralları",
+  "tournaments.championPill": "Şampiyon",
+  "tournaments.qualifiedPill": "Yükseldi",
   "tournaments.ruleRegistration": "Kayıt, oyuncu limiti dahilinde başlangıç ​​saatine kadar açık kalır.",
   "tournaments.ruleWithdraw": "Para çekme işlemi başlamadan önce açıktır. Bundan sonra listeyi yalnızca organizatör değiştirir.",
   "tournaments.rulePoints": "Puanlar: 1 galibiyet, 0,5 beraberlik, 0 mağlubiyet.",

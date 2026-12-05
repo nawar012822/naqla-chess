@@ -622,6 +622,8 @@ export const es = {
   "tournaments.withdrawnNotice": "Te retiraste de \"{name}\".",
   "tournaments.cancelledNotice": "El torneo fue cancelado.",
   "tournaments.rulesTitle": "Reglas del torneo",
+  "tournaments.championPill": "Campeón",
+  "tournaments.qualifiedPill": "Clasificado",
   "tournaments.ruleRegistration": "La inscripción permanece abierta hasta la hora de inicio, dentro del límite de jugadores.",
   "tournaments.ruleWithdraw": "La retirada está abierta antes del inicio. Después, solo el organizador cambia la lista.",
   "tournaments.rulePoints": "Puntos: gana 1, empata 0,5, pierde 0.",

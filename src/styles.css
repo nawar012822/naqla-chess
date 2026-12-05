@@ -1815,3 +1815,8 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .profile-page .switch.on::before { background: var(--green); border-color: var(--green); }
 .profile-page .switch span { position: relative; z-index: 1; }
 [dir="rtl"] .profile-page .switch.on span { transform: translateX(-19px); }
+
+/* Champion and knockout qualifier markers, derived from confirmed results only. */
+.standing-pill { display: inline-block; margin-inline-start: 7px; padding: 1px 7px; border-radius: 99px; background: var(--paper-soft); color: var(--green-dark); font-size: 10px; font-weight: 800; }
+.standing-pill.is-champion { background: var(--green); color: #fff; }
+.theme-dark .standing-pill.is-champion { background: var(--green); color: #14231b; }

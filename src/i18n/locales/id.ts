@@ -622,6 +622,8 @@ export const id = {
   "tournaments.withdrawnNotice": "Anda mengundurkan diri dari \"{name}\".",
   "tournaments.cancelledNotice": "Turnamen dibatalkan.",
   "tournaments.rulesTitle": "Aturan turnamen",
+  "tournaments.championPill": "Juara",
+  "tournaments.qualifiedPill": "Lolos",
   "tournaments.ruleRegistration": "Pendaftaran tetap dibuka hingga waktu mulai, dalam batas pemain.",
   "tournaments.ruleWithdraw": "Penarikan dibuka sebelum memulai. Setelah itu, hanya penyelenggara yang mengubah daftarnya.",
   "tournaments.rulePoints": "Poin: menang 1, seri 0,5, kalah 0.",

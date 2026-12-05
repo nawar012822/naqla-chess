@@ -622,6 +622,8 @@ export const de = {
   "tournaments.withdrawnNotice": "Sie haben sich von „{name}“ zurückgezogen.",
   "tournaments.cancelledNotice": "Das Turnier wurde abgesagt.",
   "tournaments.rulesTitle": "Turnierregeln",
+  "tournaments.championPill": "Sieger",
+  "tournaments.qualifiedPill": "Qualifiziert",
   "tournaments.ruleRegistration": "Die Registrierung bleibt bis zur Startzeit im Rahmen des Spielerlimits möglich.",
   "tournaments.ruleWithdraw": "Die Auszahlung ist vor dem Start möglich. Danach ändert nur noch der Veranstalter die Liste.",
   "tournaments.rulePoints": "Punkte: Sieg 1, Unentschieden 0,5, Niederlage 0.",

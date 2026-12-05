@@ -622,6 +622,8 @@ export const ru = {
   "tournaments.withdrawnNotice": "Вы вышли из \"{name}\".",
   "tournaments.cancelledNotice": "Турнир был отменен.",
   "tournaments.rulesTitle": "Правила турнира",
+  "tournaments.championPill": "Победитель",
+  "tournaments.qualifiedPill": "Прошёл",
   "tournaments.ruleRegistration": "Регистрация остается открытой до времени начала, в пределах лимита игроков.",
   "tournaments.ruleWithdraw": "Вывод средств открыт до начала. После этого список меняет только организатор.",
   "tournaments.rulePoints": "Очки: победа 1, ничья 0,5, поражение 0.",
