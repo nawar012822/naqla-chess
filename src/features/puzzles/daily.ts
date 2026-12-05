@@ -21,11 +21,33 @@ export function hashDay(day: string): number {
   return hash;
 }
 
+/** The calendar day as a whole number of days since 1970, so consecutive days are consecutive. */
+export function dayNumber(day: string): number {
+  const [year, month, date] = day.split("-").map(Number);
+  return Math.floor(Date.UTC(year, month - 1, date) / 86400000);
+}
+
+const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+
+/**
+ * A step that is coprime with the bank size, so walking the bank by that step visits every puzzle
+ * once before anything repeats. The golden-ratio step keeps neighbouring days far apart in the
+ * sorted list, so two easy puzzles in a row do not land next to each other.
+ */
+export function dailyStep(size: number): number {
+  if (size < 2) return 1;
+  let step = Math.max(1, Math.round(size * 0.618));
+  while (gcd(step, size) !== 1) step += 1;
+  return step % size || 1;
+}
+
 /** The same puzzle for everyone on the same day, and a different one the next day. */
 export function dailyPuzzle(day: string, bank: Puzzle[]): Puzzle | null {
   if (bank.length === 0) return null;
   const sorted = [...bank].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  return sorted[hashDay(day) % sorted.length];
+  const step = dailyStep(sorted.length);
+  const index = ((dayNumber(day) * step) % sorted.length + sorted.length) % sorted.length;
+  return sorted[index];
 }
 
 /** The calendar day before a YYYY-MM-DD day. */

@@ -322,3 +322,30 @@ test("the SQL seed matches the shipped bank, so the database copy cannot drift",
     assert.deepEqual(JSON.parse(row[6]), puzzle.line, puzzle.id + ": solution drifted");
   }
 });
+
+test("the daily rotation visits the whole bank without repeating itself nearby", () => {
+  const day = "2026-12-05";
+  const picks = [];
+  let cursor = day;
+  for (let index = 0; index < 90; index += 1) {
+    const puzzle = dailyPuzzle(cursor, puzzles);
+    assert.ok(puzzle, "every day must have a puzzle");
+    picks.push(puzzle.id);
+    cursor = previousDay(cursor);
+  }
+  assert.ok(new Set(picks).size >= 60, "90 days must cover at least 60 different puzzles, got " + new Set(picks).size);
+  for (let index = 0; index + 14 < picks.length; index += 1) {
+    assert.ok(
+      !picks.slice(index + 1, index + 15).includes(picks[index]),
+      picks[index] + " repeats inside two weeks",
+    );
+  }
+  // Every theme has to show up in a year of dailies, so a level never disappears from the daily card.
+  const themes = new Set();
+  cursor = day;
+  for (let index = 0; index < 365; index += 1) {
+    themes.add(dailyPuzzle(cursor, puzzles).theme);
+    cursor = previousDay(cursor);
+  }
+  for (const theme of themeOrder) assert.ok(themes.has(theme), "theme missing from a year of dailies: " + theme);
+});
