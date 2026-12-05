@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { StockfishAnalyzer, type EngineAnalysis } from "../lib/StockfishAnalyzer.ts";
-import { classify, evaluationLoss, formatUciMove, isEquivalentMove, scoreAsWhite, scoreForMover, type MoveCategory } from "../lib/analysis.ts";
+import { classify, evaluationLoss, formatLossPawns, isEquivalentMove, isMateLoss, scoreAsWhite, scoreForMover, type MoveCategory } from "../lib/analysis.ts";
+import { EvalGraph, type EvalPoint } from "./EvalGraph.tsx";
+import { sanLine, sanMove } from "../features/coach/san.ts";
 import { buildReportText, summarizePhases } from "../features/coach/report.ts";
 import { currentUserId, gameForSave, isConfigured, saveReview, type GameForSync } from "../lib/supabase.ts";
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
@@ -11,7 +13,12 @@ type ReviewedMove = {
   moveNumber: number;
   color: "w" | "b";
   san: string;
+  from: string;
+  to: string;
+  /** The engine's move in readable notation, or an em dash when it is the move played. */
   bestMove: string;
+  /** The engine's suggested continuation from this position, in readable notation. */
+  bestLine: string[];
   bestScoreForMover: number | null;
   lossCp: number;
   category: MoveCategory;
@@ -79,6 +86,10 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
   const [trainingMessage, setTrainingMessage] = useState("");
   const [trainingSolved, setTrainingSolved] = useState(false);
   const [trainingFen, setTrainingFen] = useState<string | null>(null);
+  const [fens, setFens] = useState<string[]>([]);
+  const [points, setPoints] = useState<EvalPoint[]>([]);
+  const [viewPly, setViewPly] = useState(0);
+  const [playing, setPlaying] = useState(false);
   const runId = useRef(0);
   const autoStarted = useRef(false);
   const analyzerRef = useRef<StockfishAnalyzer | null>(null);
@@ -135,6 +146,8 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
           moveNumber: move.moveNumber,
           color: move.color,
           san: move.san,
+          from: move.from,
+          to: move.to,
           bestMoveUci: move.bestMoveUci,
           lossCp: move.lossCp,
           category: move.category,
@@ -201,7 +214,10 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
           moveNumber: Math.floor(index / 2) + 1,
           color: move.color,
           san: move.san,
-          bestMove: best && best !== actual ? formatUciMove(best) : "—",
+          from: move.from,
+          to: move.to,
+          bestMove: best && best !== actual ? sanMove(fens[index], best) : "—",
+          bestLine: best && best !== actual ? sanLine(fens[index], evaluations[index].principalVariation ?? []) : [],
           bestScoreForMover: scoreForMover(before, move.color),
           lossCp,
           category: classify(lossCp),
@@ -212,6 +228,14 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
 
       if (id !== runId.current) return;
       setMoves(reviewed);
+      setFens(fens);
+      setPoints(fens.map((fen, index) => ({
+        ply: index,
+        scoreCp: scoreAsWhite(evaluations[index], fen),
+        category: index === 0 ? "good" : (reviewed[index - 1]?.category ?? "good"),
+      })));
+      setViewPly(0);
+      setPlaying(false);
       setPhase("done");
       const summary: SavedReview = {
         date: new Date().toISOString(),
@@ -249,6 +273,27 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
     setPhase("idle");
   }
 
+  useEffect(() => {
+    if (!playing) return;
+    if (viewPly >= moves.length) {
+      setPlaying(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setViewPly((ply) => Math.min(ply + 1, moves.length)), 650);
+    return () => window.clearTimeout(timer);
+  }, [playing, viewPly, moves.length]);
+
+  const viewFen = fens[viewPly] ?? null;
+  const viewMove = viewPly > 0 ? moves[viewPly - 1] : null;
+  const viewBoard = (() => {
+    if (!viewFen) return [];
+    try {
+      return new Chess(viewFen).board();
+    } catch {
+      return [];
+    }
+  })();
+
   const phaseSummary = summarizePhases(moves);
 
   /** A plain text report of this review: phases, then the critical moves with the best move. */
@@ -276,6 +321,14 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
         averageLoss: t("coach.avgLoss"),
         critical: t("coach.critical"),
         best: t("coach.best"),
+        categories: {
+          blunder: t("coach.blunder"),
+          mistake: t("coach.mistake"),
+          inaccuracy: t("coach.inaccuracy"),
+          good: t("coach.good"),
+        },
+        mateLoss: t("coach.lossMate"),
+        line: t("coach.line"),
       },
     });
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
@@ -403,10 +456,56 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
                   <span>{t("coach.blunders")} {summary.blunders}</span>
                   <span>{t("coach.mistakes")} {summary.mistakes}</span>
                   <span>{t("coach.inaccuracies")} {summary.inaccuracies}</span>
+                  {summary.mateLosses > 0 && <span>{t("coach.lossMate")} {summary.mateLosses}</span>}
                   <span className="coach-phase-avg">{t("coach.avgLoss")} {(summary.averageLossCp / 100).toFixed(2)}</span>
                 </li>
               ))}
             </ul>
+          </section>
+          <EvalGraph
+            points={points}
+            viewPly={viewPly}
+            onSelect={(ply) => { setViewPly(ply); setPlaying(false); }}
+            label={t("coach.graphTitle")}
+            hint={t("coach.graphHint")}
+          />
+          <section className="coach-replay" aria-label={t("coach.replayTitle")}>
+            <div className="coach-replay-board" role="group" aria-label={t("coach.replayTitle")}>
+              {viewBoard.map((row, rowIndex) => row.map((piece, fileIndex) => {
+                const square = (BOARD_FILES[fileIndex] + (8 - rowIndex)) as Square;
+                const light = (rowIndex + fileIndex) % 2 === 0;
+                const played = viewMove && (viewMove.from === square || viewMove.to === square);
+                return (
+                  <div
+                    key={square}
+                    className={"coach-square " + (light ? "coach-square-light" : "coach-square-dark") + (played ? " coach-square-played" : "")}
+                  >
+                    {piece && <span className={"coach-puzzle-piece " + (piece.color === "w" ? "coach-puzzle-white" : "coach-puzzle-black")}>{PIECE_SYMBOLS[piece.color + piece.type]}</span>}
+                  </div>
+                );
+              }))}
+            </div>
+            <div className="coach-replay-side">
+              <div className="coach-replay-status" role="status" aria-live="polite">
+                <strong>{viewMove ? `${viewMove.moveNumber}${viewMove.color === "w" ? "." : "..."} ${viewMove.san}` : t("coach.startPosition")}</strong>
+                <span>{viewPly} / {moves.length} {t("coach.phaseMoves")}</span>
+                {viewMove && (
+                  <span className={"coach-replay-tag"} data-category={viewMove.category}>
+                    {categoryLabel(viewMove.category)} · {isMateLoss(viewMove.lossCp) ? t("coach.lossMate") : formatLossPawns(viewMove.lossCp)}
+                  </span>
+                )}
+                {viewMove && viewMove.bestMove !== "—" && <span>{t("coach.best")}: {viewMove.bestMove}</span>}
+              </div>
+              <div className="coach-replay-controls">
+                <button type="button" className="secondary-button" onClick={() => { setPlaying(false); setViewPly(0); }} aria-label={t("coach.first")}>⏮</button>
+                <button type="button" className="secondary-button" onClick={() => { setPlaying(false); setViewPly((ply) => Math.max(0, ply - 1)); }} aria-label={t("coach.prev")}>‹</button>
+                <button type="button" className="primary-button" onClick={() => { if (viewPly >= moves.length) setViewPly(0); setPlaying((value) => !value); }} aria-label={playing ? t("coach.pause") : t("coach.play")}>
+                  {playing ? "⏸" : "▶"}
+                </button>
+                <button type="button" className="secondary-button" onClick={() => { setPlaying(false); setViewPly((ply) => Math.min(moves.length, ply + 1)); }} aria-label={t("coach.next")}>›</button>
+                <button type="button" className="secondary-button" onClick={() => { setPlaying(false); setViewPly(moves.length); }} aria-label={t("coach.last")}>⏭</button>
+              </div>
+            </div>
           </section>
           {criticalMoves.length === 0 ? (
             <div className="coach-empty"><strong>✦</strong><p>{t("coach.noErrors")}</p></div>
@@ -418,11 +517,15 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
                     <span className="coach-move-number">{move.moveNumber}{move.color === "w" ? "." : "..."}</span>
                     <strong className="coach-san">{move.san}</strong>
                     <span className="coach-classification">{categoryLabel(move.category)}</span>
-                    <span className="coach-loss">−{(move.lossCp / 100).toFixed(1)}</span>
+                    <span className="coach-loss">{isMateLoss(move.lossCp) ? t("coach.lossMate") : "−" + formatLossPawns(move.lossCp)}</span>
                   </div>
                   <div className="coach-mistake-detail">
-                    <span>{t("coach.loss")}: {(move.lossCp / 100).toFixed(2)}</span>
+                    <span>{t("coach.loss")}: {isMateLoss(move.lossCp) ? t("coach.lossMate") : formatLossPawns(move.lossCp)}</span>
                     {move.bestMove !== "—" && <strong>{t("coach.best")}: {move.bestMove}</strong>}
+                    {move.bestLine.length > 1 && <span className="coach-best-line" dir="ltr">{t("coach.line")}: {move.bestLine.join(" ")}</span>}
+                    <button type="button" className="text-button coach-jump" onClick={() => { setViewPly(move.ply - 1); setPlaying(false); }}>
+                      ↺ {t("coach.showPosition")}
+                    </button>
                   </div>
                   {move.bestMoveUci && move.bestMove !== "—" && (
                     <button type="button" className="secondary-button coach-practice-button" onClick={() => { setTrainingMove(move); resetTraining(); }}>
