@@ -45,6 +45,28 @@ export function FriendsActivity() {
     );
   }
 
+  const CATEGORY: Record<string, string> = {
+    bullet: "import.bullet",
+    blitz: "import.blitz",
+    rapid: "import.rapid",
+    classical: "community.catClassical",
+  };
+  const categoryLabel = (category: string) => {
+    const key = CATEGORY[category];
+    return key ? t(key as never) : category;
+  };
+
+  const placeLabel = (row: ActivityRow) => {
+    const place = row.place;
+    if (place === 1) return t("community.placeFirst", { tournament: row.tournament_name ?? "?" });
+    if (place === 2) return t("community.placeSecond", { tournament: row.tournament_name ?? "?" });
+    if (place === 3) return t("community.placeThird", { tournament: row.tournament_name ?? "?" });
+    return t("community.actTournament", {
+      tournament: row.tournament_name ?? "?",
+      place: place === null ? "" : new Intl.NumberFormat(locale === "en" ? "en-GB" : "ar-EG").format(place),
+    });
+  };
+
   const resultLabel = (result: string | null) =>
     result === "white" ? t("play.whiteWins") : result === "black" ? t("play.blackWins") : t("play.draw");
 
@@ -61,10 +83,10 @@ export function FriendsActivity() {
               {row.kind === "game" && (
                 <>
                   {t("community.actGame", { opponent: row.opponent_name ?? "?", result: resultLabel(row.result) })}
-                  {row.time_category && <em className="activity-meta" dir="ltr">{row.time_category}</em>}
+                  {row.time_category && <em className="activity-meta">{categoryLabel(row.time_category)}</em>}
                 </>
               )}
-              {row.kind === "tournament" && t("community.actTournament", { tournament: row.tournament_name ?? "?", place: row.place === null ? "" : new Intl.NumberFormat(locale === "en" ? "en-GB" : "ar-EG").format(row.place) })}
+              {row.kind === "tournament" && placeLabel(row)}
               {row.kind === "achievement" && t("community.actAchievement")}
             </span>
             <time dateTime={row.at} className="activity-when">{when(row.at)}</time>
