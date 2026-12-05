@@ -14,6 +14,7 @@ import { AcademyPage } from "./pages/AcademyPage.tsx";
 import { TournamentsPage } from "./pages/TournamentsPage.tsx";
 import { CommunityPage } from "./pages/CommunityPage.tsx";
 import { ProfilePage } from "./pages/ProfilePage.tsx";
+import { AccountPage } from "./pages/AccountPage.tsx";
 import { SettingsPage } from "./pages/SettingsPage.tsx";
 import { LegalPage } from "./pages/LegalPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
@@ -30,6 +31,7 @@ function RouteView({ id }: { id: RouteId }) {
     case "academy": return <AcademyPage />;
     case "tournaments": return <TournamentsPage />;
     case "community": return <CommunityPage />;
+    case "account": return <AccountPage />;
     case "profile": return <ProfilePage />;
     case "settings": return <SettingsPage />;
     case "privacy": return <LegalPage kind="privacy" />;

@@ -1,10 +1,13 @@
 import { useI18n } from "../i18n/index.tsx";
 import { Link, useRouter } from "../lib/router.tsx";
 import { navRoutes } from "../lib/routes.ts";
+import { useAuth } from "../features/auth/useAuth.ts";
 
 export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: () => void }) {
   const { t, isRtl, toggleLocale } = useI18n();
   const { path } = useRouter();
+  const auth = useAuth();
+  const accountLabel = auth.status === "signedIn" ? t("nav.accountIn") : t("nav.account");
 
   return (
     <header className="topbar">
@@ -31,6 +34,9 @@ export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: 
         <button type="button" className="icon-button" onClick={onToggleTheme} aria-label={t("common.appearance")}>
           {dark ? "☼" : "☾"}
         </button>
+        <Link className={`settings-button account-button ${auth.status === "signedIn" ? "account-button-in" : ""}`} to="/account">
+          <span aria-hidden="true">{auth.status === "signedIn" ? "◉" : "◎"}</span> <span>{accountLabel}</span>
+        </Link>
         <Link className="settings-button" to="/settings">⚙ <span>{t("nav.settings")}</span></Link>
       </div>
     </header>

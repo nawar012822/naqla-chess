@@ -4,6 +4,7 @@ import {
   signIn as signInRequest,
   signOut as signOutRequest,
   signUp as signUpRequest,
+  resendConfirmation,
   supabaseClient,
 } from "../../lib/supabase.ts";
 
@@ -20,6 +21,7 @@ export type AuthValue = AuthState & {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<{ needsEmailConfirmation: boolean }>;
   signOut: () => Promise<void>;
+  resend: (email: string) => Promise<void>;
 };
 
 /**
@@ -79,5 +81,9 @@ export function useAuth(): AuthValue {
     await signOutRequest();
   }, []);
 
-  return { ...state, configured, signIn, signUp, signOut };
+  const resend = useCallback(async (email: string) => {
+    await resendConfirmation(email);
+  }, []);
+
+  return { ...state, configured, signIn, signUp, signOut, resend };
 }
