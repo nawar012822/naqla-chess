@@ -30,7 +30,8 @@ export function useChessGame() {
   const [engineError, setEngineError] = useState("");
   const [selected, setSelected] = useState<Square | null>(null);
   const [promotion, setPromotion] = useState<{ from: Square; to: Square } | null>(null);
-  const [flipped, setFlipped] = useState(false);
+  // A stored black side opens on black's view; a random choice is resolved when the game starts.
+  const [flipped, setFlipped] = useState(() => readPlayColor() === "b");
   const [colorChoice, setColorChoiceState] = useState<ColorChoice>(() => readPlayColor());
   /** The side the human actually has this game: a random choice is resolved when the game starts. */
   const [playerColor, setPlayerColor] = useState<Side>(() => {
