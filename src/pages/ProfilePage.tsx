@@ -1,20 +1,73 @@
+import { useCallback, useEffect, useState } from "react";
 import { AccountPanel } from "../components/AccountPanel.tsx";
+import { AchievementsPanel, achievementTitle } from "../components/AchievementsPanel.tsx";
+import { PrivacyPanel } from "../components/PrivacyPanel.tsx";
+import { ProfileEditor } from "../components/ProfileEditor.tsx";
 import { RoleBadge } from "../components/RoleBadge.tsx";
 import { SavedReviews } from "../components/SavedReviews.tsx";
-import { useI18n } from "../i18n/index.tsx";
-import { isConfigured } from "../lib/supabase.ts";
 import { PageHeading } from "../components/PageHeading.tsx";
 import { DevelopmentNotice } from "../components/PlannedList.tsx";
+import { Link } from "../lib/router.tsx";
+import { useAuth } from "../features/auth/useAuth.ts";
+import { useI18n } from "../i18n/index.tsx";
+import { formatDate } from "../i18n/translate.ts";
+import { levels, lessons } from "../content/lessons.ts";
+import {
+  EMPTY_ACTIVITY,
+  learningSummary,
+  readActivity,
+  type ActivitySummary,
+} from "../features/account/profile.ts";
+import {
+  isConfigured,
+  loadActivitySummary,
+  loadEarnedAchievements,
+  loadMyProfile,
+  refreshAchievements,
+  type ProfileRow,
+} from "../lib/supabase.ts";
 
+/** The owner's own page: picture, name, level, achievements, privacy and saved reviews. */
 export function ProfilePage() {
-  const { t } = useI18n();
-  return (
-    <section className="content-page">
-      <PageHeading eyebrow={t("profile.eyebrow")} title={t("profile.title")} intro={t("profile.intro")} />
-      <AccountPanel />
-      <RoleBadge />
-      <SavedReviews />
-      {isConfigured() ? null : (
+  const { t, locale } = useI18n();
+  const auth = useAuth();
+  const [profile, setProfile] = useState<ProfileRow | null>(null);
+  const [activity, setActivity] = useState<ActivitySummary>(EMPTY_ACTIVITY);
+  const [earned, setEarned] = useState<string[]>([]);
+  const [newAchievement, setNewAchievement] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    // Grant whatever the stored events already prove, then read the result.
+    const fresh = await refreshAchievements();
+    const [row, summary, earnedRows] = await Promise.all([
+      loadMyProfile(),
+      loadActivitySummary(),
+      loadEarnedAchievements(),
+    ]);
+    setProfile(row);
+    setActivity(readActivity(summary));
+    setEarned(earnedRows.map((item) => item.code));
+    setNewAchievement(fresh.length > 0 ? fresh[0] : null);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    if (auth.status !== "signedIn") {
+      setProfile(null);
+      setLoading(false);
+      return;
+    }
+    void load();
+  }, [auth.status, auth.userId, load]);
+
+  if (!isConfigured()) {
+    return (
+      <section className="content-page">
+        <PageHeading eyebrow={t("profile.eyebrow")} title={t("profile.title")} intro={t("profile.intro")} />
+        <AccountPanel />
         <DevelopmentNotice
           title={t("profile.planned")}
           body={t("profile.intro")}
@@ -22,11 +75,104 @@ export function ProfilePage() {
           items={[t("profile.planned1"), t("profile.planned2"), t("profile.planned3"), t("profile.planned4")]}
           dependsOn={t("profile.depends")}
         />
-      )}
-      <div className="privacy-note">
-        <span>⌑</span>
-        <div><strong>{t("profile.localTitle")}</strong><p>{t("profile.localBody")}</p></div>
+      </section>
+    );
+  }
+
+  if (auth.status !== "signedIn") {
+    return (
+      <section className="content-page">
+        <PageHeading eyebrow={t("profile.eyebrow")} title={t("profile.title")} intro={t("profile.intro")} />
+        <AccountPanel />
+      </section>
+    );
+  }
+
+  const learning = learningSummary(activity.progress, levels, lessons);
+  const levelNumber = learning.currentLevel ? learning.levelIndex + 1 : levels.length;
+  const displayName = profile?.display_name?.trim() || auth.email?.split("@")[0] || "NAQLA";
+
+  return (
+    <section className="content-page profile-page">
+      <PageHeading eyebrow={t("profile.eyebrow")} title={t("profile.title")} intro={t("profile.intro")} />
+
+      <div className="profile-hero">
+        <div className="avatar-large profile-avatar" aria-hidden="true">
+          {profile?.avatar_url ? <img src={profile.avatar_url} alt="" /> : <span>{displayName.charAt(0)}</span>}
+        </div>
+        <div className="profile-identity">
+          <h2>{displayName}</h2>
+          {profile?.handle && <p className="profile-handle" dir="ltr">@{profile.handle}</p>}
+          {profile?.bio && <p className="profile-bio">{profile.bio}</p>}
+          <p className="profile-meta">
+            {profile?.created_at && t("profile.joined", { date: formatDate(locale, new Date(profile.created_at)) })}
+            {activity.quizPassed && <span className="profile-flag">{t("profile.quizPassed")}</span>}
+          </p>
+        </div>
+        <button type="button" className="secondary-button profile-edit-toggle" onClick={() => setEditing((open) => !open)}>
+          {editing ? t("profile.cancel") : t("profile.edit")}
+        </button>
       </div>
+
+      {newAchievement && (
+        <p className="achievement-banner" role="status">
+          <span aria-hidden="true">★</span> {t("profile.achievementNew", { title: achievementTitle(newAchievement, t) })}
+        </p>
+      )}
+
+      {editing && profile && (
+        <ProfileEditor
+          profile={profile}
+          onSaved={(next) => {
+            setProfile(next);
+            setEditing(false);
+          }}
+        />
+      )}
+
+      <section className="profile-stats" aria-label={t("profile.statsTitle")}>
+        <div className="profile-stat"><strong>{activity.games}</strong><span>{t("profile.statGames")}</span></div>
+        <div className="profile-stat"><strong>{activity.reviews}</strong><span>{t("profile.statReviews")}</span></div>
+        <div className="profile-stat"><strong>{activity.lessons}</strong><span>{t("profile.statLessons")}</span></div>
+        <div className="profile-stat"><strong>{earned.length}</strong><span>{t("profile.statAchievements")}</span></div>
+      </section>
+
+      <section className="learning-panel" aria-labelledby="learning-title">
+        <div className="card-heading">
+          <div>
+            <span className="card-kicker">NAQLA / LEARNING</span>
+            <h2 id="learning-title">{t("profile.learningTitle")}</h2>
+          </div>
+          <span className="level-pill">{t("profile.learningLevel", { n: levelNumber })}</span>
+        </div>
+        <p className="panel-intro">
+          {learning.currentLevel
+            ? learning.levelLessonsTotal > 0
+              ? t("profile.learningDone", { done: learning.levelLessonsDone, total: learning.levelLessonsTotal })
+              : t("profile.learningNone")
+            : t("profile.learningAll")}
+        </p>
+        <div className="learning-bar" role="presentation">
+          <span style={{ width: `${learning.totalLessons ? Math.round((learning.lessonsDone / learning.totalLessons) * 100) : 0}%` }} />
+        </div>
+        <p className="field-hint">{learning.lessonsDone}/{learning.totalLessons}</p>
+        {learning.nextLesson && (
+          <p className="learning-next">
+            {t("profile.learningNext", { title: learning.nextLesson.title[locale] })}
+          </p>
+        )}
+        <div className="account-actions">
+          <Link className="secondary-button" to="/academy">{t("profile.learningGo")}</Link>
+        </div>
+      </section>
+
+      <AchievementsPanel activity={activity} earned={earned} />
+
+      {profile && <PrivacyPanel profile={profile} onSaved={setProfile} />}
+
+      <RoleBadge />
+      <SavedReviews />
+      {loading && <p className="field-hint" role="status">{t("account.loading")}</p>}
     </section>
   );
 }

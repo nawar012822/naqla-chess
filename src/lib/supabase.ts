@@ -312,3 +312,214 @@ export async function saveBoardPreferences(preferences: BoardPreferences): Promi
     return false;
   }
 }
+
+/* ==========================================================================
+   Accounts batch 3: profile, privacy, achievements, sessions, deletion.
+   Every call here runs as the signed-in person; the database decides what
+   that person may read or write.
+   ========================================================================== */
+
+export type ProfileRow = {
+  id: string;
+  display_name: string | null;
+  handle: string | null;
+  bio: string | null;
+  avatar_url: string | null;
+  privacy: unknown;
+  academy_progress: unknown;
+  created_at: string;
+};
+
+const PROFILE_COLUMNS = "id, display_name, handle, bio, avatar_url, privacy, academy_progress, created_at";
+
+/** Where Supabase should send people after a link in an email. */
+function redirectTo(path: string): string {
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  return origin + path;
+}
+
+/** Send the "set a new password" email. The link lands on /reset-password. */
+export async function sendPasswordReset(email: string) {
+  const client = await requireClient();
+  const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
+    redirectTo: redirectTo("/reset-password"),
+  });
+  if (error) throw error;
+}
+
+/** Set a new password for the signed-in person, including a recovery session from an email link. */
+export async function updatePassword(password: string) {
+  const client = await requireClient();
+  const { error } = await client.auth.updateUser({ password });
+  if (error) throw error;
+}
+
+/** Check the current password before changing it or deleting the account. */
+export async function verifyPassword(email: string, password: string) {
+  const client = await requireClient();
+  const { error } = await client.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+}
+
+/** Sign out every other device; this session stays. */
+export async function signOutOtherSessions() {
+  const client = await requireClient();
+  const { error } = await client.auth.signOut({ scope: "others" });
+  if (error) throw error;
+}
+
+/** The current session's own details, for the "where am I signed in" line. */
+export async function currentSessionInfo(): Promise<{ startedAt: string | null; expiresAt: string | null } | null> {
+  const client = await supabaseClient();
+  if (!client) return null;
+  const { data } = await client.auth.getSession();
+  const session = data.session;
+  if (!session) return null;
+  const started = session.user?.last_sign_in_at ?? null;
+  const expires = session.expires_at ? new Date(session.expires_at * 1000).toISOString() : null;
+  return { startedAt: started, expiresAt: expires };
+}
+
+/** Delete the signed-in account. The email must match what the database has. */
+export async function deleteOwnAccount(confirmEmail: string) {
+  const client = await requireClient();
+  const { error } = await client.rpc("delete_own_account", { confirm_email: confirmEmail.trim() });
+  if (error) throw error;
+  // The auth row is gone, so the server refuses a logout for it. Clear the browser's copy of the
+  // session and return to the sign-in page: the account it belonged to no longer exists.
+  try {
+    await client.auth.signOut({ scope: "local" });
+  } catch {
+    // expected: there is no session left to end on the server
+  }
+  try {
+    for (const key of Object.keys(window.localStorage)) {
+      if (key.startsWith("sb-") && key.endsWith("-auth-token")) window.localStorage.removeItem(key);
+    }
+  } catch {
+    // storage can be blocked; the reload below still lands on the signed-out page
+  }
+  window.location.assign("/account");
+}
+
+export async function loadMyProfile(): Promise<ProfileRow | null> {
+  const client = await supabaseClient();
+  if (!client) return null;
+  const { data: auth } = await client.auth.getUser();
+  const userId = auth.user?.id;
+  if (!userId) return null;
+  const { data, error } = await client.from("profiles").select(PROFILE_COLUMNS).eq("id", userId).maybeSingle();
+  if (error || !data) return null;
+  return data as unknown as ProfileRow;
+}
+
+export type ProfilePatch = {
+  display_name?: string;
+  handle?: string | null;
+  bio?: string | null;
+  avatar_url?: string | null;
+  privacy?: Record<string, boolean>;
+};
+
+/** Save the owner's own profile row. Returns the database's copy so the UI never guesses. */
+export async function saveMyProfile(patch: ProfilePatch): Promise<ProfileRow | null> {
+  const client = await requireClient();
+  const { data: auth } = await client.auth.getUser();
+  const userId = auth.user?.id;
+  if (!userId) throw new Error("not-signed-in");
+  const { data, error } = await client
+    .from("profiles")
+    .update(patch)
+    .eq("id", userId)
+    .select(PROFILE_COLUMNS)
+    .maybeSingle();
+  if (error) throw error;
+  return (data as unknown as ProfileRow) ?? null;
+}
+
+/** Whether another account already uses this handle. Answered by the database, not the browser. */
+export async function handleTaken(handle: string): Promise<boolean> {
+  const client = await supabaseClient();
+  if (!client) return false;
+  const { data, error } = await client.rpc("handle_taken", { candidate: handle });
+  if (error) return false;
+  return data === true;
+}
+
+export type AvatarResult = { url: string };
+
+/**
+ * Upload the picture to the avatars bucket under the person's own folder, then store the
+ * public address on the profile. One file per person: a new picture replaces the old one.
+ */
+export async function uploadAvatar(file: File): Promise<AvatarResult> {
+  const client = await requireClient();
+  const { data: auth } = await client.auth.getUser();
+  const userId = auth.user?.id;
+  if (!userId) throw new Error("not-signed-in");
+  const extension = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
+  const path = `${userId}/avatar-${Date.now()}.${extension.replace(/[^a-z0-9]/g, "") || "jpg"}`;
+  const { error } = await client.storage.from("avatars").upload(path, file, { upsert: true, contentType: file.type });
+  if (error) throw error;
+  const { data } = client.storage.from("avatars").getPublicUrl(path);
+  const url = data.publicUrl;
+  await saveMyProfile({ avatar_url: url });
+  return { url };
+}
+
+export type EarnedAchievement = { code: string; earned_at: string };
+
+/** Ask the database to grant whatever the stored events already prove; returns new codes. */
+export async function refreshAchievements(): Promise<string[]> {
+  const client = await supabaseClient();
+  if (!client) return [];
+  const { data, error } = await client.rpc("refresh_my_achievements");
+  if (error) return [];
+  return Array.isArray(data) ? data.filter((code): code is string => typeof code === "string") : [];
+}
+
+export async function loadEarnedAchievements(): Promise<EarnedAchievement[]> {
+  const client = await supabaseClient();
+  if (!client) return [];
+  const { data, error } = await client.from("user_achievements").select("code, earned_at").order("earned_at", { ascending: false });
+  if (error) return [];
+  return (data ?? []) as unknown as EarnedAchievement[];
+}
+
+/** The owner's real counts for the profile page. */
+export async function loadActivitySummary(): Promise<unknown> {
+  const client = await supabaseClient();
+  if (!client) return null;
+  const { data, error } = await client.rpc("my_activity_summary");
+  if (error) return null;
+  return data;
+}
+
+export type PublicProfile = {
+  handle: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  bio: string | null;
+  joined_at: string | null;
+  learning: { lessons: number; quiz_passed: boolean } | null;
+  stats: { games: number; reviews: number } | null;
+  achievements: { code: string; earned_at: string }[];
+  games: {
+    id: string;
+    pgn: string;
+    white_name: string | null;
+    black_name: string | null;
+    result: string | null;
+    time_class: string | null;
+    played_at: string | null;
+  }[];
+};
+
+/** What a visitor may see of a profile, already filtered by the owner's privacy switches. */
+export async function loadPublicProfile(handle: string): Promise<PublicProfile | null> {
+  const client = await supabaseClient();
+  if (!client) return null;
+  const { data, error } = await client.rpc("public_profile", { handle_input: handle });
+  if (error || !data) return null;
+  return data as unknown as PublicProfile;
+}

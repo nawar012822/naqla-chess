@@ -10,7 +10,10 @@ export type RouteId =
   | "tournaments"
   | "community"
   | "account"
+  | "forgotPassword"
+  | "resetPassword"
   | "profile"
+  | "player"
   | "settings"
   | "admin"
   | "privacy"
@@ -38,7 +41,10 @@ export const routes: RouteDef[] = [
   { id: "tournaments", path: "/tournaments", titleKey: "tournaments.title", descriptionKey: "tournaments.intro", navKey: "nav.tournaments", public: true },
   { id: "community", path: "/community", titleKey: "community.title", descriptionKey: "community.intro", navKey: "nav.community", public: true },
   { id: "account", path: "/account", titleKey: "account.pageTitle", descriptionKey: "account.pageIntro", public: true },
+  { id: "forgotPassword", path: "/forgot-password", titleKey: "forgot.title", descriptionKey: "forgot.intro", public: true },
+  { id: "resetPassword", path: "/reset-password", titleKey: "reset.title", descriptionKey: "reset.intro", public: false },
   { id: "profile", path: "/profile", titleKey: "profile.title", descriptionKey: "profile.intro", navKey: "nav.profile", public: true },
+  { id: "player", path: "/player", titleKey: "player.title", descriptionKey: "player.intro", public: false },
   { id: "settings", path: "/settings", titleKey: "settings.title", descriptionKey: "settings.intro", navKey: "nav.settings", public: true },
   { id: "admin", path: "/admin", titleKey: "admin.title", descriptionKey: "admin.intro", public: false },
   { id: "privacy", path: "/privacy", titleKey: "legal.privacy", descriptionKey: "meta.privacy", public: true },
