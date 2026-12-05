@@ -1472,3 +1472,11 @@ D
   .online-control-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .online-offline { margin: 10px 0 0; padding: 10px 12px; border: 1px solid #b3402f; border-radius: 12px; background: #fbeeea; color: #7d2f20; font-size: 12px; font-weight: 700; }
+
+.composer-game { flex: 1 1 190px; }
+.post-game { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-soft); font-size: 11px; }
+.post-game span { color: var(--muted); font-weight: 800; }
+.post-game b { font: 800 12px "DM Sans", "Cairo", sans-serif; }
+a.post-author { color: var(--ink); text-decoration: none; }
+a.post-author:hover { color: var(--green-dark); }
+.post-game-result { font: 800 11px "DM Sans", sans-serif; font-style: normal; color: var(--green-dark); background: var(--green-soft); border-radius: 7px; padding: 2px 7px; direction: ltr; unicode-bidi: isolate; }

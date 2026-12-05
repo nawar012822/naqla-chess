@@ -185,6 +185,7 @@ export function ChatRooms() {
       <MediaPicker
         image={image}
         sticker={sticker}
+        disabled={!signedIn}
         onChange={({ image: nextImage, sticker: nextSticker }) => {
           setImage(nextImage);
           setSticker(nextSticker);
