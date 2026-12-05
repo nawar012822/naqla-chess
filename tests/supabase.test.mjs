@@ -53,13 +53,19 @@ test("a review row mirrors the summary the coach produced", () => {
     mistakes: 3,
     inaccuracies: 5,
     truncated: true,
+    depth: null,
   });
+});
+
+test("a review stores the depth it was made at, and an old one without it stays valid", () => {
+  assert.equal(reviewRowFor("user-1", "game-9", { plies: 20, blunders: 0, mistakes: 1, inaccuracies: 2, truncated: false, depth: 12 }).depth, 12);
+  assert.equal(reviewRowFor("user-1", "game-9", { plies: 20, blunders: 0, mistakes: 1, inaccuracies: 2, truncated: false }).depth, null);
 });
 
 test("only the flagged moves are stored, with the loss never negative", () => {
   const rows = moveRowsFor("user-1", "review-9", [
     { ply: 1, moveNumber: 1, color: "w", san: "e4", bestMoveUci: "e2e4", lossCp: 0, category: "good" },
-    { ply: 2, moveNumber: 1, color: "b", san: "Nf6", bestMoveUci: "d8e7", lossCp: 100.7, category: "blunder" },
+    { ply: 2, moveNumber: 1, color: "b", san: "Nf6", bestMoveUci: "d8e7", lossCp: 100.7, category: "blunder", evalCp: -180, bestCp: 20 },
     { ply: 3, moveNumber: 2, color: "w", san: "Bc4", bestMoveUci: "", lossCp: -5, category: "inaccuracy" },
   ]);
   assert.equal(rows.length, 2);
@@ -73,9 +79,13 @@ test("only the flagged moves are stored, with the loss never negative", () => {
     best_uci: "d8e7",
     loss_cp: 101,
     category: "blunder",
+    eval_cp: -180,
+    best_cp: 20,
   });
   assert.equal(rows[1].best_uci, null);
   assert.equal(rows[1].loss_cp, 0);
+  assert.equal(rows[1].eval_cp, null, "a move with no stored evaluation stays null, never zero");
+  assert.equal(rows[1].best_cp, null);
 });
 
 test("a chess.com pgn is filed as an imported game with its numeric id", () => {

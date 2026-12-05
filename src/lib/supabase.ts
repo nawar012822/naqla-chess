@@ -51,6 +51,8 @@ export type ReviewSummary = {
   mistakes: number;
   inaccuracies: number;
   truncated: boolean;
+  /** Shallowest engine depth reached anywhere in the review. */
+  depth?: number;
 };
 
 export type ReviewedMoveForSync = {
@@ -61,6 +63,10 @@ export type ReviewedMoveForSync = {
   bestMoveUci: string;
   lossCp: number;
   category: MoveCategory;
+  /** Evaluation after the move, White perspective; null when the engine gave no score. */
+  evalCp?: number | null;
+  /** The engine's best score for the mover before the move, centipawns. */
+  bestCp?: number | null;
 };
 
 export type GameForSync = {
@@ -97,6 +103,7 @@ export function reviewRowFor(ownerId: string, gameId: string, summary: ReviewSum
     mistakes: summary.mistakes,
     inaccuracies: summary.inaccuracies,
     truncated: summary.truncated,
+    depth: summary.depth ?? null,
   };
 }
 
@@ -114,7 +121,14 @@ export function moveRowsFor(ownerId: string, reviewId: string, moves: ReviewedMo
       best_uci: move.bestMoveUci || null,
       loss_cp: Math.max(0, Math.round(move.lossCp)),
       category: move.category,
+      eval_cp: move.evalCp ?? null,
+      best_cp: move.bestCp ?? null,
     }));
+}
+
+/** PostgREST says PGRST204 when a column in the payload does not exist in the table yet. */
+function isMissingColumn(error: { code?: string; message?: string }): boolean {
+  return error.code === "PGRST204" || /could not find the .* column/i.test(error.message ?? "");
 }
 
 async function requireClient(): Promise<SupabaseClient> {
@@ -176,12 +190,23 @@ export async function saveReview(game: GameForSync, summary: ReviewSummary, move
   if (gameError) throw gameError;
 
   // One review per game: reviewing the same game again replaces the previous review.
-  const { data: review, error: reviewError } = await client
+  const reviewRow = reviewRowFor(ownerId, savedGame.id, summary);
+  let { data: review, error: reviewError } = await client
     .from("reviews")
-    .upsert(reviewRowFor(ownerId, savedGame.id, summary), { onConflict: "game_id" })
+    .upsert(reviewRow, { onConflict: "game_id" })
     .select("id")
     .single();
+  if (reviewError && isMissingColumn(reviewError)) {
+    // The depth column arrives with the analysis migration; a client deployed before it must still save.
+    const { depth: _unused, ...withoutDepth } = reviewRow;
+    ({ data: review, error: reviewError } = await client
+      .from("reviews")
+      .upsert(withoutDepth, { onConflict: "game_id" })
+      .select("id")
+      .single());
+  }
   if (reviewError) throw reviewError;
+  if (!review) throw new Error("review-not-saved");
 
   const { error: clearError } = await client.from("review_moves").delete().eq("review_id", review.id);
   if (clearError) throw clearError;
@@ -189,7 +214,14 @@ export async function saveReview(game: GameForSync, summary: ReviewSummary, move
   const rows = moveRowsFor(ownerId, review.id, moves);
   if (rows.length > 0) {
     const { error: moveError } = await client.from("review_moves").insert(rows);
-    if (moveError) throw moveError;
+    if (moveError && isMissingColumn(moveError)) {
+      const { error: retryError } = await client
+        .from("review_moves")
+        .insert(rows.map(({ eval_cp: _evaluation, best_cp: _best, ...rest }) => rest));
+      if (retryError) throw retryError;
+    } else if (moveError) {
+      throw moveError;
+    }
   }
   return { gameId: savedGame.id as string, reviewId: review.id as string };
 }
@@ -202,6 +234,7 @@ export type SavedReviewRow = {
   mistakes: number;
   inaccuracies: number;
   truncated: boolean;
+  depth: number | null;
   games: {
     pgn: string;
     white_name: string | null;
@@ -216,7 +249,7 @@ export async function listReviews(limit = 20): Promise<SavedReviewRow[]> {
   const client = await requireClient();
   const { data, error } = await client
     .from("reviews")
-    .select("id, created_at, plies, blunders, mistakes, inaccuracies, truncated, games(pgn, white_name, black_name, result, time_class, played_at)")
+    .select("id, created_at, plies, blunders, mistakes, inaccuracies, truncated, depth, games(pgn, white_name, black_name, result, time_class, played_at)")
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error) throw error;

@@ -25,6 +25,10 @@ type ReviewedMove = {
   category: MoveCategory;
   fen: string;
   bestMoveUci: string;
+  /** Evaluation after this move, White perspective; null when the engine gave no score. */
+  evalCp: number | null;
+  /** The engine's best score for the mover before this move, centipawns. */
+  bestCp: number | null;
 };
 
 type SavedReview = {
@@ -122,7 +126,7 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
   );
 
   // Saving to the account is the default for a finished review; signed-out visitors keep it on the device.
-  async function saveToAccount(reviewed: ReviewedMove[], wasTruncated: boolean, headers: Record<string, string | null>) {
+  async function saveToAccount(reviewed: ReviewedMove[], wasTruncated: boolean, headers: Record<string, string | null>, depth?: number) {
     if (!isConfigured()) {
       setSaveState("off");
       return;
@@ -141,6 +145,7 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
           mistakes: reviewed.filter((move) => move.category === "mistake").length,
           inaccuracies: reviewed.filter((move) => move.category === "inaccuracy").length,
           truncated: wasTruncated,
+          depth,
         },
         reviewed.map((move) => ({
           ply: move.ply,
@@ -152,6 +157,8 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
           bestMoveUci: move.bestMoveUci,
           lossCp: move.lossCp,
           category: move.category,
+          evalCp: move.evalCp,
+          bestCp: move.bestCp,
         })),
       ), 20000);
       setSaveState("saved");
@@ -224,6 +231,8 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
           category: classify(lossCp),
           fen: fens[index],
           bestMoveUci: best,
+          evalCp: after,
+          bestCp: scoreForMover(before, move.color),
         };
       });
 
@@ -254,7 +263,9 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
         }
         return next;
       });
-      void saveToAccount(reviewed, wasTruncated, headers);
+      // The shallowest depth reached anywhere, so "at least this deep" is true for every position.
+      const shallowest = evaluations.reduce((lowest, entry) => (entry.depth > 0 && entry.depth < lowest ? entry.depth : lowest), Number.POSITIVE_INFINITY);
+      void saveToAccount(reviewed, wasTruncated, headers, Number.isFinite(shallowest) ? shallowest : undefined);
     } catch {
       if (id === runId.current) {
         setError(t("coach.engineError"));
