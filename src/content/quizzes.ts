@@ -121,8 +121,8 @@ export const quizzes: Quiz[] = [
     level: "intermediate",
     title: { "ar-EG": "الاختبار الشامل للمستوى التالت", en: "Level 3 comprehensive quiz" },
     intro: {
-      "ar-EG": "خمس مواقف من كل اللي قبل المستوى التالت. لو حليتهم كلهم، المستوى التالت يفتح ليك والدروس اللي قبله تتحسب خلصت.",
-      en: "Five positions covering everything before level 3. Solve them all and level 3 opens for you, with the earlier lessons counted as done.",
+      "ar-EG": "ست مواقف من كل اللي قبل المستوى التالت. لو حليتهم كلهم، المستوى التالت يفتح ليك والدروس اللي قبله تتحسب خلصت.",
+      en: "Six positions covering everything before level 3. Solve them all and level 3 opens for you, with the earlier lessons counted as done.",
     },
     questions: [
       {
@@ -161,14 +161,21 @@ export const quizzes: Quiz[] = [
         hint: { "ar-EG": "البيدق الأبيض على e5 بياخد على d6.", en: "The white pawn on e5 captures onto d6." },
         expect: "enpassant",
       },
+      {
+        fen: "7k/8/5K2/8/8/8/8/6Q1 w - - 0 1",
+        solutions: ["Qg7#"],
+        prompt: { "ar-EG": "دور الأبيض. كش مات في نقلة. خلي بالك من الخنق: لو الملك مالوش نقلة من غير كش، تعادل.", en: "White to move. Mate in one. Beware of stalemate: a king with no move and no check is a draw." },
+        hint: { "ar-EG": "الملكة جنب ملكك.", en: "The queen next to your king." },
+        expect: "mate",
+      },
     ],
   },
   {
     level: "advanced",
     title: { "ar-EG": "الاختبار الشامل للمستوى الرابع", en: "Level 4 comprehensive quiz" },
     intro: {
-      "ar-EG": "خمس مواقف بتغطي كل اللي قبل المستوى الرابع: أساسيات، تكتيكات، ونهايات. لو حليتهم كلهم، المستوى الرابع يفتح ليك وكل الدروس اللي قبله تتحسب خلصت.",
-      en: "Five positions covering everything before level 4: basics, tactics and endgames. Solve them all and level 4 opens for you, with every earlier lesson counted as done.",
+      "ar-EG": "ست مواقف بتغطي كل اللي قبل المستوى الرابع: أساسيات، تكتيكات، ونهايات. لو حليتهم كلهم، المستوى الرابع يفتح ليك وكل الدروس اللي قبله تتحسب خلصت.",
+      en: "Six positions covering everything before level 4: basics, tactics and endgames. Solve them all and level 4 opens for you, with every earlier lesson counted as done.",
     },
     questions: [
       {
@@ -207,6 +214,13 @@ export const quizzes: Quiz[] = [
         hint: { "ar-EG": "الحصان على d7 والملك على d8. الرخ يجي على نفس العمود.", en: "The knight is on d7 and the king on d8. Bring the rook to that file." },
         expect: "pin",
         pins: "d7",
+      },
+      {
+        fen: "7k/8/8/8/8/8/R7/1R5K w - - 0 1",
+        solutions: ["Rb7"],
+        prompt: { "ar-EG": "دور الأبيض. اقفل الصف قبل الأخير بالرخ، وبعدها كش مات.", en: "White to move. Close the second-to-last row with a rook, then mate." },
+        hint: { "ar-EG": "الرخ اللي تحت يطلع.", en: "The bottom rook goes up." },
+        expect: "mate2",
       },
     ],
   },

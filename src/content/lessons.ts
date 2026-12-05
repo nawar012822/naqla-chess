@@ -67,7 +67,7 @@ export type LessonPractice = {
   prompt: Localized;
   hint: Localized;
   /** What the move should achieve, checked by the tests. */
-  expect: "check" | "mate" | "any" | "promotion" | "enpassant" | "pin" | "approach" | "openfile" | "castle" | "sacrifice" | "opposition";
+  expect: "check" | "mate" | "any" | "promotion" | "enpassant" | "pin" | "approach" | "openfile" | "castle" | "sacrifice" | "opposition" | "mate2";
   /** For expect: "pin", the square of the piece that must be left with no legal move. */
   pins?: string;
   /** For expect: "approach", the square the king must move closer to. */
@@ -455,6 +455,35 @@ export const lessons: Lesson[] = [
     },
   },
   {
+    id: "stalemate",
+    level: "rules",
+    index: "",
+    icon: "♔",
+    title: { "ar-EG": "الخنق: لما اللعبة تتعادل", en: "Stalemate: when the game is a draw" },
+    goal: { "ar-EG": "تعرف إن الملك اللي مالوش نقلة ومش في كش معناه تعادل، مش فوز.", en: "Know that a king with no move who is not in check means a draw, not a win." },
+    points: {
+      "ar-EG": [
+        "الخنق إن دور لاعب وهو مش في كش، ومفيش أي قطعة عنده تقدر تتحرك.",
+        "في الحالة دي اللعبة تتعادل فورًا، حتى لو انت كسبان بقطع كتير.",
+        "أكتر غلطة للمبتدئين: يحاصروا الملك من كل ناحية من غير ما يكشوا.",
+        "قبل ما تلعب، اسأل: الملك ده لسه عنده مربع يمشي له؟ ولا ده كش مات؟",
+      ],
+      en: [
+        "Stalemate is when it is a player's turn, he is not in check, and none of his pieces can move.",
+        "The game is a draw at once, even if you have many more pieces.",
+        "The most common beginner mistake: boxing the king in from every side without giving check.",
+        "Before you move, ask: does that king still have a square to go to? Or is this checkmate?",
+      ],
+    },
+    practice: {
+      fen: "7k/8/5K2/8/8/8/8/6Q1 w - - 0 1",
+      solutions: ["Qg7#"],
+      prompt: { "ar-EG": "دور الأبيض. اعمل كش مات، وخلي بالك: لو حبست الملك من غير كش تبقى تعادل.", en: "White to move. Give checkmate, and be careful: boxing the king in without check is a draw." },
+      hint: { "ar-EG": "الملكة تقرب جنب ملكك عشان تتحمى وهي بتكش.", en: "The queen comes next to your king, so it is protected while it gives check." },
+      expect: "mate",
+    },
+  },
+  {
     id: "promotion",
     level: "rules",
     index: "08",
@@ -468,8 +497,8 @@ export const lessons: Lesson[] = [
       "ar-EG": [
         "أي بيدق يوصل للصف الأخير بيتحوّل لأي قطعة تختارها، إلا الملك.",
         "الملكة أقوى اختيار في أغلب الحالات.",
-        "الحصان أحيانًا أحسن لو عايز كش أو شوكة.",
-        "بيدق على الصف السابع قيمته أكبر من بيدق عادي بكتير.",
+        "أحيانًا الحصان يبقى أنسب، لأنه بيتحرك حركة مختلفة عن الباقي.",
+        "بيدق قرّب من آخر الرقعة قيمته أكبر من بيدق عادي بكتير.",
       ],
       en: [
         "A pawn that reaches the last rank becomes any piece you choose, except a king.",
@@ -572,7 +601,7 @@ export const lessons: Lesson[] = [
     },
     points: {
       "ar-EG": [
-        "ابدأ ببيدق في الوسط: e4 أو d4 بيفتحوا طريق الفيل والملكة.",
+        "ابدأ بتحريك بيدق من اللي في النص قدام الملك أو الملكة، عشان يفتح طريق الفيل والملكة.",
         "طلع الحصان والفيل قبل ما تحرك الملكة.",
         "بيّت في أول فرصة: الملك في الركن أأمن من النص.",
         "متخرجش الملكة بدري عشان ما تتلقطش.",
@@ -605,13 +634,13 @@ export const lessons: Lesson[] = [
     icon: "♗",
     title: { "ar-EG": "قيمة القطع", en: "What the pieces are worth" },
     goal: {
-      "ar-EG": "تعرف امتى تبدّل وامتى تحافظ، وليه البيدق مش زي الملكة.",
+      "ar-EG": "تعرف امتى تاخد قطعة وامتى تسيبها، وليه البيدق مش زي الملكة.",
       en: "Know when to trade and when to hold, and why a pawn is not a queen.",
     },
     points: {
       "ar-EG": [
         "البيدق 1، الحصان والفيل 3، الرخ 5، الملكة 9.",
-        "التبديل مفيد لما تكون متقدم في المادة أو عايز تبسّط الموقف.",
+        "التبادل (تاخد قطعة وهو ياخد قطعة) مفيد لما تكون كسبت قطع أكتر منه.",
         "خد قطعة أكبر من اللي هتخسرها، وبس.",
         "الملك مش قطعة تتحسب، لكن أمانه أغلى من أي قطعة.",
       ],
@@ -840,6 +869,35 @@ export const lessons: Lesson[] = [
     },
   },
   {
+    id: "ladder",
+    level: "intermediate",
+    index: "",
+    icon: "♖",
+    title: { "ar-EG": "السلم: رخين يدفعوا الملك لآخر الرقعة", en: "The ladder: two rooks push the king to the edge" },
+    goal: { "ar-EG": "تستخدم رخين عشان تقفل صف كامل وبعده تدّي كش مات.", en: "Use two rooks to close off a whole row, then give checkmate." },
+    points: {
+      "ar-EG": [
+        "رخ واحد يقفل صف كامل، فالملك مبيقدرش يعدي.",
+        "الرخ التاني يدّي الكش على آخر صف لما الملك يكون محبوس.",
+        "كل نقلة بتدفع الملك خطوة لحد الحافة، زي ما بتطلع سلم.",
+        "حرّك رخ واحد بس في كل نقلة، والتاني يفضل حاميه.",
+      ],
+      en: [
+        "One rook closes off a whole row, so the king cannot cross it.",
+        "The other rook gives check on the last row once the king is trapped.",
+        "Each move pushes the king one step toward the edge, like climbing a ladder.",
+        "Move only one rook at a time, and keep the other protecting it.",
+      ],
+    },
+    practice: {
+      fen: "7k/8/8/8/8/8/R7/1R5K w - - 0 1",
+      solutions: ["Rb7"],
+      prompt: { "ar-EG": "دور الأبيض. حط رخ على الصف قبل الأخير عشان الملك ميعدّيش. بعدها الرخ التاني هيدّي كش مات.", en: "White to move. Put a rook on the second-to-last row so the king cannot cross. After that the other rook gives mate." },
+      hint: { "ar-EG": "الرخ اللي تحت يطلع للصف السابع.", en: "The bottom rook goes up to the seventh row." },
+      expect: "mate2",
+    },
+  },
+  {
     id: "endgame",
     level: "intermediate",
     index: "10",
@@ -1030,6 +1088,35 @@ export const lessons: Lesson[] = [
       prompt: { "ar-EG": "دور الأبيض. حط ملكك قدام الأسود بمربع واحد بينهم.", en: "White to move. Place your king facing the black king, with one square between them." },
       hint: { "ar-EG": "الملك يروح تحت الملك الأسود بالظبط.", en: "The king goes right below the black king, with a gap of one." },
       expect: "opposition",
+    },
+  },
+  {
+    id: "smothered",
+    level: "expert",
+    index: "",
+    icon: "♘",
+    title: { "ar-EG": "الخنق بالحصان: تضحي بالملكة", en: "The smothered mate: give up the queen" },
+    goal: { "ar-EG": "تضحي بالملكة عشان الحصان يدّي كش مات والملك محبوس بقطعه هو.", en: "Give up the queen so the knight gives mate while the king is shut in by his own pieces." },
+    points: {
+      "ar-EG": [
+        "الملك اللي حواليه قطعه هو مبيلاقيش مكان يهرب له.",
+        "الحصان بيكش من غير ما يتحجب، لأنه بيقفز.",
+        "الملكة بتروح مربع مضروب، والخصم لازم ياخدها بالرخ.",
+        "بعد ما الرخ ياخد، الحصان يكمّل بكش مات. احسب النقلتين قبل ما تضحي.",
+      ],
+      en: [
+        "A king surrounded by his own pieces has nowhere to run.",
+        "The knight can give check without being blocked, because it jumps.",
+        "The queen goes to a square that can be taken, and the opponent has to take it with the rook.",
+        "After the rook takes, the knight finishes with mate. Count both moves before you sacrifice.",
+      ],
+    },
+    practice: {
+      fen: "5r1k/6pp/4Q3/4N3/2B5/8/5PPP/6K1 w - - 0 1",
+      solutions: ["Qg8+"],
+      prompt: { "ar-EG": "دور الأبيض. الملكة تروح للركن بكش. الرخ لازم ياخدها، وبعدها الحصان يكش مات.", en: "White to move. The queen goes to the corner with check. The rook has to take it, and then the knight gives mate." },
+      hint: { "ar-EG": "الملكة على g8 بكش. الفيل بيحميها.", en: "The queen goes to g8 with check. The bishop protects it." },
+      expect: "sacrifice",
     },
   },
 ];
