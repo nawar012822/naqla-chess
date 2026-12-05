@@ -3,6 +3,7 @@ import { PageHeading } from "../components/PageHeading.tsx";
 import { Link } from "../lib/router.tsx";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n } from "../i18n/index.tsx";
+import { ChatRooms } from "../features/community/ChatRooms.tsx";
 import type { MessageKey } from "../i18n/translate.ts";
 import {
   addComment,
@@ -188,6 +189,8 @@ export function CommunityPage() {
   return (
     <section className="content-page community-page">
       <PageHeading eyebrow={t("community.eyebrow")} title={t("community.title")} intro={t("community.intro")} />
+
+      <ChatRooms />
 
       {signedIn ? (
         <form className="composer" onSubmit={(event) => void publish(event)}>
