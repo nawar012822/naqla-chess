@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { PageHeading } from "../components/PageHeading.tsx";
 import { AchievementsPanel } from "../components/AchievementsPanel.tsx";
+import { Avatar } from "../components/Avatar.tsx";
 import { Link } from "../lib/router.tsx";
 import { useI18n } from "../i18n/index.tsx";
 import { formatDate } from "../i18n/translate.ts";
@@ -71,13 +72,7 @@ export function PublicProfilePage() {
   return (
     <section className="content-page narrow-page player-page">
       <div className="profile-hero">
-        <div className="avatar-large profile-avatar" aria-hidden="true">
-          {profile.avatar_url ? (
-            <img src={profile.avatar_url} alt="" />
-          ) : (
-            <span>{(profile.display_name || profile.handle).charAt(0).toUpperCase()}</span>
-          )}
-        </div>
+        <Avatar url={profile.avatar_url} name={profile.display_name || profile.handle} className="avatar-large profile-avatar" />
         <div className="profile-identity">
           <h2>{profile.display_name || profile.handle}</h2>
           <p className="profile-handle" dir="ltr">@{profile.handle}</p>

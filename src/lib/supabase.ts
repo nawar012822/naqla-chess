@@ -452,19 +452,44 @@ export type AvatarResult = { url: string };
  * Upload the picture to the avatars bucket under the person's own folder, then store the
  * public address on the profile. One file per person: a new picture replaces the old one.
  */
-export async function uploadAvatar(file: File): Promise<AvatarResult> {
+export async function uploadAvatar(picture: Blob): Promise<AvatarResult> {
   const client = await requireClient();
   const { data: auth } = await client.auth.getUser();
   const userId = auth.user?.id;
   if (!userId) throw new Error("not-signed-in");
-  const extension = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
-  const path = `${userId}/avatar-${Date.now()}.${extension.replace(/[^a-z0-9]/g, "") || "jpg"}`;
-  const { error } = await client.storage.from("avatars").upload(path, file, { upsert: true, contentType: file.type });
+  // The cropper already squared the picture and sized it, so one name and one type are enough.
+  const path = `${userId}/avatar-${Date.now()}.jpg`;
+  const { error } = await client.storage.from("avatars").upload(path, picture, {
+    upsert: true,
+    contentType: picture.type || "image/jpeg",
+  });
   if (error) throw error;
+  await deleteAvatarFiles(userId, path);
   const { data } = client.storage.from("avatars").getPublicUrl(path);
   const url = data.publicUrl;
   await saveMyProfile({ avatar_url: url });
   return { url };
+}
+
+/** Clear the person's folder, keeping the file they just uploaded (if any). */
+async function deleteAvatarFiles(userId: string, keep?: string): Promise<void> {
+  const client = await supabaseClient();
+  if (!client) return;
+  const { data: files } = await client.storage.from("avatars").list(userId, { limit: 100 });
+  const stale = (files ?? [])
+    .map((file) => `${userId}/${file.name}`)
+    .filter((path) => path !== keep);
+  if (stale.length > 0) await client.storage.from("avatars").remove(stale);
+}
+
+/** Take the picture off the profile and delete the file, so nothing is left in the bucket. */
+export async function removeAvatar(): Promise<void> {
+  const client = await requireClient();
+  const { data: auth } = await client.auth.getUser();
+  const userId = auth.user?.id;
+  if (!userId) throw new Error("not-signed-in");
+  await deleteAvatarFiles(userId);
+  await saveMyProfile({ avatar_url: null });
 }
 
 export type EarnedAchievement = { code: string; earned_at: string };

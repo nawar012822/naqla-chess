@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { PageHeading } from "../components/PageHeading.tsx";
+import { Avatar } from "../components/Avatar.tsx";
 import { ChallengeDialog } from "../components/social/ChallengeDialog.tsx";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n } from "../i18n/index.tsx";
@@ -134,7 +135,7 @@ export function PlayerPage({ playerId }: { playerId: string }) {
   return (
     <section className="content-page player-page">
       <div className="player-hero">
-        <span className="player-avatar large" aria-hidden="true">{name.slice(0, 1)}</span>
+        <Avatar url={ownerProfile?.avatar_url} name={name} className="player-avatar large" />
         <div>
           <h1>{name}</h1>
           <p className="social-muted">
