@@ -1462,6 +1462,19 @@ export const arEG = {
   "dash.tournaments": "البطولات",
   "dash.noTournaments": "إنت مش مسجّل في أي بطولة.",
   "dash.toTournaments": "كل البطولات",
+  "online.resign": "استسلم",
+  "online.resignConfirm": "تستسلم في المباراة دي؟ هتتحسب خسارة.",
+  "online.resignYes": "أيوه، استسلم",
+  "online.resignCancel": "كمّل اللعب",
+  "online.drawOffer": "اعرض تعادل",
+  "online.drawOfferedBy": "{name} بيعرض تعادل.",
+  "online.drawAccept": "اقبل",
+  "online.drawDecline": "ارفض",
+  "online.drawPending": "طلب التعادل اتبعت. مستني الرد.",
+  "online.byResignation": "بالاستسلام",
+  "online.byAgreement": "بالاتفاق",
+  "online.actions": "إجراءات المباراة",
+  "online.actionFailed": "الإجراء متمّش. جرّب تاني.",
 } as const;
 
 export type MessageKey = keyof typeof arEG;
