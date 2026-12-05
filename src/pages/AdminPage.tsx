@@ -19,6 +19,7 @@ import {
   loadOwnerStats,
   loadReports,
   muteUser,
+  removeAvatar,
   saveAnnouncement,
   setContentHidden,
   setContentOverride,
@@ -346,6 +347,16 @@ export function AdminPage() {
     const until = moderation?.muted[email.toLowerCase()];
     if (!until) return null;
     return new Date(until).getTime() > Date.now() ? until : null;
+  }
+
+  async function clearAvatar(user: ManagedUser) {
+    if (!window.confirm(t("admin.avatarConfirm", { email: user.email }))) return;
+    const reason = window.prompt(t("admin.avatarReason")) ?? undefined;
+    setBusy(true);
+    const result = await removeAvatar(user.id, reason);
+    setBusy(false);
+    if (result.ok) say("admin.avatarOk", { email: user.email, count: result.value.files.length }); else sayFailure(result.reason);
+    await refreshMembers(userSearch);
   }
 
   async function warn(user: ManagedUser) {
@@ -712,6 +723,7 @@ export function AdminPage() {
                         <button type="button" className="secondary-button" disabled={busy} onClick={() => void mute(user)}>{t("admin.mute")}</button>
                       )}
                       <button type="button" className="secondary-button" disabled={busy} onClick={() => void warn(user)}>{t("admin.warn")}</button>
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void clearAvatar(user)}>{t("admin.avatarClear")}</button>
                     </>
                   )}
                 </span>

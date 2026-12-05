@@ -233,6 +233,23 @@ export async function unmuteUser(email: string): Promise<Result> {
 }
 
 /** A written warning the player sees in their own notifications, kept for the moderation record. */
+/** Takes a member's picture down: the database clears the column and audits it, the files are deleted here. */
+export async function removeAvatar(userId: string, reason?: string): Promise<Result<{ files: string[] }>> {
+  const { data, error } = await call<{ ok?: boolean; files?: string[]; error?: string }>("admin_remove_avatar", {
+    p_user: userId,
+    p_reason: reason ?? null,
+  });
+  if (error) return { ok: false, reason: reasonFor(error) };
+  const files = Array.isArray(data?.files) ? data.files.filter((path): path is string => typeof path === "string") : [];
+  if (files.length > 0) {
+    const client = await supabaseClient();
+    if (!client) return { ok: false, reason: "offline" };
+    const { error: storageError } = await client.storage.from("avatars").remove(files);
+    if (storageError) return { ok: false, reason: "failed" };
+  }
+  return { ok: true, value: { files } };
+}
+
 export async function warnUser(email: string, message: string): Promise<Result> {
   const { error } = await call("mod_warn_user", { p_email: email, p_message: message });
   return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
