@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test",
     "backup": "node scripts/backup.mjs",
-    "restore-check": "node scripts/restore-check.mjs"
+    "restore-check": "node scripts/restore-check.mjs",
+    "rls-live": "node scripts/rls-live.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
