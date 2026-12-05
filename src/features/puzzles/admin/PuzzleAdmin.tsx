@@ -130,19 +130,30 @@ export function PuzzleAdmin() {
       <p className="account-note">{words.intro}</p>
 
       {summary && (
-        <div className="puzzle-admin-stats">
-          <div className="puzzle-stat"><strong>{summary.total}</strong><span>{words.total}</span></div>
-          <div className="puzzle-stat"><strong>{summary.active}</strong><span>{words.active}</span></div>
-          <div className="puzzle-stat"><strong>{summary.inactive}</strong><span>{words.inactive}</span></div>
-          <div className="puzzle-stat"><strong>{summary.attempts}</strong><span>{words.attempts}</span></div>
-          <div className="puzzle-stat"><strong>{summary.solved}</strong><span>{words.solved}</span></div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, marginBlock: 12 }}>
+          {[
+            [summary.total, words.total],
+            [summary.active, words.active],
+            [summary.inactive, words.inactive],
+            [summary.attempts, words.attempts],
+            [summary.solved, words.solved],
+          ].map(([value, label]) => (
+            <div
+              key={String(label)}
+              style={{ border: "1px solid var(--line, #e2ded4)", borderRadius: 12, padding: "10px 12px", display: "flex", flexDirection: "column", gap: 2 }}
+            >
+              <strong style={{ fontSize: 20 }}>{value}</strong>
+              <span style={{ fontSize: 12, opacity: 0.75 }}>{label}</span>
+            </div>
+          ))}
         </div>
       )}
 
       <div className="puzzle-admin-filters">
-        <label className="puzzle-admin-search">
-          <span>{words.search}</span>
+        <label style={{ display: "flex", flexDirection: "column", gap: 6, marginBlock: 8 }}>
+          <span style={{ fontSize: 13, opacity: 0.8 }}>{words.search}</span>
           <input
+            style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--line, #e2ded4)", font: "inherit" }}
             type="search"
             dir="ltr"
             value={query}
