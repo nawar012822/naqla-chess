@@ -43,6 +43,10 @@ export function AcademyPage() {
     });
   }
 
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [openId, quizLevel]);
+
   const requested = openId ? lessons.find((lesson) => lesson.id === openId) ?? null : null;
   const open = requested && isLessonUnlocked(lessons, requested, completed) ? requested : null;
   const quizOpen = quizLevel ? quizForLevel(quizLevel) ?? null : null;
@@ -64,7 +68,7 @@ export function AcademyPage() {
   return (
     <section className="content-page academy-page">
       <PageHeading eyebrow={t("academy.eyebrow")} title={t("academy.title")} intro={t("academy.intro")} />
-      {!quizOpen && !open && (
+      {!quizOpen && !open && !requested && (
         <>
           <div className="academy-progress" role="status">
             <strong>{completed.filter((id) => lessons.some((lesson) => lesson.id === id)).length}</strong>
@@ -87,7 +91,7 @@ export function AcademyPage() {
         <QuizView quiz={quizOpen} onPass={() => passQuiz(quizOpen.level)} onBack={() => { setQuizLevel(null); setPendingLessonId(null); }} locale={locale} continueLabel={pendingLessonId ? t("academy.quizContinue") : undefined} />
       ) : open ? (
         <LessonView lesson={open} done={completed.includes(open.id)} onFinish={() => finish(open.id)} onBack={() => setOpenId(null)} locale={locale} />
-      ) : (
+      ) : requested ? null : (
         <div className="level-stack">
           {levels.map((level) => {
             const inLevel = lessons.filter((lesson) => lesson.level === level.id);
