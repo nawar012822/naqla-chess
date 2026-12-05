@@ -556,7 +556,7 @@ export const en: Catalog = {
 
   "analysis.eyebrow": "Analysis",
   "analysis.title": "Advanced analysis",
-  "analysis.intro": "Move-by-move analysis lives on the Coach page.",
+  "analysis.intro": "Open the saved review for a game, or review a new one on the Coach page.",
   "analysis.goCoach": "Open game review",
   "analysis.planned": "Planned for advanced analysis",
   "analysis.planned1": "An evaluation graph across the whole game",

@@ -523,7 +523,7 @@ export const id = {
   "coach.puzzleTolerance": "Setiap gerakan yang evaluasinya berada dalam margin kecil dari langkah terbaik diterima, karena beberapa gerakan bisa sama kuatnya. Label kesalahan adalah perkiraan dari ayunan evaluasi Stockfish, bukan ukuran resmi level Anda.",
   "analysis.eyebrow": "Analisa",
   "analysis.title": "Analisis tingkat lanjut",
-  "analysis.intro": "Analisis gerakan demi gerakan ada di halaman Pelatih.",
+  "analysis.intro": "Buka ulasan tersimpan untuk sebuah permainan, atau mulai ulasan baru di halaman Pelatih.",
   "analysis.goCoach": "Buka ulasan permainan",
   "analysis.planned": "Direncanakan untuk analisis lanjutan",
   "analysis.planned1": "Grafik evaluasi di seluruh permainan",

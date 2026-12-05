@@ -523,7 +523,7 @@ export const es = {
   "coach.puzzleTolerance": "Cualquier jugada cuya evaluación esté dentro de un pequeño margen de la mejor jugada es aceptada, porque varias jugadas pueden ser igualmente fuertes. Las etiquetas de error son estimaciones de las variaciones de evaluación de Stockfish, no una medida oficial de su nivel.",
   "analysis.eyebrow": "Análisis",
   "analysis.title": "Análisis avanzado",
-  "analysis.intro": "El análisis paso a paso se encuentra en la página del entrenador.",
+  "analysis.intro": "Abre la revisión guardada de una partida o analiza una nueva en la página del entrenador.",
   "analysis.goCoach": "revisión del juego abierto",
   "analysis.planned": "Planificado para análisis avanzado",
   "analysis.planned1": "Un gráfico de evaluación de todo el juego.",

@@ -93,7 +93,10 @@ export function AnalysisPage() {
   return (
     <section className="content-page analysis-page">
       <PageHeading eyebrow={t("analysis.eyebrow")} title={t("analysis.title")} intro={t("analysis.intro")}>
-        <Link className="secondary-button" to="/coach">{t("analysis.goCoach")} <span>↗</span></Link>
+        {/* The coach link belongs where there is nothing stored yet; on a stored review it reads as if the review is elsewhere. */}
+        {phase !== "stored" && phase !== "run" && phase !== "loading" && (
+          <Link className="secondary-button" to="/coach">{t("analysis.goCoach")} <span>↗</span></Link>
+        )}
       </PageHeading>
 
       {phase === "signedout" && (

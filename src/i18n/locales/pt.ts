@@ -523,7 +523,7 @@ export const pt = {
   "coach.puzzleTolerance": "Qualquer movimento cuja avaliação esteja dentro de uma pequena margem do melhor movimento é aceito, porque vários movimentos podem ser igualmente fortes. Os rótulos de erro são estimativas das oscilações da avaliação do Stockfish, e não uma medida oficial do seu nível.",
   "analysis.eyebrow": "Análise",
   "analysis.title": "Análise avançada",
-  "analysis.intro": "A análise passo a passo fica na página do Coach.",
+  "analysis.intro": "Abra a revisão guardada de uma partida ou comece uma nova na página do Coach.",
   "analysis.goCoach": "Revisão do jogo aberto",
   "analysis.planned": "Planejado para análise avançada",
   "analysis.planned1": "Um gráfico de avaliação em todo o jogo",

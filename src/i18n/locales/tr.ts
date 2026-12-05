@@ -523,7 +523,7 @@ export const tr = {
   "coach.puzzleTolerance": "Değerlendirmesi en iyi hamlenin küçük bir marjı dahilinde olan herhangi bir hamle kabul edilir, çünkü birçok hamle eşit derecede güçlü olabilir. Hata etiketleri, seviyenizin resmi bir ölçüsü değil, Stockfish değerlendirme dalgalanmalarından elde edilen tahminlerdir.",
   "analysis.eyebrow": "Analiz",
   "analysis.title": "Gelişmiş analiz",
-  "analysis.intro": "Her hamlenin analizi Coach sayfasında yayınlanıyor.",
+  "analysis.intro": "Bir oyunun kayıtlı incelemesini açın veya Coach sayfasında yeni bir inceleme başlatın.",
   "analysis.goCoach": "Oyun incelemesini aç",
   "analysis.planned": "Gelişmiş analiz için planlandı",
   "analysis.planned1": "Oyunun tamamına ilişkin bir değerlendirme grafiği",

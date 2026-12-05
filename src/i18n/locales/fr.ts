@@ -523,7 +523,7 @@ export const fr = {
   "coach.puzzleTolerance": "Tout coup dont l'évaluation se situe dans une petite marge du meilleur coup est accepté, car plusieurs coups peuvent être tout aussi forts. Les étiquettes d’erreur sont des estimations des fluctuations d’évaluation de Stockfish, et non une mesure officielle de votre niveau.",
   "analysis.eyebrow": "Analyse",
   "analysis.title": "Analyse avancée",
-  "analysis.intro": "L'analyse mouvement par mouvement est disponible sur la page Coach.",
+  "analysis.intro": "Ouvrez l'analyse enregistrée d'une partie, ou lancez-en une nouvelle sur la page Coach.",
   "analysis.goCoach": "Examen du jeu ouvert",
   "analysis.planned": "Prévu pour une analyse avancée",
   "analysis.planned1": "Un graphique d'évaluation sur l'ensemble du jeu",
