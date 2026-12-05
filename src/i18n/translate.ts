@@ -5,6 +5,8 @@ import { es } from "./locales/es.ts";
 import { de } from "./locales/de.ts";
 import { tr } from "./locales/tr.ts";
 import { ru } from "./locales/ru.ts";
+import { id } from "./locales/id.ts";
+import { pt } from "./locales/pt.ts";
 import { ur } from "./locales/ur.ts";
 import { LOCALE_CODES, localeMeta, isLocaleCode, type LocaleCode } from "./locales/registry.ts";
 
@@ -38,6 +40,8 @@ export const catalogs: Partial<Record<UiLocale, Catalog>> = {
   tr: tr as Catalog,
   ru: ru as Catalog,
   ur: ur as Catalog,
+  id: id as Catalog,
+  pt: pt as Catalog,
 };
 
 export { isLocaleCode as isLocale };
