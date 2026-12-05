@@ -33,7 +33,8 @@ export function usePageMeta(route: RouteDef, locale: Locale) {
   useEffect(() => {
     const title = translate(locale, route.titleKey);
     const description = translate(locale, route.descriptionKey);
-    const url = SITE_URL + (route.path === "/" ? "/" : route.path);
+    const path = route.path.includes(":") ? window.location.pathname : route.path;
+    const url = SITE_URL + (path === "/" ? "/" : path);
     const fullTitle = route.id === "home" ? `${title} · ${SITE_NAME}` : `${title} · ${SITE_NAME}`;
 
     document.title = fullTitle;

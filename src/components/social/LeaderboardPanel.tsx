@@ -1,0 +1,160 @@
+import { useCallback, useEffect, useState } from "react";
+import { useI18n } from "../../i18n/index.tsx";
+import { Link } from "../../lib/router.tsx";
+import {
+  formatDelta,
+  formatRating,
+  loadFriendRows,
+  loadLeaderboard,
+  otherSide,
+  type LeaderboardPeriod,
+  type LeaderboardRow,
+  type ProgressRow,
+  type RatingCategory,
+} from "../../features/social/api.ts";
+
+const CATEGORIES: RatingCategory[] = ["bullet", "blitz", "rapid", "classical"];
+const PERIODS: LeaderboardPeriod[] = ["now", "week", "month"];
+const CATEGORY_KEY = {
+  bullet: "social.categoryBullet",
+  blitz: "social.categoryBlitz",
+  rapid: "social.categoryRapid",
+  classical: "social.categoryClassical",
+} as const;
+
+type Row = LeaderboardRow | ProgressRow;
+
+function isProgress(row: Row): row is ProgressRow {
+  return (row as ProgressRow).delta !== undefined;
+}
+
+/** The leaderboard itself (5.7): overall rating, and who gained the most this week or month. */
+export function LeaderboardPanel({ signedIn, userId }: { signedIn: boolean; userId: string | null }) {
+  const { t } = useI18n();
+  const [category, setCategory] = useState<RatingCategory>("rapid");
+  const [period, setPeriod] = useState<LeaderboardPeriod>("now");
+  const [friendsOnly, setFriendsOnly] = useState(false);
+  const [rows, setRows] = useState<Row[]>([]);
+  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const [friendIds, setFriendIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!signedIn || !userId) {
+      setFriendIds([]);
+      return;
+    }
+    let cancelled = false;
+    void loadFriendRows()
+      .then((friends) => {
+        if (!cancelled) setFriendIds(friends.map((row) => otherSide(row, userId)));
+      })
+      .catch(() => {
+        if (!cancelled) setFriendIds([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [signedIn, userId]);
+
+  const load = useCallback(async () => {
+    setState("loading");
+    try {
+      const result = await loadLeaderboard({
+        category,
+        period,
+        friendIds: friendsOnly ? friendIds : undefined,
+      });
+      setRows(result.rows);
+      setState("ready");
+    } catch {
+      setRows([]);
+      setState("error");
+    }
+  }, [category, period, friendsOnly, friendIds]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const empty = state === "ready" && rows.length === 0;
+
+  return (
+    <div className="social-board">
+      <div className="social-filters" role="group" aria-label={t("social.boardTitle")}>
+        <div className="chip-row">
+          {CATEGORIES.map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={value === category ? "chip active" : "chip"}
+              aria-pressed={value === category}
+              onClick={() => setCategory(value)}
+            >
+              {t(CATEGORY_KEY[value])}
+            </button>
+          ))}
+        </div>
+        <div className="chip-row">
+          {PERIODS.map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={value === period ? "chip active" : "chip"}
+              aria-pressed={value === period}
+              onClick={() => setPeriod(value)}
+            >
+              {t(value === "now" ? "social.boardNow" : value === "week" ? "social.boardWeek" : "social.boardMonth")}
+            </button>
+          ))}
+          {signedIn ? (
+            <button
+              type="button"
+              className={friendsOnly ? "chip active" : "chip"}
+              aria-pressed={friendsOnly}
+              onClick={() => setFriendsOnly((value) => !value)}
+            >
+              {t("social.boardFriendsOnly")}
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      {state === "loading" ? <p className="social-muted" role="status">{t("social.loading")}</p> : null}
+
+      {state === "error" ? (
+        <div className="social-empty" role="status">
+          <strong>{t("social.boardNotYet")}</strong>
+          <p>{t("social.boardNotYetBody")}</p>
+        </div>
+      ) : null}
+
+      {empty ? (
+        <div className="social-empty" role="status">
+          <strong>{t("social.boardEmpty")}</strong>
+          <p>{t("social.boardEmptyBody")}</p>
+        </div>
+      ) : null}
+
+      {state === "ready" && rows.length > 0 ? (
+        <ol className="board-list">
+          {rows.map((row, index) => (
+            <li key={`${row.user_id}-${index}`} className={row.user_id === userId ? "board-row me" : "board-row"}>
+              <span className="board-rank">{index + 1}</span>
+              <Link className="board-name" to={`/players/${row.user_id}`}>
+                {row.display_name?.trim() || t("social.unnamed")}
+              </Link>
+              <span className="board-games">
+                {t("social.boardGamesShort", { count: Number(row.games) })}
+              </span>
+              <span className="board-value">
+                {isProgress(row) ? formatDelta(row.delta) : formatRating(row.rating)}
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+
+      <p className="social-muted small">{t("social.boardNote")}</p>
+    </div>
+  );
+}

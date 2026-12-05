@@ -27,15 +27,15 @@ publish history and what had to be reviewed.
 | 5.3 Player dashboard | partial | account and profile pages with real data; rating and result history need 5.6/5.7 |
 | 5.4 Local play | done | verified live with promotion, castling, en passant, check/mate/draw |
 | 5.5 Play vs computer | done | engine with difficulty levels verified live |
-| 5.6 Online play vs real people | missing | honest in-development page only |
-| 5.7 Rating and ranking | missing | depends on 5.6 |
+| 5.6 Online play vs real people | partial | friend challenge record and UI done and verified locally (challenge -> accept -> online_games row created by the online-play RPC); the live board is the online-play track |
+| 5.7 Rating and ranking | partial | standings page over user_ratings, weekly and monthly movers, category filter, friends-only filter, verified locally; empty until rated games exist |
 | 5.8 Coach and advanced analysis | partial | eval, best moves, labels, graph, replay, jump to mistake done; phase summary, critical positions and report export missing |
 | 5.9 Academy | partial | 11 lessons, 3 levels, placement quizzes and the hard gate done and verified; daily challenges not built |
 | 5.10 Puzzles and challenges | partial | 28 original puzzles in five kinds and five levels, solved on a real board with move validation, hints highlighted on the board, rating measured from results, attempts and progress saved on the device and in the account, daily puzzle and streak. Verified locally on a production build at 390 and 320 px with real taps. Missing: achievement chain (5.15), admin puzzle management (5.16), a bigger bank |
-| 5.11 Community | missing | in-development page only |
+| 5.11 Community | partial | friends, friend requests, blocks, player search and public player pages done and verified; posts, comments and reactions belong to the community track |
 | 5.12 Messages and notifications | missing | not built |
 | 5.13 Tournaments | partial | verified locally: open/upcoming/running/past lists from the database, registration and withdrawal under published rules, organizer create and cancel for owner/admin, participants list, home strip. Not built yet: rounds, pairings, results, standings and tie-breaks |
-| 5.14 Profile and achievements | partial | profile with real account data; achievements not built |
+| 5.14 Profile and achievements | partial | public player page with rating, join date and friend count, plus privacy controls; achievements not built |
 | 5.15 Achievements and motivation | missing | depends on 5.6/5.10 |
 | 5.16 Admin panel | partial | roles (owner/admin/moderator/coach), audit log, moderation, real counts done and verified; Academy/puzzle/tournament content management and service monitoring missing |
 
@@ -209,3 +209,24 @@ The i18n system and RTL/LTR exist; the formatting and plural rules are not done.
 4. Online play and rating (5.6, 5.7) with server authority (7.3).
 5. Section 20 launch readiness.
 Side PRs between these: phone hamburger header, copy reduction, profile polish.
+
+## Social track (friends, challenges, standings) - verified locally on a production build
+Schema in `docs/social-schema.sql`, applied additively to the project and exercised against the real
+database with three real accounts (23 checks: request, duplicate refused, impersonation refused, accept
+by the recipient only, no direct friendship insert, a third player cannot read the pair, block clears
+the friendship and stops requests and challenges, the blocked player cannot see the block row, a
+private profile hides from the standings).
+What works now: friend requests (send, accept, decline, cancel, message, limits of 20 pending and 100 a
+day), friends list with unfriend, blocking and unblocking, player search, public player page at
+`/players/:id`, privacy settings (who sees the profile, who may challenge, show ratings, show games),
+friend challenges (time control, colour, rated or friendly, message, 30 minute expiry), and the
+standings with category, week/month and friends-only filters.
+The challenge accept path calls the online-play `accept_challenge` RPC: it created a real
+`online_games` row (blitz 5+2, casual, colours assigned) and linked it back through `game_id`.
+The live board page does not exist yet, so the UI says the game is ready and that the live page is
+still being built instead of dropping the player on a 404.
+Verified locally with a headless browser at 390px and 320px, real taps on every action, no console
+errors: 19/19 interface checks. Not live: Vercel has no deployments left today.
+Open: request and challenge notifications are written through the notifications track's
+`emit_notification` and will render once that screen exists; the desktop nav now scrolls horizontally
+with ten items, so the profile tab sits off-screen until scrolled.

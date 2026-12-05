@@ -1,9 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from "react";
-import { matchPath, normalizePath, type RouteDef } from "./routes.ts";
+import { matchRoute, normalizePath, type RouteDef } from "./routes.ts";
 
 type RouterValue = {
   path: string;
   route: RouteDef;
+  /** Filled for pattern routes such as /players/:id. */
+  params: Record<string, string>;
   navigate: (to: string, options?: { replace?: boolean }) => void;
 };
 
@@ -31,7 +33,10 @@ export function RouterProvider({ children }: { children: ReactNode }) {
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
-  const value = useMemo<RouterValue>(() => ({ path, route: matchPath(path), navigate }), [path, navigate]);
+  const value = useMemo<RouterValue>(() => {
+    const match = matchRoute(path);
+    return { path, route: match.route, params: match.params, navigate };
+  }, [path, navigate]);
 
   return <RouterContext.Provider value={value}>{children}</RouterContext.Provider>;
 }
