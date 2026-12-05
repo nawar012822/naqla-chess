@@ -1368,4 +1368,7 @@ export const en: Catalog = {
   "coach.ai.signedOut": "Sign in to ask for an explanation.",
   "coach.ai.error": "The service did not answer. The review above is unaffected.",
   "coach.ai.retry": "Try again",
+  "lang.machineNote": "This translation is machine-made until a native speaker reviews it. Tell us if something reads oddly.",
+  "lang.pick": "Language",
+  "lang.pending": "This language is not translated yet, so English is shown for now.",
 };

@@ -1369,6 +1369,9 @@ export const arEG = {
   "coach.ai.signedOut": "سجّل دخولك عشان تطلب شرح.",
   "coach.ai.error": "الخدمة ما ردتش. التحليل فوق ما اتأثرش.",
   "coach.ai.retry": "جرّب تاني",
+  "lang.machineNote": "الترجمة دي آلية لحد ما يمر عليها متحدث أصلي. لو لقيت صياغة غريبة، اكتبلنا.",
+  "lang.pick": "اللغة",
+  "lang.pending": "الترجمة لسه مش جاهزة للغة دي، بنعرض الإنجليزي مؤقتًا لحد ما تجهز.",
 } as const;
 
 export type MessageKey = keyof typeof arEG;

@@ -53,6 +53,7 @@ import { useAuth } from "../features/auth/useAuth.ts";
 import { lessons } from "../content/lessons.ts";
 import { puzzles } from "../content/puzzles.ts";
 import { catalogs, locales } from "../i18n/translate.ts";
+import { localeMeta, type LocaleCode } from "../i18n/locales/registry.ts";
 import { useI18n } from "../i18n/index.tsx";
 import type { Locale } from "../i18n/translate.ts";
 
@@ -81,6 +82,11 @@ function reasonMessageKey(reason: FailReason) {
 /** Owner/staff area. Who may read or change anything here is decided by the database, not by this page. */
 export function AdminPage() {
   const { t, locale } = useI18n();
+  const baseKeys = Object.keys(catalogs["ar-EG"] ?? {}) as string[];
+  const labelFor = (code: string) => {
+    const key = ("admin.lang." + code) as never;
+    return key in (catalogs["ar-EG"] ?? {}) ? t(key) : localeMeta(code as LocaleCode).label;
+  };
   const auth = useAuth();
   const [caps, setCaps] = useState<Capabilities | null>(null);
   const [tab, setTab] = useState<Tab>("overview");
@@ -606,13 +612,13 @@ export function AdminPage() {
           <p className="account-note">{t("admin.langNote")}</p>
           <ul className="admin-mod-list">
             {locales.map((code) => {
-              const keys = Object.keys(catalogs[code]) as string[];
-              const base = Object.keys(catalogs["ar-EG"]) as string[];
-              const missing = base.filter((key) => !(key in catalogs[code]));
+              const catalog = catalogs[code] ?? {};
+              const keys = Object.keys(catalog) as string[];
+              const missing = baseKeys.filter((key) => !(key in catalog));
               return (
                 <li key={code}>
                   <span className="role-pill role-content" dir="ltr">{code}</span>
-                  <b>{t(("admin.lang." + code) as never)}</b>
+                  <b>{labelFor(code)}</b>
                   <span className="admin-user-meta">{keys.length} {t("admin.langKeys")} · {missing.length} {t("admin.langMissing")}</span>
                 </li>
               );
@@ -620,9 +626,9 @@ export function AdminPage() {
           </ul>
           <h2 className="admin-heading">{t("admin.langGaps")}</h2>
           {locales.map((code) => {
-            const base = Object.keys(catalogs["ar-EG"]) as string[];
-            const missing = base.filter((key) => !(key in catalogs[code]));
-            if (missing.length === 0) return <p key={code} className="account-note">{t(("admin.lang." + code) as never)}: {t("admin.langComplete")}</p>;
+            const catalog = catalogs[code] ?? {};
+            const missing = baseKeys.filter((key) => !(key in catalog));
+            if (missing.length === 0) return <p key={code} className="account-note">{labelFor(code)}: {t("admin.langComplete")}</p>;
             return (
               <details key={code} className="admin-lang-gaps">
                 <summary>{t(("admin.lang." + code) as never)} · {missing.length}</summary>

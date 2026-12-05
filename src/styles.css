@@ -348,6 +348,25 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   .coach-mistake-detail { display: grid; }
 }
 
+.language-picker { display: inline-flex; align-items: center; }
+.language-select {
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--text);
+  font: 700 11px "DM Sans", "Cairo", sans-serif;
+  max-width: 132px;
+}
+.language-select:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.phone-menu-language { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 2px; }
+.phone-menu-language > span { color: var(--muted); font-size: 11px; }
+.phone-menu-note { margin: 4px 2px 0; color: var(--muted); font-size: 9px; line-height: 1.8; }
+@media (max-width: 720px) {
+  .language-picker { display: none; }
+}
+
 .online-card-live { align-items: center; }
 .online-card-cta { margin-inline-start: auto; min-height: 34px; padding: 0 14px; font-size: 11px; white-space: nowrap; }
 @media (max-width: 520px) {
