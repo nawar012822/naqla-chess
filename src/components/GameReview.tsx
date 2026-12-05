@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { Chess, type Move } from "chess.js";
+import { useEffect, useRef, useState } from "react";
+import { Chess } from "chess.js";
 import { StockfishAnalyzer, type EngineAnalysis } from "../lib/StockfishAnalyzer";
 
 type Locale = "ar-EG" | "en";
@@ -67,6 +67,12 @@ export function GameReview({ pgn, locale }: { pgn: string; locale: Locale }) {
   const runId = useRef(0);
   const analyzerRef = useRef<StockfishAnalyzer | null>(null);
   const ar = locale === "ar-EG";
+
+  useEffect(() => () => {
+    runId.current += 1;
+    analyzerRef.current?.terminate();
+    analyzerRef.current = null;
+  }, []);
 
   const labels = ar
     ? {
@@ -152,7 +158,7 @@ export function GameReview({ pgn, locale }: { pgn: string; locale: Locale }) {
     try {
       const source = new Chess();
       source.loadPgn(pgn.trim());
-      const allMoves = source.history({ verbose: true }) as Move[];
+      const allMoves = source.history({ verbose: true });
       if (allMoves.length === 0) {
         setError(labels.noGame);
         setPhase("error");
