@@ -169,7 +169,10 @@ The i18n system and RTL/LTR exist; the formatting and plural rules are not done.
 2. Backups: postponed to the very end - one full backup once the site is finished.
 3. Domain: stay on the vercel.app address; no custom domain.
 4. PWA and offline: after online play.
-5. AI explanation inside the adaptive coach: last, while he researches a free service.
+5. AI explanation inside the adaptive coach: approved plan (5:37 PM) - Gemini free tier first
+   with the key held server-side and only chess data sent (no personal information), Groq free as
+   a fallback, repeated explanations cached, and a per-user daily limit. It stays last in the
+   order; the API keys will be requested through a vault link when that work starts.
 
 ## Order of work
 1. Coach report gaps (5.8): phase summary, critical positions, export.
