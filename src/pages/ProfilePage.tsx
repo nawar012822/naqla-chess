@@ -1,4 +1,5 @@
 import { AccountPanel } from "../components/AccountPanel.tsx";
+import { RoleBadge } from "../components/RoleBadge.tsx";
 import { SavedReviews } from "../components/SavedReviews.tsx";
 import { useI18n } from "../i18n/index.tsx";
 import { isConfigured } from "../lib/supabase.ts";
@@ -11,6 +12,7 @@ export function ProfilePage() {
     <section className="content-page">
       <PageHeading eyebrow={t("profile.eyebrow")} title={t("profile.title")} intro={t("profile.intro")} />
       <AccountPanel />
+      <RoleBadge />
       <SavedReviews />
       {isConfigured() ? null : (
         <DevelopmentNotice
