@@ -1,31 +1,51 @@
 # نَقْلة | NAQLA
 
-Arabic-first chess learning and playing platform.
+**Every move tells a story.**  
+An Arabic-first chess space built around learning, playing, and reviewing real games.
 
-## Current status
+## Current implementation
 
-This repository is the independent NAQLA project. The initial scaffold is being built in small, verifiable stages. Features are only described as available when implemented and tested.
+This repository currently contains the first browser-playable MVP:
 
-## Stack
-
-- React + TypeScript + Vite
-- chess.js for legal chess rules and PGN handling
-- Responsive, Arabic-first UI with RTL/LTR support
+- Responsive React + TypeScript + Vite application.
+- Arabic-first interface with Egyptian Arabic copy and an English option.
+- RTL/LTR interface direction; chessboard orientation is controlled separately.
+- Legal chess moves powered by `chess.js`, including check/checkmate, castling, en passant, and promotion.
+- Local two-player play on one device.
+- Move history, undo, reset, board flip, and game status.
+- PGN import, display, clipboard copy, and download.
+- Beginner chess principles page.
+- Light/dark theme and local interface preferences.
+- GitHub Actions workflow for TypeScript and production-build checks.
 
 ## Run locally
+
+Requires Node.js 22 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Project principles
+Type-check and build:
 
-- Arabic (Egyptian) first, with extensible localization.
-- Real chess rules; no fake engine evaluations or fabricated player data.
-- No secrets in browser code.
-- Online play, accounts, tournaments, chat, and cloud sync remain out of scope until their backend and security controls are implemented.
+```bash
+npm run typecheck
+npm run build
+```
 
-## Development status
+## Product roadmap
 
-Initial repository scaffold. Build, tests, and deployment status will be recorded only after they have actually run successfully.
+Not yet implemented: online multiplayer, accounts, player profiles, friends, chat, tournaments, ratings, Stockfish engine analysis, interactive puzzle verification, cloud sync, anti-cheat, and server-side administration.
+
+These features must not be presented as available until they have been implemented and tested.
+
+## Privacy and security
+
+The current version is browser-only. Moves and PGN parsing happen locally; language and theme preferences are stored in local browser storage. There is no authentication service or cloud database.
+
+See [SECURITY.md](SECURITY.md) for the current security scope and development requirements. Never commit credentials or API keys.
+
+## Verification status
+
+A GitHub Actions workflow has been added to run `npm install`, `npm run typecheck`, and `npm run build` on pushes and pull requests. The status should be considered unverified until the workflow run completes successfully.
