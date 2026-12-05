@@ -51,10 +51,11 @@ import {
 import { useAuth } from "../features/auth/useAuth.ts";
 import { lessons } from "../content/lessons.ts";
 import { puzzles } from "../content/puzzles.ts";
+import { catalogs, locales } from "../i18n/translate.ts";
 import { useI18n } from "../i18n/index.tsx";
 import type { Locale } from "../i18n/translate.ts";
 
-type Tab = "overview" | "alerts" | "members" | "reports" | "announcements" | "content" | "tournaments" | "settings" | "audit";
+type Tab = "overview" | "alerts" | "members" | "reports" | "announcements" | "content" | "tournaments" | "languages" | "settings" | "audit";
 
 const REPORT_FILTERS: (ReportStatus | "all")[] = ["open", "reviewing", "resolved", "dismissed", "all"];
 
@@ -118,12 +119,13 @@ export function AdminPage() {
       announcements: content,
       content,
       tournaments: Boolean(caps?.canOrganize) || staff,
+      languages: content,
       settings: staff,
       audit: moderate,
     } as Record<Tab, boolean>;
   }, [caps]);
 
-  const tabs = useMemo(() => (["overview", "alerts", "members", "reports", "announcements", "content", "tournaments", "settings", "audit"] as Tab[]).filter((id) => canSee[id]), [canSee]);
+  const tabs = useMemo(() => (["overview", "alerts", "members", "reports", "announcements", "content", "tournaments", "languages", "settings", "audit"] as Tab[]).filter((id) => canSee[id]), [canSee]);
 
   const say = useCallback((key: string, vars?: Record<string, string | number>) => {
     setMessage(t(key as never, vars));
@@ -570,6 +572,40 @@ export function AdminPage() {
               ))}
             </ul>
           )}
+        </>
+      )}
+
+      {tab === "languages" && canSee.languages && (
+        <>
+          <p className="account-note">{t("admin.langNote")}</p>
+          <ul className="admin-mod-list">
+            {locales.map((code) => {
+              const keys = Object.keys(catalogs[code]) as string[];
+              const base = Object.keys(catalogs["ar-EG"]) as string[];
+              const missing = base.filter((key) => !(key in catalogs[code]));
+              return (
+                <li key={code}>
+                  <span className="role-pill role-content" dir="ltr">{code}</span>
+                  <b>{t(("admin.lang." + code) as never)}</b>
+                  <span className="admin-user-meta">{keys.length} {t("admin.langKeys")} · {missing.length} {t("admin.langMissing")}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <h2 className="admin-heading">{t("admin.langGaps")}</h2>
+          {locales.map((code) => {
+            const base = Object.keys(catalogs["ar-EG"]) as string[];
+            const missing = base.filter((key) => !(key in catalogs[code]));
+            if (missing.length === 0) return <p key={code} className="account-note">{t(("admin.lang." + code) as never)}: {t("admin.langComplete")}</p>;
+            return (
+              <details key={code} className="admin-lang-gaps">
+                <summary>{t(("admin.lang." + code) as never)} · {missing.length}</summary>
+                <ul>
+                  {missing.map((key) => <li key={key} dir="ltr">{key}</li>)}
+                </ul>
+              </details>
+            );
+          })}
         </>
       )}
 

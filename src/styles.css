@@ -1508,3 +1508,6 @@ D
 .role-pill.tour-finished { background: var(--paper-soft); color: var(--muted); }
 .role-pill.role-tournament { background: #ece7f7; color: #4b3b74; border-color: #d6cdee; }
 @media (max-width: 420px) { .admin-inline-fields { grid-template-columns: 1fr; } }
+.admin-lang-gaps { margin: 0 0 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); font-size: 12px; }
+.admin-lang-gaps summary { cursor: pointer; font-weight: 800; }
+.admin-lang-gaps ul { margin: 8px 0 0; padding-inline-start: 18px; display: grid; gap: 3px; font-size: 11px; color: var(--muted); }
