@@ -35,7 +35,9 @@ export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: 
           {dark ? "☼" : "☾"}
         </button>
         <Link className={`settings-button account-button ${auth.status === "signedIn" ? "account-button-in" : ""}`} to="/account" aria-label={accountLabel} title={accountLabel}>
-          <span aria-hidden="true">{auth.status === "signedIn" ? "◉" : "◎"}</span> <span>{accountLabel}</span>
+          <span aria-hidden="true">{auth.status === "signedIn" ? "◉" : "◎"}</span>
+          <span className="account-long">{accountLabel}</span>
+          <span className="account-short">{auth.status === "signedIn" ? t("nav.accountIn") : t("nav.accountShort")}</span>
         </Link>
         <Link className="settings-button" to="/settings">⚙ <span>{t("nav.settings")}</span></Link>
       </div>

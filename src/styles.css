@@ -244,6 +244,8 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   .language-button { min-width: 38px; font-size: 10px; }
   .settings-button { width: 32px; padding: 0; justify-content: center; }
   .settings-button span { display: none; }
+  .account-button .account-long { display: none; }
+  .account-button .account-short { display: inline; }
   .settings-button { width: 40px; justify-content: center; padding: 0; }
   .main-nav { order: 3; width: 100%; height: 42px; flex-basis: 100%; gap: 3px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .main-nav::-webkit-scrollbar { display: none; }
@@ -466,6 +468,8 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   .main-nav { order: 3; width: 100%; height: 44px; gap: 2px; border-top: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .main-nav .nav-link { height: 44px; padding-inline: 11px; font-size: 12px; flex: 0 0 auto; white-space: nowrap; }
   .settings-button span { display: none; }
+  .account-button .account-long { display: none; }
+  .account-button .account-short { display: inline; }
   .page-hero { padding: 22px; }
   .hero-art { display: none; }
 }
@@ -633,3 +637,13 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .role-moderator, .role-coach { background: var(--green-soft); color: var(--green); }
 .admin-audit li { font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
 .admin-audit b { color: var(--ink); }
+
+/* Moderation lists on the staff screen */
+.admin-mod-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.admin-mod-list li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--paper-soft); }
+.admin-mod-list li.mod-hidden { opacity: .72; border-style: dashed; }
+.admin-mod-list .mod-label { font-size: 12px; color: var(--muted); flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
+.admin-mod-list .secondary-button { min-height: 32px; padding-inline: 12px; font-size: 11px; }
+.role-pill.role-suspended { background: #f6e2dd; color: #8a3b2a; }
+.account-button .account-short { display: none; }
+.account-button .account-long { display: inline; }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { PageHeading } from "../components/PageHeading.tsx";
-import { loadAuditLog, loadManagedUsers, loadOwnerStats, setUserRole, type AuditEntry, type ManagedUser, type OwnerStats, type StaffRole } from "../features/admin/owner.ts";
+import { loadAuditLog, loadManagedUsers, loadModeration, loadOwnerStats, setContentHidden, setUserRole, setUserStatus, type AuditEntry, type ManagedUser, type ModContent, type ModUser, type OwnerStats, type StaffRole } from "../features/admin/owner.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n } from "../i18n/index.tsx";
 
@@ -10,7 +10,8 @@ const ROLES: StaffRole[] = ["user", "coach", "moderator", "admin", "owner"];
 export function AdminPage() {
   const { t } = useI18n();
   const auth = useAuth();
-  const [state, setState] = useState<"loading" | "owner" | "notOwner">("loading");
+  const [state, setState] = useState<"loading" | "staff" | "moderator" | "blocked">("loading");
+  const [moderation, setModeration] = useState<{ content: ModContent[]; users: ModUser[] } | null>(null);
   const [stats, setStats] = useState<OwnerStats | null>(null);
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
@@ -19,12 +20,32 @@ export function AdminPage() {
   const [message, setMessage] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    const [nextStats, nextUsers, nextAudit] = await Promise.all([loadOwnerStats(), loadManagedUsers(), loadAuditLog()]);
+    const [nextStats, nextModeration, nextUsers, nextAudit] = await Promise.all([loadOwnerStats(), loadModeration(), loadManagedUsers(), loadAuditLog()]);
     setStats(nextStats);
+    setModeration(nextModeration);
     setUsers(nextUsers);
     setAudit(nextAudit);
-    setState(nextStats ? "owner" : "notOwner");
+    setState(nextStats ? "staff" : nextModeration ? "moderator" : "blocked");
   }, []);
+
+  async function toggleContent(item: ModContent) {
+    if (!item.hidden && !window.confirm(t("admin.modConfirmHide"))) return;
+    const ok = await setContentHidden(item.kind, item.id, !item.hidden);
+    setMessage(ok ? t("admin.modOk") : t("admin.modFail"));
+    await refresh();
+  }
+
+  async function toggleUser(user: ModUser) {
+    const suspended = user.status === "suspended";
+    let reason: string | null = null;
+    if (!suspended) {
+      if (!window.confirm(t("admin.modConfirmBan"))) return;
+      reason = window.prompt(t("admin.modReason")) ?? null;
+    }
+    const ok = await setUserStatus(user.email, suspended ? "active" : "suspended", reason ?? undefined);
+    setMessage(ok ? t("admin.modOk") : t("admin.modFail"));
+    await refresh();
+  }
 
   useEffect(() => {
     void refresh();
@@ -50,8 +71,8 @@ export function AdminPage() {
     <section className="content-page admin-page">
       <PageHeading eyebrow={t("admin.eyebrow")} title={t("admin.title")} intro={t("admin.intro")} />
       {state === "loading" && <p className="account-note">{t("admin.loading")}</p>}
-      {state === "notOwner" && <p className="account-note">{t("admin.notOwner")}</p>}
-      {state === "owner" && stats && (
+      {state === "blocked" && <p className="account-note">{t("admin.notOwner")}</p>}
+      {state === "staff" && stats && (
         <>
           <p className="owner-badge">{t("admin.ownerBadge")}</p>
           <ul className="owner-stats">
@@ -96,6 +117,40 @@ export function AdminPage() {
               ))}
             </ul>
           )}
+        </>
+      )}
+      {moderation && (
+        <>
+          <h2 className="admin-heading">{t("admin.modTitle")}</h2>
+          <p className="account-note">{t("admin.modNote")}</p>
+          {moderation.content.length === 0 ? <p className="account-note">{t("admin.modEmpty")}</p> : (
+            <ul className="admin-mod-list">
+              {moderation.content.map((item) => (
+                <li key={item.kind + item.id} className={item.hidden ? "mod-hidden" : ""}>
+                  <span className="admin-user-email" dir="ltr">{item.owner_email ?? "-"}</span>
+                  <span className="mod-label">{item.label}</span>
+                  {item.hidden && <span className="role-pill role-moderator">{t("admin.modHiddenTag")}</span>}
+                  <button type="button" className="secondary-button" onClick={() => void toggleContent(item)}>
+                    {item.hidden ? t("admin.modRestore") : t("admin.modHide")}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <h3 className="admin-heading">{t("admin.modMembers")}</h3>
+          <ul className="admin-mod-list">
+            {moderation.users.map((user) => (
+              <li key={user.id} className={user.status === "suspended" ? "mod-hidden" : ""}>
+                <span className="admin-user-email" dir="ltr">{user.email}</span>
+                <span className={`role-pill role-${user.role}`}>{t(("admin.role." + user.role) as never)}</span>
+                {user.status === "suspended" && <span className="role-pill role-suspended">{t("admin.modSuspendedTag")}</span>}
+                <button type="button" className="secondary-button" onClick={() => void toggleUser(user)}>
+                  {user.status === "suspended" ? t("admin.modUnban") : t("admin.modBan")}
+                </button>
+              </li>
+            ))}
+          </ul>
         </>
       )}
     </section>

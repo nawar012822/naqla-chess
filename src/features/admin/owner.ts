@@ -81,3 +81,44 @@ export async function setUserRole(email: string, role: StaffRole): Promise<RoleC
     return { ok: false, reason: "failed" };
   }
 }
+
+export type ModContent = { kind: "game" | "review"; id: string; owner_email: string | null; label: string; created_at: string; hidden: boolean; reason: string | null };
+export type ModUser = { id: string; email: string; role: StaffRole; status: string; suspended_until: string | null; games: number };
+
+/** Moderation queue and member list. Both functions refuse anyone the database does not rate. */
+export async function loadModeration(): Promise<{ content: ModContent[]; users: ModUser[] } | null> {
+  try {
+    const client = await supabaseClient();
+    if (!client) return null;
+    const [content, users] = await Promise.all([client.rpc("mod_content_list", { max_rows: 20 }), client.rpc("mod_user_list", { max_rows: 30 })]);
+    if (content.error || users.error) return null;
+    return {
+      content: ((content.data ?? []) as ModContent[]).map((row) => ({ ...row, hidden: Boolean(row.hidden) })),
+      users: ((users.data ?? []) as ModUser[]).map((row) => ({ ...row, games: Number(row.games ?? 0) })),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function setContentHidden(kind: string, id: string, hide: boolean, note?: string): Promise<boolean> {
+  try {
+    const client = await supabaseClient();
+    if (!client) return false;
+    const { error } = await client.rpc("mod_set_content_hidden", { target_kind: kind, target_id: id, hide, note: note ?? null });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function setUserStatus(email: string, status: "active" | "suspended", reason?: string, untilAt?: string | null): Promise<boolean> {
+  try {
+    const client = await supabaseClient();
+    if (!client) return false;
+    const { error } = await client.rpc("mod_set_user_status", { target_email: email, new_status: status, reason: reason ?? null, until_at: untilAt ?? null });
+    return !error;
+  } catch {
+    return false;
+  }
+}
