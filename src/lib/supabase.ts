@@ -492,6 +492,21 @@ export async function removeAvatar(): Promise<void> {
   await saveMyProfile({ avatar_url: null });
 }
 
+/**
+ * Pictures for a list of people at once. The database decides who may be shown: a public profile,
+ * or the person asking about themselves. Everyone else simply comes back missing.
+ */
+export async function loadPublicAvatars(ids: string[]): Promise<Record<string, string>> {
+  const client = await supabaseClient();
+  if (!client || ids.length === 0) return {};
+  const { data } = await client.rpc("public_avatars", { ids });
+  const map: Record<string, string> = {};
+  for (const row of (data ?? []) as { user_id: string; avatar_url: string }[]) {
+    if (row?.user_id && row?.avatar_url) map[row.user_id] = row.avatar_url;
+  }
+  return map;
+}
+
 export type EarnedAchievement = { code: string; earned_at: string };
 
 /** Ask the database to grant whatever the stored events already prove; returns new codes. */
