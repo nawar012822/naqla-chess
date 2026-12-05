@@ -23,7 +23,7 @@ export function useChessGame() {
   const gameRef = useRef(new Chess());
   const engineRef = useRef<StockfishClient | null>(null);
   const gameSessionRef = useRef(0);
-  const [, setRevision] = useState(0);
+  const [revision, setRevision] = useState(0);
   const [gameMode, setGameMode] = useState<GameMode>("local");
   const [skillLevel, setSkillLevel] = useState<number>(SKILL_PRESETS.medium);
   const [engineThinking, setEngineThinking] = useState(false);
@@ -77,7 +77,7 @@ export function useChessGame() {
     const side = game.turn() === "w" ? t("play.white") : t("play.black");
     const turn = t("play.turnTemplate", { side });
     return game.isCheck() ? `${t("play.check")} ${turn}` : turn;
-  }, [game, engineThinking, t]);
+  }, [game, engineThinking, t, revision]);
 
   async function requestComputerMove(mode: GameMode = gameMode) {
     if (mode !== "computer" || game.isGameOver() || game.turn() !== engineColor || engineThinking) return;
