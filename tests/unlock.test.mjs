@@ -30,3 +30,11 @@ test("a passed quiz covers every earlier lesson", () => {
   assert.deepEqual(lessonsCoveredByQuiz(lessons, "intermediate", levels), ["a", "b", "c", "d", "e"]);
   assert.deepEqual(lessonsCoveredByQuiz(lessons, "beginner", levels), ["a", "b", "c"]);
 });
+
+test("a quiz for a later level also opens earlier lessons that older saved progress never listed", () => {
+  const order = ["beginner", "intermediate", "advanced"];
+  assert.equal(isLessonUnlocked(lessons, lessons[1], ["quiz:intermediate"], order), true);
+  assert.equal(isLessonUnlocked(lessons, lessons[5], ["quiz:intermediate"], order), false);
+  assert.equal(isLessonUnlocked(lessons, lessons[1], ["quiz:beginner"], order), true);
+  assert.equal(isLessonUnlocked(lessons, lessons[3], ["quiz:beginner"], order), false);
+});
