@@ -114,6 +114,22 @@ export type ActivitySummary = {
   lessons: number;
   quizPassed: boolean;
   progress: string[];
+  /** Finished online games won, and the longest run of wins in a row. */
+  wins: number;
+  winStreak: number;
+  /** How far the best chess rating rose from the first rated game, and the highest it reached. */
+  ratingGain: number;
+  peakRating: number;
+  puzzlesSolved: number;
+  puzzleRating: number;
+  /** Longest run of consecutive days with the daily puzzle solved. */
+  puzzleStreak: number;
+  /** Longest run of consecutive days with the academy daily challenge done. */
+  dailyLessonStreak: number;
+  /** Academy level quizzes passed. */
+  quizzes: number;
+  tournamentPodiums: number;
+  tournamentWins: number;
 };
 
 export const EMPTY_ACTIVITY: ActivitySummary = {
@@ -124,6 +140,17 @@ export const EMPTY_ACTIVITY: ActivitySummary = {
   lessons: 0,
   quizPassed: false,
   progress: [],
+  wins: 0,
+  winStreak: 0,
+  ratingGain: 0,
+  peakRating: 0,
+  puzzlesSolved: 0,
+  puzzleRating: 0,
+  puzzleStreak: 0,
+  dailyLessonStreak: 0,
+  quizzes: 0,
+  tournamentPodiums: 0,
+  tournamentWins: 0,
 };
 
 function count(value: unknown): number {
@@ -144,6 +171,17 @@ export function readActivity(value: unknown): ActivitySummary {
     lessons: count(source.lessons),
     quizPassed: source.quiz_passed === true,
     progress,
+    wins: count(source.wins),
+    winStreak: count(source.win_streak),
+    ratingGain: count(source.rating_gain),
+    peakRating: count(source.peak_rating),
+    puzzlesSolved: count(source.puzzles_solved),
+    puzzleRating: count(source.puzzle_rating),
+    puzzleStreak: count(source.puzzle_streak),
+    dailyLessonStreak: count(source.daily_lesson_streak),
+    quizzes: count(source.quizzes),
+    tournamentPodiums: count(source.tournament_podiums),
+    tournamentWins: count(source.tournament_wins),
   };
 }
 
@@ -190,7 +228,7 @@ export function learningSummary(completed: string[], levels: Level[], lessons: L
   };
 }
 
-export type AchievementCategory = "games" | "coach" | "academy" | "tournament" | "streak";
+export type AchievementCategory = "games" | "rating" | "puzzles" | "coach" | "academy" | "tournament" | "streak";
 
 export type AchievementDef = {
   code: string;
@@ -206,21 +244,68 @@ export type AchievementDef = {
  */
 export const ACHIEVEMENTS: AchievementDef[] = [
   { code: "first_game", category: "games", icon: "\u265F", goal: 1 },
+  { code: "first_win", category: "games", icon: "\u265A", goal: 1 },
+  { code: "wins_10", category: "games", icon: "\u265A", goal: 10 },
+  { code: "win_streak_3", category: "games", icon: "\u265E", goal: 3 },
+  { code: "win_streak_5", category: "games", icon: "\u265E", goal: 5 },
+  { code: "rating_up_100", category: "rating", icon: "\u2191", goal: 100 },
+  { code: "rating_1400", category: "rating", icon: "\u2191", goal: 1400 },
+  { code: "rating_1600", category: "rating", icon: "\u2191", goal: 1600 },
+  { code: "puzzles_10", category: "puzzles", icon: "\u2726", goal: 10 },
+  { code: "puzzles_50", category: "puzzles", icon: "\u2726", goal: 50 },
+  { code: "puzzles_200", category: "puzzles", icon: "\u2726", goal: 200 },
+  { code: "puzzle_streak_3", category: "puzzles", icon: "\u2600", goal: 3 },
+  { code: "puzzle_streak_7", category: "puzzles", icon: "\u2600", goal: 7 },
+  { code: "puzzle_streak_30", category: "puzzles", icon: "\u2600", goal: 30 },
+  { code: "puzzle_rating_1150", category: "puzzles", icon: "\u2605", goal: 1150 },
+  { code: "puzzle_rating_1600", category: "puzzles", icon: "\u2605", goal: 1600 },
   { code: "first_review", category: "coach", icon: "\u270E", goal: 1 },
   { code: "reviews_5", category: "coach", icon: "\u270E", goal: 5 },
   { code: "reviews_20", category: "coach", icon: "\u270E", goal: 20 },
   { code: "lessons_3", category: "academy", icon: "\u25A3", goal: 3 },
   { code: "lessons_6", category: "academy", icon: "\u25A3", goal: 6 },
   { code: "level_quiz", category: "academy", icon: "\u2605", goal: 1 },
+  { code: "quizzes_3", category: "academy", icon: "\u2605", goal: 3 },
+  { code: "quizzes_5", category: "academy", icon: "\u2605", goal: 5 },
+  { code: "daily_lesson_3", category: "academy", icon: "\u2600", goal: 3 },
+  { code: "daily_lesson_7", category: "academy", icon: "\u2600", goal: 7 },
   { code: "first_tournament", category: "tournament", icon: "\u265C", goal: 1 },
+  { code: "tournament_podium", category: "tournament", icon: "\u265C", goal: 1 },
+  { code: "tournament_winner", category: "tournament", icon: "\u265C", goal: 1 },
   { code: "active_week", category: "streak", icon: "\u2600", goal: 3 },
 ];
 
+/** The order the panel groups the catalogue in. */
+export const ACHIEVEMENT_CATEGORIES: AchievementCategory[] = ["games", "rating", "puzzles", "academy", "coach", "tournament", "streak"];
+
 /** How many real events the person has towards one achievement. */
 export function achievementCurrent(code: string, activity: ActivitySummary): number {
+  // `?? 0` keeps an older summary (without the newer keys) from turning into NaN.
   switch (code) {
     case "first_game":
       return activity.games;
+    case "first_win":
+    case "wins_10":
+      return activity.wins ?? 0;
+    case "win_streak_3":
+    case "win_streak_5":
+      return activity.winStreak ?? 0;
+    case "rating_up_100":
+      return activity.ratingGain ?? 0;
+    case "rating_1400":
+    case "rating_1600":
+      return activity.peakRating ?? 0;
+    case "puzzles_10":
+    case "puzzles_50":
+    case "puzzles_200":
+      return activity.puzzlesSolved ?? 0;
+    case "puzzle_streak_3":
+    case "puzzle_streak_7":
+    case "puzzle_streak_30":
+      return activity.puzzleStreak ?? 0;
+    case "puzzle_rating_1150":
+    case "puzzle_rating_1600":
+      return activity.puzzleRating ?? 0;
     case "first_review":
     case "reviews_5":
     case "reviews_20":
@@ -230,8 +315,18 @@ export function achievementCurrent(code: string, activity: ActivitySummary): num
       return activity.lessons;
     case "level_quiz":
       return activity.quizPassed ? 1 : 0;
+    case "quizzes_3":
+    case "quizzes_5":
+      return activity.quizzes ?? 0;
+    case "daily_lesson_3":
+    case "daily_lesson_7":
+      return activity.dailyLessonStreak ?? 0;
     case "first_tournament":
       return activity.tournaments;
+    case "tournament_podium":
+      return activity.tournamentPodiums ?? 0;
+    case "tournament_winner":
+      return activity.tournamentWins ?? 0;
     case "active_week":
       return activity.activeDays;
     default:

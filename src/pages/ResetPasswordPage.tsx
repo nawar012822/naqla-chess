@@ -53,7 +53,7 @@ export function ResetPasswordPage() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     setErrorKey(null);
-    if (next.length < 6) {
+    if (next.length < 8) {
       setErrorKey("reset.tooShort");
       return;
     }
@@ -138,7 +138,7 @@ export function ResetPasswordPage() {
               dir="ltr"
               autoComplete="new-password"
               required
-              minLength={6}
+              minLength={8}
               value={next}
               onChange={(event) => setNext(event.target.value)}
             />
@@ -150,7 +150,7 @@ export function ResetPasswordPage() {
               dir="ltr"
               autoComplete="new-password"
               required
-              minLength={6}
+              minLength={8}
               value={confirm}
               onChange={(event) => setConfirm(event.target.value)}
             />

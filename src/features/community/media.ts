@@ -7,8 +7,11 @@
  * built-in SVG files shipped with the app; only their code is stored.
  */
 import { supabaseClient } from "../../lib/supabase.ts";
+import { detectImageKind, downscale, MAX_SOURCE_BYTES } from "../../lib/image.ts";
 
-export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+// Pictures are shrunk on the device before upload, so the limit here is only about what a phone
+// can reasonably decode, not about what the bucket will accept.
+export const MAX_IMAGE_BYTES = MAX_SOURCE_BYTES;
 export const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
 
 export const STICKERS = [
@@ -24,7 +27,7 @@ export const STICKERS = [
 
 export type StickerCode = (typeof STICKERS)[number]["code"];
 
-export type MediaError = "type" | "size" | "offline" | "failed";
+export type MediaError = "type" | "size" | "offline" | "failed" | "heic";
 
 export type UploadedImage = { path: string; url: string };
 
@@ -45,25 +48,38 @@ export function communityImageUrl(path: string): string {
 }
 
 /** Check the file before touching the network, so the answer is immediate and in Arabic. */
-export function checkImage(file: File): MediaError | null {
-  if (!IMAGE_TYPES.includes(file.type as (typeof IMAGE_TYPES)[number])) return "type";
-  if (file.size > MAX_IMAGE_BYTES) return "size";
+export async function checkImage(file: File): Promise<MediaError | null> {
   if (file.size === 0) return "failed";
+  if (file.size > MAX_IMAGE_BYTES) return "size";
+  const kind = await detectImageKind(file);
+  if (!kind) return "type";
   return null;
 }
 
+/** Pictures are shrunk to this before upload; a 12 MB camera shot becomes a few hundred KB. */
+const MAX_UPLOAD_SIDE = 1600;
+
 export async function uploadCommunityImage(file: File): Promise<{ ok: true; image: UploadedImage } | { ok: false; error: MediaError }> {
-  const problem = checkImage(file);
+  const problem = await checkImage(file);
   if (problem) return { ok: false, error: problem };
   const client = await supabaseClient();
   if (!client) return { ok: false, error: "offline" };
   const { data: auth } = await client.auth.getUser();
   const userId = auth.user?.id;
   if (!userId) return { ok: false, error: "offline" };
-  const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+
+  const kind = await detectImageKind(file);
+  let picture: Blob = file;
+  try {
+    picture = await downscale(file, MAX_UPLOAD_SIDE);
+  } catch {
+    // The phone cannot decode it here: iPhone HEIC in a browser without HEIC support is the usual one.
+    return { ok: false, error: kind === "heic" ? "heic" : "failed" };
+  }
+
   const random = Math.random().toString(36).slice(2, 10);
-  const path = `${userId}/${Date.now()}-${random}.${extension}`;
-  const { error } = await client.storage.from("community").upload(path, file, { contentType: file.type, upsert: false });
+  const path = `${userId}/${Date.now()}-${random}.jpg`;
+  const { error } = await client.storage.from("community").upload(path, picture, { contentType: "image/jpeg", upsert: false });
   if (error) return { ok: false, error: "failed" };
   return { ok: true, image: { path, url: communityImageUrl(path) } };
 }

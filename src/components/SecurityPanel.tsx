@@ -37,7 +37,7 @@ export function SecurityPanel({ email }: { email: string | null }) {
     event.preventDefault();
     setErrorKey(null);
     setNoticeKey(null);
-    if (next.length < 6) {
+    if (next.length < 8) {
       setErrorKey("security.tooShort");
       return;
     }
@@ -124,7 +124,7 @@ export function SecurityPanel({ email }: { email: string | null }) {
             dir="ltr"
             autoComplete="new-password"
             required
-            minLength={6}
+            minLength={8}
             value={next}
             onChange={(event) => setNext(event.target.value)}
           />
@@ -136,7 +136,7 @@ export function SecurityPanel({ email }: { email: string | null }) {
             dir="ltr"
             autoComplete="new-password"
             required
-            minLength={6}
+            minLength={8}
             value={confirm}
             onChange={(event) => setConfirm(event.target.value)}
           />

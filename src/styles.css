@@ -348,6 +348,13 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   .coach-mistake-detail { display: grid; }
 }
 
+.online-card-live { align-items: center; }
+.online-card-cta { margin-inline-start: auto; min-height: 34px; padding: 0 14px; font-size: 11px; white-space: nowrap; }
+@media (max-width: 520px) {
+  .online-card-live { display: grid; justify-items: start; gap: 10px; }
+  .online-card-cta { margin-inline-start: 0; width: 100%; justify-content: center; }
+}
+
 .coach-explain { display: grid; gap: 7px; margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--line); }
 .coach-explain-button { justify-self: start; font-size: 10px; color: var(--green); }
 .coach-explain-button:disabled { color: var(--muted); }
@@ -1614,3 +1621,7 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .academy-daily .academy-streak { font-weight: 700; color: inherit; }
 .academy-daily button { flex: none; }
 @media (max-width: 420px) { .academy-daily { flex-direction: column; align-items: stretch; } }
+
+/* 5.15: achievements grouped by category */
+.achievement-group { display: grid; gap: 6px; margin-top: 10px; }
+.achievement-category { margin: 0; font: 800 11px "DM Sans", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }

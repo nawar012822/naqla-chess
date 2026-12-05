@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "../../i18n/index.tsx";
 import { Avatar } from "../Avatar.tsx";
+import { FriendActionButton } from "./FriendActionButton.tsx";
 import { loadPublicAvatars } from "../../lib/supabase.ts";
 import { Link } from "../../lib/router.tsx";
 import {
@@ -163,6 +164,7 @@ export function LeaderboardPanel({ signedIn, userId }: { signedIn: boolean; user
                 <Avatar url={avatars[row.user_id]} name={row.display_name} className="board-avatar" />
                 {row.display_name?.trim() || t("social.unnamed")}
               </Link>
+              <FriendActionButton authorId={row.user_id} />
               <span className="board-games">
                 {t("social.boardGamesShort", { count: Number(row.games) })}
               </span>

@@ -142,3 +142,45 @@ test("review stats add up the real rows and only compare when there is enough to
   const steady = summariseReviews([row(2), row(2), row(2), row(2), row(2), row(2)]);
   assert.equal(steady.trend, "steady");
 });
+
+test("5.15: new achievements are measured from the real facts and an older summary does not break", async () => {
+  const { ACHIEVEMENT_CATEGORIES, EMPTY_ACTIVITY, readActivity: read, achievementProgress: progressOf } = await import("../src/features/account/profile.ts");
+  const activity = read({
+    wins: 4, win_streak: 3, rating_gain: 130, peak_rating: 1412, puzzles_solved: 55, puzzle_rating: 1180,
+    puzzle_streak: 8, daily_lesson_streak: 2, quizzes: 4, tournament_podiums: 1, tournament_wins: 0,
+  });
+  const byCode = Object.fromEntries(progressOf(activity, []).map((item) => [item.code, item]));
+  assert.equal(byCode.first_win.current, 1);
+  assert.equal(byCode.wins_10.current, 4);
+  assert.equal(byCode.win_streak_5.current, 3);
+  assert.equal(byCode.rating_up_100.current, 100, "capped at the goal");
+  assert.equal(byCode.rating_1600.current, 1412);
+  assert.equal(byCode.puzzles_50.current, 50);
+  assert.equal(byCode.puzzle_streak_7.current, 7);
+  assert.equal(byCode.puzzle_rating_1600.current, 1180);
+  assert.equal(byCode.daily_lesson_3.current, 2);
+  assert.equal(byCode.quizzes_5.current, 4);
+  assert.equal(byCode.tournament_podium.current, 1);
+  assert.equal(byCode.tournament_winner.current, 0);
+  // Nothing is "earned" just because the numbers are high: earning comes from the database.
+  assert.ok(Object.values(byCode).every((item) => item.earned === false));
+  // A summary from the older database function has none of the new keys.
+  const old = progressOf({ games: 1, reviews: 0, tournaments: 0, activeDays: 0, lessons: 0, quizPassed: false, progress: [] }, []);
+  assert.ok(old.every((item) => Number.isFinite(item.current)));
+  assert.equal(readActivity({ wins: -3, puzzles_solved: "9" }).wins, 0);
+  assert.equal(EMPTY_ACTIVITY.puzzlesSolved, 0);
+  // Every achievement belongs to a category the panel draws, and codes are unique.
+  assert.ok(ACHIEVEMENTS.every((def) => ACHIEVEMENT_CATEGORIES.includes(def.category)));
+  assert.equal(new Set(ACHIEVEMENTS.map((def) => def.code)).size, ACHIEVEMENTS.length);
+});
+
+test("5.15: the SQL migration grants exactly the codes the interface lists", async () => {
+  const { readFileSync } = await import("node:fs");
+  const sql = readFileSync(new URL("../docs/migrations/2026-12-05-achievements-5.15.sql", import.meta.url), "utf8");
+  const accounts = readFileSync(new URL("../docs/supabase-accounts.sql", import.meta.url), "utf8");
+  const known = new Set([...sql.matchAll(/\('([a-z0-9_]+)',\s*'[a-z]+',\s*'/g)].map((m) => m[1]));
+  for (const m of accounts.matchAll(/\('([a-z0-9_]+)',\s*'[a-z]+',\s*'/g)) known.add(m[1]);
+  for (const def of ACHIEVEMENTS) assert.ok(known.has(def.code), def.code + " is in the catalogue SQL");
+  const rules = sql.slice(sql.indexOf("refresh_my_achievements()"));
+  for (const def of ACHIEVEMENTS) assert.ok(rules.includes("('" + def.code + "',"), def.code + " has a grant rule");
+});
