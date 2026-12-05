@@ -832,3 +832,24 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   100% { opacity: 0; transform: translate(var(--tx), var(--ty)); }
 }
 @media (prefers-reduced-motion: reduce) { .demo-ghost { animation: none; opacity: .75; transform: translate(var(--tx), var(--ty)); } .demo-from { animation: none; } }
+/* Tournaments: rounds, games and standings */
+.tournament-detail { display: grid; gap: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.tournament-organizer-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.tournament-round h3, .tournament-standings h3 { margin: 0 0 8px; font-size: 13px; }
+.pairing-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.pairing-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.pairing-list .pairing-row:first-child { border-top: 0; }
+.pairing-board { grid-column: 1; min-width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px; background: var(--paper-soft); color: var(--muted); font: 800 10px "DM Sans", "Cairo", sans-serif; }
+.pairing-names { grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; min-width: 0; font-size: 12px; }
+.pairing-names b { font-weight: 700; overflow-wrap: anywhere; }
+.pairing-names i { color: var(--muted); font-style: normal; font-size: 10px; }
+.pairing-state { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--muted); font-weight: 700; }
+.pairing-score { min-width: 40px; padding: 2px 6px; border-radius: 6px; background: var(--paper-soft); color: var(--ink); text-align: center; font: 800 10px "DM Sans", sans-serif; }
+.pairing-row .pairing-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.pairing-row > .primary-button, .pairing-row > .secondary-button, .pairing-row > .tournament-note { grid-column: 1 / -1; }
+.tournament-standings table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tournament-standings th, .tournament-standings td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: start; white-space: nowrap; }
+.tournament-standings th { color: var(--muted); font-size: 9px; font-weight: 800; }
+.tournament-standings td:nth-child(n+3), .tournament-standings th:nth-child(n+3) { text-align: center; }
+.tournament-standings td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; }
+.tournament-standings tr.is-me td { color: var(--green); font-weight: 800; }

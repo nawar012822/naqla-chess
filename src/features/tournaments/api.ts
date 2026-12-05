@@ -163,3 +163,87 @@ export function registrationState(row: TournamentRow, signedIn: boolean): "signI
   if (!signedIn) return "signIn";
   return "open";
 }
+
+// ---------------------------------------------------------------------------
+// Part 2: rounds, pairings, results and standings, all from `tournament_detail`.
+// ---------------------------------------------------------------------------
+
+export type Pairing = {
+  id: string;
+  board_no: number;
+  white_id: string | null;
+  black_id: string | null;
+  white_name: string | null;
+  black_name: string | null;
+  result: "1-0" | "0-1" | "1/2-1/2" | null;
+  result_status: "pending" | "reported" | "confirmed";
+  reported_by: string | null;
+  confirmed_by: string | null;
+};
+
+export type Round = { id: string; round_no: number; status: "running" | "finished"; pairings: Pairing[] };
+
+export type Standing = {
+  user_id: string;
+  display_name: string;
+  played: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  points: number;
+  buchholz: number;
+  rank: number;
+};
+
+export type TournamentDetail = {
+  tournament: Omit<TournamentRow, "created_at">;
+  rounds: Round[];
+  standings: Standing[];
+};
+
+export async function getTournamentDetail(id: string): Promise<{ ok: true; detail: TournamentDetail } | { ok: false; code: TournamentErrorCode }> {
+  const client = await supabaseClient();
+  if (!client) return { ok: false, code: "failed" };
+  const { data, error } = await client.rpc("tournament_detail", { p_tournament_id: id });
+  if (error) return fail(error);
+  if (!data) return { ok: false, code: "invalid" };
+  return { ok: true, detail: data as TournamentDetail };
+}
+
+type SimpleResult = { ok: true } | { ok: false; code: TournamentErrorCode };
+
+async function callTournamentRpc(fn: string, args: Record<string, unknown>): Promise<SimpleResult> {
+  const client = await supabaseClient();
+  if (!client) return { ok: false, code: "failed" };
+  const { error } = await client.rpc(fn, args);
+  if (error) return fail(error);
+  return { ok: true };
+}
+
+export const startTournament = (id: string) => callTournamentRpc("start_tournament", { p_tournament_id: id });
+export const generateRound = (id: string) => callTournamentRpc("generate_round", { p_tournament_id: id });
+export const finishTournament = (id: string) => callTournamentRpc("finish_tournament", { p_tournament_id: id });
+export const confirmResult = (pairingId: string) => callTournamentRpc("confirm_result", { p_pairing_id: pairingId });
+export const reportResult = (pairingId: string, result: "1-0" | "0-1" | "1/2-1/2") =>
+  callTournamentRpc("report_result", { p_pairing_id: pairingId, p_result: result });
+
+/** What a player can do with a game: report it, confirm the opponent's report, or nothing. */
+export function pairingAction(pairing: Pairing, userId: string | null, canManage: boolean): "report" | "confirm" | "wait" | "done" | "none" {
+  if (!pairing.white_id || !pairing.black_id) return "done";
+  if (pairing.result_status === "confirmed") return "done";
+  const mine = userId !== null && (pairing.white_id === userId || pairing.black_id === userId);
+  if (pairing.result_status === "reported") {
+    if (canManage) return "confirm";
+    if (!mine) return "none";
+    return pairing.reported_by === userId ? "wait" : "confirm";
+  }
+  if (canManage) return "report";
+  return mine ? "report" : "none";
+}
+
+/** The result a player records when they say they won, lost or drew, given their colour. */
+export function resultFor(claim: "win" | "loss" | "draw", isWhite: boolean): "1-0" | "0-1" | "1/2-1/2" {
+  if (claim === "draw") return "1/2-1/2";
+  if (claim === "win") return isWhite ? "1-0" : "0-1";
+  return isWhite ? "0-1" : "1-0";
+}

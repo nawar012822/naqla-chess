@@ -7,13 +7,20 @@ import { useI18n } from "../i18n/index.tsx";
 import type { MessageKey } from "../i18n/translate.ts";
 import {
   cancelTournament,
+  confirmResult,
   createTournament,
-  listParticipants,
+  finishTournament,
+  generateRound,
+  getTournamentDetail,
   listTournaments,
+  pairingAction,
   registerForTournament,
   registrationState,
+  reportResult,
+  resultFor,
+  startTournament,
   withdrawFromTournament,
-  type Participant,
+  type TournamentDetail,
   type TournamentErrorCode,
   type TournamentFormat,
   type TournamentRow,
@@ -77,7 +84,7 @@ export function TournamentsPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [people, setPeople] = useState<Record<string, Participant[]>>({});
+  const [details, setDetails] = useState<Record<string, TournamentDetail>>({});
   const [showForm, setShowForm] = useState(false);
   const [reload, setReload] = useState(0);
 
@@ -113,9 +120,45 @@ export function TournamentsPage() {
   }, [scope, reload, signedIn]);
 
   const refresh = useCallback(() => {
-    setPeople({});
+    setDetails({});
     setReload((value) => value + 1);
   }, []);
+
+  async function loadDetail(row: TournamentRow) {
+    const result = await getTournamentDetail(row.id);
+    if (result.ok) setDetails((current) => ({ ...current, [row.id]: result.detail }));
+  }
+
+  async function runOrganizer(row: TournamentRow, action: "start" | "round" | "finish") {
+    setBusy(row.id);
+    setNotice(null);
+    const result = action === "start" ? await startTournament(row.id) : action === "round" ? await generateRound(row.id) : await finishTournament(row.id);
+    setBusy(null);
+    if (result.ok) {
+      setNotice(action === "start" ? t("tournaments.startedNotice") : action === "round" ? t("tournaments.roundNotice") : t("tournaments.finishedNotice"));
+      // a started tournament belongs to the running tab, a closed one to the past tab: follow it there
+      if (action === "start") setScope("running");
+      if (action === "finish") setScope("past");
+      setReload((value) => value + 1);
+      await loadDetail(row);
+    } else {
+      setNotice(t(errorKey[result.code]));
+    }
+  }
+
+  async function runResult(row: TournamentRow, pairingId: string, result: "1-0" | "0-1" | "1/2-1/2" | null) {
+    setBusy(pairingId);
+    setNotice(null);
+    const outcome = result === null ? await confirmResult(pairingId) : await reportResult(pairingId, result);
+    setBusy(null);
+    if (outcome.ok) {
+      setNotice(result === null ? t("tournaments.resultConfirmedNotice") : t("tournaments.resultSavedNotice"));
+      setReload((value) => value + 1);
+      await loadDetail(row);
+    } else {
+      setNotice(t(errorKey[outcome.code]));
+    }
+  }
 
   async function onRegister(row: TournamentRow) {
     setBusy(row.id);
@@ -163,9 +206,8 @@ export function TournamentsPage() {
       return;
     }
     setExpanded(row.id);
-    if (people[row.id]) return;
-    const result = await listParticipants(row.id);
-    if (result.ok) setPeople((current) => ({ ...current, [row.id]: result.rows }));
+    if (details[row.id]) return;
+    await loadDetail(row);
   }
 
   const canCreate = roles.includes("owner") || roles.includes("admin");
@@ -273,18 +315,15 @@ export function TournamentsPage() {
                 )}
               </div>
 
-              {isOpen && (
-                <div className="tournament-people">
-                  {(people[row.id] ?? []).length === 0 ? (
-                    <p className="account-note">{t("tournaments.noParticipants")}</p>
-                  ) : (
-                    <ol className="tournament-people-list">
-                      {(people[row.id] ?? []).map((person) => (
-                        <li key={person.user_id}>{person.display_name}</li>
-                      ))}
-                    </ol>
-                  )}
-                </div>
+              {isOpen && details[row.id] && (
+                <TournamentDetailPanel
+                  detail={details[row.id]}
+                  row={row}
+                  userId={auth.userId}
+                  busy={busy}
+                  onResult={(pairingId, result) => void runResult(row, pairingId, result)}
+                  onOrganizer={(action) => void runOrganizer(row, action)}
+                />
               )}
 
               {row.cancel_reason && <p className="tournament-when">{t("tournaments.cancelReason", { reason: row.cancel_reason })}</p>}
@@ -391,5 +430,130 @@ function TournamentForm({ onClose, onCreated }: { onClose: () => void; onCreated
         <button type="button" className="secondary-button" onClick={onClose}>{t("common.cancel")}</button>
       </div>
     </form>
+  );
+}
+
+/** Rounds, games, results and standings for one tournament. Everything shown here comes from the database. */
+function TournamentDetailPanel({
+  detail,
+  row,
+  userId,
+  busy,
+  onResult,
+  onOrganizer,
+}: {
+  detail: TournamentDetail;
+  row: TournamentRow;
+  userId: string | null;
+  busy: string | null;
+  onResult: (pairingId: string, result: "1-0" | "0-1" | "1/2-1/2" | null) => void;
+  onOrganizer: (action: "start" | "round" | "finish") => void;
+}) {
+  const { t } = useI18n();
+  const rounds = detail.rounds;
+  const canManage = row.can_manage;
+  const canStart = canManage && row.status === "published" && row.players >= 2;
+  const canAddRound = canManage && row.status === "running" && rounds.length < row.rounds_planned;
+  const canFinish = canManage && row.status === "running";
+
+  return (
+    <div className="tournament-detail">
+      {(canStart || canAddRound || canFinish) && (
+        <div className="tournament-organizer-row">
+          {canStart && (
+            <button type="button" className="primary-button" disabled={busy === row.id} onClick={() => onOrganizer("start")}>
+              {t("tournaments.start")}
+            </button>
+          )}
+          {canAddRound && (
+            <button type="button" className="secondary-button" disabled={busy === row.id} onClick={() => onOrganizer("round")}>
+              {t("tournaments.nextRound")}
+            </button>
+          )}
+          {canFinish && (
+            <button type="button" className="secondary-button" disabled={busy === row.id} onClick={() => onOrganizer("finish")}>
+              {t("tournaments.finish")}
+            </button>
+          )}
+        </div>
+      )}
+
+      {rounds.length === 0 && <p className="account-note">{t("tournaments.noRounds")}</p>}
+
+      {rounds.map((round) => (
+        <section className="tournament-round" key={round.id}>
+          <h3>{t("tournaments.round", { n: round.round_no })}</h3>
+          <ul className="pairing-list">
+            {round.pairings.map((pairing) => {
+              const action = pairingAction(pairing, userId, canManage);
+              const isWhite = userId !== null && pairing.white_id === userId;
+              return (
+                <li className="pairing-row" key={pairing.id}>
+                  <span className="pairing-board">{pairing.board_no}</span>
+                  <span className="pairing-names">
+                    <b>{pairing.white_name ?? "—"}</b>
+                    <i>{t("tournaments.versus")}</i>
+                    <b>{pairing.black_name ?? t("tournaments.bye")}</b>
+                  </span>
+                  <span className={`pairing-state state-${pairing.result_status}`}>
+                    <span className="pairing-score" dir="ltr">{pairing.result ?? "–"}</span>
+                    <span>{pairing.result_status === "reported" ? t("tournaments.resultReported") : pairing.result_status === "confirmed" ? t("tournaments.resultConfirmed") : t("tournaments.resultPending")}</span>
+                  </span>
+                  {action === "report" && (
+                    <span className="pairing-actions">
+                      <button type="button" className="secondary-button" disabled={busy === pairing.id} onClick={() => onResult(pairing.id, resultFor("win", isWhite))}>
+                        {t("tournaments.claimWin")}
+                      </button>
+                      <button type="button" className="secondary-button" disabled={busy === pairing.id} onClick={() => onResult(pairing.id, resultFor("draw", isWhite))}>
+                        {t("tournaments.claimDraw")}
+                      </button>
+                      <button type="button" className="secondary-button" disabled={busy === pairing.id} onClick={() => onResult(pairing.id, resultFor("loss", isWhite))}>
+                        {t("tournaments.claimLoss")}
+                      </button>
+                    </span>
+                  )}
+                  {action === "confirm" && (
+                    <button type="button" className="primary-button" disabled={busy === pairing.id} onClick={() => onResult(pairing.id, null)}>
+                      {t("tournaments.confirmResult")}
+                    </button>
+                  )}
+                  {action === "wait" && <span className="tournament-note">{t("tournaments.waitingOpponent")}</span>}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+
+      <section className="tournament-standings">
+        <h3>{t("tournaments.standingsTitle")}</h3>
+        {detail.standings.length === 0 ? (
+          <p className="account-note">{t("tournaments.noParticipants")}</p>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>{t("tournaments.colRank")}</th>
+                <th>{t("tournaments.colPlayer")}</th>
+                <th>{t("tournaments.colPlayed")}</th>
+                <th>{t("tournaments.colPoints")}</th>
+                <th>{t("tournaments.colBuchholz")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {detail.standings.map((standing) => (
+                <tr key={standing.user_id} className={standing.user_id === userId ? "is-me" : ""}>
+                  <td>{standing.rank}</td>
+                  <td>{standing.display_name}</td>
+                  <td>{standing.played}</td>
+                  <td>{standing.points}</td>
+                  <td>{standing.buchholz}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </div>
   );
 }
