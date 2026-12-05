@@ -1,0 +1,177 @@
+import { useEffect, useRef, useState } from "react";
+import { Chess } from "chess.js";
+import { supabaseClient } from "../../lib/supabase.ts";
+import type { Color, GameResult, GameStatus, ResultReason } from "./rules.ts";
+
+/**
+ * One live game as the browser sees it. Everything shown here comes from the database rows the
+ * server wrote: the position is rebuilt from online_moves, and the clocks are computed from the
+ * server's last_move_at, never from anything the page stored itself (spec 5.6, 7.3).
+ */
+
+export type OnlineGameRow = {
+  id: string;
+  white_id: string | null;
+  black_id: string | null;
+  status: GameStatus;
+  result: GameResult | null;
+  result_reason: ResultReason | null;
+  fen: string;
+  turn: Color;
+  white_ms: number;
+  black_ms: number;
+  increment_ms: number;
+  ply: number;
+  last_move_at: string | null;
+  time_category: string;
+  rated: boolean;
+};
+
+export type OnlineMoveRow = { ply: number; color: Color; san: string; uci: string; fen_after: string; clock_ms: number };
+
+export type OnlineGameState = {
+  loading: boolean;
+  error: string;
+  game: OnlineGameRow | null;
+  moves: OnlineMoveRow[];
+  /** Position after the last stored move, rebuilt from the moves themselves. */
+  fen: string;
+  /** Milliseconds left for each side, recomputed on every tick from the server timestamp. */
+  clockMs: { w: number; b: number };
+  myColor: Color | null;
+  sendMove: (uci: string) => Promise<{ ok: boolean; error?: string }>;
+};
+
+const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+
+function rebuild(moves: OnlineMoveRow[]): string {
+  const board = new Chess();
+  for (const move of [...moves].sort((a, b) => a.ply - b.ply)) {
+    try {
+      board.move({ from: move.uci.slice(0, 2), to: move.uci.slice(2, 4), ...(move.uci[4] ? { promotion: move.uci[4] } : {}) });
+    } catch {
+      break;
+    }
+  }
+  return board.fen();
+}
+
+/** The clock of the side to move runs from the server's last accepted move. */
+export function clocksFor(game: OnlineGameRow, now: number): { w: number; b: number } {
+  const base = { w: game.white_ms, b: game.black_ms };
+  if (game.status !== "active" || !game.last_move_at) return base;
+  const elapsed = Math.max(0, now - Date.parse(game.last_move_at));
+  const side = game.turn;
+  return { ...base, [side]: Math.max(0, base[side] - elapsed) };
+}
+
+export function useOnlineGame(gameId: string, userId: string | null): OnlineGameState {
+  const [game, setGame] = useState<OnlineGameRow | null>(null);
+  const [moves, setMoves] = useState<OnlineMoveRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [now, setNow] = useState(() => Date.now());
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 250);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    let cleanup: (() => void) | null = null;
+
+    async function load() {
+      const client = await supabaseClient();
+      if (!client) {
+        if (!cancelled) {
+          setError("accounts-not-configured");
+          setLoading(false);
+        }
+        return;
+      }
+      const [gameResult, movesResult] = await Promise.all([
+        client.from("online_games").select("*").eq("id", gameId).maybeSingle(),
+        client.from("online_moves").select("ply, color, san, uci, fen_after, clock_ms").eq("game_id", gameId).order("ply"),
+      ]);
+      if (cancelled) return;
+      if (gameResult.error || !gameResult.data) {
+        setError("game-not-found");
+        setLoading(false);
+        return;
+      }
+      setGame(gameResult.data as OnlineGameRow);
+      setMoves((movesResult.data ?? []) as OnlineMoveRow[]);
+      setLoading(false);
+
+      // Realtime is only a notification: on every event the rows are read again, so a missed
+      // event cannot leave the page showing a position the database does not agree with.
+      const channel = client
+        .channel("online-game-" + gameId)
+        .on("postgres_changes", { event: "*", schema: "public", table: "online_moves", filter: "game_id=eq." + gameId }, () => void refresh())
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "online_games", filter: "id=eq." + gameId }, () => void refresh())
+        .subscribe();
+      cleanup = () => {
+        void client.removeChannel(channel);
+      };
+    }
+
+    async function refresh() {
+      const client = await supabaseClient();
+      if (!client || cancelled) return;
+      const [gameResult, movesResult] = await Promise.all([
+        client.from("online_games").select("*").eq("id", gameId).maybeSingle(),
+        client.from("online_moves").select("ply, color, san, uci, fen_after, clock_ms").eq("game_id", gameId).order("ply"),
+      ]);
+      if (cancelled) return;
+      if (gameResult.data) setGame(gameResult.data as OnlineGameRow);
+      if (movesResult.data) setMoves(movesResult.data as OnlineMoveRow[]);
+    }
+
+    void load();
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, [gameId]);
+
+  const myColor: Color | null = !game || !userId ? null : game.white_id === userId ? "w" : game.black_id === userId ? "b" : null;
+  const fen = moves.length === 0 ? (game?.fen ?? START_FEN) : rebuild(moves);
+
+  async function sendMove(uci: string) {
+    const client = await supabaseClient();
+    const token = client ? (await client.auth.getSession()).data.session?.access_token : null;
+    if (!token) return { ok: false, error: "not-signed-in" };
+    try {
+      const response = await fetch("/api/move", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ gameId, uci, expectedPly: game?.ply }),
+      });
+      const body = (await response.json()) as { error?: string };
+      if (!response.ok) return { ok: false, error: body.error ?? "move-refused" };
+      return { ok: true };
+    } catch {
+      return { ok: false, error: "network" };
+    }
+  }
+
+  return {
+    loading,
+    error,
+    game,
+    moves,
+    fen,
+    clockMs: game ? clocksFor(game, now) : { w: 0, b: 0 },
+    myColor,
+    sendMove,
+  };
+}
