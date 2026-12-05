@@ -80,6 +80,8 @@ const STATUS_FOR_RPC_ERROR: Record<string, number> = {
   "no-offer": 409,
   "own-offer": 409,
   "not-flagged": 409,
+  "bad-time-control": 400,
+  "bad-category": 400,
   unauthorized: 500,
 };
 
@@ -148,7 +150,8 @@ export async function handleGameRequest(request: ServerRequest): Promise<ServerR
   const body = (typeof request.body === "string" ? safeJson(request.body) : request.body) as Record<string, unknown> | null;
   const action = typeof body?.action === "string" ? body.action : "move";
   const gameId = typeof body?.gameId === "string" ? body.gameId : "";
-  if (!gameId) return { status: 400, body: { error: "missing-fields" } };
+  const queueAction = action === "queue-join" || action === "queue-status" || action === "queue-leave";
+  if (!queueAction && !gameId) return { status: 400, body: { error: "missing-fields" } };
 
   async function loadRow(): Promise<GameRow | null> {
     const { data, error } = await asUser.from("online_games").select(GAME_COLUMNS).eq("id", gameId).maybeSingle();
@@ -157,6 +160,28 @@ export async function handleGameRequest(request: ServerRequest): Promise<ServerR
   }
 
   try {
+    if (queueAction) {
+      if (action === "queue-join") {
+        const { data, error } = await asUser.rpc("online_queue_join", {
+          p_secret: secret,
+          p_category: String(body?.category ?? "blitz"),
+          p_initial_ms: Number(body?.initialMs ?? 300000),
+          p_increment_ms: Number(body?.incrementMs ?? 0),
+          p_rated: body?.rated === true,
+        });
+        if (error) return rpcFailure(error);
+        return { status: 200, body: data as Record<string, unknown> };
+      }
+      if (action === "queue-leave") {
+        const { data, error } = await asUser.rpc("online_queue_leave", { p_secret: secret });
+        if (error) return rpcFailure(error);
+        return { status: 200, body: data as Record<string, unknown> };
+      }
+      const { data, error } = await asUser.rpc("online_queue_status", { p_secret: secret });
+      if (error) return rpcFailure(error);
+      return { status: 200, body: data as Record<string, unknown> };
+    }
+
     const row = await loadRow();
     if (!row) return { status: 404, body: { error: "game-not-found" } };
 
