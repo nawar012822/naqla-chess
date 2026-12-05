@@ -14,6 +14,6 @@ export function shareReviewDraft(row: SavedReviewRow, t: (key: "profile.reviewsS
     `${t("profile.reviewsShareDraft")}: ${white} — ${black}${bits ? ` (${bits})` : ""}`,
     `${row.blunders} ${t("coach.blunders")} · ${row.mistakes} ${t("coach.mistakes")}`,
   ].join("\n");
-  stashCommunityDraft(text);
+  stashCommunityDraft(text, row.game_id ?? null);
   navigate("/community");
 }
