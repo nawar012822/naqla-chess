@@ -528,7 +528,6 @@ export const de = {
   "analysis.planned": "Geplant für erweiterte Analyse",
   "analysis.planned1": "Eine Bewertungsgrafik über das gesamte Spiel",
   "analysis.planned2": "Hauptlinien für jede kritische Position",
-  "analysis.planned3": "Exportieren der Überprüfung als Berichtsdatei",
   "analysis.planned4": "Tiefergehende Analyse mit Kontrolle über Zeit und Tiefe",
   "analysis.signIn": "Melde dich an, damit die Analyse in deinem Konto gespeichert wird.",
   "analysis.signInAction": "Anmelden",

@@ -528,7 +528,6 @@ export const ru = {
   "analysis.planned": "Планируется для расширенного анализа",
   "analysis.planned1": "График оценок по всей игре",
   "analysis.planned2": "Основные линии для каждой критической позиции",
-  "analysis.planned3": "Экспорт отзыва в файл отчета",
   "analysis.planned4": "Более глубокий анализ с контролем времени и глубины",
   "analysis.signIn": "Войди, чтобы разбор сохранился в аккаунте.",
   "analysis.signInAction": "Войти",

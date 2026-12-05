@@ -528,7 +528,6 @@ export const fr = {
   "analysis.planned": "Prévu pour une analyse avancée",
   "analysis.planned1": "Un graphique d'évaluation sur l'ensemble du jeu",
   "analysis.planned2": "Lignes principales pour chaque poste critique",
-  "analysis.planned3": "Exporter la révision sous forme de fichier de rapport",
   "analysis.planned4": "Analyse plus approfondie avec contrôle du temps et de la profondeur",
   "analysis.signIn": "Connecte-toi pour que l'analyse soit enregistrée sur ton compte.",
   "analysis.signInAction": "Se connecter",

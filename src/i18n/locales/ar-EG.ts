@@ -562,7 +562,6 @@ export const arEG = {
   "analysis.planned": "المخطط في التحليل المتقدم",
   "analysis.planned1": "رسم بياني لتقييم المباراة على مدار النقلات",
   "analysis.planned2": "عرض الخطوط الرئيسية لكل موقف حرج",
-  "analysis.planned3": "تصدير تقرير المراجعة كملف",
   "analysis.planned4": "تحليل أعمق مع تحكم في الوقت والعمق",
   "analysis.signIn": "سجّل دخولك عشان المراجعة تتحفظ في حسابك.",
   "analysis.signInAction": "تسجيل الدخول",

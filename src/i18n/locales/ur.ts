@@ -528,7 +528,6 @@ export const ur = {
   "analysis.planned": "اعلی درجے کے تجزیہ کے لیے منصوبہ بندی کی گئی ہے۔",
   "analysis.planned1": "پورے گیم میں ایک تشخیصی گراف",
   "analysis.planned2": "ہر اہم پوزیشن کے لیے پرنسپل لائنز",
-  "analysis.planned3": "جائزہ کو رپورٹ فائل کے طور پر برآمد کرنا",
   "analysis.planned4": "وقت اور گہرائی پر کنٹرول کے ساتھ گہرا تجزیہ",
   "analysis.signIn": "لاگ ان کریں تاکہ جائزہ آپ کے اکاؤنٹ میں محفوظ ہو۔",
   "analysis.signInAction": "لاگ ان",

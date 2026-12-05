@@ -561,7 +561,6 @@ export const en: Catalog = {
   "analysis.planned": "Planned for advanced analysis",
   "analysis.planned1": "An evaluation graph across the whole game",
   "analysis.planned2": "Principal lines for each critical position",
-  "analysis.planned3": "Exporting the review as a report file",
   "analysis.planned4": "Deeper analysis with control over time and depth",
   "analysis.signIn": "Sign in so the review is saved to your account.",
   "analysis.signInAction": "Sign in",

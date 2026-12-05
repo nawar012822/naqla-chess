@@ -528,7 +528,6 @@ export const id = {
   "analysis.planned": "Direncanakan untuk analisis lanjutan",
   "analysis.planned1": "Grafik evaluasi di seluruh permainan",
   "analysis.planned2": "Garis utama untuk setiap posisi kritis",
-  "analysis.planned3": "Mengekspor ulasan sebagai file laporan",
   "analysis.planned4": "Analisis lebih dalam dengan kontrol atas waktu dan kedalaman",
   "analysis.signIn": "Masuk supaya ulasan tersimpan di akunmu.",
   "analysis.signInAction": "Masuk",

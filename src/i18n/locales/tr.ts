@@ -528,7 +528,6 @@ export const tr = {
   "analysis.planned": "Gelişmiş analiz için planlandı",
   "analysis.planned1": "Oyunun tamamına ilişkin bir değerlendirme grafiği",
   "analysis.planned2": "Her kritik pozisyon için ana hatlar",
-  "analysis.planned3": "İncelemeyi bir rapor dosyası olarak dışa aktarma",
   "analysis.planned4": "Zaman ve derinlik kontrolü ile daha derin analiz",
   "analysis.signIn": "Analizin hesabına kaydedilmesi için giriş yap.",
   "analysis.signInAction": "Giriş yap",
