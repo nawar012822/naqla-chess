@@ -1,6 +1,7 @@
 import type { SavedReviewRow } from "../../lib/supabase.ts";
 import type { MessageKey } from "../../i18n/translate.ts";
 import { countLabel } from "../../i18n/plural.ts";
+import { gameLabel } from "./game-label.ts";
 import { stashCommunityDraft } from "./draft.ts";
 
 /**
@@ -16,8 +17,7 @@ export function shareReviewDraft(
   locale: string,
   navigate: (to: string) => void,
 ) {
-  const white = row.games?.white_name || "?";
-  const black = row.games?.black_name || "?";
+  const players = gameLabel(row.games?.white_name, row.games?.black_name);
   const bits = [row.games?.result, row.games?.time_class].filter(Boolean).join(" · ");
   const counts = [
     countLabel(locale, row.blunders, { one: t("coach.blunderOne"), two: t("coach.blunderTwo"), many: t("coach.blunders") }),
@@ -25,7 +25,7 @@ export function shareReviewDraft(
     countLabel(locale, row.inaccuracies, { one: t("coach.inaccuracyOne"), two: t("coach.inaccuracyTwo"), many: t("coach.inaccuracies") }),
   ].join(" · ");
   const text = [
-    `${t("profile.reviewsShareDraft")}: ${white} — ${black}${bits ? ` (${bits})` : ""}`,
+    `${t("profile.reviewsShareDraft")}: ${players}${bits ? ` (${bits})` : ""}`,
     counts,
   ].join("\n");
   stashCommunityDraft(text, row.game_id ?? null);

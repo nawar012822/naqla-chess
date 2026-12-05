@@ -7,6 +7,7 @@
  * translates.
  */
 import { supabaseClient } from "../../lib/supabase.ts";
+import { gameLabel } from "./game-label.ts";
 
 export type PostVisibility = "public" | "friends" | "private";
 export type FeedScope = "all" | "friends" | "mine";
@@ -100,7 +101,7 @@ export async function loadMyGames(): Promise<{ ok: true; games: MyGame[] } | Fai
     ok: true,
     games: ((data ?? []) as { id: string; white_name: string | null; black_name: string | null; result: string | null; created_at: string }[]).map((game) => ({
       id: game.id,
-      label: `${game.white_name || "?"} — ${game.black_name || "?"}`,
+      label: gameLabel(game.white_name, game.black_name),
       result: game.result,
       created_at: game.created_at,
     })),

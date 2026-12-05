@@ -93,11 +93,9 @@ export function CommunityPage() {
   const [commentSticker, setCommentSticker] = useState<string | null>(null);
   const [myGames, setMyGames] = useState<MyGame[]>([]);
   const [gameId, setGameId] = useState<string | null>(null);
-  const [gamePickerOpen, setGamePickerOpen] = useState(false);
   const [avatars, setAvatars] = useState<Record<string, string>>({});
 
   const signedIn = auth.status === "signedIn";
-  const selectedGame = gameId ? myGames.find((game) => game.id === gameId)?.label ?? null : null;
 
   // A draft handed over by another page (a saved analysis, for example) opens the posts tab.
   useEffect(() => {
@@ -308,42 +306,15 @@ export function CommunityPage() {
               </select>
             </label>
             {myGames.length > 0 && (
-              <div className="composer-visibility composer-game">
-                <span id="composer-game-label">{t("community.shareGame")}</span>
-                {/* The chosen game is our own element, not the native select: a long Latin name inside an
-                    Arabic row has to keep its own direction and ellipsis at the end instead of being clipped
-                    from the start, which is what a select does here. */}
-                <button
-                  type="button"
-                  className="game-chip"
-                  aria-haspopup="listbox"
-                  aria-expanded={gamePickerOpen}
-                  aria-labelledby="composer-game-label"
-                  onClick={() => setGamePickerOpen((open) => !open)}
-                >
-                  {selectedGame ? (
-                    <bdi dir="ltr" className="game-chip-name">{selectedGame}</bdi>
-                  ) : (
-                    <span className="game-chip-empty">{t("community.noGame")}</span>
-                  )}
-                </button>
-                {gamePickerOpen && (
-                  <ul className="game-chip-menu" role="listbox" aria-label={t("community.shareGame")}>
-                    <li role="option" aria-selected={!gameId}>
-                      <button type="button" onClick={() => { setGameId(null); setGamePickerOpen(false); }}>
-                        {t("community.noGame")}
-                      </button>
-                    </li>
-                    {myGames.map((game) => (
-                      <li key={game.id} role="option" aria-selected={gameId === game.id}>
-                        <button type="button" onClick={() => { setGameId(game.id); setGamePickerOpen(false); }}>
-                          <bdi dir="ltr" className="game-chip-name">{game.label}</bdi>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+              <label className="composer-visibility composer-game">
+                <span>{t("community.shareGame")}</span>
+                <select className="import-input" value={gameId ?? ""} onChange={(event) => setGameId(event.target.value || null)}>
+                  <option value="">{t("community.noGame")}</option>
+                  {myGames.map((game) => (
+                    <option key={game.id} value={game.id}>{game.label}</option>
+                  ))}
+                </select>
+              </label>
             )}
             <button type="submit" className="primary-button" disabled={busy || (body.trim().length < 3 && !composerImage && !composerSticker && !gameId)}>
               {t("community.post")}
