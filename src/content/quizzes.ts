@@ -19,15 +19,66 @@ export type Quiz = {
 export const quizzes: Quiz[] = [
   {
     level: "beginner",
-    title: { "ar-EG": "اختبار المستوى الأول", en: "Level 1 comprehensive quiz" },
+    title: { "ar-EG": "الاختبار الشامل للمستوى الأول", en: "Level 1 comprehensive quiz" },
     intro: {
-      "ar-EG": "خمس مواقف من كل دروس المستوى الأول. لو حليتهم كلهم، دروس المستوى الأول كلها تفتح وتتحسب خلصت.",
-      en: "Five positions from every lesson in level 1. Solve them all and all of level 1 opens for you, counted as done.",
+      "ar-EG": "خمس مواقف على القطع وحركتها. اتحرك للمربع الأخضر في كل موقف. لو حليتهم كلهم، المستوى الأول كله يفتح وتتحسب دروسه خلصت. اضغط وريني لو محتاج مساعدة.",
+      en: "Five positions on the pieces and how they move. In each one, move to the green square. Solve them all and all of level 1 opens, counted as done. Press Show me if you need help.",
+    },
+    questions: [
+      {
+        fen: "7k/7p/8/8/8/8/R7/4K3 w - - 0 1",
+        solutions: ["Ra7"],
+        mark: "a7",
+        prompt: { "ar-EG": "حرّك الرخ الأبيض (البرج) في خط مستقيم لفوق للمربع الأخضر.", en: "Move the white rook (the tower) straight up to the green square." },
+        hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+        expect: "any",
+      },
+      {
+        fen: "7k/7p/8/8/8/8/8/4KB2 w - - 0 1",
+        solutions: ["Ba6"],
+        mark: "a6",
+        prompt: { "ar-EG": "حرّك الفيل الأبيض (الطاقية) بالقطري للمربع الأخضر.", en: "Move the white bishop (the hat) diagonally to the green square." },
+        hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+        expect: "any",
+      },
+      {
+        fen: "7k/7p/8/8/8/8/8/4K1N1 w - - 0 1",
+        solutions: ["Nf3"],
+        mark: "f3",
+        prompt: { "ar-EG": "حرّك الحصان الأبيض (راس الحصان) بحركة حرف L للمربع الأخضر.", en: "Move the white knight (the horse's head) to the green square with an L move." },
+        hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+        expect: "any",
+      },
+      {
+        fen: "7k/7p/8/8/8/1p6/8/3QK3 w - - 0 1",
+        solutions: ["Qxb3"],
+        mark: "b3",
+        prompt: { "ar-EG": "الوزير الأبيض (التاج) يقدر ياخد البيدق الأسود. خده.", en: "The white queen (the crown) can take the black pawn. Take it." },
+        hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+        expect: "any",
+      },
+      {
+        fen: "7k/7p/8/8/8/8/3P4/4K3 w - - 0 1",
+        solutions: ["d3"],
+        mark: "d3",
+        prompt: { "ar-EG": "حرّك البيدق الأبيض (القطعة الصغيرة) خطوة واحدة لقدام.", en: "Move the white pawn (the small piece) one step forward." },
+        hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+        expect: "any",
+      },
+    ],
+  },
+  {
+    level: "rules",
+    title: { "ar-EG": "الاختبار الشامل للمستوى التاني", en: "Level 2 comprehensive quiz" },
+    intro: {
+      "ar-EG": "خمس مواقف من قواعد اللعبة. لو حليتهم كلهم، المستوى التاني كله وكل اللي قبله يفتح وتتحسب الدروس خلصت. اضغط وريني لو محتاج مساعدة.",
+      en: "Five positions on the rules of the game. Solve them all and all of level 2 and everything before it opens, counted as done. Press Show me if you need help.",
     },
     questions: [
       {
         fen: "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
         solutions: ["O-O"],
+        mark: "g1",
         prompt: { "ar-EG": "دور الأبيض. أمّن ملكك بالتبييت.", en: "White to move. Make the king safe by castling." },
         hint: { "ar-EG": "الملك والرخ على ناحية الملك بينهم مربع فاضي.", en: "The king and the rook on the king side have only empty squares between them." },
         expect: "any",
@@ -35,6 +86,7 @@ export const quizzes: Quiz[] = [
       {
         fen: "4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1",
         solutions: ["Rxd5"],
+        mark: "d5",
         prompt: { "ar-EG": "دور الأبيض. فيه قطعة تقيلة متساب. خدها.", en: "White to move. A heavy piece is hanging. Take it." },
         hint: { "ar-EG": "الرخ على d1 والوزير على نفس العمود.", en: "The rook is on d1 and the queen is on the same file." },
         expect: "any",
@@ -42,6 +94,7 @@ export const quizzes: Quiz[] = [
       {
         fen: "7k/6pp/8/8/8/8/8/R5K1 w - - 0 1",
         solutions: ["Ra8#"],
+        mark: "a8",
         prompt: { "ar-EG": "دور الأبيض. كش مات في نقلة.", en: "White to move. Mate in one." },
         hint: { "ar-EG": "ملك الأسود محبوس ورا بيادقه في الركن.", en: "The black king is boxed in behind its pawns in the corner." },
         expect: "mate",
@@ -49,6 +102,7 @@ export const quizzes: Quiz[] = [
       {
         fen: "7k/4P3/8/8/8/8/8/K7 w - - 0 1",
         solutions: ["e8=Q+"],
+        mark: "e8",
         prompt: { "ar-EG": "دور الأبيض. رقّي البيدق لوزير.", en: "White to move. Promote the pawn to a queen." },
         hint: { "ar-EG": "البيدق على e7 وخطوة واحدة تخليه يترقى.", en: "The pawn is on e7, one step from promotion." },
         expect: "promotion",
@@ -56,6 +110,7 @@ export const quizzes: Quiz[] = [
       {
         fen: "4k3/8/8/8/3pP3/8/8/4K3 b - e3 0 1",
         solutions: ["dxe3"],
+        mark: "e3",
         prompt: { "ar-EG": "دور الأسود. الأبيض لسه لعب البيدق نقلتين. خد بالتجاوز.", en: "Black to move. White just pushed that pawn two squares. Capture en passant." },
         hint: { "ar-EG": "البيدق الأسود على d4 بياخد على e3.", en: "The black pawn on d4 captures onto e3." },
         expect: "enpassant",
@@ -64,10 +119,10 @@ export const quizzes: Quiz[] = [
   },
   {
     level: "intermediate",
-    title: { "ar-EG": "اختبار المستوى التاني", en: "Level 2 placement quiz" },
+    title: { "ar-EG": "الاختبار الشامل للمستوى التالت", en: "Level 3 comprehensive quiz" },
     intro: {
-      "ar-EG": "خمس مواقف من كل الأساسيات اللي قبل المستوى التاني. لو حليتهم كلهم، المستوى التاني يفتح ليك والدروس اللي قبله تتحسب خلصت.",
-      en: "Five positions covering everything before level 2. Solve them all and level 2 opens for you, with the earlier lessons counted as done.",
+      "ar-EG": "خمس مواقف من كل اللي قبل المستوى التالت. لو حليتهم كلهم، المستوى التالت يفتح ليك والدروس اللي قبله تتحسب خلصت.",
+      en: "Five positions covering everything before level 3. Solve them all and level 3 opens for you, with the earlier lessons counted as done.",
     },
     questions: [
       {
@@ -110,10 +165,10 @@ export const quizzes: Quiz[] = [
   },
   {
     level: "advanced",
-    title: { "ar-EG": "اختبار المستوى التالت", en: "Level 3 placement quiz" },
+    title: { "ar-EG": "الاختبار الشامل للمستوى الرابع", en: "Level 4 comprehensive quiz" },
     intro: {
-      "ar-EG": "خمس مواقف بتغطي كل اللي قبل المستوى التالت: أساسيات، تكتيكات، ونهايات. لو حليتهم كلهم، المستوى التالت يفتح ليك وكل الدروس اللي قبله تتحسب خلصت.",
-      en: "Five positions covering everything before level 3: basics, tactics and endgames. Solve them all and level 3 opens for you, with every earlier lesson counted as done.",
+      "ar-EG": "خمس مواقف بتغطي كل اللي قبل المستوى الرابع: أساسيات، تكتيكات، ونهايات. لو حليتهم كلهم، المستوى الرابع يفتح ليك وكل الدروس اللي قبله تتحسب خلصت.",
+      en: "Five positions covering everything before level 4: basics, tactics and endgames. Solve them all and level 4 opens for you, with every earlier lesson counted as done.",
     },
     questions: [
       {

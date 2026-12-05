@@ -148,3 +148,23 @@ test("every level has a comprehensive quiz, so a locked lesson always has a way 
     assert.ok(quizzes.some((quiz) => quiz.level === level.id), "no quiz for level " + level.id);
   }
 });
+
+test("beginner lessons mark a goal square and the marked square is where the answer lands", () => {
+  const beginner = lessons.filter((lesson) => lesson.level === "beginner");
+  assert.ok(beginner.length >= 8);
+  for (const lesson of [...beginner, ...quizzes.find((quiz) => quiz.level === "beginner").questions.map((q) => ({ id: "quiz", practice: q }))]) {
+    const probe = new Chess(lesson.practice.fen);
+    const played = probe.move(lesson.practice.solutions[0]);
+    assert.ok(lesson.practice.mark, lesson.id + ": needs a goal square");
+    assert.equal(played.to, lesson.practice.mark, lesson.id + ": the answer must land on the marked square");
+    assert.ok(!probe.isGameOver(), lesson.id + ": a first lesson must not end the game");
+  }
+});
+
+test("show-me works out the piece, its start, its goal and the squares it can reach", async () => {
+  const { showMeFor } = await import("../src/features/academy/showme.ts");
+  const info = showMeFor("7k/7p/8/8/8/8/8/1N2K3 w - - 0 1", ["Nc3"], "classic");
+  assert.equal(info.from, "b1");
+  assert.equal(info.to, "c3");
+  assert.deepEqual([...info.legal].sort(), ["a3", "c3", "d2"]);
+});

@@ -760,6 +760,7 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 @media (max-width: 720px) {
   .coach-replay { grid-template-columns: 1fr; }
 }
+
 /* Tournaments (5.13) */
 .tournaments-page { max-width: 980px; }
 .tournament-tabs { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; margin: 0 0 18px; padding-bottom: 4px; }
@@ -809,3 +810,25 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .home-tournament-card { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: var(--shadow); color: inherit; text-decoration: none; }
 .home-tournament-card strong { font-size: 14px; }
 .home-tournament-meta { color: var(--muted); font-size: 11px; font-weight: 700; }
+/* Academy: goal square and the show-me demonstration */
+.chessboard { position: relative; }
+.mark-square { box-shadow: inset 0 0 0 4px #2f7d4f; }
+.mark-square::after { content: ""; position: absolute; inset: 30%; border-radius: 50%; background: rgba(47,125,79,.35); z-index: 1; }
+.demo-from { box-shadow: inset 0 0 0 4px #d7b85f; animation: demo-pulse 1s ease-in-out infinite; }
+@keyframes demo-pulse { 50% { box-shadow: inset 0 0 0 7px #d7b85f; } }
+.demo-ghost {
+  position: absolute; top: 0; left: 0; width: 12.5%; height: 12.5%; z-index: 5; pointer-events: none;
+  display: grid; place-items: center; line-height: 1; opacity: 0;
+  font-size: clamp(24px, 8.1vw, 43px);
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", serif;
+  animation: demo-move 2.2s ease-in-out infinite;
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,.35));
+}
+@keyframes demo-move {
+  0% { opacity: 0; transform: translate(var(--fx), var(--fy)); }
+  12% { opacity: 1; transform: translate(var(--fx), var(--fy)); }
+  72% { opacity: 1; transform: translate(var(--tx), var(--ty)); }
+  92% { opacity: 1; transform: translate(var(--tx), var(--ty)); }
+  100% { opacity: 0; transform: translate(var(--tx), var(--ty)); }
+}
+@media (prefers-reduced-motion: reduce) { .demo-ghost { animation: none; opacity: .75; transform: translate(var(--tx), var(--ty)); } .demo-from { animation: none; } }
