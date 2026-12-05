@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AccountPanel } from "../components/AccountPanel.tsx";
 import { Avatar } from "../components/Avatar.tsx";
 import { AchievementsPanel, achievementTitle } from "../components/AchievementsPanel.tsx";
+import { PlayerDashboard } from "../components/PlayerDashboard.tsx";
 import { PrivacyPanel } from "../components/PrivacyPanel.tsx";
 import { ProfileEditor } from "../components/ProfileEditor.tsx";
 import { RoleBadge } from "../components/RoleBadge.tsx";
@@ -141,6 +142,8 @@ export function ProfilePage() {
         <div className="profile-stat"><strong>{activity.lessons}</strong><span>{t("profile.statLessons")}</span></div>
         <div className="profile-stat"><strong>{earned.length}</strong><span>{t("profile.statAchievements")}</span></div>
       </section>
+
+      {auth.userId && <PlayerDashboard userId={auth.userId} />}
 
       <section className="learning-panel" aria-labelledby="learning-title">
         <div className="card-heading">

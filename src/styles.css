@@ -1684,3 +1684,6 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .admin-ach-reason { display: grid; gap: 6px; margin: 16px 0 4px; }
 .admin-ach-reason label { font-weight: 600; font-size: 14px; }
 .admin-ach-reason input { width: 100%; }
+
+.dashboard-sub { margin: 18px 0 8px; font-size: 13px; color: var(--muted); font-weight: 700; }
+.dashboard-panel .card-heading { align-items: center; gap: 10px; }
