@@ -28,6 +28,17 @@ test("mate scores keep their sign after normalization and shrink with distance",
   assert.ok(scoreAsWhite({ scoreCp: null, mate: 3 }, BLACK_TO_MOVE) < 0);
 });
 
+test("a delivered checkmate is not scored as a loss for the mating side", () => {
+  const beforeMate = scoreAsWhite({ scoreCp: null, mate: 1 }, WHITE_TO_MOVE);
+  const mated = scoreAsWhite({ scoreCp: null, mate: 0 }, BLACK_TO_MOVE);
+  assert.ok(beforeMate !== null && mated !== null);
+  // Mate in 1 and the delivered mate differ by the mate distance, never by a full swing.
+  assert.equal(classify(evaluationLoss(beforeMate, mated, "w")), "good");
+  // The side that is already mated reads as losing, in either colour.
+  assert.ok(scoreAsWhite({ scoreCp: null, mate: 0 }, WHITE_TO_MOVE) < 0);
+  assert.ok(scoreAsWhite({ scoreCp: null, mate: 0 }, BLACK_TO_MOVE) > 0);
+});
+
 test("missing evaluations never invent a score", () => {
   assert.equal(scoreAsWhite({ scoreCp: null, mate: null }, WHITE_TO_MOVE), null);
   assert.equal(scoreForMover(null, "w"), null);

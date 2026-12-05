@@ -447,3 +447,27 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
 .coach-method-note { margin-top: 18px; }
+
+/* Chess.com import panel */
+.import-panel { display: grid; gap: 14px; margin: 0 0 18px; padding: 22px; border: 1px solid var(--line); border-radius: 19px; background: var(--paper); box-shadow: var(--shadow); }
+.import-copy h2 { margin: 5px 0 4px; font-size: 19px; }
+.import-copy p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.9; }
+.import-form { display: grid; gap: 7px; }
+.import-form label { color: var(--muted); font-size: 10px; font-weight: 800; }
+.import-row { display: flex; flex-wrap: wrap; gap: 9px; }
+.import-input { flex: 1 1 220px; min-width: 0; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-soft); color: var(--ink); font: 600 13px "DM Sans", "Cairo", sans-serif; }
+.import-input:focus-visible { outline: 3px solid rgba(49,95,75,.35); outline-offset: 2px; }
+.import-error { grid-column: auto; }
+.import-results { display: grid; gap: 10px; }
+.import-summary { margin: 0; color: var(--muted); font-size: 10px; }
+.import-games { display: grid; gap: 8px; max-height: 430px; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.import-game { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper-soft); }
+.import-game-main { display: grid; gap: 4px; min-width: 0; }
+.import-game-main strong { font: 800 13px "DM Sans", "Cairo", sans-serif; overflow-wrap: anywhere; }
+.import-game-meta { color: var(--muted); font-size: 10px; }
+.import-game .secondary-button { white-space: nowrap; }
+.import-privacy { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); }
+@media (max-width: 620px) {
+  .import-game { flex-direction: column; align-items: stretch; }
+  .import-game .secondary-button { width: 100%; }
+}

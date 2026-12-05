@@ -166,10 +166,10 @@ export function useChessGame() {
     makeMove(promotion.from, promotion.to, choice);
   }
 
-  function loadPgn() {
+  function loadPgnText(text: string) {
     try {
       const candidate = new Chess();
-      candidate.loadPgn(pgnInput.trim());
+      candidate.loadPgn(text.trim());
       gameSessionRef.current += 1;
       engineRef.current?.stop();
       gameRef.current = candidate;
@@ -184,6 +184,10 @@ export function useChessGame() {
       setPgnMessage(t("play.importError"));
       return false;
     }
+  }
+
+  function loadPgn() {
+    return loadPgnText(pgnInput);
   }
 
   function downloadPgn() {
@@ -241,6 +245,7 @@ export function useChessGame() {
     choosePromotion,
     cancelPromotion: () => setPromotion(null),
     loadPgn,
+    loadPgnText,
     downloadPgn,
     copyPgn,
   };
