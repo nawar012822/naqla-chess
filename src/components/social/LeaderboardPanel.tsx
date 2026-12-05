@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "../../i18n/index.tsx";
+import { gamesCountText } from "../../features/profile/counts.ts";
 import { Avatar } from "../Avatar.tsx";
 import { FriendActionButton } from "./FriendActionButton.tsx";
 import { loadPublicAvatars } from "../../lib/supabase.ts";
@@ -34,7 +35,7 @@ function isProgress(row: Row): row is ProgressRow {
 
 /** The leaderboard itself (5.7): overall rating, and who gained the most this week or month. */
 export function LeaderboardPanel({ signedIn, userId }: { signedIn: boolean; userId: string | null }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [category, setCategory] = useState<RatingCategory>("rapid");
   const [period, setPeriod] = useState<LeaderboardPeriod>("now");
   const [friendsOnly, setFriendsOnly] = useState(false);
@@ -186,7 +187,7 @@ export function LeaderboardPanel({ signedIn, userId }: { signedIn: boolean; user
               </Link>
               <FriendActionButton authorId={row.user_id} />
               <span className="board-games">
-                {t("social.boardGamesShort", { count: Number(row.games) })}
+                {gamesCountText(t, locale, Number(row.games))}
               </span>
               <span className="board-value">
                 {isProgress(row) ? formatDelta(row.delta) : formatRating(row.rating)}

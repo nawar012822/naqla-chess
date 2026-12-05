@@ -5,6 +5,7 @@ import { AchievementsPanel, achievementTitle } from "../components/AchievementsP
 import { PlayerDashboard } from "../components/PlayerDashboard.tsx";
 import { BadgesBlock } from "../components/profile/BadgesBlock.tsx";
 import { loadLearningLevel, shownLevel } from "../features/profile/learningLevel.ts";
+import { lessonCountText } from "../features/profile/counts.ts";
 import { PrivacyPanel } from "../components/PrivacyPanel.tsx";
 import { ProfileEditor } from "../components/ProfileEditor.tsx";
 import { RoleBadge } from "../components/RoleBadge.tsx";
@@ -175,7 +176,7 @@ export function ProfilePage() {
         <p className="panel-intro">
           {learning.currentLevel
             ? learning.levelLessonsTotal > 0
-              ? t("profile.learningDone", { done: learning.levelLessonsDone, total: learning.levelLessonsTotal })
+              ? t("profile.learningDone", { done: learning.levelLessonsDone, total: lessonCountText(t, locale, learning.levelLessonsTotal) })
               : t("profile.learningNone")
             : t("profile.learningAll")}
         </p>
