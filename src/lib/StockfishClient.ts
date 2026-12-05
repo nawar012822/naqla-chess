@@ -97,7 +97,14 @@ export class StockfishClient {
   }
 
   stop() {
-    if (!this.disposed) this.worker.postMessage("stop");
+    if (this.disposed) return;
+    this.worker.postMessage("stop");
+    if (this.timeoutId !== null) window.clearTimeout(this.timeoutId);
+    this.timeoutId = null;
+    const reject = this.bestMoveReject;
+    this.bestMoveResolve = null;
+    this.bestMoveReject = null;
+    reject?.(new Error("Stockfish search stopped."));
   }
 
   terminate() {
