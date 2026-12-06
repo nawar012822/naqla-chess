@@ -935,6 +935,7 @@ export const pt = {
   "puzzles.title": "Resolva quebra-cabeças reais no tabuleiro",
   "puzzles.intro": "Posições curtas em cinco tipos: tática, xeque-mate, ataque, defesa e final de jogo. Cada solução é comprovadamente legal e sua classificação varia de acordo com o resultado, não com a aparência do quebra-cabeça.",
   "puzzles.promise": "Alguns exercícios são ganhos por material: você ganha uma peça ou um peão, e a posição pode continuar equilibrada depois. A solução é o lance que a posição pede, não a promessa de um jogo ganho.",
+  "puzzles.statsUnavailable": "Suas estatísticas não estão disponíveis agora. Recarregue a página.",
   "puzzles.progressLabel": "Seu progresso no quebra-cabeça",
   "puzzles.rating": "Sua classificação",
   "puzzles.level": "Nível",

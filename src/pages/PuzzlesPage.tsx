@@ -67,12 +67,30 @@ export function PuzzlesPage() {
     let cancelled = false;
     setSync("pending");
     void (async () => {
-      const account = await loadAccountProgress();
+      // A read that never answers (offline, blocked, a stuck request) must not leave the tiles
+      // saying "…" forever: after eight seconds it counts as failed and the tiles say so.
+      const account = await Promise.race([
+        loadAccountProgress().catch(() => null),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 6000)),
+      ]);
       if (cancelled) return;
       if (!account) {
         setSync("failed");
         return;
       }
+      /** The review list is a second read; the four tiles must not wait on it. */
+      const loadReviewInBackground = () => {
+        void loadAccountReview()
+          .catch(() => null)
+          .then((accountReview) => {
+            if (!accountReview || cancelled) return;
+            setReview((current) => {
+              const combined = mergeReview(current, accountReview);
+              writeReview(combined);
+              return combined;
+            });
+          });
+      };
       if (account.attempts === 0 && progress.attempts > 0) {
         const carried = await pushLocalHistory(progress.recent);
         if (cancelled) return;
@@ -84,20 +102,14 @@ export function PuzzlesPage() {
         writeProgress(merged);
         setProgress(merged);
         setSync("on");
+        loadReviewInBackground();
         return;
       }
       const merged = mergeAccountProgress(progress, account);
       writeProgress(merged);
       setProgress(merged);
-      const accountReview = await loadAccountReview();
-      if (accountReview && !cancelled) {
-        setReview((current) => {
-          const combined = mergeReview(current, accountReview);
-          writeReview(combined);
-          return combined;
-        });
-      }
       setSync("on");
+      loadReviewInBackground();
     })();
     return () => {
       cancelled = true;
@@ -174,6 +186,28 @@ export function PuzzlesPage() {
     return list[index + 1] ?? null;
   }
 
+  // A signed-in player's numbers come from the account. Until that read lands, and if it fails,
+  // the tiles say so instead of showing this device's starter numbers as if they were theirs.
+  const signedIn = auth.status === "signedIn";
+  const authSettled = signedIn || auth.status === "signedOut" || auth.status === "unconfigured";
+  // If the session check itself never answers, the tiles stop waiting and say the numbers are
+  // unavailable, the same as a failed read.
+  const [authStuck, setAuthStuck] = useState(false);
+  useEffect(() => {
+    if (authSettled) {
+      setAuthStuck(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setAuthStuck(true), 10000);
+    return () => window.clearTimeout(timer);
+  }, [authSettled]);
+  // A visitor who is not signed in sees this device's numbers. A signed-in player sees the
+  // account's, and while the session is still resolving or the read is in flight the tiles stay
+  // blank instead of showing the device defaults as if they were the player's.
+  const statsKnown = signedIn ? sync === "on" : authSettled;
+  const statsFailed = (signedIn && sync === "failed") || authStuck;
+  const placeholder = statsFailed ? "—" : "…";
+
   return (
     <section className="content-page puzzles-page">
       <PageHeading eyebrow={t("puzzles.eyebrow")} title={t("puzzles.title")} intro={t("puzzles.intro")}>
@@ -200,25 +234,29 @@ export function PuzzlesPage() {
         />
       ) : (
         <>
-          <div className="puzzle-stats" role="status" aria-label={t("puzzles.progressLabel")}>
+          <div className="puzzle-stats" role="status" aria-label={t("puzzles.progressLabel")} data-sync={sync} data-auth={auth.status}>
             <div className="puzzle-stat">
-              <strong>{progress.rating}</strong>
+              <strong>{statsKnown ? progress.rating : placeholder}</strong>
               <span>{t("puzzles.rating")}</span>
             </div>
             <div className="puzzle-stat">
-              <strong>{level.title[locale]}</strong>
+              <strong>{statsKnown ? level.title[locale] : placeholder}</strong>
               <span>{t("puzzles.level")}</span>
             </div>
             <div className="puzzle-stat">
-              <strong dir="ltr">{solvedCount(progress)} / {puzzles.length}</strong>
+              <strong dir="ltr">{statsKnown ? `${solvedCount(progress)} / ${puzzles.length}` : placeholder}</strong>
               <span>{t("puzzles.solvedCount")}</span>
             </div>
             <div className="puzzle-stat">
-              <strong>{streak}</strong>
+              <strong>{statsKnown ? streak : placeholder}</strong>
               <span>{t("puzzles.streak")}</span>
             </div>
           </div>
-          <p className="puzzle-note">{t("puzzles.ratingNote")}</p>
+          {statsFailed ? (
+            <p className="puzzle-note puzzle-note-warn">{t("puzzles.statsUnavailable")}</p>
+          ) : (
+            <p className="puzzle-note">{t("puzzles.ratingNote")}</p>
+          )}
 
           {daily && (
             <section className="puzzle-daily" aria-labelledby="daily-title">

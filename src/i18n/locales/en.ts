@@ -993,6 +993,7 @@ export const en: Catalog = {
   "puzzles.title": "Solve real puzzles on the board",
   "puzzles.intro": "Short positions in five kinds: tactic, checkmate, attack, defence and endgame. Every solution is proven legal, and your rating moves with your result, not with how the puzzle looks.",
   "puzzles.promise": "Some puzzles are won by material: you win a piece or a pawn, and the position can stay equal afterwards. The solution is the move the position asks for, not a promise that the game is won.",
+  "puzzles.statsUnavailable": "Your stats are not available right now. Try refreshing the page.",
   "puzzles.progressLabel": "Your puzzle progress",
   "puzzles.rating": "Your rating",
   "puzzles.level": "Level",

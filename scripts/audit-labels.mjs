@@ -110,6 +110,23 @@ for (const puzzle of puzzles) {
   const expectedLevel = levelForRating(puzzle.rating);
   if (puzzle.level !== expectedLevel) add(puzzle, "level", `level ${puzzle.level} but rating ${puzzle.rating} is level ${expectedLevel}`);
 
+  // 0. The position has to be a legal chess position before any label can mean anything.
+  let startGame;
+  try {
+    startGame = new Chess(puzzle.fen);
+  } catch (error) {
+    add(puzzle, "illegal-fen", String(error && error.message ? error.message : error));
+    continue;
+  }
+  const startBoard = startGame.board().flat().filter(Boolean);
+  const kingsOf = (color) => startBoard.filter((square) => square.type === "k" && square.color === color).length;
+  if (kingsOf("w") !== 1 || kingsOf("b") !== 1) add(puzzle, "illegal-kings", `${kingsOf("w")} white kings, ${kingsOf("b")} black kings`);
+  // A position is illegal when the side that is NOT to move is in check: flip the turn and ask.
+  const flippedFen = puzzle.fen.split(" ").map((part, index) => (index === 1 ? (part === "w" ? "b" : "w") : index === 3 ? "-" : part)).join(" ");
+  if (new Chess(flippedFen).inCheck()) add(puzzle, "illegal-check", "the side that is not to move is in check");
+  if (startGame.isCheckmate()) add(puzzle, "illegal-mate", "the side to move is already mated");
+  if (startGame.isStalemate()) add(puzzle, "illegal-stalemate", "the side to move has no legal move and is not in check");
+
   const moves = solverMoves(puzzle);
   const first = moves[0];
   const capturedTypes = new Set(moves.map((move) => move.captured).filter(Boolean));
