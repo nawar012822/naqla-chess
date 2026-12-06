@@ -58,3 +58,7 @@ Two files were changed by the notifications track, so whoever owns messages revi
 ## Known gap: no editing of posts or comments
 
 A person can write, comment, react, report and delete, but cannot edit their own post or comment; there is no editor in the UI and no update path in the database. The spec only forbids editing someone else's post, so this is a missing feature rather than a bug. It was deliberately left out on 2026-12-06 rather than half-built.
+
+## The bell clears when you open the page
+
+Opening `/notifications` marks everything read once, on mount, so the bell and its number disappear immediately without a reload and without tapping each row. A notification that arrives while the page is open badges the bell again (the store's realtime subscription picks it up); going back to the page clears it again. Reading a direct-message thread also clears the bell for that conversation, because `dm_mark_read` now marks the other person's `message` notifications read too (`docs/migration-dm-bell.sql`).
