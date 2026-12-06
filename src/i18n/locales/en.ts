@@ -1482,6 +1482,8 @@ export const en: Catalog = {
   "notif.message.body": "{name} sent you a message.",
   "notif.tournament_started.title": "Tournament started",
   "notif.tournament_invite.title": "Tournament invite",
+  "notif.game_result.title": "Your game is over",
+  "notif.game_result.body": "Your game with {name} finished: {result}.",
   "notif.tournament_invite.body": "{name} invited you to {tournament}.",
   "notif.tournament_started.body": "{tournament} has started. Go play.",
   "notif.tournament_reminder.title": "Tournament soon",

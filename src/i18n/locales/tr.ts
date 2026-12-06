@@ -1415,6 +1415,8 @@ export const tr = {
   "notif.message.body": "{name} sana bir mesaj gönderdi.",
   "notif.tournament_started.title": "Turnuva başladı",
   "notif.tournament_invite.title": "Turnuva daveti",
+  "notif.game_result.title": "Oyunun bitti",
+  "notif.game_result.body": "{name} ile oyunun bitti: {result}.",
   "notif.tournament_invite.body": "{name} seni {tournament} turnuvasına davet etti.",
   "notif.tournament_started.body": "{tournament} başladı. Git oyna.",
   "notif.tournament_reminder.title": "Turnuva yakında",

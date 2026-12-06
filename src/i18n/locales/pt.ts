@@ -1415,6 +1415,8 @@ export const pt = {
   "notif.message.body": "{name} te mandei uma mensagem.",
   "notif.tournament_started.title": "Torneio iniciado",
   "notif.tournament_invite.title": "Convite de torneio",
+  "notif.game_result.title": "Sua partida terminou",
+  "notif.game_result.body": "Sua partida com {name} terminou: {result}.",
   "notif.tournament_invite.body": "{name} convidou você para {tournament}.",
   "notif.tournament_started.body": "{tournament} começou. Vá brincar.",
   "notif.tournament_reminder.title": "Torneio em breve",
