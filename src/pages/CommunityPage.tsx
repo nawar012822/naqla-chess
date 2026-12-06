@@ -464,7 +464,9 @@ export function CommunityPage() {
               </span>
               <span className="post-meta">
                 {topicsReady && <span className="post-topic">{t(topicLabelKey[post.topic])}</span>}
-                <span className={`post-vis vis-${post.visibility}`}>{t(visibilityKey[post.visibility])}</span>
+                {post.visibility !== "public" && (
+                  <span className={`post-vis vis-${post.visibility}`}>{t(visibilityKey[post.visibility])}</span>
+                )}
                 <time dateTime={post.created_at}>{timeAgo(locale, post.created_at)}</time>
               </span>
             </div>
