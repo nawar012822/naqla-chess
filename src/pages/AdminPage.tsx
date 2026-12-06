@@ -25,6 +25,8 @@ import {
   loadManagedUsers,
   loadModeration,
   loadOwnerStats,
+  decideCheatFlag,
+  loadCheatFlags,
   loadReportedAccounts,
   loadReports,
   muteUser,
@@ -56,6 +58,8 @@ import {
   type SettingKey,
   type TournamentDetail,
   type TournamentRow,
+  type CheatDecision,
+  type CheatFlag,
   type Report,
   type ReportedAccount,
   type ReportStatus,
@@ -66,12 +70,12 @@ import { tournamentDraftProblem } from "../features/admin/tournamentDraft.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { lessons } from "../content/lessons.ts";
 import { puzzles } from "../content/puzzles.ts";
-import { catalogs, formatDateTime, locales, translationState } from "../i18n/translate.ts";
+import { catalogs, formatDateTime, formatNumber, locales, translationState } from "../i18n/translate.ts";
 import { localeMeta } from "../i18n/locales/registry.ts";
 import { useI18n } from "../i18n/index.tsx";
 import type { Locale } from "../i18n/translate.ts";
 
-type Tab = "overview" | "services" | "alerts" | "members" | "reports" | "announcements" | "content" | "puzzles" | "tournaments" | "languages" | "settings" | "errors" | "achievements" | "audit";
+type Tab = "overview" | "services" | "alerts" | "members" | "reports" | "cheating" | "announcements" | "content" | "puzzles" | "tournaments" | "languages" | "settings" | "errors" | "achievements" | "audit";
 
 const REPORT_FILTERS: (ReportStatus | "all")[] = ["open", "reviewing", "resolved", "dismissed", "all"];
 
@@ -122,6 +126,7 @@ export function AdminPage() {
   const [appointRole, setAppointRole] = useState<StaffRole>("moderator");
   const [reports, setReports] = useState<Report[]>([]);
   const [reported, setReported] = useState<ReportedAccount[]>([]);
+  const [cheatFlags, setCheatFlags] = useState<CheatFlag[]>([]);
   const [reportFilter, setReportFilter] = useState<ReportStatus | "all">("open");
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [draft, setDraft] = useState<AnnouncementDraft>({ title: "", body: "", level: "info", active: true, pinned: false });
@@ -159,6 +164,7 @@ export function AdminPage() {
       alerts: moderate,
       members: staff || moderate,
       reports: moderate,
+      cheating: moderate,
       announcements: content,
       content,
       puzzles: content,
@@ -171,7 +177,7 @@ export function AdminPage() {
     } as Record<Tab, boolean>;
   }, [caps]);
 
-  const tabs = useMemo(() => (["overview", "services", "alerts", "members", "reports", "announcements", "content", "puzzles", "tournaments", "languages", "settings", "errors", "achievements", "audit"] as Tab[]).filter((id) => canSee[id]), [canSee]);
+  const tabs = useMemo(() => (["overview", "services", "alerts", "members", "reports", "cheating", "announcements", "content", "puzzles", "tournaments", "languages", "settings", "errors", "achievements", "audit"] as Tab[]).filter((id) => canSee[id]), [canSee]);
 
   const say = useCallback((key: string, vars?: Record<string, string | number>) => {
     setMessage(t(key as never, vars));
@@ -212,6 +218,10 @@ export function AdminPage() {
     const [nextReports, nextReported] = await Promise.all([loadReports(status), loadReportedAccounts()]);
     setReports(nextReports);
     setReported(nextReported);
+  }, []);
+
+  const refreshCheatFlags = useCallback(async () => {
+    setCheatFlags(await loadCheatFlags());
   }, []);
 
   const refreshAnnouncements = useCallback(async () => {
@@ -269,6 +279,7 @@ export function AdminPage() {
     if (tab === "overview" && canSee.overview) void refreshOverview();
     if (tab === "members" && canSee.members) void refreshMembers(userSearch);
     if (tab === "reports" && canSee.reports) void refreshReports(reportFilter);
+    if (tab === "cheating" && canSee.cheating) void refreshCheatFlags();
     if (tab === "announcements" && canSee.announcements) void refreshAnnouncements();
     if (tab === "content" && canSee.content) void refreshOverrides();
     if (tab === "alerts" && canSee.alerts) void refreshAlerts();
@@ -278,7 +289,7 @@ export function AdminPage() {
     if (tab === "audit" && canSee.audit) void refreshAudit();
     if (tab === "services" && canSee.services) void refreshServices();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, caps, reportFilter, canSee.overview, canSee.alerts, canSee.members, canSee.reports, canSee.announcements, canSee.content, canSee.tournaments, canSee.settings, canSee.errors, canSee.audit, canSee.services, refreshServices, refreshErrors, refreshOverview, refreshReports, refreshAnnouncements, refreshOverrides, refreshAlerts, refreshTournaments, refreshSettings, refreshAudit]);
+  }, [tab, caps, reportFilter, canSee.overview, canSee.alerts, canSee.members, canSee.reports, canSee.announcements, canSee.content, canSee.tournaments, canSee.settings, canSee.errors, canSee.audit, canSee.services, refreshServices, refreshErrors, refreshOverview, refreshReports, refreshCheatFlags, refreshAnnouncements, refreshOverrides, refreshAlerts, refreshTournaments, refreshSettings, refreshAudit]);
 
   async function togglePuzzle(id: string, hidden: boolean) {
     setBusy(true);
@@ -528,6 +539,15 @@ export function AdminPage() {
     setBusy(false);
     if (result.ok) say("admin.reportSaved"); else sayFailure(result.reason);
     await refreshReports(reportFilter);
+  }
+
+  async function decideFlag(flag: CheatFlag, decision: CheatDecision) {
+    if (decision === "banned" && !window.confirm(t("admin.cheatConfirmBan"))) return;
+    setBusy(true);
+    const result = await decideCheatFlag(flag.player_id, flag.signal, decision);
+    setBusy(false);
+    if (result.ok) say("admin.cheatSaved"); else sayFailure(result.reason);
+    await refreshCheatFlags();
   }
 
   async function submitAnnouncement(event: React.FormEvent) {
@@ -1075,6 +1095,45 @@ export function AdminPage() {
                     {report.status !== "dismissed" && (
                       <button type="button" className="secondary-button" disabled={busy} onClick={() => void moveReport(report, "dismissed")}>{t("admin.reportDismiss")}</button>
                     )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+
+      {tab === "cheating" && canSee.cheating && (
+        <>
+          <h2 className="admin-heading">{t("admin.cheatTitle")}</h2>
+          <p className="account-note">{t("admin.cheatIntro")}</p>
+          {cheatFlags.length === 0 ? <p className="account-note">{t("admin.cheatEmpty")}</p> : (
+            <ul className="admin-report-list">
+              {cheatFlags.map((flag) => (
+                <li key={flag.player_id + "-" + flag.signal} className={flag.decision ? undefined : "is-open"}>
+                  <div className="report-head">
+                    <span className="role-pill">{t(("admin.cheatSignal." + flag.signal) as never)}</span>
+                    <span className="admin-user-email" dir="ltr">{flag.display_name}</span>
+                    {flag.decision && <span className="role-pill">{t(("admin.cheatDecision." + flag.decision) as never)}</span>}
+                    {flag.decided_at && <span className="admin-user-meta">{stamp(locale, flag.decided_at)}</span>}
+                  </div>
+                  <p className="report-details">
+                    {flag.signal === "uniform_timing" && t("admin.cheatUniform", { moves: formatNumber(locale, flag.moves ?? 0), mean: formatNumber(locale, flag.mean_ms ?? 0), spread: formatNumber(locale, flag.spread_ms ?? 0) })}
+                    {flag.signal === "results_vs_rating" && t("admin.cheatResults", { score: formatNumber(locale, flag.score ?? 0), games: formatNumber(locale, flag.games ?? 0), gap: formatNumber(locale, flag.opponent_gap ?? 0), expected: formatNumber(locale, flag.expected ?? 0) })}
+                    {flag.signal === "closed_loop_pairings" && t("admin.cheatLoop", { games: formatNumber(locale, flag.top_opponent_games ?? 0), total: formatNumber(locale, flag.games ?? 0), name: flag.top_opponent_name ?? "-" })}
+                  </p>
+                  <div className="admin-user-actions">
+                    {(["no_action", "warned", "banned"] as CheatDecision[]).map((decision) => (
+                      <button
+                        key={decision}
+                        type="button"
+                        className="secondary-button"
+                        disabled={busy || flag.decision === decision}
+                        onClick={() => void decideFlag(flag, decision)}
+                      >
+                        {t(("admin.cheatDecision." + decision) as never)}
+                      </button>
+                    ))}
                   </div>
                 </li>
               ))}

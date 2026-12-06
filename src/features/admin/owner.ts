@@ -321,6 +321,51 @@ export async function loadReports(status: ReportStatus | "all" = "open"): Promis
   return Array.isArray(data) ? data.map((row) => ({ ...row, id: Number(row.id) })) : [];
 }
 
+export type CheatSignal = "uniform_timing" | "results_vs_rating" | "closed_loop_pairings";
+export type CheatDecision = "no_action" | "warned" | "banned";
+
+export type CheatFlag = {
+  player_id: string;
+  display_name: string;
+  signal: CheatSignal;
+  games: number | null;
+  moves: number | null;
+  mean_ms: number | null;
+  spread_ms: number | null;
+  score: number | null;
+  expected: number | null;
+  opponent_gap: number | null;
+  top_opponent_games: number | null;
+  top_opponent_name: string | null;
+  decision: CheatDecision | null;
+  decided_at: string | null;
+};
+
+/**
+ * Signals for a person to look at, not a verdict: nothing here bans anyone, and the numbers behind
+ * every flag are carried so an admin can answer "why was I flagged?" out loud. Staff only, and the
+ * database decides that, not this file.
+ */
+export async function loadCheatFlags(): Promise<CheatFlag[]> {
+  const { data } = await call<CheatFlag[]>("admin_cheat_flags");
+  return Array.isArray(data) ? data : [];
+}
+
+export async function decideCheatFlag(
+  playerId: string,
+  signal: CheatSignal,
+  decision: CheatDecision,
+  note?: string,
+): Promise<Result> {
+  const { error } = await call("admin_cheat_flag_decide", {
+    p_player: playerId,
+    p_signal: signal,
+    p_decision: decision,
+    p_note: note ?? null,
+  });
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
 export async function setReportStatus(id: number, status: ReportStatus, note?: string): Promise<Result> {
   const { error } = await call("report_set_status", { p_id: id, p_status: status, p_note: note ?? null });
   return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
