@@ -2511,3 +2511,36 @@ p { text-wrap: pretty; }
   .level-count { font-size: 12px; order: 3; }
   .level-quiz-button { font-size: 11.5px; padding: 2px 6px; min-height: 0; order: 4; }
 }
+
+/* Home: the map of the product. One tile per destination, grouped the way a player thinks
+   about the site, so the home page says what exists and where everything leads. */
+.home-map { display: grid; gap: var(--sp-5); margin: var(--sp-6) 0 var(--sp-7); }
+.dest-group { display: grid; gap: var(--sp-3); }
+.dest-group-label {
+  margin: 0; font-size: var(--fs-micro); font-weight: 800; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted);
+}
+[dir="rtl"] .dest-group-label { letter-spacing: 0; }
+.dest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: var(--sp-3); }
+.dest-tile {
+  display: flex; align-items: center; gap: var(--sp-3); min-height: 66px;
+  padding: var(--sp-3) var(--sp-4); border: 1px solid var(--hairline); border-radius: var(--r-md);
+  background: var(--paper); color: var(--ink); text-decoration: none;
+  transition: box-shadow .18s ease, transform .18s ease, border-color .18s ease;
+}
+.dest-tile:hover, .dest-tile:focus-visible {
+  box-shadow: var(--elev-2); transform: translateY(-1px); border-color: var(--line);
+}
+.dest-tile-icon {
+  flex: none; display: grid; place-items: center; width: 38px; height: 38px;
+  border-radius: 11px; background: var(--green-soft); color: var(--green-dark);
+}
+.dest-tile-label { font-size: var(--fs-sm); font-weight: 700; line-height: 1.3; }
+@media (max-width: 420px) {
+  .home-map { gap: var(--sp-4); margin: var(--sp-5) 0 var(--sp-6); }
+  .dest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+  .dest-tile { min-height: 54px; padding: var(--sp-2) var(--sp-3); gap: var(--sp-2); }
+  .dest-tile-icon { width: 32px; height: 32px; border-radius: 9px; }
+  .dest-tile-icon svg { width: 19px; height: 19px; }
+  .dest-tile-label { font-size: var(--fs-xs); }
+}
