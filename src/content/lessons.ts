@@ -273,17 +273,24 @@ const beginnerLessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "7k/7p/8/8/8/8/8/2B1K3 w - - 0 1",
-      solutions: ["Bg5"],
-      mark: "g5",
+      fen: "6k1/1p6/p7/5p2/8/3B4/8/4K3 w - - 0 1",
+      solutions: ["Bxf5"],
       prompt: {
-        "ar-EG": "ده الفيل الأبيض (الطاقية). وديه للمربع الأخضر بالقطري. " + TAP_AR,
-        en: "This is the white bishop (the hat). Take it to the green square diagonally. " + TAP_EN,
+        "ar-EG": "الفيل بيمشي بالقطري. خد البيدق اللي محدش بيحميه.",
+        en: "The bishop travels diagonally. Take the pawn that nothing defends.",
       },
-      hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+      hint: {
+        "ar-EG": "البيدق اللي على a6 محمي بالبيدق b7. البيدق اللي على f5 لوحده على نفس القطري.",
+        en: "The pawn on a6 is guarded by the b7 pawn. The pawn on f5 stands alone on your diagonal.",
+      },
       expect: "any",
-      gain: { "ar-EG": "الفيل مشي بالقطري وفضل على نفس لونه.", en: "The bishop went diagonally and stayed on its own colour." },
-      why: { "ar-EG": "الفيل بيمشي بالقطري بس، من c1 لـ g5.", en: "The bishop only moves diagonally, from c1 to g5." },
+      gain: { "ar-EG": "الفيل مشي بالقطري وخد البيدق اللي محدش بيحميه.", en: "The bishop travelled its diagonal and took the pawn nothing defended." },
+      why: { "ar-EG": "الفيل بيمشي بالقطري بس. البيدق اللي على a6 محمي بالبيدق b7.", en: "A bishop only travels diagonals. The pawn on a6 is guarded by the b7 pawn." },
+      trap: {
+        move: "Bxa6",
+        reply: "bxa6",
+        cost: { "ar-EG": "البيدق على a6 محمي بالبيدق b7: bxa6 خد الفيل.", en: "The pawn on a6 is guarded by the b7 pawn: bxa6 took your bishop." },
+      },
     },
   },
   {
