@@ -311,7 +311,7 @@ function describe(facts) {
     goal["ar-EG"] = pickVariant(variant, [
       `كش يكسب ${AR_PIECE[facts.target]} بعد ما الملك يتحرك.`,
       "اضرب بالكش وخد القطعة اللي هتفضل مكشوفة.",
-      "هجوم بالكش: خد ${AR_PIECE[facts.target]} من غير ما تخسر حاجة.",
+      `كش يكسب ${AR_PIECE[facts.target]} بعد ما الملك يتحرك.`,
     ]);
     goal.en = pickVariant(variant, [
       `Check, and win the ${EN_PIECE[facts.target]} once the king moves.`,

@@ -1322,7 +1322,7 @@
     rating: 1661,
     fen: "8/3K4/8/1R6/8/4k2n/8/8 w - - 0 1",
     line: ["b5b3","e3d4","b3h3"],
-    goal: { "ar-EG": "هجوم بالكش: خد ${AR_PIECE[facts.target]} من غير ما تخسر حاجة.", en: "Attack with check and win the knight for free." },
+    goal: { "ar-EG": "كش يكسب الحصان بعد ما الملك يتحرك.", en: "Attack with check and win the knight for free." },
     explain: { "ar-EG": "Rb3+ كش. الأسود لازم يرد بـKd4، وبعدها بتاخد الحصان على h3.", en: "Rb3+ checks. Black must answer with Kd4, and then you take the knight on h3." },
   },
   {
@@ -1362,7 +1362,7 @@
     rating: 1695,
     fen: "8/8/5K2/8/1Q6/1p3n2/2k5/8 w - - 0 1",
     line: ["b4e4","c2c3","e4f3"],
-    goal: { "ar-EG": "هجوم بالكش: خد ${AR_PIECE[facts.target]} من غير ما تخسر حاجة.", en: "Attack with check and win the knight for free." },
+    goal: { "ar-EG": "كش يكسب الحصان بعد ما الملك يتحرك.", en: "Attack with check and win the knight for free." },
     explain: { "ar-EG": "Qe4+ كش. الأسود لازم يرد بـKc3، وبعدها بتاخد الحصان على f3.", en: "Qe4+ checks. Black must answer with Kc3, and then you take the knight on f3." },
   },
   {
@@ -1442,7 +1442,7 @@
     rating: 1760,
     fen: "1K2n3/8/8/p7/8/8/5Q2/7k w - - 0 1",
     line: ["f2e1","h1g2","e1e8"],
-    goal: { "ar-EG": "هجوم بالكش: خد ${AR_PIECE[facts.target]} من غير ما تخسر حاجة.", en: "Attack with check and win the knight for free." },
+    goal: { "ar-EG": "كش يكسب الحصان بعد ما الملك يتحرك.", en: "Attack with check and win the knight for free." },
     explain: { "ar-EG": "Qe1+ كش. الأسود لازم يرد بـKg2، وبعدها بتاخد الحصان على e8.", en: "Qe1+ checks. Black must answer with Kg2, and then you take the knight on e8." },
   },
   {
@@ -1462,7 +1462,7 @@
     rating: 1776,
     fen: "8/6N1/6K1/1Q6/8/2r5/7k/8 w - - 0 1",
     line: ["b5b2","c3c2","b2c2"],
-    goal: { "ar-EG": "هجوم بالكش: خد ${AR_PIECE[facts.target]} من غير ما تخسر حاجة.", en: "Attack with check and win the rook for free." },
+    goal: { "ar-EG": "كش يكسب الرخ بعد ما الملك يتحرك.", en: "Attack with check and win the rook for free." },
     explain: { "ar-EG": "Qb2+ كش. الأسود لازم يرد بـRc2، وبعدها بتاخد الرخ على c2.", en: "Qb2+ checks. Black must answer with Rc2, and then you take the rook on c2." },
   },
   {
@@ -1572,7 +1572,7 @@
     rating: 1850,
     fen: "4k3/8/R7/5K2/8/4q3/8/8 w - - 0 1",
     line: ["a6e6","e8f8","e6e3"],
-    goal: { "ar-EG": "هجوم بالكش: خد ${AR_PIECE[facts.target]} من غير ما تخسر حاجة.", en: "Attack with check and win the queen for free." },
+    goal: { "ar-EG": "كش يكسب الوزير بعد ما الملك يتحرك.", en: "Attack with check and win the queen for free." },
     explain: { "ar-EG": "Re6+ كش. الأسود لازم يرد بـKf8، وبعدها بتاخد الوزير على e3.", en: "Re6+ checks. Black must answer with Kf8, and then you take the queen on e3." },
   },
   {
@@ -1582,7 +1582,7 @@
     rating: 1849,
     fen: "1Q6/1K6/8/8/b7/4k3/8/8 w - - 0 1",
     line: ["b8a7","e3e4","a7a4"],
-    goal: { "ar-EG": "هجوم بالكش: خد ${AR_PIECE[facts.target]} من غير ما تخسر حاجة.", en: "Attack with check and win the bishop for free." },
+    goal: { "ar-EG": "كش يكسب الفيل بعد ما الملك يتحرك.", en: "Attack with check and win the bishop for free." },
     explain: { "ar-EG": "Qa7+ كش. الأسود لازم يرد بـKe4، وبعدها بتاخد الفيل على a4.", en: "Qa7+ checks. Black must answer with Ke4, and then you take the bishop on a4." },
   },
   {
@@ -1612,7 +1612,7 @@
     rating: 1874,
     fen: "8/8/n3p2K/8/8/8/6k1/3Q4 w - - 0 1",
     line: ["d1e2","g2g3","e2a6"],
-    goal: { "ar-EG": "هجوم بالكش: خد ${AR_PIECE[facts.target]} من غير ما تخسر حاجة.", en: "Attack with check and win the knight for free." },
+    goal: { "ar-EG": "كش يكسب الحصان بعد ما الملك يتحرك.", en: "Attack with check and win the knight for free." },
     explain: { "ar-EG": "Qe2+ كش. الأسود لازم يرد بـKg3، وبعدها بتاخد الحصان على a6.", en: "Qe2+ checks. Black must answer with Kg3, and then you take the knight on a6." },
   },
   ];
