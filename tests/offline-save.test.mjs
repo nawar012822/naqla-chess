@@ -67,11 +67,22 @@ test("a move list chess.js cannot replay is refused instead of stored", () => {
 
 test("the download is named after the game, so two games never share a file name", () => {
   const one = offlineFileName({ playedAt: "2026-12-06T08:30:00.000Z", whiteName: "You", blackName: "Stockfish" });
-  assert.equal(one, "naqla-2026-12-06-You-vs-Stockfish.pgn");
-  const two = offlineFileName({ playedAt: "2026-12-06T09:45:00.000Z", whiteName: "الأبيض", blackName: "الأسود" });
-  assert.equal(two, "naqla-2026-12-06-الأبيض-vs-الأسود.pgn");
+  assert.equal(one, "naqla-2026-12-06-0830-you-vs-stockfish.pgn");
+  // Two games of the same day stay apart by the time in the name.
+  const later = offlineFileName({ playedAt: "2026-12-06T09:45:00.000Z", whiteName: "You", blackName: "Stockfish" });
+  assert.notEqual(one, later);
   const messy = offlineFileName({ playedAt: "not-a-date", whiteName: "a/b c", blackName: "  " });
-  assert.match(messy, /^naqla-\d{4}-\d{2}-\d{2}-a-b-c-vs-player\.pgn$/);
+  assert.match(messy, /^naqla-\d{4}-\d{2}-\d{2}-\d{4}-a-b-c-vs-black\.pgn$/);
+});
+
+test("a file name is ASCII, because Chrome saves an Arabic name as \"download\"", () => {
+  const arabic = offlineFileName({ playedAt: "2026-12-06T09:45:00.000Z", whiteName: "الأبيض", blackName: "الأسود" });
+  assert.equal(arabic, "naqla-2026-12-06-0945-white-vs-black.pgn");
+  assert.match(arabic, /^[\x20-\x7E]+$/);
+  for (const name of ["You", "الأسود", "Игрок", "玩家", "a b"]) {
+    const file = offlineFileName({ playedAt: "2026-12-06T10:00:00.000Z", whiteName: name, blackName: name });
+    assert.match(file, /^[\x20-\x7E]+$/, name);
+  }
 });
 
 test("a finished game played signed out waits for the sign-in instead of being lost", () => {
