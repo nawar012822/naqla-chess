@@ -1367,11 +1367,23 @@ const advancedLessons: Lesson[] = [
     practice: {
       fen: "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
       solutions: ["Kd6", "Kf6"],
-      prompt: { "ar-EG": "دور الأبيض. الملك على e6 قدام البيدق. اتحرك خطوة بجنب ملك الخصم لحد ما البيدق يعدي.", en: "White to move. Your king is on e6 in front of the pawn. Step beside the enemy king to make room for the pawn." },
-      hint: { "ar-EG": "الملك يتحرك يمين أو شمال على نفس الصف.", en: "The king steps left or right along the same row." },
+      prompt: {
+        "ar-EG": "دور الأبيض. ملكك على e6 قدام البيدق، والبيدق مش قادر يتقدم لأن ملكك واقف قصاده. لاقي النقلة اللي تفتح له الطريق.",
+        en: "White to move. Your king is on e6 in front of the pawn, and the pawn cannot move because your own king stands on its square. Find the move that opens the way.",
+      },
+      hint: {
+        "ar-EG": "الملك بيتحرك خطوة واحدة على نفس الصف. لو رجعت لورا، ملك الخصم هو اللي هيمسك الموقف.",
+        en: "The king steps one square along the same row. Step back, and the enemy king takes the position instead.",
+      },
       expect: "any",
       gain: { "ar-EG": "ملكك بقى جنب ملك الخصم والبيدق حر وراك: الخصم مش قادر يعدّي.", en: "Your king is beside the enemy king and the pawn is free behind it: the enemy cannot get past." },
       why: { "ar-EG": "الملك لازم يزحزح ملك الخصم بمربع واحد بينهم، وإلا البيدق مش هيتحرك.", en: "The king has to push the enemy king back with one square between them, otherwise the pawn never moves." },
+      trap: {
+        move: "Kd5",
+        reply: "Kd7",
+        soft: true,
+        cost: { "ar-EG": "رجعت بالملك لورا، وKd7 وقف قدام بيدقك: لو قدمت البيدق، Kxe6 هياخده. الملك كان لازم يفضل قدام البيدق.", en: "You took the king backwards and Kd7 stepped in front of your pawn: push it now and Kxe6 takes it. The king belonged in front of the pawn." },
+      },
     },
   },
   {
