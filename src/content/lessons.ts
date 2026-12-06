@@ -670,6 +670,13 @@ const rulesLessons: Lesson[] = [
       prompt: { "ar-EG": "دور الأبيض. بيّت الملك ناحية الرخ اللي على اليمين (التبييت القصير).", en: "White to move. Castle the king toward the rook on the right (short castling)." },
       hint: { "ar-EG": "حرّك الملك خطوتين ناحية اليمين. الرخ هيتحرك لوحده.", en: "Move the king two squares to the right. The rook moves by itself." },
       expect: "castle",
+      gain: { "ar-EG": "التبييت القصير: الملك اتحرك خطوتين والرخ عدّى جنبه، كله في نقلة واحدة.", en: "Short castling: the king went two squares and the rook jumped beside it, all in one move." },
+      why: { "ar-EG": "النقلة دي مش تبييت. التبييت محتاج المربعات بين الملك والرخ فاضية، ومفيش كش على الملك.", en: "That move is not castling. Castling needs the squares between the king and the rook empty, and no check on the king." },
+      trap: {
+        move: "Bf4",
+        reply: "exf4",
+        cost: { "ar-EG": "الفيل على f4 مش محمي وقدام بيدق e5: exf4 خده، وخسرت فيل.", en: "The bishop on f4 had nothing defending it and stood in front of the e5 pawn: exf4 took it, and you lost a bishop." },
+      },
     },
   },
   {
@@ -834,6 +841,13 @@ const intermediateLessons: Lesson[] = [
       prompt: { "ar-EG": "دور الأبيض. الملك الأسود والرخ الأسود على نفس العمود. اعمل كش من تحت.", en: "White to move. The black king and black rook share a file. Give check from below." },
       hint: { "ar-EG": "الرخ الأبيض ينزل على عمود d. الملك لازم يتحرك والرخ وراه يتاخد.", en: "The white rook goes to the d-file. The king must move and the rook behind it falls." },
       expect: "check",
+      gain: { "ar-EG": "كش من تحت: الملك لازم يتحرك، والرخ اللي وراه بقى مكشوف.", en: "A check from below: the king has to move, and the rook behind it is left hanging." },
+      why: { "ar-EG": "المطلوب كش على العمود اللي فيه الملك والرخ: الرخ ينزل لـ d1، مش يطلع.", en: "This needs a check on the file that holds the king and the rook: the rook comes down to d1, not up the board." },
+      trap: {
+        move: "Ra8",
+        reply: "Rxa8",
+        cost: { "ar-EG": "الرخ طلع لـ a8 بدل ما يعمل كش: الرخ الأسود خده على طول.", en: "The rook went up to a8 instead of giving check: the black rook took it straight away." },
+      },
     },
   },
   {
@@ -971,6 +985,13 @@ const intermediateLessons: Lesson[] = [
         en: "The square sits between the king and the rook on the same line.",
       },
       expect: "check",
+      gain: { "ar-EG": "الشوكة: كش على الملك وهجوم على الرخ في نقلة واحدة، وواحدة منهم هتقع.", en: "The fork: check on the king and an attack on the rook in one move, and one of them falls." },
+      why: { "ar-EG": "المربع ده مش بيكش الملك ومش بيهدد الرخ. الحصان محتاج مربع يشوف الاتنين.", en: "That square neither checks the king nor threatens the rook. The knight needs a square that sees both." },
+      trap: {
+        move: "Ne7",
+        reply: "Kxe7",
+        cost: { "ar-EG": "الحصان على e7 مش بيكش، والملك خده على طول: ضيعت حصان من غير سبب.", en: "The knight on e7 gives no check, and the king simply took it: a knight thrown away." },
+      },
     },
   },
   {
@@ -1035,6 +1056,13 @@ const intermediateLessons: Lesson[] = [
       prompt: { "ar-EG": "دور الأبيض. حرّك الملكة بحيث تكش الملك وتهاجم الرخ الأسود مع بعض.", en: "White to move. Move the queen so that it checks the king and attacks the black rook together." },
       hint: { "ar-EG": "الملكة تطلع على القطري اللي فيه الملك والرخ.", en: "The queen goes to the diagonal that reaches both the king and the rook." },
       expect: "check",
+      gain: { "ar-EG": "كش وفورك في نقلة: الملك يتحرك، والرخ اللي على c4 بقى في مرمى الملكة.", en: "Check and a fork in one move: the king moves, and the rook on c4 is in the queen's sights." },
+      why: { "ar-EG": "المربع ده مش بيكش ومش بيهدد الرخ. عايز مربع يشوف الاتنين مع بعض.", en: "That square neither checks nor threatens the rook. The queen needs a square that sees both." },
+      trap: {
+        move: "Qc2",
+        reply: "Rxc2",
+        cost: { "ar-EG": "الملكة على c2 كانت في مرمى الرخ: Rxc2 خدها. الفورك محتاج مربع يشوف الملك والرخ مع بعض.", en: "The queen on c2 stood in the rook's line: Rxc2 took it. A fork needs a square that sees the king and the rook at once." },
+      },
     },
   },
   {
@@ -1150,6 +1178,13 @@ const intermediateLessons: Lesson[] = [
       prompt: { "ar-EG": "دور الأبيض. حصانك واقف قدام الرخ. خد الوزير الأسود بالحصان، والرخ هيكش.", en: "White to move. Your knight blocks your rook. Take the black queen with the knight, and the rook gives check." },
       hint: { "ar-EG": "الحصان بياخد الوزير على c3.", en: "The knight takes the queen on c3." },
       expect: "check",
+      gain: { "ar-EG": "خدت الوزير وكش مكتشف في نفس النقلة: الرخ اللي ورا الحصان هو اللي بيكش.", en: "You took the queen and gave discovered check in the same move: the rook behind the knight does the checking." },
+      why: { "ar-EG": "الحصان مش هو اللي بيكش، الرخ اللي وراه هو اللي بيكش. النقلة الصح تاخد الوزير وتفتح الطريق للرخ.", en: "The knight is not the piece giving check, the rook behind it is. The right move takes the queen and opens the rook's line." },
+      trap: {
+        move: "Nc5",
+        reply: "Qxe1",
+        cost: { "ar-EG": "الكش جه من الرخ اللي ورا الحصان، والوزير خد الرخ: الحصان كان لازم ياخد الوزير الأول.", en: "The check came from the rook behind the knight, and the queen took that rook: the knight had to take the queen first." },
+      },
     },
   },
 ];
@@ -1186,6 +1221,13 @@ const advancedLessons: Lesson[] = [
       prompt: { "ar-EG": "دور الأبيض. الأسود لسه خد حصانك بالفيل. اضحّي بالملكة: خد البيدق بالحصان. لو الأسود خد الملكة، في كش مات في تلات نقلات.", en: "White to move. Black just pinned your knight with his bishop. Sacrifice the queen: take the pawn with the knight. If Black takes the queen, there is mate in three moves." },
       hint: { "ar-EG": "الحصان على f3 بيروح للبيدق الأسود اللي في النص.", en: "The knight on f3 goes to the black pawn in the middle." },
       expect: "any",
+      gain: { "ar-EG": "ضحّيت بالملكة: خدت البيدق بالحصان، ولو الوزير خدها يبقى في كش مات في تل.", en: "You offered the queen: the knight took the pawn, and if the queen takes it there is mate in two." },
+      why: { "ar-EG": "الوزير على d1 مربوط بالفيل اللي على g4. أي نقلة تحرك الحصان من غير ما تعمل حاجة بتخلي الفيل ياخد الوزير.", en: "The queen on d1 is tied to the bishop on g4. Any move that shifts the knight without doing damage lets the bishop take the queen." },
+      trap: {
+        move: "Nd4",
+        reply: "Bxd1",
+        cost: { "ar-EG": "الحصان مشي من غير ما يعمل حاجة، والفيل خد الوزير: Bxd1.", en: "The knight stepped away without achieving anything, and the bishop took the queen: Bxd1." },
+      },
     },
   },
   {
@@ -1429,6 +1471,13 @@ const advancedLessons: Lesson[] = [
       prompt: { "ar-EG": "دور الأبيض. أنت كسبان رخ زيادة. بدّل الملكة بالملكة.", en: "White to move. You are a rook ahead. Trade queen for queen." },
       hint: { "ar-EG": "الملكة تاخد الملكة السودا على نفس العمود.", en: "The queen takes the black queen on the same file." },
       expect: "any",
+      gain: { "ar-EG": "بدّلت الوزير بالوزير وانت متقدم رخ: اللعبة بقت أبسط وانت لسه كسبان.", en: "You traded queens while a rook up: the game got simpler and you are still winning." },
+      why: { "ar-EG": "التبديل معناه إنك تاخد وزيره. أي نقلة تانية بتسيب وزيرك هو اللي يتاخد.", en: "Trading means taking his queen. Any other move leaves your own queen to be taken." },
+      trap: {
+        move: "Qd3",
+        reply: "Qxd3",
+        cost: { "ar-EG": "الملكة على d3 ملهاش حماية: Qxd3 خدها، وخسرت الوزير بدل ما تبدّله.", en: "The queen on d3 had nothing defending it: Qxd3 took it, and you lost the queen instead of trading it." },
+      },
     },
   },
   {

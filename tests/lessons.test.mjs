@@ -336,13 +336,15 @@ test("every authored trap is a real wrong move with a legal answer", () => {
   for (const lesson of lessons) {
     const trap = lesson.practice.trap;
     if (!trap) continue;
-    const legal = new Chess(lesson.practice.fen).moves();
-    assert.ok(legal.includes(trap.move), lesson.id + ": the trap move is not legal here: " + trap.move);
-    assert.ok(!lesson.practice.solutions.includes(trap.move), lesson.id + ": the trap is also an accepted answer");
+    // The page compares moves without their check and annotation marks, so the test does the same.
+    const norm = (san) => san.replace(/[+#!?]/g, "");
+    const legal = new Chess(lesson.practice.fen).moves().map(norm);
+    assert.ok(legal.includes(norm(trap.move)), lesson.id + ": the trap move is not legal here: " + trap.move);
+    assert.ok(!lesson.practice.solutions.map(norm).includes(norm(trap.move)), lesson.id + ": the trap is also an accepted answer");
     const after = new Chess(lesson.practice.fen);
     after.move(trap.move);
     if (trap.reply) {
-      assert.ok(after.moves().includes(trap.reply), lesson.id + ": the trap reply is not legal: " + trap.reply);
+      assert.ok(after.moves().map(norm).includes(norm(trap.reply)), lesson.id + ": the trap reply is not legal: " + trap.reply);
     } else {
       assert.ok(after.isStalemate() || after.isDraw(), lesson.id + ": a trap with no reply must end in a draw");
     }
