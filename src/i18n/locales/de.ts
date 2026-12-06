@@ -1381,6 +1381,7 @@ export const de = {
   "empty.tournamentsSeeOpen": "Offene ansehen",
   "empty.tournamentsSeeUpcoming": "Kommende ansehen",
   "empty.playGame": "Partie spielen",
+  "empty.followingAction": "Community ansehen",
   "empty.notifWhy": "Noch keine Aktivität auf deinem Konto. Benachrichtigungen kommen aus deinen Partien und Turnieren.",
   "empty.profileAction": "Partie analysieren",
   "notif.filter": "Benachrichtigungen filtern",

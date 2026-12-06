@@ -1381,6 +1381,7 @@ export const id = {
   "empty.tournamentsSeeOpen": "Lihat yang terbuka",
   "empty.tournamentsSeeUpcoming": "Lihat yang akan datang",
   "empty.playGame": "Main pertandingan",
+  "empty.followingAction": "Lihat komunitas",
   "empty.notifWhy": "Belum ada aktivitas di akunmu. Notifikasi datang dari pertandingan dan turnamenmu.",
   "empty.profileAction": "Analisis pertandingan",
   "notif.filter": "Filter notifikasi",

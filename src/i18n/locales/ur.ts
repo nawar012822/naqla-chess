@@ -1381,6 +1381,7 @@ export const ur = {
   "empty.tournamentsSeeOpen": "کھلے ٹورنامنٹ دیکھیں",
   "empty.tournamentsSeeUpcoming": "آنے والے دیکھیں",
   "empty.playGame": "گیم کھیلیں",
+  "empty.followingAction": "کمیونٹی دیکھیں",
   "empty.notifWhy": "آپ کے اکاؤنٹ پر ابھی کوئی سرگرمی نہیں۔ اطلاعات آپ کی گیمز اور ٹورنامنٹ سے آتی ہیں۔",
   "empty.profileAction": "گیم کا تجزیہ کریں",
   "notif.filter": "اطلاعات کو فلٹر کریں۔",

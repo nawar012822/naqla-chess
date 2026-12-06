@@ -1381,6 +1381,7 @@ export const tr = {
   "empty.tournamentsSeeOpen": "Açık olanları gör",
   "empty.tournamentsSeeUpcoming": "Yaklaşanları gör",
   "empty.playGame": "Maç oyna",
+  "empty.followingAction": "Topluluğu gör",
   "empty.notifWhy": "Hesabında henüz etkinlik yok. Bildirimler maçlarından ve turnuvalarından gelir.",
   "empty.profileAction": "Maçı incele",
   "notif.filter": "Bildirimleri filtrele",

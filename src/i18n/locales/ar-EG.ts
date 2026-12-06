@@ -1449,6 +1449,7 @@ export const arEG = {
   "empty.tournamentsSeeOpen": "شوف المفتوحة",
   "empty.tournamentsSeeUpcoming": "شوف القادمة",
   "empty.playGame": "العب مباراة",
+  "empty.followingAction": "شوف المجتمع",
   "empty.notifWhy": "لسه مفيش نشاط على حسابك. الإشعارات بتيجي من مبارياتك وبطولاتك.",
   "empty.profileAction": "حلّل مباراة",
   "notif.filter": "تصفية الإشعارات",

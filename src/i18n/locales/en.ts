@@ -1448,6 +1448,7 @@ export const en: Catalog = {
   "empty.tournamentsSeeOpen": "See the open tab",
   "empty.tournamentsSeeUpcoming": "See the upcoming tab",
   "empty.playGame": "Play a game",
+  "empty.followingAction": "See the community",
   "empty.notifWhy": "No activity on your account yet. Notifications come from your games and tournaments.",
   "empty.profileAction": "Analyse a game",
   "notif.filter": "Filter notifications",

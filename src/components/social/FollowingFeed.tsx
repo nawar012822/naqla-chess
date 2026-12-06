@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from "react";
 import { Link } from "../../lib/router.tsx";
+import { EmptyState } from "../EmptyState.tsx";
 import { useI18n } from "../../i18n/index.tsx";
 import { loadFollowingFeed, type FeedPost } from "../../features/social/follows.ts";
 
@@ -22,10 +23,11 @@ export function FollowingFeed() {
   if (posts === null) return <p className="social-muted" role="status">{t("social.loading")}</p>;
   if (posts.length === 0) {
     return (
-      <div className="social-empty">
-        <strong>{t("social.followingEmpty")}</strong>
-        <p>{t("social.followingEmptyBody")}</p>
-      </div>
+      <EmptyState
+        title={t("social.followingEmpty")}
+        body={t("social.followingEmptyBody")}
+        action={{ label: t("empty.followingAction"), to: "/community" }}
+      />
     );
   }
 

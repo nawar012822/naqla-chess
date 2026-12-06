@@ -1381,6 +1381,7 @@ export const ru = {
   "empty.tournamentsSeeOpen": "Открытые турниры",
   "empty.tournamentsSeeUpcoming": "Предстоящие турниры",
   "empty.playGame": "Сыграть партию",
+  "empty.followingAction": "Открыть сообщество",
   "empty.notifWhy": "На аккаунте пока нет активности. Уведомления приходят из ваших партий и турниров.",
   "empty.profileAction": "Разобрать партию",
   "notif.filter": "Фильтровать уведомления",
