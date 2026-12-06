@@ -125,7 +125,41 @@ Measured 2026-12-06 on this build, on one development machine against `vite prev
 
 Nothing broke at 100 concurrent. That is a statement about static file serving on one machine, and the honest reading is that page loads will not be the ceiling: Cloudflare serves static assets with no request charge and no meaningful limit on the free plan, and Pages Functions bill against the Workers free quota of 100,000 requests a day (developers.cloudflare.com/workers/platform/pricing).
 
-**What breaks first is the database write path, one request per move.** Every online move is a Postgres call, so concurrent games are concurrent writes on a free-tier project, and that is the number that matters for a hundred reviewers playing at once. It is not measured yet: the anonymous key cannot read `puzzles` at all (`PostgREST; error=42501`, which is the RLS doing its job), so the measurement needs a signed-in test account and a script that plays the move RPC under load. Until that runs, no one should claim a concurrent-game number.
+### The move path, measured
+
+    SUPABASE_URL=... SUPABASE_ANON_KEY=... SUPABASE_ACCESS_TOKEN=... SUPABASE_PROJECT_REF=... \
+      node scripts/load-moves.mjs --levels 5,15,40 --moves 6
+
+It signs up two throwaway accounts, opens real games between them with the lobby's own endpoint, plays legal moves (chess.js) through `POST /api/move` - the same call the board makes, so the Cloudflare Function, its rate limiter and the database are all in the path - and deletes everything it created afterwards.
+
+Measured 2026-12-06 against the live site, from one client address:
+
+| concurrent games | moves | failed | p50 | p95 | moves/s |
+| --- | --- | --- | --- | --- | --- |
+| 5 | 30 | 0 | 878 ms | 982 ms | 5.5 |
+| 15 | 90 | 8 | 878 ms | 1213 ms | 14.6 |
+| 40 | 240 | 218 | 1001 ms | 1309 ms | 41.9 |
+
+**What breaks first is the rate limiter, not the database.** `functions/api/_middleware.ts` caps `/api/move` at 120 requests a minute **per client address** (`src/lib/ratelimit.ts`, `API_RULES`), keyed as `ip|path`. From a single address the first refusals arrive at about 15 concurrent games, and at 40 concurrent games 210 of 240 moves came back `429 rate-limited`. No database error appeared at any level: the write path itself was never the thing that failed.
+
+That matters for a room full of people: if a company's reviewers sit behind one office address, they share a single bucket of 120 moves a minute for everybody in the building, so the third or fourth simultaneous game starts getting refusals. The fix is to key the limiter on the signed-in user when there is one and fall back to the address, which is a change to a security control and needs the owner's agreement.
+
+### After the fix: the same tests again
+
+The limiter now counts a request against the signed-in person (`limiterKey` in `src/lib/ratelimit.ts`, used by `functions/api/_middleware.ts`); the numeric limits are unchanged, and a missing, expired or junk token still counts against the address. Verified live on 2026-12-06 after the deploy:
+
+| what | before | after |
+| --- | --- | --- |
+| 15 concurrent games from one address | 8 of 90 moves refused (429) | 0 of 90 |
+| 20 concurrent games from one address | 156 of 160 refused (429) | 0 of 120 |
+| one signed-in user, 130 requests in a burst | refused past 120 | refused past 118 (12 of 130) |
+| two signed-in users, 80 requests each, one address | the address bucket filled and refused | 160 of 160 served |
+
+The last two rows are the point: many people behind one address no longer share a bucket, and the cap still bites for a single person, so nothing was loosened.
+
+At 40 concurrent games driven by only two accounts (20 games each, about 720 moves a minute per account) 43 of 240 moves were still refused - all of them the per-user cap, which is 2 moves a second, far past anything a person does while playing one game. **Open:** a hundred *distinct* people behind one office address was not tested, because it needs about a hundred accounts; the per-person keying is what makes that case different from the measured one.
+
+Two honest limits of these numbers: they come from one client address on one machine, so the absolute latencies include this network's distance to Cloudflare (roughly 0.9 s per move even at 5 games), and they do not measure many *different* addresses. The database ceiling itself is still unknown; the limiter refuses long before the database is stressed.
 
 ## Incident steps
 

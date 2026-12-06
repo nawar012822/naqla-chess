@@ -1,4 +1,4 @@
-import type { MessageKey } from "../../i18n/translate.ts";
+import { formatDateTime, type MessageKey } from "../../i18n/translate.ts";
 import type { AppNotification } from "./types.ts";
 
 export type NotificationText = { titleKey: MessageKey; bodyKey: MessageKey; vars: Record<string, string> };
@@ -17,7 +17,7 @@ function untilText(value: unknown, locale: string): string {
   if (typeof value !== "string") return "";
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat(locale === "ar-EG" ? "ar-EG" : "en", { dateStyle: "medium", timeStyle: "short" }).format(d);
+  return formatDateTime(locale === "ar-EG" ? "ar-EG" : "en", d);
 }
 
 export function describeNotification(n: Pick<AppNotification, "kind" | "params">, locale = "ar-EG"): NotificationText {

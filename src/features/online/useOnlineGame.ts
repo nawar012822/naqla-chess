@@ -22,6 +22,8 @@ export type OnlineGameRow = {
   white_ms: number;
   black_ms: number;
   increment_ms: number;
+  /** The starting clock of the game, so a rematch can offer the same time control. */
+  initial_ms: number;
   ply: number;
   last_move_at: string | null;
   time_category: string;

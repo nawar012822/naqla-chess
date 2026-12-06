@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { RateLimiter, ruleForPath } from "../src/lib/ratelimit.ts";
+import { RateLimiter, limiterKey, ruleForPath } from "../src/lib/ratelimit.ts";
 
 test("allows up to the limit, then refuses with a retry time", () => {
   const rl = new RateLimiter();
@@ -24,4 +24,19 @@ test("coach is limited harder than moves, unknown paths get the default", () => 
   assert.ok(ruleForPath("/api/coach").limit < ruleForPath("/api/move").limit);
   assert.equal(ruleForPath("/api/other").limit, 60);
   assert.equal(ruleForPath("/api/coach/").limit, ruleForPath("/api/coach").limit);
+});
+
+test("a signed-in request is counted against the person, not the address", () => {
+  const path = "/api/move";
+  const alice = limiterKey(path, { ip: "203.0.113.7", userId: "user-a" });
+  const bob = limiterKey(path, { ip: "203.0.113.7", userId: "user-b" });
+  assert.notEqual(alice, bob, "two people behind one address must not share a bucket");
+  assert.equal(alice, limiterKey(path + "/", { ip: "203.0.113.7", userId: "user-a" }));
+});
+
+test("a request without a verified user still counts against the address", () => {
+  const anon = limiterKey("/api/move", { ip: "203.0.113.7" });
+  assert.equal(anon, limiterKey("/api/move", { ip: "203.0.113.7", userId: null }));
+  assert.match(anon, /^ip:203\.0\.113\.7\|/);
+  assert.notEqual(anon, limiterKey("/api/move", { ip: "203.0.113.8" }));
 });

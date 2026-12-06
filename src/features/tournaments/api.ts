@@ -193,7 +193,6 @@ export function registrationState(row: TournamentRow, signedIn: boolean): "signI
   if (row.my_entry === "removed") return "removed";
   const now = Date.now();
   if (now < new Date(row.registration_opens_at).getTime()) return "notOpen";
-  if (now >= new Date(row.starts_at).getTime()) return "closed";
   if (row.players >= row.max_players) return "full";
   if (!signedIn) return "signIn";
   return "open";

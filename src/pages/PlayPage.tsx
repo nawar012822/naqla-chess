@@ -10,6 +10,9 @@ import { useBoardStyle } from "../lib/boardStyle.tsx";
 
 const PROMOTION_CHOICES = ["q", "r", "b", "n"] as const;
 
+/** A shape as well as a colour, so the state is never carried by colour alone. */
+const STATE_ICONS: Record<string, string> = { yourTurn: "●", turn: "●", opponentTurn: "○", thinking: "⋯", check: "!", finished: "■" };
+
 export function PlayPage() {
   const { t } = useI18n();
   const game = useGame();
@@ -18,6 +21,16 @@ export function PlayPage() {
 
   const promotionLabel = (choice: "q" | "r" | "b" | "n") =>
     choice === "q" ? t("play.queen") : choice === "r" ? t("play.rook") : choice === "b" ? t("play.bishop") : t("play.knight");
+
+  // The board always states one thing in words: whose turn it is, that a king is in check, or how it ended.
+  const state = game.boardState;
+  const sideWord = (side: "w" | "b") => (side === "w" ? t("play.white") : t("play.black"));
+  const stateLabel = state.labelSide ? t(state.labelKey, { side: sideWord(state.labelSide) }) : t(state.labelKey);
+  const stateDetail = state.phase === "finished" && state.reasonKey
+    ? t(state.reasonKey)
+    : state.phase === "check" || state.phase === "thinking" || state.phase === "opponentTurn"
+      ? t("play.turnTemplate", { side: sideWord(state.sideToMove) })
+      : t("play.boardHint");
 
   return (
     <section className="content-page play-page">
@@ -95,7 +108,7 @@ export function PlayPage() {
           )}
 
           <div className="players-row">
-            <div className={game.game.turn() === "b" && !game.ended ? "player-card active-player" : "player-card"}>
+            <div className={game.ended ? "player-card" : game.game.turn() === "b" ? "player-card active-player" : "player-card inactive-player"}>
               <span className="avatar black-avatar">♚</span>
               <span>
                 <strong>{game.gameMode === "computer" ? (game.playerColor === "b" ? t("play.you") : t("play.computerName")) : t("play.black")}</strong>
@@ -106,7 +119,7 @@ export function PlayPage() {
                   Checked 2026-12-06; do not add dir here. */}
               <span className={game.clockRunning === "b" && !game.ended ? "player-clock running" : "player-clock"} data-side="b">{formatClock(game.clockRemaining("b"))}</span>
             </div>
-            <div className={game.game.turn() === "w" && !game.ended ? "player-card active-player" : "player-card"}>
+            <div className={game.ended ? "player-card" : game.game.turn() === "w" ? "player-card active-player" : "player-card inactive-player"}>
               <span className="avatar white-avatar">♔</span>
               <span>
                 <strong>{game.gameMode === "computer" ? (game.playerColor === "w" ? t("play.you") : t("play.computerName")) : t("play.white")}</strong>
@@ -115,6 +128,14 @@ export function PlayPage() {
               <span className="player-turn">{game.game.turn() === "w" && !game.ended ? "●" : ""}</span>
               <span className={game.clockRunning === "w" && !game.ended ? "player-clock running" : "player-clock"} data-side="w">{formatClock(game.clockRemaining("w"))}</span>
             </div>
+          </div>
+
+          <div className={`game-state game-state-${state.tone}`} data-phase={state.phase} role="status" aria-live="polite">
+            <span className="game-state-icon" aria-hidden="true">{STATE_ICONS[state.phase] ?? "●"}</span>
+            <span className="game-state-body">
+              <strong>{stateLabel}</strong>
+              <small>{stateDetail}</small>
+            </span>
           </div>
 
           <Board
@@ -144,14 +165,38 @@ export function PlayPage() {
           )}
 
           <p className="board-hint">
-            {game.engineError || (game.ended ? t("play.gameOver") : game.engineThinking ? t("play.computerThinking") : t("play.boardHint"))}
+            {game.engineError || (game.ended ? t("play.boardLocked") : game.engineThinking ? t("play.computerThinking") : t("play.boardHint"))}
           </p>
+
+          {game.ended && (
+            <div className="game-result" data-outcome={state.outcome ?? (state.draw ? "draw" : "result")}>
+              <div className="game-result-text">
+                <strong>{t(state.resultKey ?? "play.gameOver")}</strong>
+                <small>{state.reasonKey ? t(state.reasonKey) : t("play.gameOver")}</small>
+              </div>
+              <div className="game-result-actions">
+                {game.reviewSave.status === "saved" && game.reviewSave.gameId && (
+                  <Link className="primary-button" to={`/analysis?game=${game.reviewSave.gameId}`}>{t("online.reviewGame")}</Link>
+                )}
+                {game.reviewSave.status === "saving" && <span className="review-note" role="status">{t("play.reviewSaving")}</span>}
+                {game.reviewSave.status === "saved" && <span className="review-note">{t("play.reviewSaved")}</span>}
+                {game.reviewSave.status === "signedOut" && (
+                  <Link className="secondary-button" to="/account">{t("play.reviewSignIn")}</Link>
+                )}
+                {game.reviewSave.status === "failed" && (
+                  <>
+                    <span className="review-note review-note-error" role="alert">{t("play.reviewFailed")}</span>
+                    <button type="button" className="secondary-button" onClick={game.retryReviewSave}>{t("common.retry")}</button>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
 
           <div className="board-controls">
             <button type="button" className="primary-button" onClick={game.resetGame}><span>＋</span>{t("play.newGame")}</button>
             <button type="button" className="secondary-button" onClick={game.undoMove} disabled={game.history.length === 0 || game.engineThinking || game.ended}>↶ {t("play.undo")}</button>
             <button type="button" className="secondary-button" aria-label={t("settings.orientation")} onClick={() => game.setFlipped(!game.flipped)}>⇅ {t("play.flip")}</button>
-            <button type="button" className="secondary-button export-button" onClick={game.downloadPgn}>↓ {t("play.export")}</button>
           </div>
         </div>
 
@@ -199,10 +244,11 @@ export function PlayPage() {
           <div className="pgn-card exported-card">
             <div className="card-heading">
               <div><span className="card-kicker">CURRENT GAME</span><h2>{t("play.currentGame")}</h2></div>
-              <button type="button" className="text-button" onClick={() => void game.copyPgn()}>{t("play.copyPgn")}</button>
+              {/* No move, no PGN: both controls stay off until there is something real to copy or download. */}
+              <button type="button" className="text-button" onClick={() => void game.copyPgn()} disabled={!game.pgnText}>{t("play.copyPgn")}</button>
             </div>
             <pre>{game.pgnText || t("play.noPgn")}</pre>
-            <button type="button" className="secondary-button" onClick={game.downloadPgn}>↓ {t("play.export")}</button>
+            <button type="button" className="secondary-button" onClick={game.downloadPgn} disabled={!game.pgnText}>↓ {t("play.export")}</button>
           </div>
         </div>
       </section>

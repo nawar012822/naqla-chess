@@ -13,7 +13,8 @@
     "restore-check": "node scripts/restore-check.mjs",
     "rls-live": "node scripts/rls-live.mjs",
     "e2e": "playwright test",
-    "scan:secrets": "node scripts/secret-scan.mjs --history"
+    "scan:secrets": "node scripts/secret-scan.mjs --history",
+    "test:ci": "node scripts/test-ci.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

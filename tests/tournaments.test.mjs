@@ -24,13 +24,17 @@ function row(overrides = {}) {
   };
 }
 
-test("registration is open only while it is published, inside the window, with room", () => {
+test("registration is open while it is published, once the window opens, with room", () => {
   assert.equal(registrationState(row(), true), "open");
   assert.equal(registrationState(row(), false), "signIn");
   assert.equal(registrationState(row({ players: 8 }), true), "full");
   assert.equal(registrationState(row({ players: 8 }), false), "full", "a full field is full for visitors too");
   assert.equal(registrationState(row({ registration_opens_at: new Date(Date.now() + 60_000).toISOString() }), true), "notOpen");
-  assert.equal(registrationState(row({ starts_at: new Date(Date.now() - 60_000).toISOString() }), true), "closed");
+  assert.equal(
+    registrationState(row({ starts_at: new Date(Date.now() - 60_000).toISOString() }), true),
+    "open",
+    "a published tournament past its start time still takes players until it actually starts",
+  );
   assert.equal(registrationState(row({ status: "running" }), true), "closed");
   assert.equal(registrationState(row({ status: "finished" }), true), "closed");
   assert.equal(registrationState(row({ status: "canceled" }), true), "closed");
