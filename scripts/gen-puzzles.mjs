@@ -300,7 +300,7 @@ function describe(facts) {
     goal.en = pickVariant(variant, [
       "The pawn is one step from the last rank. Promote it.",
       "Push the pawn to the last rank and promote.",
-      "This ending turns on a promotion. Take it.",
+      "This ending turns on a promotion. Promote the pawn.",
     ]);
     explain["ar-EG"] = `${firstSan} والبيدق بقى ${AR_PIECE[facts.promotion]}، ومفيش حاجة بتاخده.`;
     explain.en = `${firstSan} and the pawn becomes a ${EN_PIECE[facts.promotion]}, with nothing to take it.`;

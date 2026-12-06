@@ -572,7 +572,7 @@
     rating: 1117,
     fen: "4k3/2P5/8/8/1K6/8/8/8 w - - 0 1",
     line: ["c7c8q"],
-    goal: { "ar-EG": "النهاية بتحتاج بيدق يوصل. رقّي البيدق.", en: "This ending turns on a promotion. Take it." },
+    goal: { "ar-EG": "النهاية بتحتاج بيدق يوصل. رقّي البيدق.", en: "This ending turns on a promotion. Promote the pawn." },
     explain: { "ar-EG": "c8=Q+ والبيدق بقى الوزير، ومفيش حاجة بتاخده.", en: "c8=Q+ and the pawn becomes a queen, with nothing to take it." },
   },
   {
@@ -612,7 +612,7 @@
     rating: 1137,
     fen: "8/3P4/8/8/1k6/6K1/8/8 w - - 0 1",
     line: ["d7d8q"],
-    goal: { "ar-EG": "النهاية بتحتاج بيدق يوصل. رقّي البيدق.", en: "This ending turns on a promotion. Take it." },
+    goal: { "ar-EG": "النهاية بتحتاج بيدق يوصل. رقّي البيدق.", en: "This ending turns on a promotion. Promote the pawn." },
     explain: { "ar-EG": "d8=Q والبيدق بقى الوزير، ومفيش حاجة بتاخده.", en: "d8=Q and the pawn becomes a queen, with nothing to take it." },
   },
   {
@@ -632,7 +632,7 @@
     rating: 1147,
     fen: "8/P7/8/3k4/8/6K1/8/8 w - - 0 1",
     line: ["a7a8q"],
-    goal: { "ar-EG": "النهاية بتحتاج بيدق يوصل. رقّي البيدق.", en: "This ending turns on a promotion. Take it." },
+    goal: { "ar-EG": "النهاية بتحتاج بيدق يوصل. رقّي البيدق.", en: "This ending turns on a promotion. Promote the pawn." },
     explain: { "ar-EG": "a8=Q+ والبيدق بقى الوزير، ومفيش حاجة بتاخده.", en: "a8=Q+ and the pawn becomes a queen, with nothing to take it." },
   },
   {
@@ -722,7 +722,7 @@
     rating: 1220,
     fen: "4K3/6P1/8/8/8/2p5/8/1k6 w - - 0 1",
     line: ["g7g8q"],
-    goal: { "ar-EG": "النهاية بتحتاج بيدق يوصل. رقّي البيدق.", en: "This ending turns on a promotion. Take it." },
+    goal: { "ar-EG": "النهاية بتحتاج بيدق يوصل. رقّي البيدق.", en: "This ending turns on a promotion. Promote the pawn." },
     explain: { "ar-EG": "g8=Q والبيدق بقى الوزير، ومفيش حاجة بتاخده.", en: "g8=Q and the pawn becomes a queen, with nothing to take it." },
   },
   {
@@ -802,7 +802,7 @@
     rating: 1271,
     fen: "8/5P2/8/8/1K6/6p1/6k1/8 w - - 0 1",
     line: ["f7f8q"],
-    goal: { "ar-EG": "النهاية بتحتاج بيدق يوصل. رقّي البيدق.", en: "This ending turns on a promotion. Take it." },
+    goal: { "ar-EG": "النهاية بتحتاج بيدق يوصل. رقّي البيدق.", en: "This ending turns on a promotion. Promote the pawn." },
     explain: { "ar-EG": "f8=Q والبيدق بقى الوزير، ومفيش حاجة بتاخده.", en: "f8=Q and the pawn becomes a queen, with nothing to take it." },
   },
   {
@@ -842,7 +842,7 @@
     rating: 1318,
     fen: "8/P7/8/8/8/5K2/k4p2/8 w - - 0 1",
     line: ["a7a8q"],
-    goal: { "ar-EG": "النهاية بتحتاج بيدق يوصل. رقّي البيدق.", en: "This ending turns on a promotion. Take it." },
+    goal: { "ar-EG": "النهاية بتحتاج بيدق يوصل. رقّي البيدق.", en: "This ending turns on a promotion. Promote the pawn." },
     explain: { "ar-EG": "a8=Q+ والبيدق بقى الوزير، ومفيش حاجة بتاخده.", en: "a8=Q+ and the pawn becomes a queen, with nothing to take it." },
   },
   {
@@ -882,7 +882,7 @@
     rating: 1343,
     fen: "8/1P1k4/8/8/5K2/8/5p2/8 w - - 0 1",
     line: ["b7b8q"],
-    goal: { "ar-EG": "النهاية بتحتاج بيدق يوصل. رقّي البيدق.", en: "This ending turns on a promotion. Take it." },
+    goal: { "ar-EG": "النهاية بتحتاج بيدق يوصل. رقّي البيدق.", en: "This ending turns on a promotion. Promote the pawn." },
     explain: { "ar-EG": "b8=Q والبيدق بقى الوزير، ومفيش حاجة بتاخده.", en: "b8=Q and the pawn becomes a queen, with nothing to take it." },
   },
   {
@@ -902,7 +902,7 @@
     rating: 1354,
     fen: "5K2/6P1/7k/8/8/1p6/8/8 w - - 0 1",
     line: ["g7g8q"],
-    goal: { "ar-EG": "النهاية بتحتاج بيدق يوصل. رقّي البيدق.", en: "This ending turns on a promotion. Take it." },
+    goal: { "ar-EG": "النهاية بتحتاج بيدق يوصل. رقّي البيدق.", en: "This ending turns on a promotion. Promote the pawn." },
     explain: { "ar-EG": "g8=Q والبيدق بقى الوزير، ومفيش حاجة بتاخده.", en: "g8=Q and the pawn becomes a queen, with nothing to take it." },
   },
   {
@@ -962,7 +962,7 @@
     rating: 1404,
     fen: "8/3P4/8/5K2/8/k3p3/8/8 w - - 0 1",
     line: ["d7d8q"],
-    goal: { "ar-EG": "النهاية بتحتاج بيدق يوصل. رقّي البيدق.", en: "This ending turns on a promotion. Take it." },
+    goal: { "ar-EG": "النهاية بتحتاج بيدق يوصل. رقّي البيدق.", en: "This ending turns on a promotion. Promote the pawn." },
     explain: { "ar-EG": "d8=Q والبيدق بقى الوزير، ومفيش حاجة بتاخده.", en: "d8=Q and the pawn becomes a queen, with nothing to take it." },
   },
   {
