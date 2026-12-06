@@ -29,3 +29,7 @@ test('the bounded lesson column is centered without reducing the board size', ()
   assert.ok(view.includes('style={{ marginInline: "auto", width: "100%" }}'));
   assert.ok(!view.includes('maxWidth:'), 'keep the existing lesson and board measures');
 });
+
+test('changing the lesson remounts its board, selection and result state', () => {
+  assert.match(source, /<LessonView\s+key=\{open\.id\}/);
+});

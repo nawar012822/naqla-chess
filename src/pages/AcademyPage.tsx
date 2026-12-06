@@ -151,6 +151,7 @@ export function AcademyPage() {
         />
       ) : open ? (
         <LessonView
+          key={open.id}
           lesson={open}
           done={completed.includes(open.id)}
           step={step}
