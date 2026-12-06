@@ -191,6 +191,43 @@ for (const puzzle of puzzles) {
     if (pieces > 12 && !promotes) add(puzzle, "theme-endgame", `${pieces} pieces on the board and no promotion`);
   }
 
+  // 10. A goal that promises material "for free" has to be a line that wins that piece and keeps
+  // it. Seven attack puzzles promised a free capture the first move never made, and the audit did
+  // not notice because it only checked that the line reached the theme.
+  const freeText = `${goalAr} ${goalEn}`;
+  if (/for free|من غير ما تخسر|مجان/i.test(freeText)) {
+    const promised = PIECE_WORDS.find((word) => [...word.ar, ...word.en].some((name) => freeText.toLowerCase().includes(name.toLowerCase())));
+    if (!promised) {
+      add(puzzle, "free-claim-unnamed", "the goal promises material for free without naming the piece");
+    } else {
+      const winning = moves.find((move) => move.captured === promised.type);
+      if (!winning) {
+        add(puzzle, "free-claim-not-won", `the goal promises a free ${promised.type} but the line never takes one`);
+      } else if (canRecapture(winning.fenAfter, winning.to)) {
+        add(puzzle, "free-claim-recaptured", `${winning.san} takes the ${promised.type} but it can be taken straight back`);
+      }
+    }
+  }
+
+  // 11. If the goal says the king moves before the piece is won, the opponent's reply has to be a
+  // king move. The corrected Arabic wording on the attack puzzles made that claim, and on one of
+  // them black actually answers with a rook block.
+  if (/بعد ما الملك يتحرك|once the king moves|after the king moves/i.test(freeText)) {
+    const reply = (() => {
+      try {
+        const game = new Chess(puzzle.fen);
+        game.move({ from: puzzle.line[0].slice(0, 2), to: puzzle.line[0].slice(2, 4) });
+        const move = game.move({ from: puzzle.line[1].slice(0, 2), to: puzzle.line[1].slice(2, 4) });
+        return move ? { piece: move.piece, san: move.san } : null;
+      } catch {
+        return null;
+      }
+    })();
+    if (!reply || reply.piece !== "k") {
+      add(puzzle, "king-move-claim", `the goal says the king moves, but black answers ${reply?.san ?? "with nothing legal"}`);
+    }
+  }
+
   // 9. A tactic or attack puzzle must carry a motif the board proves, or one the goal names and
   // the position really has. A pin or a sacrifice is often consumed by the answer itself, so the
   // tags (measured after the move) come back empty while the claim is still true.

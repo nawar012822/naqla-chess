@@ -1462,7 +1462,7 @@
     rating: 1776,
     fen: "8/6N1/6K1/1Q6/8/2r5/7k/8 w - - 0 1",
     line: ["b5b2","c3c2","b2c2"],
-    goal: { "ar-EG": "كش يكسب الرخ بعد ما الملك يتحرك.", en: "Attack with check and win the rook for free." },
+    goal: { "ar-EG": "كش يكسب الرخ بعد ما يردّ الأسود بالرخ.", en: "Attack with check and win the rook for free." },
     explain: { "ar-EG": "Qb2+ كش. الأسود لازم يرد بـRc2، وبعدها بتاخد الرخ على c2.", en: "Qb2+ checks. Black must answer with Rc2, and then you take the rook on c2." },
   },
   {
