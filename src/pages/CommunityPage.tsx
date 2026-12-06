@@ -75,7 +75,10 @@ function timeAgo(locale: string, iso: string): string {
 export function CommunityPage() {
   const { t, locale } = useI18n();
   const auth = useAuth();
-  const [view, setView] = useState<"chat" | "posts" | "activity">("chat");
+  // A signed-out visitor lands on the posts feed: the chat room is an empty room with a disabled
+  // input, and opening there read as "this site is empty" when the feed actually has posts.
+  const [view, setView] = useState<"chat" | "posts" | "activity">(() => (auth.status === "signedOut" ? "posts" : "chat"));
+  const landedSignedOut = useRef(false);
   const [scope, setScope] = useState<FeedScope>("all");
   // null means "الكل": the feed exactly as it is today. A topic narrows it without changing the scope.
   const [topic, setTopic] = useState<Topic | null>(null);
@@ -107,6 +110,15 @@ export function CommunityPage() {
   const [avatars, setAvatars] = useState<Record<string, string>>({});
 
   const signedIn = auth.status === "signedIn";
+
+  // The auth state resolves after the first render, so the initial value above is usually "chat".
+  // Move a visitor to the feed once, the first time the session is known to be absent; a signed-in
+  // person keeps the chat tab exactly as before.
+  useEffect(() => {
+    if (auth.status !== "signedOut" || landedSignedOut.current) return;
+    landedSignedOut.current = true;
+    setView("posts");
+  }, [auth.status]);
 
   // A draft handed over by another page (a saved analysis, for example) opens the posts tab.
   useEffect(() => {
@@ -443,12 +455,16 @@ export function CommunityPage() {
         <EmptyState
           title={t(topicLabelKey[topic])}
           body={t(topicEmptyKey[topic])}
-          action={{
+          action={signedIn ? {
             label: t("community.emptyTopicAction"),
             onClick: () => {
               setComposerFor(topic);
               document.getElementById("community-composer")?.focus();
             },
+          } : {
+            // Signed out there is no composer to focus, so the action goes where the composer is.
+            label: t("account.signIn"),
+            to: "/account",
           }}
         />
       )}
@@ -480,12 +496,22 @@ export function CommunityPage() {
               </p>
             )}
             <div className="post-actions">
-              <button type="button" className={`post-action${post.my_reaction ? " is-on" : ""}`} onClick={() => void react(post)} aria-pressed={post.my_reaction}>
-                ♥ {post.reactions}
-              </button>
-              <button type="button" className="post-action" onClick={() => void toggleComments(post)} aria-expanded={openComments === post.id}>
-                {t("community.comments")} {post.comments}
-              </button>
+              {signedIn ? (
+                <button type="button" className={`post-action${post.my_reaction ? " is-on" : ""}`} onClick={() => void react(post)} aria-pressed={post.my_reaction}>
+                  ♥ {post.reactions}
+                </button>
+              ) : (
+                // Signed out there is nothing to press: show the count rather than a control that
+                // swallows the tap and changes nothing.
+                <span className="post-count">♥ {post.reactions}</span>
+              )}
+              {signedIn ? (
+                <button type="button" className="post-action" onClick={() => void toggleComments(post)} aria-expanded={openComments === post.id}>
+                  {t("community.comments")} {post.comments}
+                </button>
+              ) : (
+                <span className="post-count">{t("community.comments")} {post.comments}</span>
+              )}
               {post.mine && (
                 <button type="button" className="post-action danger" onClick={() => void remove(post)}>{t("community.delete")}</button>
               )}

@@ -1438,6 +1438,8 @@ D
 .post-action { min-height: 34px; padding: 0 11px; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); color: var(--muted); font: 800 11px "DM Sans", "Cairo", sans-serif; cursor: pointer; }
 .post-action.is-on { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
 .post-action.danger { color: #8a3b2a; }
+/* A count a signed-out visitor cannot act on: same weight as the buttons beside it, no button look. */
+.post-count { display: inline-flex; align-items: center; min-height: 34px; font: 800 11px "DM Sans", "Cairo", sans-serif; color: var(--muted); }
 .post-comments { display: grid; gap: 9px; padding-top: 10px; border-top: 1px solid var(--line); }
 .comment-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .comment-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.65; }
@@ -1779,6 +1781,7 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .post-meta, .post-action, .media-button, .post-card .report-form label { color: #5c6357; }
 .theme-dark .tournaments-page .content-heading p, .theme-dark .community-page .content-heading p,
 .theme-dark .post-meta, .theme-dark .post-action, .theme-dark .media-button, .theme-dark .post-card .report-form label { color: #c6cec5; }
+.theme-dark .post-count { color: #c6cec5; }
 .post-action { min-height: 44px; }
 @media (max-width: 480px) { .friend-chip { width: 36px; height: 36px; } }
 .post-vis { color: #5c6357; font-size: 10px; }
