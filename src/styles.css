@@ -2642,5 +2642,5 @@ p { text-wrap: pretty; }
 .admin-tour-boards { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; gap: var(--sp-1); }
 .admin-tour-boards > li { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: baseline; justify-content: space-between; }
 @media (max-width: 480px) {
-  .admin-tour-boards > li { flex-direction: column; gap: 2px; }
+  .admin-tour-boards > li { flex-direction: column; gap: 2px; justify-content: flex-start; }
 }

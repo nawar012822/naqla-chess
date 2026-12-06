@@ -24,7 +24,12 @@ export type TournamentDraftProblem =
   | "admin.tourTimeRequired"
   | null;
 
-export const TOURNAMENT_FORMATS = ["swiss", "arena", "round_robin", "knockout", "friendly"] as const;
+/**
+ * Exactly the formats the database accepts (create_tournament and update_tournament both check this
+ * list). The panel renders its select from here so the two cannot drift again: the form used to offer
+ * "arena", which no function accepts, and hid round_robin and friendly, which it does.
+ */
+export const TOURNAMENT_FORMATS = ["swiss", "round_robin", "knockout", "friendly"] as const;
 
 function isPowerOfTwo(value: number): boolean {
   return value > 0 && (value & (value - 1)) === 0;

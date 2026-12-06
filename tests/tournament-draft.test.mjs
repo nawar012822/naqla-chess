@@ -42,3 +42,10 @@ test("a knockout needs a power of two", () => {
 test("a time control is required", () => {
   assert.equal(tournamentDraftProblem({ ...good, timeControl: "  " }, now), "admin.tourTimeRequired");
 });
+
+test("the formats the form offers are exactly the ones the database accepts", async () => {
+  const { TOURNAMENT_FORMATS } = await import("../src/features/admin/tournamentDraft.ts");
+  // create_tournament and update_tournament both refuse anything outside this list, so an option the
+  // form offers that is not here is a button that can only fail. "arena" was exactly that.
+  assert.deepEqual([...TOURNAMENT_FORMATS].sort(), ["friendly", "knockout", "round_robin", "swiss"]);
+});

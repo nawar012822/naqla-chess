@@ -66,7 +66,7 @@ import {
   type StaffRole,
 } from "../features/admin/owner.ts";
 import type { ServiceCheck, ServiceStatus } from "../features/admin/owner.ts";
-import { tournamentDraftProblem } from "../features/admin/tournamentDraft.ts";
+import { TOURNAMENT_FORMATS, tournamentDraftProblem } from "../features/admin/tournamentDraft.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { lessons } from "../content/lessons.ts";
 import { puzzles } from "../content/puzzles.ts";
@@ -737,9 +737,9 @@ export function AdminPage() {
               </label>
               <label className="admin-field"><span>{t("admin.tourFormat")}</span>
                 <select className="import-input" value={tournamentDraft.format} onChange={(event) => setTournamentDraft({ ...tournamentDraft, format: event.target.value })}>
-                  <option value="swiss">swiss</option>
-                  <option value="arena">arena</option>
-                  <option value="knockout">knockout</option>
+                  {TOURNAMENT_FORMATS.map((value) => (
+                    <option key={value} value={value}>{value}</option>
+                  ))}
                 </select>
               </label>
               <label className="admin-field"><span>{t("admin.tourTime")}</span>
