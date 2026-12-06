@@ -2412,3 +2412,11 @@ p { text-wrap: pretty; }
 .academy-daily strong { font-size: 17px; }
 .academy-daily span { font-size: var(--fs-sm); line-height: 1.8; color: var(--muted); }
 .academy-daily .academy-streak { font-size: var(--fs-xs); font-weight: 700; color: var(--ink); opacity: .8; }
+
+/* Academy level head on a phone: icon, count and the quiz button take the first row,
+   the title and description get the full card width underneath. Without this the copy
+   was squeezed to 95px and broke one word per line. Markup untouched; 420 and below only. */
+@media (max-width: 420px) {
+  .level-head { flex-wrap: wrap; row-gap: var(--sp-2); }
+  .level-copy { flex: 1 0 100%; }
+}
