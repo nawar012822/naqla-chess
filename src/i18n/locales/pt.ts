@@ -1284,6 +1284,7 @@ export const pt = {
   "social.boardNotYet": "A classificação não está disponível no momento",
   "social.boardNotYetBody": "Nenhum dado de classificação voltou. Tente novamente em alguns instantes.",
   "social.boardNote": "Apenas os jogos classificados contam para a classificação.",
+  "social.boardOnePlayer": "Por enquanto só há um jogador na classificação. Assim que um segundo jogador terminar um jogo classificado, ele aparecerá aqui ao lado.",
   "social.boardGamesShort": "{count} jogos",
   "social.playerTitle": "Perfil do jogador",
   "social.playerIntro": "A página pública de um jogador: classificação e amigos.",

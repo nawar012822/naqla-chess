@@ -1284,6 +1284,7 @@ export const fr = {
   "social.boardNotYet": "Le classement n'est pas disponible pour le moment",
   "social.boardNotYetBody": "Aucune donnée de notation n'est revenue. Réessayez dans un instant.",
   "social.boardNote": "Seuls les jeux classés comptent pour le classement.",
+  "social.boardOnePlayer": "Un seul joueur figure pour l'instant au classement. Dès qu'un deuxième joueur termine une partie classée, il apparaîtra ici à côté de lui.",
   "social.boardGamesShort": "{count} jeux",
   "social.playerTitle": "Profil du joueur",
   "social.playerIntro": "La page publique d'un joueur : classement et amis.",

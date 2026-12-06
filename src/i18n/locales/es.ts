@@ -1284,6 +1284,7 @@ export const es = {
   "social.boardNotYet": "La clasificación no está disponible en este momento.",
   "social.boardNotYetBody": "No se obtuvieron datos de calificación. Inténtalo de nuevo en un momento.",
   "social.boardNote": "Sólo los juegos puntuados cuentan para la clasificación.",
+  "social.boardOnePlayer": "De momento sólo hay un jugador en la clasificación. En cuanto otro jugador termine una partida puntuada, aparecerá aquí a su lado.",
   "social.boardGamesShort": "{count} juegos",
   "social.playerTitle": "Perfil del jugador",
   "social.playerIntro": "La página pública de un jugador: valoración y amigos.",

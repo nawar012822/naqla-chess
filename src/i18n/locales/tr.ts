@@ -1284,6 +1284,7 @@ export const tr = {
   "social.boardNotYet": "Puan durumu şu anda mevcut değil",
   "social.boardNotYetBody": "Hiçbir derecelendirme verisi gelmedi. Birazdan tekrar deneyin.",
   "social.boardNote": "Yalnızca derecelendirilmiş oyunlar sıralamalara dahil edilir.",
+  "social.boardOnePlayer": "Şu an sıralamada yalnızca bir oyuncu var. İkinci bir oyuncu derecelendirilmiş bir oyunu bitirir bitirmez burada onun yanında görünecek.",
   "social.boardGamesShort": "{count} oyunlar",
   "social.playerTitle": "Oyuncu profili",
   "social.playerIntro": "Bir oyuncunun genel sayfası: derecelendirme ve arkadaşlar.",

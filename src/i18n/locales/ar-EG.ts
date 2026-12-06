@@ -1352,6 +1352,7 @@ export const arEG = {
   "social.boardNotYet": "الترتيب مش جاهز دلوقتي",
   "social.boardNotYetBody": "مفيش بيانات تصنيف متاحة دلوقتي. جرّب تاني بعد شوية.",
   "social.boardNote": "المصنّف بس هو اللي بيتحسب في الترتيب.",
+  "social.boardOnePlayer": "لسه فيه لاعب واحد بس في الترتيب. أول ما لاعب تاني يخلص مباراة مصنّفة، هيظهر هنا جنبه.",
   "social.boardGamesShort": "{count} مباراة",
   "social.playerTitle": "ملف اللاعب",
   "social.playerIntro": "ملف عام للاعب: تصنيفاته وأصدقاؤه.",

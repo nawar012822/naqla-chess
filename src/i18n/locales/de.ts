@@ -1284,6 +1284,7 @@ export const de = {
   "social.boardNotYet": "Die Rangliste ist derzeit nicht verfügbar",
   "social.boardNotYetBody": "Es kamen keine Bewertungsdaten zurück. Versuchen Sie es gleich noch einmal.",
   "social.boardNote": "Für die Wertung zählen nur bewertete Spiele.",
+  "social.boardOnePlayer": "Bisher steht nur ein Spieler in der Tabelle. Sobald ein zweiter Spieler ein bewertetes Spiel beendet, erscheint er hier daneben.",
   "social.boardGamesShort": "{count} Spiele",
   "social.playerTitle": "Spielerprofil",
   "social.playerIntro": "Die öffentliche Seite eines Spielers: Bewertung und Freunde.",

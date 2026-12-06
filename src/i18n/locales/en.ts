@@ -1351,6 +1351,7 @@ export const en: Catalog = {
   "social.boardNotYet": "The standings are not available right now",
   "social.boardNotYetBody": "No rating data came back. Try again in a moment.",
   "social.boardNote": "Only rated games count towards the standings.",
+  "social.boardOnePlayer": "Only one player is on the board so far. As soon as a second player finishes a rated game, they will appear here beside them.",
   "social.boardGamesShort": "{count} games",
   "social.playerTitle": "Player profile",
   "social.playerIntro": "A player's public page: rating and friends.",
