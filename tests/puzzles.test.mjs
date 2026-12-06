@@ -229,6 +229,18 @@ test("the rating moves up on a solve and down on a failure", () => {
   assert.ok(rookie.delta > veteran.delta, "a settled rating moves less");
 });
 
+test("solving with a hint never costs rating, a failure still does", () => {
+  // A hinted solve of an easy puzzle scores half a point where more was expected, so the plain
+  // Elo arithmetic would take rating away for solving it. That must not happen.
+  const hintedEasy = nextRating({ rating: 900, attempts: 5, puzzleRating: 700, score: scoreFor(true, 1) });
+  assert.ok(hintedEasy.delta >= 0, "a hinted solve must not lower the rating");
+  assert.equal(hintedEasy.rating, 900);
+  const cleanEasy = nextRating({ rating: 900, attempts: 5, puzzleRating: 700, score: scoreFor(true, 0) });
+  assert.ok(cleanEasy.delta > 0, "a clean solve of the same puzzle still gains");
+  const failed = nextRating({ rating: 900, attempts: 5, puzzleRating: 700, score: scoreFor(false, 0) });
+  assert.ok(failed.delta < 0, "a wrong try still costs rating");
+});
+
 test("levels follow the rating bands", () => {
   assert.equal(levelForRating(400), 1);
   assert.equal(levelForRating(899), 1);
