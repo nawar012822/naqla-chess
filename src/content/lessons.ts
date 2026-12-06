@@ -595,8 +595,8 @@ const rulesLessons: Lesson[] = [
         en: "Push the pawn to the eighth rank and choose the queen.",
       },
       expect: "promotion",
-      gain: { "ar-EG": "البيدق وصل آخر صف وبقى ملكة، أقوى قطعة على الرقعة.", en: "The pawn reached the last rank and became a queen, the strongest piece on the board." },
-      why: { "ar-EG": "الترقية لملكة هي اللي بتكسب. الحصان أو الفيل مش هيعملوا الشغل ده.", en: "Promoting to a queen is what wins. A knight or a bishop will not do that job." },
+      gain: { "ar-EG": "البيدق وصل آخر صف وبقى ملكة، والملك بقى في كش كمان.", en: "The pawn reached the last rank and became a queen, and the king is in check as well." },
+      why: { "ar-EG": "البيدق لازم يوصل آخر صف ويتحوّل لملكة. أي نقلة تانية بتضيع الفرصة.", en: "The pawn has to reach the last rank and promote. Any other move throws that chance away." },
     },
   },
   {
@@ -638,6 +638,8 @@ const rulesLessons: Lesson[] = [
         en: "The white pawn on e5 steps diagonally to an empty square: d6.",
       },
       expect: "enpassant",
+      gain: { "ar-EG": "خدت البيدق اللي عدّى جنبك، وبيدقك وقف على d6 وراه.", en: "You took the pawn that slipped past yours, and your pawn landed on d6 behind it." },
+      why: { "ar-EG": "الأخذ بالتجاوز بيحصل في النقلة اللي بعد ما بيدق الخصم يعدّي مربعين جنب بيدقك، وبعدها مش ينفع.", en: "Taking in passing only works on the move right after an enemy pawn runs two squares past yours. After that it is gone." },
     },
   },
   {
@@ -709,6 +711,8 @@ const rulesLessons: Lesson[] = [
       prompt: { "ar-EG": "دور الأبيض. بيّت ناحية الرخ اللي على الشمال (التبييت الطويل).", en: "White to move. Castle toward the rook on the left (long castling)." },
       hint: { "ar-EG": "حرّك الملك خطوتين ناحية الشمال.", en: "Move the king two squares to the left." },
       expect: "castle",
+      gain: { "ar-EG": "التبييت الطويل: الملك وقف على c1 والرخ طلع على d1 في نقلة واحدة.", en: "Long castling: the king landed on c1 and the rook came out to d1 in one move." },
+      why: { "ar-EG": "التبييت الطويل محتاج المربعات b1 و c1 و d1 فاضية ومفيش كش على الملك.", en: "Long castling needs b1, c1 and d1 empty, and no check on the king." },
     },
   },
   {
@@ -880,6 +884,8 @@ const intermediateLessons: Lesson[] = [
       prompt: { "ar-EG": "دور الأبيض. ملك الأسود محبوس ورا بيادقه. اعمل كش مات.", en: "White to move. The black king is shut in behind its pawns. Give checkmate." },
       hint: { "ar-EG": "الرخ ينزل على آخر صف عند عمود d.", en: "The rook goes to the last row, on the d-file." },
       expect: "mate",
+      gain: { "ar-EG": "الرخ على الصف التامن: الملك محبوس ورا بيادقه ومفيش مربع يهرب منه.", en: "The rook on the eighth rank: the king is boxed in by its own pawns with no square to run to." },
+      why: { "ar-EG": "ملك الخصم ورا بيادقه، فالصف التامن هو اللي بيقفل عليه. أي نقلة تانية بتديه فرصة.", en: "The enemy king sits behind its own pawns, so the eighth rank is what closes it in. Any other move gives it a way out." },
     },
   },
   {
@@ -912,6 +918,8 @@ const intermediateLessons: Lesson[] = [
       prompt: { "ar-EG": "دور الأبيض. حط رخ على الصف قبل الأخير عشان الملك ميعدّيش. بعدها الرخ التاني هيدّي كش مات.", en: "White to move. Put a rook on the second-to-last row so the king cannot cross. After that the other rook gives mate." },
       hint: { "ar-EG": "الرخ اللي تحت يطلع للصف السابع.", en: "The bottom rook goes up to the seventh row." },
       expect: "mate2",
+      gain: { "ar-EG": "الرخ طلع للصف السابع: الملك مقفول ومش هيعدّي، والرخ التاني جاي يعمل كش مات.", en: "The rook climbed to the seventh rank: the king is cut off and cannot pass, and the other rook comes to mate." },
+      why: { "ar-EG": "السلم محتاج رخ على الصف السابع يقفل على الملك، وبعدين الرخ التاني يطلع يعمل كش مات.", en: "The ladder needs one rook on the seventh to cut the king off, then the other rook comes up to mate." },
     },
   },
   {
@@ -944,6 +952,8 @@ const intermediateLessons: Lesson[] = [
       prompt: { "ar-EG": "دور الأبيض. الأسود بيهدد بكش مات في الصف الأخير. افتح لملكك مربع يهرب له.", en: "White to move. Black threatens mate on the last row. Open a square for your king." },
       hint: { "ar-EG": "حرّك أي بيدق من الثلاثة اللي قدام الملك.", en: "Move any one of the three pawns in front of the king." },
       expect: "defend",
+      gain: { "ar-EG": "فتحت لملكك مربع يهرب له، فكش المات على الصف الأخير بقى مش موجود.", en: "You made an escape square for your king, so the back-rank mate is gone." },
+      why: { "ar-EG": "الأسود بيهدد كش مات على الصف الأخير. حرّك بيدق قدام ملكك عشان تفتحله مربع.", en: "Black is threatening mate on the back rank. Move a pawn in front of your king to give it a square." },
     },
   },
   {
@@ -1024,6 +1034,8 @@ const intermediateLessons: Lesson[] = [
       prompt: { "ar-EG": "دور الأبيض. حرّك البيدق خطوة: الملكة هتكش، والبيدق يهاجم الرخين مع بعض.", en: "White to move. Push the pawn one step: the queen gives check, and the pawn attacks both rooks." },
       hint: { "ar-EG": "البيدق يتقدم خطوة وبيفتح طريق الملكة.", en: "The pawn goes forward one step and opens the queen's line." },
       expect: "check",
+      gain: { "ar-EG": "البيدق مشي وفتح الطريق للملكة تعمل كش، والبيدق نفسه بيهدد الرخين مع بعض.", en: "The pawn stepped forward, opening the queen's line to check, and the pawn itself attacks both rooks at once." },
+      why: { "ar-EG": "المطلوب نقلة بيدق تفتح الطريق للملكة وتخلي البيدق يهاجم الرخين. النقلة دي مش بتعمل ده.", en: "This needs a pawn move that opens the queen's line and puts the pawn on both rooks. That move does neither." },
     },
   },
   {
@@ -1105,6 +1117,8 @@ const intermediateLessons: Lesson[] = [
       },
       expect: "pin",
       pins: "e7",
+      gain: { "ar-EG": "الرخ على e1: الحصان مربوط قدام ملكه، ولو اتحرك يبقى ملكه في كش.", en: "The rook on e1 pins the knight in front of its king: if the knight moves, the king is in check." },
+      why: { "ar-EG": "التثبيت معناه إن الرخ يقف على نفس العمود اللي فيه الحصان والملك.", en: "A pin means the rook stands on the same file as the knight and its king." },
     },
   },
   {
@@ -1146,6 +1160,8 @@ const intermediateLessons: Lesson[] = [
         en: "The knight on g4 sees f6, and f6 checks the king on g8.",
       },
       expect: "check",
+      gain: { "ar-EG": "الحصان مشي من قدام الرخ، فالرخ بقى بيكش، والحصان بيكش كمان: كش مزدوج.", en: "The knight stepped off the rook's line, so the rook checks, and the knight checks too: double check." },
+      why: { "ar-EG": "الحصان واقف قدام الرخ. لازم يتحرك لمربع يكش منه هو كمان، عشان يبقى كش مزدوج.", en: "The knight stands in front of the rook. It has to move to a square where it also checks, so both pieces attack at once." },
     },
   },
   {
