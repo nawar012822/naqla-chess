@@ -27,6 +27,17 @@ export type AuthValue = AuthState & {
 };
 
 /**
+ * True when the auth check never reached the server, as opposed to the server rejecting the
+ * session. A rejection carries an HTTP status (400/401/403), so the person is signed out; a
+ * missing status or a 5xx means we could not ask, and the stored session stands.
+ */
+function isNetworkFailure(error: { name?: string; status?: number } | null): boolean {
+  if (!error) return false;
+  if (error.name === "AuthRetryableFetchError") return true;
+  return typeof error.status !== "number" || error.status === 0 || error.status >= 500;
+}
+
+/**
  * Session state for the whole app. When the project is not configured this stays "unconfigured"
  * and never touches the network, so the signed-out build behaves exactly like the old one.
  */
@@ -47,15 +58,23 @@ export function useAuth(): AuthValue {
     void (async () => {
       const client = await supabaseClient();
       if (!client || cancelled) return;
-      const { data } = await client.auth.getUser();
+      const { data, error } = await client.auth.getUser();
+      if (cancelled) return;
+      let user = data.user ?? null;
+      if (!user && isNetworkFailure(error)) {
+        // The auth server could not be reached (offline, flaky network). The session is still in
+        // this browser, so keep the person signed in rather than showing them a sign-in form.
+        const { data: stored } = await client.auth.getSession();
+        user = stored.session?.user ?? null;
+      }
       if (cancelled) return;
       setState(
-        data.user
+        user
           ? {
               status: "signedIn",
-              email: data.user.email ?? null,
-              userId: data.user.id,
-              emailConfirmed: Boolean(data.user.email_confirmed_at ?? data.user.confirmed_at),
+              email: user.email ?? null,
+              userId: user.id,
+              emailConfirmed: Boolean(user.email_confirmed_at ?? user.confirmed_at),
             }
           : { status: "signedOut", email: null, userId: null, emailConfirmed: false },
       );
