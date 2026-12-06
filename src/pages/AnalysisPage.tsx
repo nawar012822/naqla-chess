@@ -43,6 +43,7 @@ export function AnalysisPage() {
   const auth = useAuth();
   const gameId = new URLSearchParams(search).get("game");
   const [phase, setPhase] = useState<Phase>("idle");
+  const [reviewSaved, setReviewSaved] = useState(false);
   const [game, setGame] = useState<GameForReview | null>(null);
   const [stored, setStored] = useState<{ review: SavedReviewRow; moves: StoredMoveRow[] } | null>(null);
 
@@ -110,8 +111,10 @@ export function AnalysisPage() {
       {phase === "loading" && <p className="saved-note" role="status">{t("analysis.loading")}</p>}
       {phase === "run" && game && (
         <>
-          <p className="saved-note" role="status">{t("analysis.running")}</p>
-          <GameReview pgn={game.pgn} autoStart origin={originFor(game)} />
+          {/* The note is a live status, so it goes when the review is saved: leaving it there tells a
+              reader the engine is still working on a review they can already read. */}
+          {!reviewSaved && <p className="saved-note" role="status">{t("analysis.running")}</p>}
+          <GameReview pgn={game.pgn} autoStart origin={originFor(game)} onSaved={() => setReviewSaved(true)} />
         </>
       )}
       {phase === "stored" && stored && <StoredReviewView review={stored.review} moves={stored.moves} />}

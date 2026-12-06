@@ -77,7 +77,7 @@ function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   ]);
 }
 
-export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; autoStart?: boolean; origin?: GameForSync }) {
+export function GameReview({ pgn, autoStart = false, origin, onSaved }: { pgn: string; autoStart?: boolean; origin?: GameForSync; onSaved?: () => void }) {
   const { t, locale } = useI18n();
   const [phase, setPhase] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [saveState, setSaveState] = useState<SaveState>("off");
@@ -162,6 +162,7 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
         })),
       ), 20000);
       setSaveState("saved");
+      onSaved?.();
     } catch {
       setSaveState("failed");
     }
