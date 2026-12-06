@@ -321,6 +321,51 @@ export async function loadReports(status: ReportStatus | "all" = "open"): Promis
   return Array.isArray(data) ? data.map((row) => ({ ...row, id: Number(row.id) })) : [];
 }
 
+export type CheatSignal = "uniform_timing" | "results_vs_rating" | "closed_loop_pairings";
+export type CheatDecision = "no_action" | "warned" | "banned";
+
+export type CheatFlag = {
+  player_id: string;
+  display_name: string;
+  signal: CheatSignal;
+  games: number | null;
+  moves: number | null;
+  mean_ms: number | null;
+  spread_ms: number | null;
+  score: number | null;
+  expected: number | null;
+  opponent_gap: number | null;
+  top_opponent_games: number | null;
+  top_opponent_name: string | null;
+  decision: CheatDecision | null;
+  decided_at: string | null;
+};
+
+/**
+ * Signals for a person to look at, not a verdict: nothing here bans anyone, and the numbers behind
+ * every flag are carried so an admin can answer "why was I flagged?" out loud. Staff only, and the
+ * database decides that, not this file.
+ */
+export async function loadCheatFlags(): Promise<CheatFlag[]> {
+  const { data } = await call<CheatFlag[]>("admin_cheat_flags");
+  return Array.isArray(data) ? data : [];
+}
+
+export async function decideCheatFlag(
+  playerId: string,
+  signal: CheatSignal,
+  decision: CheatDecision,
+  note?: string,
+): Promise<Result> {
+  const { error } = await call("admin_cheat_flag_decide", {
+    p_player: playerId,
+    p_signal: signal,
+    p_decision: decision,
+    p_note: note ?? null,
+  });
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
 export async function setReportStatus(id: number, status: ReportStatus, note?: string): Promise<Result> {
   const { error } = await call("report_set_status", { p_id: id, p_status: status, p_note: note ?? null });
   return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
@@ -471,6 +516,73 @@ export async function createTournament(draft: TournamentDraft): Promise<Result> 
     p_registration_opens_at: new Date().toISOString(),
   });
   return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+/** Edits a tournament that has not started. The database refuses a cap below the players already in. */
+export async function updateTournament(id: string, draft: TournamentDraft): Promise<Result> {
+  const { error } = await call("update_tournament", {
+    p_tournament_id: id,
+    p_name: draft.name,
+    p_format: draft.format,
+    p_time_control: draft.timeControl,
+    p_max_players: draft.maxPlayers,
+    p_starts_at: draft.startsAt,
+    p_rounds: draft.rounds,
+    p_description: draft.description,
+  });
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+/** Deletes a tournament nobody joined and no round was drawn for. Anything used must be canceled. */
+export async function deleteTournament(id: string): Promise<Result> {
+  const { error } = await call("delete_tournament", { p_tournament_id: id });
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+export type TournamentPairing = {
+  id: string;
+  board_no: number | null;
+  white_id: string | null;
+  black_id: string | null;
+  white_name: string | null;
+  black_name: string | null;
+  result: string | null;
+  result_status: string | null;
+  game_id: string | null;
+  game_status: string | null;
+};
+
+export type TournamentRound = { id: string; round_no: number; status: string; pairings: TournamentPairing[] };
+
+export type TournamentStanding = {
+  user_id: string;
+  display_name: string;
+  played: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  points: number | string;
+  buchholz: number | string;
+  rank: number;
+  is_champion: boolean;
+  is_qualified: boolean;
+};
+
+export type TournamentDetail = {
+  tournament: TournamentRow & { description?: string | null; visibility?: string | null };
+  rounds: TournamentRound[];
+  standings: TournamentStanding[];
+};
+
+/** Rounds, boards and standings for one tournament: the read-only view the panel shows staff. */
+export async function loadTournamentDetail(id: string): Promise<TournamentDetail | null> {
+  const { data } = await call<TournamentDetail>("tournament_detail", { p_tournament_id: id });
+  if (!data) return null;
+  return {
+    ...data,
+    rounds: Array.isArray(data.rounds) ? data.rounds : [],
+    standings: Array.isArray(data.standings) ? data.standings : [],
+  };
 }
 
 export async function setTournamentState(id: string, action: "start" | "finish" | "cancel", reason?: string): Promise<Result> {

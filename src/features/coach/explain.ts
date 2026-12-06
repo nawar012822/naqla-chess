@@ -104,7 +104,13 @@ export function explainMove(input: ExplainInput, t?: (key: MessageKey) => string
 
   // The piece this move itself left for the taking, most valuable first.
   const left = played.newHanging[0];
-  if (left) push({ key: "explain.hanging", vars: { piece: name(left.piece), square: left.square } });
+  if (left) {
+    push(
+      left.defended
+        ? { key: "explain.hangingDefended", vars: { piece: name(left.piece), square: left.square } }
+        : { key: "explain.hanging", vars: { piece: name(left.piece), square: left.square } },
+    );
+  }
 
   if (played.passedPawn) push({ key: "explain.passedPawn", vars: { square: played.passedPawn } });
   else if (played.centerPawn) push({ key: "explain.centerPawn", vars: { square: played.centerPawn } });

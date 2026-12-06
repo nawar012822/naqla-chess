@@ -94,7 +94,7 @@ export function Header({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: 
           <span className="account-long">{accountLabel}</span>
           <span className="account-short">{auth.status === "signedIn" ? t("nav.accountIn") : t("nav.accountShort")}</span>
         </Link>
-        <Link className="settings-button" to="/settings">⚙ <span>{t("nav.settings")}</span></Link>
+        <Link className="settings-button" to="/settings" aria-label={t("nav.settings")} title={t("nav.settings")}>⚙ <span>{t("nav.settings")}</span></Link>
       </div>
       {menuOpen && (
         <div className="phone-menu" id="phone-menu" ref={menuRef}>

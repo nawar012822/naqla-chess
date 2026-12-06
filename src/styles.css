@@ -1259,8 +1259,9 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 /* ------------------------------------------------------------------ */
 /* Admin dashboard (5.16): tabs, members, reports, announcements, audit */
 /* ------------------------------------------------------------------ */
-.admin-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 14px 0 4px; padding-bottom: 6px; border-bottom: 1px solid var(--line); scrollbar-width: none; }
-.admin-tabs::-webkit-scrollbar { display: none; }
+/* Wrap instead of scrolling: at 390px the admin panel has fourteen tabs, and a strip that scrolls with
+   its scrollbar hidden showed a half-cut label at the edge with nothing to say it could be scrolled. */
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 4px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .admin-tab { flex: 0 0 auto; border: 1px solid var(--line); background: var(--paper); color: var(--muted); border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 700; min-height: 34px; }
 .admin-tab.is-active { background: var(--green); border-color: var(--green); color: var(--paper); }
 
@@ -2419,7 +2420,7 @@ p { text-wrap: pretty; }
 .academy-progress { font-size: var(--fs-sm); margin: var(--sp-3) 0 var(--sp-6); }
 .academy-progress strong { font-size: 24px; font-weight: 800; }
 .level-stack { gap: var(--sp-6); }
-.level-head { gap: var(--sp-3); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--hairline); }
+.level-head { gap: var(--sp-3); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--hairline); flex-wrap: wrap; }
 .level-icon { width: 44px; height: 44px; border-radius: 13px; font-size: 22px; }
 .level-copy h2 { font-size: var(--fs-h3); }
 .level-copy p { font-size: var(--fs-sm); }
@@ -2518,5 +2519,141 @@ p { text-wrap: pretty; }
   .level-copy h2 { font-size: 15px; line-height: 1.35; margin-bottom: 2px; }
   .level-copy p { font-size: 12px; line-height: 1.5; }
   .level-count { font-size: 12px; order: 3; }
+  .level-orient { display: flex; align-items: center; gap: 8px; flex: 1 0 100%; order: 2; }
   .level-quiz-button { font-size: 11.5px; padding: 2px 6px; min-height: 0; order: 4; }
+}
+
+/* Home: the map of the product. Three groups, one accent each from the manuscript family -
+   ink green, sepia ink, gold leaf - so a tile is recognisable as belonging to its group
+   before the label is read. Icons are pictures of the thing the tile goes to. */
+.home-map { display: grid; gap: var(--sp-5); margin: var(--sp-6) 0 var(--sp-7); }
+.dest-group {
+  display: grid; gap: var(--sp-3);
+  /* Ink green, sepia ink, gold leaf: one manuscript family, told apart by weight and
+     warmth. Arabic chess literature is this product's own heritage, so the colour comes
+     from the page, not from another chess site. */
+  --acc: #24483a; --acc-solid: #24483a;
+  --acc-soft: color-mix(in srgb, #24483a 15%, var(--paper));
+  --acc-on: #f7f4e9;
+}
+.dest-group[data-accent="wood"] {
+  --acc: #5a4632;
+  --acc-solid: #5a4632;
+  --acc-soft: color-mix(in srgb, #5a4632 15%, var(--paper));
+}
+.dest-group[data-accent="ebony"] {
+  --acc: #9c7c35;
+  --acc-solid: #9c7c35;
+  --acc-soft: color-mix(in srgb, #9c7c35 15%, var(--paper));
+  --acc-on: #fdf6e6;
+}
+.theme-dark .dest-group[data-accent="wood"] {
+  --acc: #c8b49a;
+  --acc-solid: #c8b49a;
+  --acc-soft: color-mix(in srgb, #c8b49a 9%, var(--paper));
+  --acc-on: #1b1f1a;
+}
+.theme-dark .dest-group[data-accent="ebony"] {
+  --acc: #d4b264;
+  --acc-solid: #d4b264;
+  --acc-soft: color-mix(in srgb, #d4b264 10%, var(--paper));
+  --acc-on: #1b1f1a;
+}
+.dest-group-label {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0; font-size: var(--fs-micro); font-weight: 800; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted);
+}
+[dir="rtl"] .dest-group-label { letter-spacing: 0; }
+.dest-group-label::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 3px; background: var(--acc); }
+.dest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--sp-3); }
+.dest-tile {
+  display: flex; align-items: center; gap: var(--sp-3); min-height: 74px;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid color-mix(in srgb, var(--acc) 24%, var(--hairline));
+  border-radius: var(--r-md);
+  background: var(--acc-soft);
+  color: var(--ink); text-decoration: none;
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.dest-tile:hover, .dest-tile:focus-visible {
+  transform: translateY(-1px); border-color: var(--acc); box-shadow: var(--elev-2);
+}
+.dest-tile-icon {
+  flex: none; display: grid; place-items: center; width: 46px; height: 46px;
+  border-radius: 13px; background: var(--acc-solid); color: var(--acc-on);
+}
+.dest-tile-icon svg { width: 26px; height: 26px; }
+.dest-tile-icon .cut { fill: var(--acc-solid); }
+.dest-tile-label { font-size: var(--fs-sm); font-weight: 700; line-height: 1.3; }
+@media (max-width: 420px) {
+  .home-map { gap: var(--sp-4); margin: var(--sp-5) 0 var(--sp-6); }
+  .dest-grid { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .dest-tile { flex: 1 1 140px; min-width: 0; min-height: 64px; padding: var(--sp-2) var(--sp-3); gap: var(--sp-2); }
+  .dest-tile-icon { width: 38px; height: 38px; border-radius: 11px; }
+  .dest-tile-icon svg { width: 22px; height: 22px; }
+  .dest-tile-label { font-size: var(--fs-xs); }
+}
+
+/* The top of the home page on a phone: a tinted panel with the board in it, so it reads as a
+   product shot rather than a heading floating on cream. */
+@media (max-width: 900px) {
+  .home-page .page-hero {
+    background:
+      radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--green) 18%, transparent) 0%, transparent 64%),
+      var(--paper);
+    border-color: color-mix(in srgb, var(--green) 22%, var(--line));
+  }
+  .home-page .page-hero .eyebrow {
+    padding: 4px 10px; border-radius: 99px;
+    background: color-mix(in srgb, var(--copper) 15%, var(--paper));
+  }
+}
+
+/* Desktop header between 1280 and 1440: the inline nav cannot hold eight links beside a
+   signed-out account button, so it clipped the last two. Tighten the links and drop the
+   settings word to its icon, which keeps its label for screen readers. */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .main-nav { gap: 2px; }
+  .main-nav .nav-link { padding-inline: 4px; }
+  .top-actions .settings-button:not(.account-button) > span { display: none; }
+}
+
+/* The academy level progress bar: a track that reads at 0 of 44, and a fill you can see. */
+.level-bar {
+  height: 8px; border-radius: 99px; overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 15%, var(--paper-soft));
+}
+.level-bar-fill { height: 100%; border-radius: 99px; background: var(--green); transition: width .3s ease; }
+
+/* One thought should not be justified across a desktop: the count, the level size and the test
+   link stay beside the name, and the progress bar stays the width of a progress bar. */
+@media (min-width: 561px) {
+  .level-copy { flex: 0 1 auto; max-width: 62ch; }
+  .path-copy { flex: 0 1 auto; max-width: 62ch; }
+  .level-orient { display: flex; align-items: center; gap: 10px; flex: 0 0 100%; order: 2; }
+  .level-orient .level-bar { flex: 1 1 auto; max-width: 460px; }
+}
+
+/* Phone: he asked for a grid of icons and on a 390 screen the hero was eating the whole
+   first screen, so no tile was visible without scrolling. The hero gives up height - a
+   smaller board and tighter margins - and the first row of tiles now starts above 760px. */
+@media (max-width: 420px) {
+  .page-hero { margin-bottom: var(--sp-4); }
+  .page-hero h1 { margin: var(--sp-3) 0 var(--sp-2); }
+  .hero-actions { margin-top: var(--sp-3); }
+  .hero-art { max-width: 208px; margin-top: var(--sp-3); }
+}
+
+/* Admin: tournament rounds, boards and standings, read-only */
+.admin-tour-detail { margin-top: var(--sp-4); padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-2); }
+.admin-tour-rounds { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.admin-tour-rounds > li { border-top: 1px solid var(--line); padding-top: var(--sp-2); }
+.admin-tour-boards { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; gap: var(--sp-1); }
+.admin-tour-boards > li { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: baseline; justify-content: space-between; }
+@media (max-width: 480px) {
+  .admin-tour-boards > li { flex-direction: column; gap: 2px; justify-content: flex-start; }
+  /* .admin-user-email carries flex: 1 1 160px for the row layout; stacked, that basis becomes a 160px
+     height and pushes the result far below the two names. */
+  .admin-tour-boards > li > * { flex: 0 0 auto; }
 }

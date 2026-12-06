@@ -177,6 +177,17 @@ The project's GitHub token cannot read Actions runs, check-runs or commit status
 
 Never write "CI green" on the strength of the steps alone. A green run sends no email, so silence plus passing steps is the strongest honest claim available, and it is weaker than the run's own conclusion.
 
+## Test data: what the sweep removes, and what it cannot
+
+`scripts/cleanup-test-data.mjs` deletes every test identity and the rows it produced, and prints the counts before and after. `--dry-run` executes the whole file and rolls it back, so a wrong column fails before anything is deleted. The owner's two real accounts (`ahmadnawar012822@gmail.com`, `ahmadnawar012822+mostafa@gmail.com`) are excluded by id, and the run fails loudly if either is missing afterwards.
+
+One thing the sweep cannot touch: **storage objects**. Deleting them needs the service_role key or the database password, neither of which is handed out for this project. Measured 2026-12-06:
+
+- `avatars`: 21 objects, 206,049 bytes. 20 of them belong to user ids that no longer exist in `auth.users` (leftovers of earlier test accounts); one is the owner's own avatar (`f05ace02-d4d6-4787-98c5-be54963e9de2/avatar-1796491672159.jpg`, 25,302 bytes) and must stay.
+- `community`: 3 objects, 2,046,287 bytes, all under user ids that no longer exist.
+
+So 23 orphaned objects holding 2,227,034 bytes (about 2.1 MB), and the owner's own avatar at 25,302 bytes: 2,252,336 bytes in the buckets altogether. They are bounded and harmless, and they are listed here on purpose - a reviewer who opens the buckets will see them, and this paragraph is why they are still there.
+
 ## Incident steps
 
 1. Site broken after a deploy: Cloudflare Pages, Deployments, roll back to the last good one.

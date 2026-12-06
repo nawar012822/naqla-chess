@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useI18n } from "../i18n/index.tsx";
 import { Link } from "../lib/router.tsx";
 import { FeatureCard } from "../components/PlannedList.tsx";
+import { DestinationGrid } from "../components/DestinationGrid.tsx";
 import { listTournaments, type TournamentRow } from "../features/tournaments/api.ts";
 
 export function HomePage() {
@@ -40,6 +41,8 @@ export function HomePage() {
         </div>
         <div className="hero-art" aria-hidden="true"><span>♞</span><i /></div>
       </section>
+
+      <DestinationGrid />
 
       <section className="features-section" aria-labelledby="features-heading">
         <div className="section-head">

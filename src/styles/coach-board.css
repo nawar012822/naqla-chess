@@ -29,9 +29,6 @@
 .coach-board-line { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.9; }
 .coach-board-link { margin: 2px 0 0; }
 .coach-board-link .text-button { font-size: 10px; }
-.coach-explain-headline { color: var(--green); font-size: 11px; }
-.coach-explain-points { margin: 0; padding-inline-start: 16px; display: grid; gap: 5px; }
-.coach-explain-points li { font-size: 11px; line-height: 1.95; color: var(--text); }
 @media (max-width: 720px) {
   .coach-board-panel { padding: 14px; }
   .coach-board-body { grid-template-columns: minmax(0, 1fr); }

@@ -1,50 +1,120 @@
--- Remove every test identity and its data, so the project a reviewer opens has only real accounts.
+-- Remove every test identity and the rows it produced, so the project a reviewer opens holds only
+-- real accounts.
 --
--- Run with scripts/cleanup-test-data.mjs, which prints before and after counts.
--- Safe to run twice: every statement only matches test patterns.
+-- Run with scripts/cleanup-test-data.mjs, which prints before and after counts (--dry-run runs this
+-- file and rolls it back, so the statements are proven to work without deleting anything).
 --
--- Deliberately kept: the owner's account (ahmadnawar012822@gmail.com) and his alias
--- (ahmadnawar012822+naqlacheck@gmail.com), and anything not matching a test pattern.
+-- Safe to run twice: every statement only matches test patterns, and a row that is already gone
+-- simply matches nothing.
+--
+-- Never touched: the owner's two real accounts. They are excluded by id, not by pattern, so no
+-- pattern change can ever reach them:
+--   f05ace02-d4d6-4787-98c5-be54963e9de2  ahmadnawar012822@gmail.com
+--   62a6bd8a-30d3-4b09-87e0-d4536fe54936  ahmadnawar012822+mostafa@gmail.com
+--
+-- What this file cannot do: delete storage objects (avatars, community) that the test accounts
+-- uploaded. That needs the service_role key or the database password, which this project does not
+-- hand out; those objects are listed in the handover note instead.
 
 begin;
 
+create temporary table protected_ids (id uuid primary key) on commit drop;
+insert into protected_ids (id) values
+  ('f05ace02-d4d6-4787-98c5-be54963e9de2'),
+  ('62a6bd8a-30d3-4b09-87e0-d4536fe54936');
+
 create temporary table targets on commit drop as
-select id, email from auth.users
-where (email like 'naqla.%@example.com'
-    or email like 'probe-%@naqla.test'
-    or email like 'twodevice@naqla.test'
-    or email like 'notif.test%@example.com'
-    or email like 'qa.game%@example.com'
-    or email like 'loadtest.%'
-    or email like 'keyprobe.%'
-    or email like 'loadprobe.%'
-    or email like 'oneuser.%')
-  and email not in ('ahmadnawar012822@gmail.com', 'ahmadnawar012822+naqlacheck@gmail.com');
+select u.id, u.email from auth.users u
+where (u.email like 'naqla.%@example.com'
+    or u.email like 'probe-%@naqla.test'
+    or u.email like 'twodevice@naqla.test'
+    or u.email like 'notif.test%@example.com'
+    or u.email like 'qa.game%@example.com'
+    or u.email like 'loadtest.%'
+    or u.email like 'keyprobe.%'
+    or u.email like 'loadprobe.%'
+    or u.email like 'oneuser.%'
+    or u.email like 'coach.check.%@example.com')
+  and u.id not in (select id from protected_ids);
 
 -- Games and everything hanging off them.
 delete from public.online_moves
 where game_id in (select id from public.online_games
                   where white_id in (select id from targets) or black_id in (select id from targets));
+delete from public.review_moves
+where review_id in (select id from public.reviews where owner_id in (select id from targets))
+   or owner_id in (select id from targets);
+delete from public.review_sync_failures where owner_id in (select id from targets);
+delete from public.reviews where owner_id in (select id from targets);
+delete from public.rating_history where user_id in (select id from targets);
 delete from public.online_games
 where white_id in (select id from targets) or black_id in (select id from targets);
 delete from public.game_invites
 where host_id in (select id from targets) or guest_id in (select id from targets);
+delete from public.game_challenges
+where challenger_id in (select id from targets) or opponent_id in (select id from targets);
+delete from public.matchmaking_queue where user_id in (select id from targets);
+delete from public.games where owner_id in (select id from targets);
 
--- Social and notification rows the test accounts produced.
-delete from public.notifications where user_id in (select id from targets);
-delete from public.reviews where user_id in (select id from targets);
-delete from public.review_sync_failures where user_id in (select id from targets);
+-- Social rows.
+delete from public.post_reactions where user_id in (select id from targets);
+delete from public.post_comments where author_id in (select id from targets);
+delete from public.posts where author_id in (select id from targets);
+delete from public.dm_messages where sender_id in (select id from targets);
+delete from public.dm_threads
+where user_a in (select id from targets) or user_b in (select id from targets);
+delete from public.chat_messages where author_id in (select id from targets);
+delete from public.follows
+where follower_id in (select id from targets) or followee_id in (select id from targets);
+delete from public.friend_requests
+where from_id in (select id from targets) or to_id in (select id from targets);
+delete from public.friendships
+where user_a in (select id from targets) or user_b in (select id from targets);
+delete from public.user_blocks
+where blocker_id in (select id from targets) or blocked_id in (select id from targets);
+delete from public.reports
+where reporter_id in (select id from targets) or target_id in (select id from targets);
+
+-- Notifications, preferences, push.
+delete from public.notifications
+where user_id in (select id from targets) or sender_id in (select id from targets);
+delete from public.notification_prefs where user_id in (select id from targets);
+delete from public.push_subscriptions where user_id in (select id from targets);
+
+-- Learning, puzzles, ratings, achievements, presence.
+-- leaderboard, profile_learning_level and rating_progress_* are views over these tables, so they
+-- follow their base rows and cannot be deleted from directly.
+delete from public.puzzle_attempts where owner_id in (select id from targets);
+delete from public.puzzle_progress where owner_id in (select id from targets);
+delete from public.puzzle_review where owner_id in (select id from targets);
+delete from public.puzzle_skill where owner_id in (select id from targets);
+delete from public.profile_privacy where user_id in (select id from targets);
+delete from public.user_ratings where user_id in (select id from targets);
 delete from public.user_achievements where user_id in (select id from targets);
+delete from public.user_roles where user_id in (select id from targets);
+delete from public.user_presence where user_id in (select id from targets);
+delete from public.app_admins where user_id in (select id from targets);
 
--- The profiles, then the logins themselves.
-delete from public.profiles where id in (select id from targets);
-delete from auth.users where id in (select id from targets);
-
--- Test tournaments and the rows that reference them.
+-- Tournament rows a test account sat in. The tournaments themselves are matched by name only.
 delete from public.tournament_entries
+where user_id in (select id from targets)
+   or tournament_id in (select id from public.tournaments
+                        where name ilike '%proof%' or name ilike 'e2e %' or name like '%اختبار%');
+delete from public.tournament_pairings
+where white_id in (select id from targets) or black_id in (select id from targets)
+   or round_id in (select id from public.tournament_rounds
+                   where tournament_id in (select id from public.tournaments
+                                           where name ilike '%proof%' or name ilike 'e2e %' or name like '%اختبار%'));
+delete from public.tournament_rounds
 where tournament_id in (select id from public.tournaments
                         where name ilike '%proof%' or name ilike 'e2e %' or name like '%اختبار%');
 delete from public.tournaments
 where name ilike '%proof%' or name ilike 'e2e %' or name like '%اختبار%';
+
+-- Audit rows that only exist because of a test account, then the profiles, then the logins.
+delete from public.audit_log
+where actor_id in (select id from targets) or target_user in (select id from targets);
+delete from public.profiles where id in (select id from targets);
+delete from auth.users where id in (select id from targets);
 
 commit;

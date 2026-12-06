@@ -61,7 +61,7 @@ test("learning reminder is due only after the chosen hour", () => {
 });
 
 test("experience settings fall back to safe defaults", () => {
-  assert.deepEqual(parseExperience("not json"), { textSize: "normal", highContrast: false, motion: "system" });
+  assert.deepEqual(parseExperience("not json"), { textSize: "normal", highContrast: false, motion: "system", sound: true });
   assert.equal(parseExperience('{"textSize":"large","highContrast":true,"motion":"reduced"}').textSize, "large");
   assert.equal(parseExperience('{"textSize":"huge"}').textSize, "normal");
 });

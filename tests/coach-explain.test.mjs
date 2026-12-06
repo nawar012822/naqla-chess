@@ -150,6 +150,32 @@ test("a blunder that leaves a knight for free says so, in the position's own wor
   assert.ok(explanation.lines.some((line) => line.key === "explain.lossCp"));
 });
 
+test("a defended piece the opponent takes anyway is described as defended, not as unprotected", () => {
+  // 1.e4 e5 2.Qh5 Nc6 3.Bc4 Nf6? leaves f7 guarded only by the king, and Qxf7 is mate.
+  const after = "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w kq - 4 4";
+  const f7 = freeCaptures(after, "b").find((piece) => piece.square === "f7");
+  assert.ok(f7, "the f7 pawn is the piece the opponent takes");
+  assert.equal(f7.defended, true, "the king on e8 defends f7");
+
+  const explanation = explainMove({
+    fenBefore: "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b kq - 3 3",
+    played: { from: "g8", to: "f6", san: "Nf6" },
+    bestUci: "g7g6",
+    bestSan: "g6",
+    lossCp: 1000,
+    mateLoss: true,
+    category: "blunder",
+  });
+  const line = explanation.lines.find((entry) => entry.key === "explain.hangingDefended");
+  assert.ok(line, "a defended piece is not described as unprotected");
+  assert.equal(line.vars.square, "f7");
+  assert.equal(
+    explanation.lines.some((entry) => entry.key === "explain.hanging"),
+    false,
+    "the same fact must not also be reported as an undefended piece",
+  );
+});
+
 test("the engine's own move is named as such instead of being given a lesson", () => {
   const explanation = explainMove({
     fenBefore: "4k3/8/8/8/8/8/8/R3K3 w - - 0 1",
@@ -273,11 +299,19 @@ test("the coach never calls a piece hanging unless the opponent can take it for 
   for (const sample of samples) {
     const explanation = explainMove({ ...sample, lossCp: 300, mateLoss: false, category: "blunder" });
     for (const line of explanation.lines) {
-      if (line.key !== "explain.hanging") continue;
+      if (line.key !== "explain.hanging" && line.key !== "explain.hangingDefended") continue;
       const free = freeCaptures(sample.fenAfter, sample.color);
+      const fact = free.find((piece) => piece.square === line.vars.square);
       assert.ok(
-        free.some((piece) => piece.square === line.vars.square),
+        fact,
         `${line.vars.square} is claimed hanging but is not free after ${sample.played.san}`,
+      );
+      // The sentence and the fact have to agree on whether anything was guarding the square:
+      // "nothing defending it" on a defended piece is the wrong lesson, and so is the reverse.
+      assert.equal(
+        line.key === "explain.hangingDefended",
+        fact.defended,
+        `${line.vars.square} after ${sample.played.san}: ${line.key} does not match defended=${fact.defended}`,
       );
     }
   }

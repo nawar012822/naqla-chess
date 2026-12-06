@@ -37,7 +37,7 @@ function normalize(san: string): string {
 }
 
 export function AcademyPage() {
-  const { t, locale } = useI18n();
+  const { t, locale, isRtl } = useI18n();
   const [completed, setCompleted] = useState<string[]>(readCompleted);
   const [openId, setOpenId] = useState<string | null>(null);
   const [quizLevel, setQuizLevel] = useState<string | null>(null);
@@ -99,15 +99,18 @@ export function AcademyPage() {
 
   const stats = academyStats(completed, todayKey);
 
+  const doneCount = completed.filter((id) => shownLessons.some((lesson) => lesson.id === id)).length;
+  const currentLesson = shownLessons.find((lesson) => !completed.includes(lesson.id)) ?? shownLessons[shownLessons.length - 1];
+  const currentLevel = currentLesson ? levels.find((level) => level.id === currentLesson.level) : undefined;
+  const currentPosition = currentLesson ? positionOf(shownLessons, currentLesson.id) : 0;
+
   return (
     <section className="content-page academy-page">
       <PageHeading eyebrow={t("academy.eyebrow")} title={t("academy.title")} intro={t("academy.intro")} />
       {!quizOpen && !reviewQuizOpen && !open && !requested && (
         <div className="academy-progress" role="status">
-          <strong>{completed.filter((id) => shownLessons.some((lesson) => lesson.id === id)).length}</strong>
-          <span>{t("academy.progressOf")} {shownLessons.length}</span>
           <button type="button" className="text-button academy-daily-link" onClick={() => setDailyOpen(true)}>
-            {t("academy.daily")}
+            {t("academy.daily")} <span aria-hidden="true">{isRtl ? "←" : "→"}</span>
           </button>
         </div>
       )}
@@ -148,6 +151,7 @@ export function AcademyPage() {
         />
       ) : open ? (
         <LessonView
+          key={open.id}
           lesson={open}
           done={completed.includes(open.id)}
           step={step}
@@ -177,7 +181,33 @@ export function AcademyPage() {
                     <h2 id={`level-${level.id}`}>{level.title[locale]}</h2>
                     <p>{level.goal[locale]}</p>
                   </div>
-                  <span className="level-count" dir="ltr">{doneInLevel} / {inLevel.length}</span>
+                  {currentLevel?.id === level.id && (
+                    <div className="level-orient">
+                      <span className="level-position">
+                        {t("academy.lessonOf", { n: currentPosition, total: shownLessons.length })}
+                      </span>
+                      <div
+                        className="level-bar"
+                        role="progressbar"
+                        aria-label={t("academy.progressLabel")}
+                        aria-valuemin={0}
+                        aria-valuemax={shownLessons.length}
+                        aria-valuenow={doneCount}
+                      >
+                        <div
+                          className="level-bar-fill"
+                          style={{ width: (shownLessons.length ? Math.round((doneCount / shownLessons.length) * 100) : 0) + "%" }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                  <span className="level-count">
+                    {doneInLevel === 0
+                      ? t("academy.levelMetaNone", { total: inLevel.length })
+                      : doneInLevel === inLevel.length
+                        ? t("academy.levelMetaAll", { total: inLevel.length })
+                        : t("academy.levelMeta", { total: inLevel.length, done: doneInLevel })}
+                  </span>
                   {isLevelReady(level.id) && <span className="lesson-badge level-ready">{t("academy.quizReady")}</span>}
                   {!isLevelReady(level.id) && (
                     <button type="button" className="text-button level-quiz-button" onClick={() => setQuizLevel(level.id)}>
@@ -197,7 +227,13 @@ export function AcademyPage() {
                           <h3 id={`path-${path.id}`}>{path.title[locale]}</h3>
                           <p>{path.goal[locale]}</p>
                         </div>
-                        <span className="path-count" dir="ltr">{doneInPath} / {pathLessons.length}</span>
+                        <span className="path-count">
+                          {doneInPath === 0
+                            ? t("academy.levelMetaNone", { total: pathLessons.length })
+                            : doneInPath === pathLessons.length
+                              ? t("academy.levelMetaAll", { total: pathLessons.length })
+                              : t("academy.levelMeta", { total: pathLessons.length, done: doneInPath })}
+                        </span>
                       </header>
                       <ul className="lesson-list">
                         {pathLessons.map((lesson) => {
@@ -216,7 +252,12 @@ export function AcademyPage() {
                                   {isNext && !done && <span className="lesson-badge lesson-badge-next">{t("academy.next")}</span>}
                                 </div>
                                 <h2>{lesson.title[locale]}</h2>
-                                <p>{lesson.goal[locale]}</p>
+                                <p>
+                                  {lesson.can[locale]}{" "}
+                                  <span style={{ whiteSpace: "nowrap" }}>
+                                    · {lesson.minutes} {t("academy.minutes")}
+                                  </span>
+                                </p>
                                 {lessonGate ? (
                                   <button type="button" className="primary-button lesson-locked" onClick={() => setOpenId(lesson.id)}>
                                     {t("academy.locked")} <span aria-hidden="true">🔒</span>
@@ -393,6 +434,9 @@ function LessonView({
   const [selected, setSelected] = useState<Square | null>(null);
   const [message, setMessage] = useState<"none" | "correct" | "wrong">("none");
   const [justFinished, setJustFinished] = useState(false);
+  // Set when the player's move is the lesson's authored trap: the opponent answers it on the board.
+  const [punish, setPunish] = useState<{ cost: { "ar-EG": string; en: string } } | null>(null);
+  const trapTimer = useRef<number | null>(null);
   const panel = useRef<HTMLElement>(null);
   const game = useMemo(() => new Chess(fen), [fen]);
   const demo = useShowMe(lesson.practice.fen, lesson.practice);
@@ -411,6 +455,24 @@ function LessonView({
     onFinish();
   }
 
+  function clearTrap() {
+    if (trapTimer.current !== null) {
+      window.clearTimeout(trapTimer.current);
+      trapTimer.current = null;
+    }
+  }
+
+  useEffect(() => clearTrap, []);
+
+  function resetBoard(show: boolean) {
+    clearTrap();
+    setFen(lesson.practice.fen);
+    setSelected(null);
+    setMessage("none");
+    setPunish(null);
+    demo.setOn(show);
+  }
+
   function pick(square: Square) {
     demo.setOn(false);
     if (message === "correct") return;
@@ -426,6 +488,25 @@ function LessonView({
         setSelected(null);
         setFen(probe.fen());
         setMessage(ok ? "correct" : "wrong");
+        // A wrong move that the position actually punishes: the opponent answers it on the board, so
+        // the learner sees what the move cost instead of being told only that it was wrong.
+        const trap = lesson.practice.trap;
+        if (ok || !trap || normalize(trap.move) !== normalize(played.san)) {
+          setPunish(null);
+        } else {
+          setPunish({ cost: trap.cost });
+          if (trap.reply) {
+            const answer = new Chess(probe.fen());
+            try {
+              answer.move(trap.reply);
+              const answerFen = answer.fen();
+              clearTrap();
+              trapTimer.current = window.setTimeout(() => setFen(answerFen), 700);
+            } catch {
+              // An authored reply that does not fit its position is caught by tests/lessons.test.mjs.
+            }
+          }
+        }
         // The board task is the lesson: solving it is what finishes the lesson.
         if (ok) complete();
         return;
@@ -447,12 +528,39 @@ function LessonView({
           : t("academy.next");
 
   return (
-    <div className="lesson-view">
+    <div className="lesson-view" style={{ marginInline: "auto", width: "100%" }}>
       <button type="button" className="text-button lesson-back" onClick={onBack}>{t("academy.back")}</button>
       <h2>{lesson.title[locale]}</h2>
       <p className="lesson-goal">{lesson.goal[locale]}</p>
+      <div className="lesson-points">
+        <h3>{t("academy.points")}</h3>
+        <ul className="check-list">{lesson.points[locale].map((point) => <li key={point}>{point}</li>)}</ul>
+      </div>
+      <div className="lesson-practice">
+        <h3>{t("academy.practice")}</h3>
+        <p>{lesson.practice.prompt[locale]}</p>
+        <div className="lesson-board">
+          <Board board={game.board()} flipped={false} selected={demo.info ? demo.info.from : selected} legalTargets={demo.info ? demo.info.legal : legalTargets} lastMove={null} markSquare={(lesson.practice.mark as Square | undefined) ?? null} demo={demo.info} disabled={message === "correct" || punish !== null} onSelect={pick} label={t("academy.practice")} />
+        </div>
+        {message === "correct" && (
+          <p className="lesson-result lesson-ok" role="status">{lesson.practice.gain ? lesson.practice.gain[locale] : t("academy.correct")}</p>
+        )}
+        {message === "wrong" && (
+          <p className="lesson-result lesson-bad" role="alert">
+            {punish ? punish.cost[locale] : lesson.practice.why ? lesson.practice.why[locale] : t("academy.wrong")}
+          </p>
+        )}
+        {done && message !== "correct" && <p className="lesson-result lesson-ok">{t("academy.alreadyDone")}</p>}
+        {message !== "correct" && (
+          <div className="lesson-actions">
+            <button type="button" className="secondary-button show-me-button" onClick={() => resetBoard(true)}>{t("academy.showMe")}</button>
+            <button type="button" className="text-button" onClick={() => resetBoard(false)}>{t("academy.reset")}</button>
+          </div>
+        )}
+      </div>
       {done && step && (
         <section className="lesson-next" ref={panel} aria-labelledby="academy-next-label">
+          <p className="lesson-result lesson-ok" role="status">{t("academy.markComplete")}</p>
           <p className="lesson-next-label" id="academy-next-label">{kicker}</p>
           {target && target.kind !== "end" ? (
             <>
@@ -483,28 +591,9 @@ function LessonView({
               <button type="button" className="text-button" onClick={onOpenDaily}>{dailyDoneToday ? t("academy.dailyAgain") : t("academy.dailyStart")}</button>
             </>
           )}
+          <button type="button" className="text-button" onClick={onBack}>{t("academy.back")}</button>
         </section>
       )}
-      <div className="lesson-points">
-        <h3>{t("academy.points")}</h3>
-        <ul className="check-list">{lesson.points[locale].map((point) => <li key={point}>{point}</li>)}</ul>
-      </div>
-      <div className="lesson-practice">
-        <h3>{t("academy.practice")}</h3>
-        <p>{lesson.practice.prompt[locale]}</p>
-        <div className="lesson-board">
-          <Board board={game.board()} flipped={false} selected={demo.info ? demo.info.from : selected} legalTargets={demo.info ? demo.info.legal : legalTargets} lastMove={null} markSquare={(lesson.practice.mark as Square | undefined) ?? null} demo={demo.info} disabled={message === "correct"} onSelect={pick} label={t("academy.practice")} />
-        </div>
-        {message === "correct" && <p className="lesson-result lesson-ok" role="status">{t("academy.correct")}</p>}
-        {message === "wrong" && <p className="lesson-result lesson-bad" role="alert">{t("academy.wrong")}</p>}
-        {done && message !== "correct" && <p className="lesson-result lesson-ok">{t("academy.alreadyDone")}</p>}
-        {message !== "correct" && (
-          <div className="lesson-actions">
-            <button type="button" className="secondary-button show-me-button" onClick={() => { setFen(lesson.practice.fen); setSelected(null); setMessage("none"); demo.setOn(true); }}>{t("academy.showMe")}</button>
-            <button type="button" className="text-button" onClick={() => { setFen(lesson.practice.fen); setSelected(null); setMessage("none"); demo.setOn(false); }}>{t("academy.reset")}</button>
-          </div>
-        )}
-      </div>
       {lesson.cta === "coach" && (
         <div className="lesson-actions">
           <Link className="secondary-button" to={pathFor("coach")}>{t("academy.openCoach")}</Link>
