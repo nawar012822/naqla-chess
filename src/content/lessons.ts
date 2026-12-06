@@ -227,17 +227,24 @@ const beginnerLessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "7k/7p/8/8/8/8/8/R3K3 w - - 0 1",
-      solutions: ["Ra5"],
-      mark: "a5",
+      fen: "3r2k1/3p4/8/8/3R2p1/8/8/4K3 w - - 0 1",
+      solutions: ["Rxg4"],
       prompt: {
-        "ar-EG": "ده الرخ الأبيض (شكل البرج) في الركن. وديه للمربع الأخضر في خط مستقيم لفوق. " + TAP_AR,
-        en: "This is the white rook (the tower) in the corner. Take it straight up to the green square. " + TAP_EN,
+        "ar-EG": "الرخ بيمشي في صف واحد. خد البيدق اللي محدش بيحميه.",
+        en: "The rook travels along one rank. Take the pawn that nothing defends.",
       },
-      hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+      hint: {
+        "ar-EG": "البيدق اللي على d7 وراه رخ أسود على نفس العمود. البيدق اللي على g4 لوحده على نفس صفك.",
+        en: "The pawn on d7 has a black rook behind it on the same file. The pawn on g4 stands alone on your rank.",
+      },
       expect: "any",
-      gain: { "ar-EG": "الرخ مشي في عمود واحد من a1 لـ a5: صف أو عمود، مفيش قطري.", en: "The rook went up one file from a1 to a5: ranks and files, never diagonals." },
-      why: { "ar-EG": "الرخ بيمشي في صف أو عمود مستقيم، والمربع الأخضر على نفس عمود الرخ.", en: "The rook moves in straight lines along a rank or file, and the green square is on its file." },
+      gain: { "ar-EG": "الرخ مشي على نفس الصف وخد البيدق اللي محدش بيحميه.", en: "The rook travelled along its own rank and took the pawn nothing defended." },
+      why: { "ar-EG": "الرخ بيمشي في صف أو عمود واحد. البيدق اللي على d7 محمي بالرخ اللي وراه.", en: "A rook travels one rank or one file. The pawn on d7 is guarded by the rook behind it." },
+      trap: {
+        move: "Rxd7",
+        reply: "Rxd7",
+        cost: { "ar-EG": "البيدق على d7 كان محمي بالرخ اللي وراه: Rxd7 خد الرخ بتاعك.", en: "The pawn on d7 was guarded by the rook behind it: Rxd7 took your rook." },
+      },
     },
   },
   {
