@@ -3,7 +3,7 @@ import { lessons as allLessons, levels as allLevels, type Lesson, type LevelId }
 export type AcademyStats = {
   lessonsDone: number;
   lessonsTotal: number;
-  /** 1 to 5: the highest level whose lessons are all done (or whose quiz was passed) plus one, capped at the last level. */
+  /** 1 to 5: the highest level whose lessons are all done, plus one, capped at the last level. */
   learningLevel: number;
   levelsCompleted: LevelId[];
   quizzesPassed: LevelId[];
@@ -38,9 +38,14 @@ export function academyStats(
 ): AcademyStats {
   const done = new Set(completed);
   const quizzesPassed = levels.map((level) => level.id).filter((id) => done.has("quiz:" + id));
+  // A level is complete when its lessons are: the optional quiz no longer counts lessons as done,
+  // so passing one can never make a level look finished that the person never worked through.
   const levelsCompleted = levels
     .map((level) => level.id)
-    .filter((id) => done.has("quiz:" + id) || lessons.filter((lesson) => lesson.level === id).every((lesson) => done.has(lesson.id)));
+    .filter((id) => {
+      const inLevel = lessons.filter((lesson) => lesson.level === id);
+      return inLevel.length > 0 && inLevel.every((lesson) => done.has(lesson.id));
+    });
   let prefix = 0;
   for (const level of levels) {
     if (levelsCompleted.includes(level.id)) prefix += 1;

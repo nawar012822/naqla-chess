@@ -2,9 +2,10 @@ import type { LevelId, LessonPractice, Localized } from "./lessons.ts";
 
 export type Quiz = {
   /**
-   * One placement quiz per level. It is the only way to skip ahead: passing it opens that
-   * level and counts every earlier lesson as done. Each quiz covers the material of every
-   * level before it, not only its own.
+   * One level quiz per level. It is optional and gates nothing: lessons are a plain sequence and
+   * the only required test in the academy is the ten-lesson review (src/features/academy/sequence.ts).
+   * Passing a level quiz records that the person passed it and marks no lesson as done. Each quiz
+   * covers the material of every level before it, not only its own.
    */
   level: LevelId;
   title: Localized;
@@ -13,7 +14,7 @@ export type Quiz = {
 };
 
 /**
- * Placement quizzes. Each question is a real position with a real answer, checked with
+ * The optional level quizzes. Each question is a real position with a real answer, checked with
  * chess.js exactly like a lesson, and the tests prove every answer does what it claims.
  */
 export const quizzes: Quiz[] = [
@@ -21,8 +22,8 @@ export const quizzes: Quiz[] = [
     level: "beginner",
     title: { "ar-EG": "الاختبار الشامل للمستوى الأول", en: "Level 1 comprehensive quiz" },
     intro: {
-      "ar-EG": "خمس مواقف على القطع وحركتها. اتحرك للمربع الأخضر في كل موقف. لو حليتهم كلهم، المستوى الأول كله يفتح وتتحسب دروسه خلصت. اضغط وريني لو محتاج مساعدة.",
-      en: "Five positions on the pieces and how they move. In each one, move to the green square. Solve them all and all of level 1 opens, counted as done. Press Show me if you need help.",
+      "ar-EG": "خمس مواقف على القطع وحركتها. اتحرك للمربع الأخضر في كل موقف. الاختبار اختياري: مش بيفتح ولا بيقفل دروس، وبس بيوريك مستواك. اضغط وريني لو محتاج مساعدة.",
+      en: "Five positions on the pieces and how they move. In each one, move to the green square. This quiz is optional: it opens nothing and locks nothing, it only shows you where you stand. Press Show me if you need help.",
     },
     questions: [
       {
@@ -71,8 +72,8 @@ export const quizzes: Quiz[] = [
     level: "rules",
     title: { "ar-EG": "الاختبار الشامل للمستوى التاني", en: "Level 2 comprehensive quiz" },
     intro: {
-      "ar-EG": "خمس مواقف من قواعد اللعبة. لو حليتهم كلهم، المستوى التاني كله وكل اللي قبله يفتح وتتحسب الدروس خلصت. اضغط وريني لو محتاج مساعدة.",
-      en: "Five positions on the rules of the game. Solve them all and all of level 2 and everything before it opens, counted as done. Press Show me if you need help.",
+      "ar-EG": "خمس مواقف من قواعد اللعبة. الاختبار اختياري: مش بيفتح ولا بيقفل دروس، وبس بيوريك مستواك. اضغط وريني لو محتاج مساعدة.",
+      en: "Five positions on the rules of the game. This quiz is optional: it opens nothing and locks nothing, it only shows you where you stand. Press Show me if you need help.",
     },
     questions: [
       {
@@ -121,8 +122,8 @@ export const quizzes: Quiz[] = [
     level: "intermediate",
     title: { "ar-EG": "الاختبار الشامل للمستوى التالت", en: "Level 3 comprehensive quiz" },
     intro: {
-      "ar-EG": "سبع مواقف من كل اللي قبل المستوى التالت. لو حليتهم كلهم، المستوى التالت يفتح ليك والدروس اللي قبله تتحسب خلصت.",
-      en: "Seven positions covering everything before level 3. Solve them all and level 3 opens for you, with the earlier lessons counted as done.",
+      "ar-EG": "سبع مواقف من كل اللي قبل المستوى التالت. الاختبار اختياري: مش بيفتح ولا بيقفل دروس، وبس بيوريك مستواك.",
+      en: "Seven positions covering everything before level 3. This quiz is optional: it opens nothing and locks nothing, it only shows you where you stand.",
     },
     questions: [
       {
@@ -181,8 +182,8 @@ export const quizzes: Quiz[] = [
     level: "advanced",
     title: { "ar-EG": "الاختبار الشامل للمستوى الرابع", en: "Level 4 comprehensive quiz" },
     intro: {
-      "ar-EG": "ست مواقف بتغطي كل اللي قبل المستوى الرابع: أساسيات، تكتيكات، ونهايات. لو حليتهم كلهم، المستوى الرابع يفتح ليك وكل الدروس اللي قبله تتحسب خلصت.",
-      en: "Six positions covering everything before level 4: basics, tactics and endgames. Solve them all and level 4 opens for you, with every earlier lesson counted as done.",
+      "ar-EG": "ست مواقف بتغطي كل اللي قبل المستوى الرابع: أساسيات، تكتيكات، ونهايات. الاختبار اختياري: مش بيفتح ولا بيقفل دروس، وبس بيوريك مستواك.",
+      en: "Six positions covering everything before level 4: basics, tactics and endgames. This quiz is optional: it opens nothing and locks nothing, it only shows you where you stand.",
     },
     questions: [
       {
@@ -235,8 +236,8 @@ export const quizzes: Quiz[] = [
     level: "expert",
     title: { "ar-EG": "الاختبار الشامل للمستوى الخامس", en: "Level 5 comprehensive quiz" },
     intro: {
-      "ar-EG": "ست مواقف بتغطي كل اللي اتعلمته قبل المستوى الخامس. لو حليتهم كلهم، المستوى الخامس يفتح وكل الدروس اللي قبله تتحسب خلصت.",
-      en: "Six positions covering everything you learned before level 5. Solve them all and level 5 opens, with every earlier lesson counted as done.",
+      "ar-EG": "ست مواقف بتغطي كل اللي اتعلمته قبل المستوى الخامس. الاختبار اختياري: مش بيفتح ولا بيقفل دروس، وبس بيوريك مستواك.",
+      en: "Six positions covering everything you learned before level 5. This quiz is optional: it opens nothing and locks nothing, it only shows you where you stand.",
     },
     questions: [
       {
