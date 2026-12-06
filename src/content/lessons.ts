@@ -365,17 +365,24 @@ const beginnerLessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "7k/7p/8/8/8/8/8/1N2K3 w - - 0 1",
-      solutions: ["Nc3"],
-      mark: "c3",
+      fen: "6k1/8/6p1/1pp1pp2/3N4/8/8/4K3 w - - 0 1",
+      solutions: ["Nxb5"],
       prompt: {
-        "ar-EG": "ده الحصان الأبيض (راس الحصان). وديه للمربع الأخضر بحركة حرف L. " + TAP_AR,
-        en: "This is the white knight (the horse's head). Take it to the green square with an L move. " + TAP_EN,
+        "ar-EG": "الحصان بينط بشكل L وبينط فوق القطع اللي حواليه. خد البيدق اللي محدش بيحميه.",
+        en: "The knight jumps in an L and jumps over the pieces around it. Take the pawn that nothing defends.",
       },
-      hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+      hint: {
+        "ar-EG": "البيدق اللي على f5 وراه بيدق g6. اللي على b5 محدش بيحميه، والحصان يوصل له بالطنطنة من غير ما يتوقف.",
+        en: "The pawn on f5 has the g6 pawn behind it. Nothing guards the pawn on b5, and the knight reaches it without stopping.",
+      },
       expect: "any",
-      gain: { "ar-EG": "الحصان عمل حرف L: مربعين في اتجاه ومربع على الجنب.", en: "The knight made its L: two squares one way and one to the side." },
-      why: { "ar-EG": "الحصان مش بيمشي مستقيم. من b1 بيوصل لـ c3 بحرف L.", en: "The knight does not move in straight lines. From b1 it reaches c3 in an L." },
+      gain: { "ar-EG": "الحصان نط بره الطوق وخد البيدق اللي محدش بيحميه.", en: "The knight jumped out of the ring and took the pawn nothing defended." },
+      why: { "ar-EG": "الحصان بينط فوق القطع ومش بيمشي في خط مستقيم. البيدق اللي على f5 محمي بالبيدق g6.", en: "A knight jumps over pieces instead of travelling in a line. The pawn on f5 is guarded by the g6 pawn." },
+      trap: {
+        move: "Nxf5",
+        reply: "gxf5",
+        cost: { "ar-EG": "البيدق على f5 محمي بالبيدق g6: gxf5 خد الحصان. البيدق اللي على b5 كان محدش بيحميه.", en: "The pawn on f5 is guarded by the g6 pawn: gxf5 took your knight. The pawn on b5 was the free one." },
+      },
     },
   },
   {
