@@ -22,8 +22,11 @@ type PlatformStats = {
  * If the function is missing, or the read fails, or accounts are off in this build, the block does
  * not render at all - a page that cannot count says nothing rather than showing a zero or a guess.
  *
- * Games played and puzzles solved are deliberately not shown yet: they are real numbers the
- * function returns, and they are small. Showing them is one line here when they are worth showing.
+ * What is shown is content depth: puzzles, puzzle themes, lessons. The function also returns the
+ * account count, the saved games and the puzzle attempts, and none of them is on the page yet - a
+ * visitor reading "3 accounts" next to 179 puzzles learns only that the site is new, which is a
+ * choice about which true numbers a first-time visitor sees, not a way of hiding one. Adding any of
+ * them back is one tile here.
  */
 function usePlatformStats(): PlatformStats | null {
   const [stats, setStats] = useState<PlatformStats | null>(null);
@@ -106,14 +109,19 @@ export function HomePage() {
               <dt>{t("home.statLessons")}</dt>
               <dd>{number(stats.lessons)}</dd>
             </div>
-            <div className="home-stat">
-              <dt>{t("home.statAccounts")}</dt>
-              <dd>{number(stats.accounts)}</dd>
-            </div>
           </dl>
           <p className="home-stats-note">{t("home.statsNote")}</p>
         </section>
       )}
+
+      <section className="home-community" aria-labelledby="home-community-heading">
+        <div className="home-community-body">
+          <span className="card-kicker">{t("home.communityKicker")}</span>
+          <h2 id="home-community-heading">{t("home.communityTitle")}</h2>
+          <p>{t("home.communityBody")}</p>
+        </div>
+        <Link className="primary-button" to="/community">{t("home.communityCta")} <span>↗</span></Link>
+      </section>
 
       <section className="features-section" aria-labelledby="features-heading">
         <div className="section-head">

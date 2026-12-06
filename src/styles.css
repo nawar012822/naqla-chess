@@ -2725,3 +2725,13 @@ p { text-wrap: pretty; }
 .home-stat dd { margin: 0; font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .home-stat dt { margin: 0; color: var(--muted); font-size: .92rem; }
 .home-stats-note { margin: var(--sp-3) 0 0; color: var(--muted); font-size: .9rem; }
+
+/* The community block: what the area is for, and one way in. */
+.home-community { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-4); margin: var(--sp-6) 0; padding: var(--sp-5); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.home-community-body { flex: 1 1 320px; }
+.home-community-body h2 { margin: var(--sp-2) 0; }
+.home-community-body p { margin: 0; color: var(--muted); max-width: 60ch; }
+@media (max-width: 560px) {
+  .home-community { flex-direction: column; align-items: stretch; padding: var(--sp-4); }
+  .home-community .primary-button { justify-content: center; }
+}
