@@ -1975,6 +1975,27 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
   .play-page .content-heading h1 { margin-bottom: 0; }
 }
 
+/* A chess board is sized to the screen it is on, not the other way round. On a laptop the board,
+   both clocks and the state line have to be there without scrolling, so the board takes what is
+   left of the viewport after the header stack and the squares scale with it. */
+@media (min-width: 900px) {
+  .page-wrap:has(.play-page) { padding-top: 12px; }
+  .play-page { padding-top: 0; }
+  /* The panel head repeated the mode the switch right below it already shows. */
+  .play-page .board-panel-head { display: none; }
+  .play-page .board-panel { padding-top: 10px; }
+  .play-page .content-heading { margin-bottom: 8px; }
+  .play-page .content-heading .eyebrow { display: none; }
+  .play-page .content-heading h1 { font-size: 25px; margin: 0 0 2px; }
+  .play-page .game-mode-switch { margin-bottom: 8px; }
+  .play-page .match-settings { margin-bottom: 8px; }
+  .play-page .match-settings > summary { padding: 7px 12px; }
+  .play-page .players-row { margin-bottom: 8px; }
+  .play-page .player-card { padding: 6px 10px; }
+  .play-page .game-state { padding: 7px 12px; margin-bottom: 8px; }
+  .play-page .board-stage { width: min(100%, calc(100vh - 400px)); min-width: 480px; margin: 0 auto; }
+}
+
 /* Board colours (owner request): the picker shows the pair it will give you. */
 .theme-options { flex-wrap: wrap; }
 .theme-options button { display: inline-flex; align-items: center; gap: 6px; }
