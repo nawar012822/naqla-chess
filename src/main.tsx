@@ -7,10 +7,12 @@ import { BoardStyleProvider } from "./lib/boardStyle.tsx";
 import { RouterProvider } from "./lib/router.tsx";
 import { GameProvider } from "./features/game/GameProvider.tsx";
 import { initExperience } from "./lib/experience.ts";
+import { armSound } from "./lib/sound.ts";
 import { installErrorReporting } from "./lib/errorReport.ts";
 import "./styles.css";
 
 initExperience();
+armSound();
 if (import.meta.env.PROD) installErrorReporting();
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) {

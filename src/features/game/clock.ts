@@ -44,8 +44,12 @@ export type ClockState = {
   startedAt: number | null;
 };
 
-export function freshClock(control: OfflineTimeControl, now: number): ClockState {
-  return { w: control.initialMs, b: control.initialMs, running: "w", startedAt: now };
+/**
+ * A clock that is not running yet. A visitor reading the settings has not started a game, so no
+ * side loses time until the first move: the first move starts the other side's clock.
+ */
+export function freshClock(control: OfflineTimeControl, _now?: number): ClockState {
+  return { w: control.initialMs, b: control.initialMs, running: null, startedAt: null };
 }
 
 export function remainingFor(clock: ClockState, side: Side, now: number): number {
@@ -56,8 +60,10 @@ export function remainingFor(clock: ClockState, side: Side, now: number): number
 
 /** Charge the side that just moved for the time it used, add its increment, hand over the clock. */
 export function afterMove(clock: ClockState, moved: Side, now: number, incrementMs: number): ClockState {
+  // The first move costs nothing and earns no increment: its clock had not started.
+  const wasRunning = clock.running === moved && clock.startedAt !== null;
   const left = remainingFor(clock, moved, now);
-  const withIncrement = Math.min(left + incrementMs, Number.MAX_SAFE_INTEGER);
+  const withIncrement = wasRunning ? Math.min(left + incrementMs, Number.MAX_SAFE_INTEGER) : left;
   return {
     w: moved === "w" ? withIncrement : clock.w,
     b: moved === "b" ? withIncrement : clock.b,

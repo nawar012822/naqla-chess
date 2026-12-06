@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { PageHeading } from "../components/PageHeading.tsx";
 import { EmptyState } from "../components/EmptyState.tsx";
 import { startsInText } from "../features/tournaments/countdown.ts";
-import { Link } from "../lib/router.tsx";
+import { startPairingGame } from "../features/tournaments/api.ts";
+import { Link, useRouter } from "../lib/router.tsx";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { loadMyRoles, type StaffRole } from "../features/admin/owner.ts";
 import { useI18n } from "../i18n/index.tsx";
@@ -633,8 +634,26 @@ function TournamentDetailPanel({
   onOrganizer: (action: "start" | "round" | "finish") => void;
 }) {
   const { t } = useI18n();
+  const { navigate } = useRouter();
+  const [boardBusy, setBoardBusy] = useState<string | null>(null);
+  const [boardError, setBoardError] = useState<string | null>(null);
   const rounds = detail.rounds;
   const canManage = row.can_manage;
+
+  // The board is where a tournament game is played. Opening it twice returns the same game, so a
+  // player who reloads lands back on their own board instead of starting a second one.
+  const openBoard = async (pairing: { id: string; game_id: string | null; game_status: string | null }) => {
+    if (pairing.game_id && pairing.game_status === "active") {
+      navigate(`/play/online/${pairing.game_id}`);
+      return;
+    }
+    setBoardBusy(pairing.id);
+    setBoardError(null);
+    const started = await startPairingGame(pairing.id);
+    setBoardBusy(null);
+    if (started.ok) navigate(`/play/online/${started.gameId}`);
+    else setBoardError(t(errorKey[started.code]));
+  };
   const canStart = canManage && row.status === "published" && row.players >= 2;
   const canAddRound = canManage && row.status === "running" && rounds.length < row.rounds_planned;
   const canFinish = canManage && row.status === "running";
@@ -662,6 +681,7 @@ function TournamentDetailPanel({
       )}
 
       {rounds.length === 0 && <p className="account-note">{t("tournaments.noRounds")}</p>}
+      {boardError && <p className="import-error" role="alert">{boardError}</p>}
 
       {rounds.map((round) => (
         <section className="tournament-round" key={round.id}>
@@ -682,8 +702,15 @@ function TournamentDetailPanel({
                     <span className="pairing-score" dir="ltr">{pairing.result ?? "–"}</span>
                     <span>{pairing.result_status === "reported" ? t("tournaments.resultReported") : pairing.result_status === "confirmed" ? t("tournaments.resultConfirmed") : t("tournaments.resultPending")}</span>
                   </span>
+                  {row.status === "running" && userId !== null && (pairing.white_id === userId || pairing.black_id === userId) &&
+                    pairing.white_id !== null && pairing.black_id !== null && pairing.result_status !== "confirmed" && (
+                      <button type="button" className="primary-button" disabled={boardBusy === pairing.id} onClick={() => void openBoard(pairing)}>
+                        {pairing.game_id && pairing.game_status === "active" ? t("tournaments.openBoard") : t("tournaments.playBoard")}
+                      </button>
+                    )}
                   {action === "report" && (
                     <span className="pairing-actions">
+                      <span className="tournament-note">{t("tournaments.manualNote")}</span>
                       <button type="button" className="secondary-button" disabled={busy === pairing.id} onClick={() => onResult(pairing.id, resultFor("win", isWhite))}>
                         {t("tournaments.claimWin")}
                       </button>

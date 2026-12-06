@@ -74,6 +74,16 @@ export type LessonPractice = {
   target?: string;
   /** A square drawn on the board as the goal, for the first lessons where the move is shown rather than described. */
   mark?: string;
+  /** One line on what the right move gained, shown when the learner finds it. */
+  gain?: Localized;
+  /** Why the move the learner played does not do this lesson's job, in one short sentence. */
+  why?: Localized;
+  /**
+   * A tempting wrong move the position actually punishes. The player's move is shown, then the
+   * opponent's answer is played on the board and `cost` says in one sentence what it lost.
+   * `reply` is omitted only when the punishment is that there is no reply at all (stalemate).
+   */
+  trap?: { move: string; reply?: string; cost: Localized; soft?: boolean };
 };
 
 export type Lesson = {
@@ -83,14 +93,15 @@ export type Lesson = {
   icon: string;
   title: Localized;
   goal: Localized;
+  /** One line for the card: what the learner can do after this lesson, in plain words. */
+  can: Localized;
+  /** How long the lesson takes, in minutes. A whole number; the card renders it with Latin digits. */
+  minutes: number;
   points: Record<Locale, string[]>;
   practice: LessonPractice;
   /** When set, the lesson offers a button that opens the named page. */
   cta?: "coach";
 };
-
-const TAP_EN = "Tap the piece, then tap the green circle. If you are stuck, press Show me.";
-const TAP_AR = "اضغط على القطعة، وبعدين اضغط على الدايرة الخضرا. لو تهت، اضغط وريني.";
 
 /** Level 1 starts from zero: the board, then one piece per lesson, each with a tiny practice on the board. */
 
@@ -106,6 +117,9 @@ const beginnerLessons: Lesson[] = [
       "ar-EG": "تتعرف على الرقعة وإزاي كل مربع له اسم.",
       en: "Get to know the board and how every square has a name.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعرف أسماء المربعات وتحرّك الملك على الرقعة", en: "Name the squares and move the king on the board" },
+    minutes: 4,
     points: {
       "ar-EG": [
         "الشطرنج لعبة بين لاعبين على رقعة فيها 64 مربع، فاتح وغامق بالتبادل.",
@@ -122,14 +136,18 @@ const beginnerLessons: Lesson[] = [
     },
     practice: {
       fen: "7k/7p/8/8/8/8/8/4K3 w - - 0 1",
-      solutions: ["Ke2"],
-      mark: "e2",
+      solutions: ["Kd2"],
       prompt: {
-        "ar-EG": "ده الملك الأبيض (القطعة اللي عليها صليب صغير). حرّكه خطوة لقدام للمربع الأخضر. " + TAP_AR,
-        en: "This is the white king (the piece with a small cross). Move it one step forward to the green square. " + TAP_EN,
+        "ar-EG": "الملك على e1. حرّكه لمربع d2. اسم المربع هو حرف العمود ورقم الصف، ومفيش مربع أخضر يساعدك.",
+        en: "The king is on e1. Move it to d2. A square's name is its file letter and its rank number, and no green square is there to help.",
       },
-      hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+      hint: {
+        "ar-EG": "عمود d هو رابع عمود من الشمال، وصف 2 هو الصف اللي جنبك. اضغط على الملك وبعدين على المربع.",
+        en: "The d file is the fourth from the left and rank 2 is the row nearest you. Tap the king, then the square.",
+      },
       expect: "any",
+      gain: { "ar-EG": "الملك وقف على d2: عمود d مع صف 2. كده بقيت تقرا اسم أي مربع على الرقعة.", en: "The king stands on d2: the d file with rank 2. You can read the name of any square on the board now." },
+      why: { "ar-EG": "المطلوب d2: عمود d مع صف 2. أي مربع تاني ليه حرف أو رقم مختلف.", en: "The task names d2: the d file with rank 2. Any other square has a different letter or number." },
     },
   },
   {
@@ -142,6 +160,9 @@ const beginnerLessons: Lesson[] = [
       "ar-EG": "تتعلم إزاي تاخد قطعة الخصم.",
       en: "Learn how to take an enemy piece.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتاخد قطعة الخصم من على الرقعة", en: "Take an enemy piece off the board" },
+    minutes: 4,
     points: {
       "ar-EG": [
         "عشان تاخد قطعة الخصم، حرّك قطعتك على مربعها. القطعة المأخوذة بتتشال من الرقعة.",
@@ -157,15 +178,24 @@ const beginnerLessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "7k/7p/8/3p4/8/8/8/3RK3 w - - 0 1",
-      solutions: ["Rxd5"],
-      mark: "d5",
+      fen: "6k1/8/2p5/3pp3/8/5N2/8/3RK3 w - - 0 1",
+      solutions: ["Nxe5"],
       prompt: {
-        "ar-EG": "الرخ الأبيض (البرج) يقدر ياخد البيدق الأسود. حرّكه لمربع البيدق الأخضر وخده. " + TAP_AR,
-        en: "The white rook (the tower) can take the black pawn. Move it onto the green pawn square and take it. " + TAP_EN,
+        "ar-EG": "قدامك بيدقين للأسود: واحد على d5 وواحد على e5. خد اللي محدش بيحميه.",
+        en: "Black has two pawns you can take: one on d5 and one on e5. Take the one nothing defends.",
       },
-      hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+      hint: {
+        "ar-EG": "شوف مين بيحمي كل بيدق قبل ما تاخد. اللي وراه حامي هيكلفك أكتر من اللي هتكسبه.",
+        en: "Check what guards each pawn before you take. The guarded one costs you more than it gives.",
+      },
       expect: "any",
+      gain: { "ar-EG": "خدت البيدق اللي محدش بيحميه، وسيبت اللي وراه حامي.", en: "You took the pawn nothing defended and left the guarded one alone." },
+      why: { "ar-EG": "الأكل مش على أول قطعة تشوفها: البيدق اللي على d5 محمي، واللي على e5 محدش بيحميه.", en: "Capturing is not about the first piece you see: the pawn on d5 is guarded and the one on e5 is not." },
+      trap: {
+        move: "Rxd5",
+        reply: "cxd5",
+        cost: { "ar-EG": "البيدق على d5 محمي بالبيدق c6: cxd5 خد الرخ. البيدق اللي على e5 كان محدش بيحميه.", en: "The pawn on d5 is guarded by the c6 pawn: cxd5 took your rook. The pawn on e5 was the free one." },
+      },
     },
   },
   {
@@ -178,6 +208,9 @@ const beginnerLessons: Lesson[] = [
       "ar-EG": "تعرف الرخ وإزاي بيتحرك.",
       en: "Know the rook and how it moves.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتحرّك الرخ في الصف والعمود وتاخد بيه", en: "Move the rook along ranks and files, and take with it" },
+    minutes: 5,
     points: {
       "ar-EG": [
         "الرخ شكله زي برج القلعة. بيبدأ في أركان الرقعة.",
@@ -191,15 +224,24 @@ const beginnerLessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "7k/7p/8/8/8/8/8/R3K3 w - - 0 1",
-      solutions: ["Ra5"],
-      mark: "a5",
+      fen: "3r2k1/3p4/8/8/3R2p1/8/8/4K3 w - - 0 1",
+      solutions: ["Rxg4"],
       prompt: {
-        "ar-EG": "ده الرخ الأبيض (شكل البرج) في الركن. وديه للمربع الأخضر في خط مستقيم لفوق. " + TAP_AR,
-        en: "This is the white rook (the tower) in the corner. Take it straight up to the green square. " + TAP_EN,
+        "ar-EG": "الرخ بيمشي في صف واحد. خد البيدق اللي محدش بيحميه.",
+        en: "The rook travels along one rank. Take the pawn that nothing defends.",
       },
-      hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+      hint: {
+        "ar-EG": "البيدق اللي على d7 وراه رخ أسود على نفس العمود. البيدق اللي على g4 لوحده على نفس صفك.",
+        en: "The pawn on d7 has a black rook behind it on the same file. The pawn on g4 stands alone on your rank.",
+      },
       expect: "any",
+      gain: { "ar-EG": "الرخ مشي على نفس الصف وخد البيدق اللي محدش بيحميه.", en: "The rook travelled along its own rank and took the pawn nothing defended." },
+      why: { "ar-EG": "الرخ بيمشي في صف أو عمود واحد. البيدق اللي على d7 محمي بالرخ اللي وراه.", en: "A rook travels one rank or one file. The pawn on d7 is guarded by the rook behind it." },
+      trap: {
+        move: "Rxd7",
+        reply: "Rxd7",
+        cost: { "ar-EG": "البيدق على d7 كان محمي بالرخ اللي وراه: Rxd7 خد الرخ بتاعك.", en: "The pawn on d7 was guarded by the rook behind it: Rxd7 took your rook." },
+      },
     },
   },
   {
@@ -212,6 +254,9 @@ const beginnerLessons: Lesson[] = [
       "ar-EG": "تعرف الفيل وإنه بيمشي بالقطري.",
       en: "Know the bishop and that it moves diagonally.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتحرّك الفيل بالقطري على لونه", en: "Move the bishop diagonally on its colour" },
+    minutes: 5,
     points: {
       "ar-EG": [
         "الفيل عليه شق من فوق، زي طاقية. بيبدأ جنب الملك والوزير.",
@@ -225,15 +270,24 @@ const beginnerLessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "7k/7p/8/8/8/8/8/2B1K3 w - - 0 1",
-      solutions: ["Bg5"],
-      mark: "g5",
+      fen: "6k1/1p6/p7/5p2/8/3B4/8/4K3 w - - 0 1",
+      solutions: ["Bxf5"],
       prompt: {
-        "ar-EG": "ده الفيل الأبيض (الطاقية). وديه للمربع الأخضر بالقطري. " + TAP_AR,
-        en: "This is the white bishop (the hat). Take it to the green square diagonally. " + TAP_EN,
+        "ar-EG": "الفيل بيمشي بالقطري. خد البيدق اللي محدش بيحميه.",
+        en: "The bishop travels diagonally. Take the pawn that nothing defends.",
       },
-      hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+      hint: {
+        "ar-EG": "البيدق اللي على a6 محمي بالبيدق b7. البيدق اللي على f5 لوحده على نفس القطري.",
+        en: "The pawn on a6 is guarded by the b7 pawn. The pawn on f5 stands alone on your diagonal.",
+      },
       expect: "any",
+      gain: { "ar-EG": "الفيل مشي بالقطري وخد البيدق اللي محدش بيحميه.", en: "The bishop travelled its diagonal and took the pawn nothing defended." },
+      why: { "ar-EG": "الفيل بيمشي بالقطري بس. البيدق اللي على a6 محمي بالبيدق b7.", en: "A bishop only travels diagonals. The pawn on a6 is guarded by the b7 pawn." },
+      trap: {
+        move: "Bxa6",
+        reply: "bxa6",
+        cost: { "ar-EG": "البيدق على a6 محمي بالبيدق b7: bxa6 خد الفيل.", en: "The pawn on a6 is guarded by the b7 pawn: bxa6 took your bishop." },
+      },
     },
   },
   {
@@ -246,6 +300,9 @@ const beginnerLessons: Lesson[] = [
       "ar-EG": "تعرف الوزير: أقوى قطعة في اللعبة.",
       en: "Know the queen: the strongest piece in the game.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتحرّك الوزير في أي اتجاه على الرقعة", en: "Move the queen in any direction" },
+    minutes: 5,
     points: {
       "ar-EG": [
         "الوزير عليه تاج. بيبدأ جنب الملك، على المربع بلونه.",
@@ -259,15 +316,24 @@ const beginnerLessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "7k/7p/8/8/8/8/8/3QK3 w - - 0 1",
-      solutions: ["Qd6"],
-      mark: "d6",
+      fen: "3r2k1/3p4/1p6/8/3Q4/8/8/4K3 w - - 0 1",
+      solutions: ["Qxb6"],
       prompt: {
-        "ar-EG": "ده الوزير الأبيض (التاج). وديه للمربع الأخضر في خط مستقيم لفوق. " + TAP_AR,
-        en: "This is the white queen (the crown). Take it straight up to the green square. " + TAP_EN,
+        "ar-EG": "الوزير بيجمع حركة الرخ والفيل: صفوف وأعمدة وقطريات. خد البيدق اللي محدش بيحميه.",
+        en: "The queen moves like the rook and the bishop together: ranks, files and diagonals. Take the pawn that nothing defends.",
       },
-      hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+      hint: {
+        "ar-EG": "البيدق اللي على d7 وراه رخ على d8. البيدق اللي على b6 على قطري الوزير ومحدش بيحميه.",
+        en: "The pawn on d7 has a rook behind it on d8. The pawn on b6 sits on your diagonal with nothing guarding it.",
+      },
       expect: "any",
+      gain: { "ar-EG": "الوزير مشي بالقطري وخد البيدق اللي محدش بيحميه: بياخد زي الرخ وزي الفيل.", en: "The queen travelled a diagonal and took the pawn nothing defended: it captures like a rook and like a bishop." },
+      why: { "ar-EG": "الوزير بيمشي في الصفوف والأعمدة والقطريات. البيدق اللي على d7 محمي بالرخ اللي على d8.", en: "The queen travels ranks, files and diagonals. The pawn on d7 is guarded by the rook on d8." },
+      trap: {
+        move: "Qxd7",
+        reply: "Rxd7",
+        cost: { "ar-EG": "البيدق على d7 محمي بالرخ على d8: Rxd7 خد الوزير. البيدق اللي على b6 كان محدش بيحميه.", en: "The pawn on d7 is guarded by the rook on d8: Rxd7 took your queen. The pawn on b6 was the free one." },
+      },
     },
   },
   {
@@ -280,6 +346,9 @@ const beginnerLessons: Lesson[] = [
       "ar-EG": "تعرف الحصان وحركته المختلفة.",
       en: "Know the knight and its different move.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتحرّك الحصان على شكل حرف L", en: "Move the knight in its L shape" },
+    minutes: 6,
     points: {
       "ar-EG": [
         "الحصان شكله راس حصان.",
@@ -293,15 +362,24 @@ const beginnerLessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "7k/7p/8/8/8/8/8/1N2K3 w - - 0 1",
-      solutions: ["Nc3"],
-      mark: "c3",
+      fen: "6k1/8/6p1/1pp1pp2/3N4/8/8/4K3 w - - 0 1",
+      solutions: ["Nxb5"],
       prompt: {
-        "ar-EG": "ده الحصان الأبيض (راس الحصان). وديه للمربع الأخضر بحركة حرف L. " + TAP_AR,
-        en: "This is the white knight (the horse's head). Take it to the green square with an L move. " + TAP_EN,
+        "ar-EG": "الحصان بينط بشكل L وبينط فوق القطع اللي حواليه. خد البيدق اللي محدش بيحميه.",
+        en: "The knight jumps in an L and jumps over the pieces around it. Take the pawn that nothing defends.",
       },
-      hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+      hint: {
+        "ar-EG": "البيدق اللي على f5 وراه بيدق g6. اللي على b5 محدش بيحميه، والحصان يوصل له بالطنطنة من غير ما يتوقف.",
+        en: "The pawn on f5 has the g6 pawn behind it. Nothing guards the pawn on b5, and the knight reaches it without stopping.",
+      },
       expect: "any",
+      gain: { "ar-EG": "الحصان نط بره الطوق وخد البيدق اللي محدش بيحميه.", en: "The knight jumped out of the ring and took the pawn nothing defended." },
+      why: { "ar-EG": "الحصان بينط فوق القطع ومش بيمشي في خط مستقيم. البيدق اللي على f5 محمي بالبيدق g6.", en: "A knight jumps over pieces instead of travelling in a line. The pawn on f5 is guarded by the g6 pawn." },
+      trap: {
+        move: "Nxf5",
+        reply: "gxf5",
+        cost: { "ar-EG": "البيدق على f5 محمي بالبيدق g6: gxf5 خد الحصان. البيدق اللي على b5 كان محدش بيحميه.", en: "The pawn on f5 is guarded by the g6 pawn: gxf5 took your knight. The pawn on b5 was the free one." },
+      },
     },
   },
   {
@@ -314,6 +392,9 @@ const beginnerLessons: Lesson[] = [
       "ar-EG": "تعرف الملك: أهم قطعة في اللعبة.",
       en: "Know the king: the most important piece.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتحرّك الملك مربع واحد وتعرف ليه هو أهم قطعة", en: "Move the king one square and see why it matters most" },
+    minutes: 4,
     points: {
       "ar-EG": [
         "لو الملك اتحاصر وماقدرش ينقذ نفسه، اللعبة بتنتهي وبتخسر.",
@@ -327,15 +408,25 @@ const beginnerLessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "7k/7p/8/8/8/8/8/4K3 w - - 0 1",
-      solutions: ["Kd2"],
-      mark: "d2",
+      fen: "6k1/8/8/P7/8/4K3/4p3/8 w - - 0 1",
+      solutions: ["Kxe2"],
       prompt: {
-        "ar-EG": "الملك الأبيض (الصليب) هيتحرك خطوة بالقطري للمربع الأخضر. " + TAP_AR,
-        en: "The white king (the cross) will take one step diagonally to the green square. " + TAP_EN,
+        "ar-EG": "الملك بيمشي مربع واحد. البيدق الأسود على e2 على بعد نقلة من الترقية، والملك جنبه. خده.",
+        en: "The king moves one square. The black pawn on e2 is one move from promoting and the king is next to it. Take it.",
       },
-      hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+      hint: {
+        "ar-EG": "الملك على e3 والبيدق على e2: مربع واحد بينهم. لو سيبته هيبقي وزير.",
+        en: "The king is on e3 and the pawn on e2: one square apart. Leave it and it becomes a queen.",
+      },
       expect: "any",
+      gain: { "ar-EG": "الملك مشي مربع واحد وخد البيدق قبل ما يترقى.", en: "The king moved one square and took the pawn before it could promote." },
+      why: { "ar-EG": "البيدق اللي على e2 كان على بعد نقلة من الترقية. الملك بيمشي مربع واحد، فالمربع اللي جنبه هو اللي بيوصله.", en: "The pawn on e2 was one move from promoting. The king moves one square, so the square next to it is the one that saves you." },
+      trap: {
+        move: "Kd3",
+        reply: "e1=Q",
+        soft: true,
+        cost: { "ar-EG": "سيبت البيدق على e2 يترقى: e1=Q. بقى وزير وانت واقف جنبه.", en: "You left the pawn on e2 to promote: e1=Q. It became a queen while you stood next to it." },
+      },
     },
   },
   {
@@ -348,6 +439,9 @@ const beginnerLessons: Lesson[] = [
       "ar-EG": "تعرف البيدق: أصغر قطعة وأكتر قطعة عندك.",
       en: "Know the pawn: the smallest piece and the one you have most of.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتحرّك البيدق لقدام وتاخد بيه بالقطري", en: "Push a pawn forward and take with it diagonally" },
+    minutes: 6,
     points: {
       "ar-EG": [
         "عندك 8 بيادق، في الصف التاني قدام باقي القطع. البيدق أصغر قطعة.",
@@ -363,15 +457,25 @@ const beginnerLessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "7k/7p/8/8/8/8/4P3/4K3 w - - 0 1",
-      solutions: ["e4"],
-      mark: "e4",
+      fen: "6k1/8/6p1/3p1p2/4P3/8/8/4K3 w - - 0 1",
+      solutions: ["exd5"],
       prompt: {
-        "ar-EG": "ده البيدق الأبيض (القطعة الصغيرة قدام الملك). ده أول مرة هيتحرك، فخليه يمشي خطوتين للمربع الأخضر. " + TAP_AR,
-        en: "This is the white pawn (the small piece in front of the king). It is its first move, so let it go two steps to the green square. " + TAP_EN,
+        "ar-EG": "البيدق بيمشي لقدام وبياكل بالقطري. قدامك بيدقين تقدر تاكلهم، واحد على d5 وواحد على f5. خد اللي محدش بيحميه.",
+        en: "A pawn walks forward and captures diagonally. Two pawns are there to take, one on d5 and one on f5. Take the one nothing defends.",
       },
-      hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+      hint: {
+        "ar-EG": "شوف مين بيحمي كل بيدق قبل ما تاكل. البيدق اللي على f5 وراه بيدق g6.",
+        en: "Check what guards each pawn before you take. The pawn on f5 has the g6 pawn behind it.",
+      },
       expect: "any",
+      gain: { "ar-EG": "البيدق مشي بالقطري وخد البيدق اللي محدش بيحميه.", en: "The pawn captured diagonally and took the pawn nothing defended." },
+      why: { "ar-EG": "البيدق بياكل بالقطري بس. البيدق اللي على f5 محمي بالبيدق g6، واللي على d5 محدش بيحميه.", en: "A pawn only captures diagonally. The pawn on f5 is guarded by the g6 pawn and the one on d5 is not." },
+      trap: {
+        move: "exf5",
+        reply: "gxf5",
+        soft: true,
+        cost: { "ar-EG": "البيدق على f5 محمي بالبيدق g6: gxf5 خد البيدق. اللي على d5 كان محدش بيحميه.", en: "The pawn on f5 is guarded by the g6 pawn: gxf5 took your pawn. The one on d5 was free." },
+      },
     },
   },
 ];
@@ -388,6 +492,9 @@ const rulesLessons: Lesson[] = [
       "ar-EG": "تفرّق بين الكش والكش مات، وتعرف الردود الثلاثة على الكش.",
       en: "Tell check apart from checkmate, and know the three answers to a check.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتشوف الكش وتلاقي الرد المناسب عليه", en: "Spot a check and answer it" },
+    minutes: 6,
     points: {
       "ar-EG": [
         "الكش معناه إن ملكك مهدد، ولازم ترد عليه في نفس النقلة.",
@@ -414,6 +521,8 @@ const rulesLessons: Lesson[] = [
         en: "The rook is on a1, and the whole eighth rank is empty.",
       },
       expect: "check",
+      gain: { "ar-EG": "كش من على نفس الصف: الملك لازم يتحرك، أو تحط قطعة في النص، أو تاخد الرخ.", en: "A check along the rank: the king must move, a piece must block, or the rook must be taken." },
+      why: { "ar-EG": "النقلة دي مش كش: الرخ لازم يقف على صف الملك (الصف التامن) عشان يهدده.", en: "That move is not a check: the rook has to stand on the king's rank, the eighth, to threaten it." },
     },
   },
   {
@@ -426,6 +535,9 @@ const rulesLessons: Lesson[] = [
       "ar-EG": "تشوف الكش مات قبل ما تلعبه، وتعرف ليه الملك مش لاقي مكان.",
       en: "See a mate before you play it, and know why the king has nowhere to go.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتدّي كش مات في نقلة واحدة", en: "Play checkmate in one move" },
+    minutes: 6,
     points: {
       "ar-EG": [
         "قبل أي نقلة، بص على ملك الخصم: حواليه قطع بتقفله؟",
@@ -452,6 +564,8 @@ const rulesLessons: Lesson[] = [
         en: "The rook is on a1. The eighth rank is empty.",
       },
       expect: "mate",
+      gain: { "ar-EG": "الملك محبوس ورا بيادقه، والرخ على الصف التامن سدّ كل مربعات الهروب: كش مات.", en: "The king was boxed in by its own pawns, and the rook on the eighth took every escape square: mate." },
+      why: { "ar-EG": "النقلة دي سابت للملك مربع يهرب منه. المات محتاج الرخ على الصف التامن.", en: "That move left the king a square to run to. The mate needs the rook on the eighth rank." },
     },
   },
   {
@@ -475,12 +589,21 @@ const rulesLessons: Lesson[] = [
         "Before you move, ask: does that king still have a square to go to? Or is this checkmate?",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتفرّق بين التعادل والفوز لما الملك يتقفل", en: "Tell a draw from a win when the king is stuck" },
+    minutes: 5,
     practice: {
       fen: "7k/8/5K2/8/8/8/8/6Q1 w - - 0 1",
       solutions: ["Qg7#"],
       prompt: { "ar-EG": "دور الأبيض. اعمل كش مات، وخلي بالك: لو حبست الملك من غير كش تبقى تعادل.", en: "White to move. Give checkmate, and be careful: boxing the king in without check is a draw." },
       hint: { "ar-EG": "الملكة تقرب جنب ملكك عشان تتحمى وهي بتكش.", en: "The queen comes next to your king, so it is protected while it gives check." },
       expect: "mate",
+      gain: { "ar-EG": "كش ومفيش مربع للملك: كش مات، مش تعادل.", en: "Check with no square for the king: mate, not a draw." },
+      why: { "ar-EG": "لو حبست الملك من غير كش تبقى تعادل، مش فوز.", en: "Boxing the king in without check is a draw, not a win." },
+      trap: {
+        move: "Qg6",
+        cost: { "ar-EG": "الملك مش في كش ومالوش نقلة: ده تعادل. الفرصة دي كانت فوز.", en: "The king is not in check and has no move: that is a draw. That chance was a win." },
+      },
     },
   },
   {
@@ -493,6 +616,9 @@ const rulesLessons: Lesson[] = [
       "ar-EG": "توصل بيدقك للصف الأخير وتحوّله لملكة.",
       en: "Walk a pawn to the last rank and turn it into a queen.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتوصل بالبيدق لآخر صف وتبدّله بملكة", en: "Walk a pawn to the last rank and promote it" },
+    minutes: 5,
     points: {
       "ar-EG": [
         "أي بيدق يوصل للصف الأخير بيتحوّل لأي قطعة تختارها، إلا الملك.",
@@ -519,6 +645,8 @@ const rulesLessons: Lesson[] = [
         en: "Push the pawn to the eighth rank and choose the queen.",
       },
       expect: "promotion",
+      gain: { "ar-EG": "البيدق وصل آخر صف وبقى ملكة، والملك بقى في كش كمان.", en: "The pawn reached the last rank and became a queen, and the king is in check as well." },
+      why: { "ar-EG": "البيدق لازم يوصل آخر صف ويتحوّل لملكة. أي نقلة تانية بتضيع الفرصة.", en: "The pawn has to reach the last rank and promote. Any other move throws that chance away." },
     },
   },
   {
@@ -531,6 +659,9 @@ const rulesLessons: Lesson[] = [
       "ar-EG": "تاخد بيدق عدا جنب بيدقك بنقلتين في نقلة واحدة.",
       en: "Capture a pawn that slipped past yours in one move.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتاخد بيدق عدا جنب بيدقك", en: "Take a pawn that runs past yours" },
+    minutes: 5,
     points: {
       "ar-EG": [
         "لما بيدق الخصم يتحرك نقلتين ويقف جنب بيدقك، تقدر تاخده كأنه كان نقلة واحدة.",
@@ -557,6 +688,8 @@ const rulesLessons: Lesson[] = [
         en: "The white pawn on e5 steps diagonally to an empty square: d6.",
       },
       expect: "enpassant",
+      gain: { "ar-EG": "خدت البيدق اللي عدّى جنبك، وبيدقك وقف على d6 وراه.", en: "You took the pawn that slipped past yours, and your pawn landed on d6 behind it." },
+      why: { "ar-EG": "الأخذ بالتجاوز بيحصل في النقلة اللي بعد ما بيدق الخصم يعدّي مربعين جنب بيدقك، وبعدها مش ينفع.", en: "Taking in passing only works on the move right after an enemy pawn runs two squares past yours. After that it is gone." },
     },
   },
   {
@@ -580,12 +713,22 @@ const rulesLessons: Lesson[] = [
         "You cannot castle out of check, or through a square that is under attack.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتبيّت ملكك وتطلّع الرخ في نقلة واحدة", en: "Castle to safety and bring the rook out in one move" },
+    minutes: 5,
     practice: {
       fen: "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 1",
       solutions: ["O-O"],
       prompt: { "ar-EG": "دور الأبيض. بيّت الملك ناحية الرخ اللي على اليمين (التبييت القصير).", en: "White to move. Castle the king toward the rook on the right (short castling)." },
       hint: { "ar-EG": "حرّك الملك خطوتين ناحية اليمين. الرخ هيتحرك لوحده.", en: "Move the king two squares to the right. The rook moves by itself." },
       expect: "castle",
+      gain: { "ar-EG": "التبييت القصير: الملك اتحرك خطوتين والرخ عدّى جنبه، كله في نقلة واحدة.", en: "Short castling: the king went two squares and the rook jumped beside it, all in one move." },
+      why: { "ar-EG": "النقلة دي مش تبييت. التبييت محتاج المربعات بين الملك والرخ فاضية، ومفيش كش على الملك.", en: "That move is not castling. Castling needs the squares between the king and the rook empty, and no check on the king." },
+      trap: {
+        move: "Bf4",
+        reply: "exf4",
+        cost: { "ar-EG": "الفيل على f4 مش محمي وقدام بيدق e5: exf4 خده، وخسرت فيل.", en: "The bishop on f4 had nothing defending it and stood in front of the e5 pawn: exf4 took it, and you lost a bishop." },
+      },
     },
   },
   {
@@ -609,12 +752,17 @@ const rulesLessons: Lesson[] = [
         "The rules are the same as short castling: neither the king nor the rook has moved, and no check.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتبيّت ناحية الرخ البعيد", en: "Castle on the far side of the board" },
+    minutes: 5,
     practice: {
       fen: "r1bqkb1r/pp3ppp/2nppn2/6B1/3NP3/2N5/PPPQ1PPP/R3KB1R w KQkq - 0 1",
       solutions: ["O-O-O"],
       prompt: { "ar-EG": "دور الأبيض. بيّت ناحية الرخ اللي على الشمال (التبييت الطويل).", en: "White to move. Castle toward the rook on the left (long castling)." },
       hint: { "ar-EG": "حرّك الملك خطوتين ناحية الشمال.", en: "Move the king two squares to the left." },
       expect: "castle",
+      gain: { "ar-EG": "التبييت الطويل: الملك وقف على c1 والرخ طلع على d1 في نقلة واحدة.", en: "Long castling: the king landed on c1 and the rook came out to d1 in one move." },
+      why: { "ar-EG": "التبييت الطويل محتاج المربعات b1 و c1 و d1 فاضية ومفيش كش على الملك.", en: "Long castling needs b1, c1 and d1 empty, and no check on the king." },
     },
   },
   {
@@ -627,6 +775,9 @@ const rulesLessons: Lesson[] = [
       "ar-EG": "تطلع قطعك، تأمّن ملكك، وتوصل لموقف مريح من غير مغامرات.",
       en: "Get your pieces out, keep the king safe, and reach a comfortable position without adventures.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتفتح لعبتك وتأمّن ملكك في أول ست نقلات", en: "Open the game and keep your king safe in six moves" },
+    minutes: 8,
     points: {
       "ar-EG": [
         "ابدأ بتحريك بيدق من اللي في النص قدام الملك أو الملكة، عشان يفتح طريق الفيل والملكة.",
@@ -645,14 +796,21 @@ const rulesLessons: Lesson[] = [
       fen: "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 4 5",
       solutions: ["O-O"],
       prompt: {
-        "ar-EG": "دور الأبيض. إيه أحسن نقلة تحمي بيها ملكك؟",
-        en: "White to move. What is the best way to make the king safe?",
+        "ar-EG": "دور الأبيض. قدامك طريقتين تطلّع بيهم قطعة: الفيل على f4، أو التبييت. إيه اللي بيعمله لاعب فاهم الفتحة؟",
+        en: "White to move. Two ways to get a piece working: the bishop out to f4, or castling. Which one does a player who understands the opening choose?",
       },
       hint: {
         "ar-EG": "الملك والفيل لسه في مكانهم الأصلي. فيه نقلة واحدة بتنقل الاتنين بأمان.",
         en: "The king and a bishop are still on their starting squares. One move puts both somewhere safer.",
       },
       expect: "any",
+      gain: { "ar-EG": "التبييت حمى الملك وطلّع الرخ في نقلة واحدة: دي أول حاجة تظبطها في الفتحة.", en: "Castling hid the king and brought the rook out in one move: the first thing to fix in an opening." },
+      why: { "ar-EG": "النقلة دي مش بتأمّن الملك. في الفتحة: طلّع القطع، وبعدين بيّت.", en: "That move does not make the king safe. In an opening: get the pieces out, then castle." },
+      trap: {
+        move: "Bf4",
+        reply: "exf4",
+        cost: { "ar-EG": "الفيل على f4 واقف قدام بيدق e5 ومحدش بيحميه: exf4 خده. الملك فضل في النص وانت خسرت فيل.", en: "The bishop on f4 stood in front of the e5 pawn with nothing defending it: exf4 took it. Your king stayed in the middle and you lost a bishop." },
+      },
     },
   },
   {
@@ -665,6 +823,9 @@ const rulesLessons: Lesson[] = [
       "ar-EG": "تعرف امتى تاخد قطعة وامتى تسيبها، وليه البيدق مش زي الملكة.",
       en: "Know when to trade and when to hold, and why a pawn is not a queen.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعرف قيمة كل قطعة وامتى تبدّل", en: "Learn what each piece is worth and when to trade" },
+    minutes: 6,
     points: {
       "ar-EG": [
         "البيدق 1، الحصان والفيل 3، الرخ 5، الملكة 9.",
@@ -680,17 +841,25 @@ const rulesLessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "4k3/8/4p3/3r4/8/2N5/8/4K3 w - - 0 1",
+      fen: "6k1/8/4p3/3r4/8/2N5/8/3RK3 w - - 0 1",
       solutions: ["Nxd5"],
       prompt: {
-        "ar-EG": "دور الأبيض. فيه قطعة سوداء مكشوفة، تقدر تاخدها بأمان؟",
-        en: "White to move. A black piece is loose. Can you take it safely?",
+        "ar-EG": "دور الأبيض. الرخ الأسود على d5 تقدر تاخده بحصانك أو برخك. مين القطعة اللي تاخد بيها؟",
+        en: "White to move. The black rook on d5 can be taken by your knight or by your rook. Which piece should make the capture?",
       },
       hint: {
-        "ar-EG": "الحصان في f3 بيشوف البيدق في e5، والفيل في c4 بيشوف f7.",
-        en: "The knight on f3 sees the pawn on e5, and the bishop on c4 sees f7.",
+        "ar-EG": "الرخ اللي على d5 محمي بالبيدق e6، فالقطعة اللي بتاخد بيه هي اللي بتخسّرها.",
+        en: "The rook on d5 is guarded by the e6 pawn, so the piece you capture with is the piece you lose.",
       },
       expect: "any",
+      gain: { "ar-EG": "خدت الرخ بحصانك: دفعت 3 وخدت 5. الحصان أرخص من الرخ، فده مكسب.", en: "You took the rook with your knight: you paid 3 and got 5. The knight is cheaper than the rook, so that is a gain." },
+      why: { "ar-EG": "الرخ اللي على d5 محمي بالبيدق e6، فلازم تاخده بأرخص قطعة عندك. الحصان بـ3 والرخ بـ5.", en: "The rook on d5 is guarded by the e6 pawn, so you take it with your cheapest piece. The knight is worth 3 and the rook 5." },
+      trap: {
+        move: "Rxd5",
+        reply: "exd5",
+        soft: true,
+        cost: { "ar-EG": "خدت الرخ بالرخ: exd5، فبقى 5 مقابل 5 بدل ما الحصان ياخده ويبقى 3 مقابل 5. الأرخص هو اللي بياخد الأغلى.", en: "You took the rook with your rook: exd5, so it was 5 for 5 instead of the knight's 3 for 5. The cheaper piece takes the more valuable one." },
+      },
     },
   },
 ];
@@ -718,12 +887,22 @@ const intermediateLessons: Lesson[] = [
         "Look for two pieces on the same line, with the bigger one in front.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتشوك قطعتين وتكسب اللي وراها", en: "Skewer two pieces and win the one behind" },
+    minutes: 6,
     practice: {
       fen: "3r4/8/8/8/3k4/8/8/R5K1 w - - 0 1",
       solutions: ["Rd1+"],
       prompt: { "ar-EG": "دور الأبيض. الملك الأسود والرخ الأسود على نفس العمود. اعمل كش من تحت.", en: "White to move. The black king and black rook share a file. Give check from below." },
       hint: { "ar-EG": "الرخ الأبيض ينزل على عمود d. الملك لازم يتحرك والرخ وراه يتاخد.", en: "The white rook goes to the d-file. The king must move and the rook behind it falls." },
       expect: "check",
+      gain: { "ar-EG": "كش من تحت: الملك لازم يتحرك، والرخ اللي وراه بقى مكشوف.", en: "A check from below: the king has to move, and the rook behind it is left hanging." },
+      why: { "ar-EG": "المطلوب كش على العمود اللي فيه الملك والرخ: الرخ ينزل لـ d1، مش يطلع.", en: "This needs a check on the file that holds the king and the rook: the rook comes down to d1, not up the board." },
+      trap: {
+        move: "Ra8",
+        reply: "Rxa8",
+        cost: { "ar-EG": "الرخ طلع لـ a8 بدل ما يعمل كش: الرخ الأسود خده على طول.", en: "The rook went up to a8 instead of giving check: the black rook took it straight away." },
+      },
     },
   },
   {
@@ -747,12 +926,17 @@ const intermediateLessons: Lesson[] = [
         "Ask yourself: does the enemy king have a square to run to?",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعمل مات على ملك محبوس ورا بيادقه", en: "Mate a king trapped behind its own pawns" },
+    minutes: 6,
     practice: {
       fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
       solutions: ["Rd8#"],
       prompt: { "ar-EG": "دور الأبيض. ملك الأسود محبوس ورا بيادقه. اعمل كش مات.", en: "White to move. The black king is shut in behind its pawns. Give checkmate." },
       hint: { "ar-EG": "الرخ ينزل على آخر صف عند عمود d.", en: "The rook goes to the last row, on the d-file." },
       expect: "mate",
+      gain: { "ar-EG": "الرخ على الصف التامن: الملك محبوس ورا بيادقه ومفيش مربع يهرب منه.", en: "The rook on the eighth rank: the king is boxed in by its own pawns with no square to run to." },
+      why: { "ar-EG": "ملك الخصم ورا بيادقه، فالصف التامن هو اللي بيقفل عليه. أي نقلة تانية بتديه فرصة.", en: "The enemy king sits behind its own pawns, so the eighth rank is what closes it in. Any other move gives it a way out." },
     },
   },
   {
@@ -776,12 +960,17 @@ const intermediateLessons: Lesson[] = [
         "Move only one rook at a time, and keep the other protecting it.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعمل مات بالرخين نقلة ورا نقلة", en: "Mate with two rooks, one step at a time" },
+    minutes: 7,
     practice: {
       fen: "7k/8/8/8/8/8/R7/1R5K w - - 0 1",
       solutions: ["Rb7", "Ra7", "Rg1"],
       prompt: { "ar-EG": "دور الأبيض. حط رخ على الصف قبل الأخير عشان الملك ميعدّيش. بعدها الرخ التاني هيدّي كش مات.", en: "White to move. Put a rook on the second-to-last row so the king cannot cross. After that the other rook gives mate." },
       hint: { "ar-EG": "الرخ اللي تحت يطلع للصف السابع.", en: "The bottom rook goes up to the seventh row." },
       expect: "mate2",
+      gain: { "ar-EG": "الرخ طلع للصف السابع: الملك مقفول ومش هيعدّي، والرخ التاني جاي يعمل كش مات.", en: "The rook climbed to the seventh rank: the king is cut off and cannot pass, and the other rook comes to mate." },
+      why: { "ar-EG": "السلم محتاج رخ على الصف السابع يقفل على الملك، وبعدين الرخ التاني يطلع يعمل كش مات.", en: "The ladder needs one rook on the seventh to cut the king off, then the other rook comes up to mate." },
     },
   },
   {
@@ -805,12 +994,17 @@ const intermediateLessons: Lesson[] = [
         "A window is the cheapest protection against mate on the last row.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتفتح مربع هروب لملكك قبل ما المات يجي", en: "Make room for your king before the mate lands" },
+    minutes: 5,
     practice: {
       fen: "r5k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1",
       solutions: ["h3", "g3", "f3", "h4", "g4", "f4"],
       prompt: { "ar-EG": "دور الأبيض. الأسود بيهدد بكش مات في الصف الأخير. افتح لملكك مربع يهرب له.", en: "White to move. Black threatens mate on the last row. Open a square for your king." },
       hint: { "ar-EG": "حرّك أي بيدق من الثلاثة اللي قدام الملك.", en: "Move any one of the three pawns in front of the king." },
       expect: "defend",
+      gain: { "ar-EG": "فتحت لملكك مربع يهرب له، فكش المات على الصف الأخير بقى مش موجود.", en: "You made an escape square for your king, so the back-rank mate is gone." },
+      why: { "ar-EG": "الأسود بيهدد كش مات على الصف الأخير. حرّك بيدق قدام ملكك عشان تفتحله مربع.", en: "Black is threatening mate on the back rank. Move a pawn in front of your king to give it a square." },
     },
   },
   {
@@ -823,6 +1017,9 @@ const intermediateLessons: Lesson[] = [
       "ar-EG": "تهاجم قطعتين بنقلة واحدة، وتكسب واحدة منهم.",
       en: "Attack two pieces with one move, and win one of them.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتهاجم قطعتين بنقلة واحدة وتكسب واحدة", en: "Attack two pieces with one move and win one" },
+    minutes: 6,
     points: {
       "ar-EG": [
         "الحصان أفضل قطعة في الشوكة لأنه بيغير اتجاهه فجأة.",
@@ -849,6 +1046,13 @@ const intermediateLessons: Lesson[] = [
         en: "The square sits between the king and the rook on the same line.",
       },
       expect: "check",
+      gain: { "ar-EG": "الشوكة: كش على الملك وهجوم على الرخ في نقلة واحدة، وواحدة منهم هتقع.", en: "The fork: check on the king and an attack on the rook in one move, and one of them falls." },
+      why: { "ar-EG": "المربع ده مش بيكش الملك ومش بيهدد الرخ. الحصان محتاج مربع يشوف الاتنين.", en: "That square neither checks the king nor threatens the rook. The knight needs a square that sees both." },
+      trap: {
+        move: "Ne7",
+        reply: "Kxe7",
+        cost: { "ar-EG": "الحصان على e7 مش بيكش، والملك خده على طول: ضيعت حصان من غير سبب.", en: "The knight on e7 gives no check, and the king simply took it: a knight thrown away." },
+      },
     },
   },
   {
@@ -872,12 +1076,17 @@ const intermediateLessons: Lesson[] = [
         "Before you play it, make sure nothing can take the pawn.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعمل شوكة ببيدق على قطعتين كبار", en: "Fork two big pieces with a pawn" },
+    minutes: 6,
     practice: {
       fen: "7k/8/2r1r3/8/3P4/8/8/Q5K1 w - - 0 1",
       solutions: ["d5+"],
       prompt: { "ar-EG": "دور الأبيض. حرّك البيدق خطوة: الملكة هتكش، والبيدق يهاجم الرخين مع بعض.", en: "White to move. Push the pawn one step: the queen gives check, and the pawn attacks both rooks." },
       hint: { "ar-EG": "البيدق يتقدم خطوة وبيفتح طريق الملكة.", en: "The pawn goes forward one step and opens the queen's line." },
       expect: "check",
+      gain: { "ar-EG": "البيدق مشي وفتح الطريق للملكة تعمل كش، والبيدق نفسه بيهدد الرخين مع بعض.", en: "The pawn stepped forward, opening the queen's line to check, and the pawn itself attacks both rooks at once." },
+      why: { "ar-EG": "المطلوب نقلة بيدق تفتح الطريق للملكة وتخلي البيدق يهاجم الرخين. النقلة دي مش بتعمل ده.", en: "This needs a pawn move that opens the queen's line and puts the pawn on both rooks. That move does neither." },
     },
   },
   {
@@ -901,12 +1110,22 @@ const intermediateLessons: Lesson[] = [
         "Look for an unprotected piece on the same diagonal or row.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتكش وتاخد في نفس النقلة", en: "Check and take on the same move" },
+    minutes: 6,
     practice: {
       fen: "6k1/8/8/8/2r5/8/PP6/3Q2K1 w - - 0 1",
       solutions: ["Qd5+"],
       prompt: { "ar-EG": "دور الأبيض. حرّك الملكة بحيث تكش الملك وتهاجم الرخ الأسود مع بعض.", en: "White to move. Move the queen so that it checks the king and attacks the black rook together." },
       hint: { "ar-EG": "الملكة تطلع على القطري اللي فيه الملك والرخ.", en: "The queen goes to the diagonal that reaches both the king and the rook." },
       expect: "check",
+      gain: { "ar-EG": "كش وفورك في نقلة: الملك يتحرك، والرخ اللي على c4 بقى في مرمى الملكة.", en: "Check and a fork in one move: the king moves, and the rook on c4 is in the queen's sights." },
+      why: { "ar-EG": "المربع ده مش بيكش ومش بيهدد الرخ. عايز مربع يشوف الاتنين مع بعض.", en: "That square neither checks nor threatens the rook. The queen needs a square that sees both." },
+      trap: {
+        move: "Qc2",
+        reply: "Rxc2",
+        cost: { "ar-EG": "الملكة على c2 كانت في مرمى الرخ: Rxc2 خدها. الفورك محتاج مربع يشوف الملك والرخ مع بعض.", en: "The queen on c2 stood in the rook's line: Rxc2 took it. A fork needs a square that sees the king and the rook at once." },
+      },
     },
   },
   {
@@ -919,6 +1138,9 @@ const intermediateLessons: Lesson[] = [
       "ar-EG": "تجمّد قطعة الخصم في مكانها لأنها لو اتحركت تكشف ملكه.",
       en: "Freeze an enemy piece in place, because moving it would expose its king.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتجمّد قطعة الخصم في مكانها", en: "Pin an enemy piece so it cannot move" },
+    minutes: 6,
     points: {
       "ar-EG": [
         "التثبيت قطعة قدام قطعة أهم منها على نفس الخط.",
@@ -946,6 +1168,8 @@ const intermediateLessons: Lesson[] = [
       },
       expect: "pin",
       pins: "e7",
+      gain: { "ar-EG": "الرخ على e1: الحصان مربوط قدام ملكه، ولو اتحرك يبقى ملكه في كش.", en: "The rook on e1 pins the knight in front of its king: if the knight moves, the king is in check." },
+      why: { "ar-EG": "التثبيت معناه إن الرخ يقف على نفس العمود اللي فيه الحصان والملك.", en: "A pin means the rook stands on the same file as the knight and its king." },
     },
   },
   {
@@ -958,6 +1182,9 @@ const intermediateLessons: Lesson[] = [
       "ar-EG": "تحرّك قطعة فتفتح الطريق لقطعة تانية تكش، والاتنين يكشّوا مع بعض.",
       en: "Move one piece out of the way so another checks too, with both attacking at once.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتكش بقطعتين في نفس الوقت", en: "Give check with two pieces at once" },
+    minutes: 7,
     points: {
       "ar-EG": [
         "الكشف لما قطعة تتحرك وتفتح الطريق لقطعة تانية على نفس الخط.",
@@ -984,6 +1211,8 @@ const intermediateLessons: Lesson[] = [
         en: "The knight on g4 sees f6, and f6 checks the king on g8.",
       },
       expect: "check",
+      gain: { "ar-EG": "الحصان مشي من قدام الرخ، فالرخ بقى بيكش، والحصان بيكش كمان: كش مزدوج.", en: "The knight stepped off the rook's line, so the rook checks, and the knight checks too: double check." },
+      why: { "ar-EG": "الحصان واقف قدام الرخ. لازم يتحرك لمربع يكش منه هو كمان، عشان يبقى كش مزدوج.", en: "The knight stands in front of the rook. It has to move to a square where it also checks, so both pieces attack at once." },
     },
   },
   {
@@ -1007,12 +1236,22 @@ const intermediateLessons: Lesson[] = [
         "Ask: if I move this piece, who is behind it and what does it attack?",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتاخد حاجة وتكش في نفس النقلة", en: "Win a piece and give check with one move" },
+    minutes: 7,
     practice: {
       fen: "4k3/8/8/8/4N3/2q5/8/4R1K1 w - - 0 1",
       solutions: ["Nxc3+"],
       prompt: { "ar-EG": "دور الأبيض. حصانك واقف قدام الرخ. خد الوزير الأسود بالحصان، والرخ هيكش.", en: "White to move. Your knight blocks your rook. Take the black queen with the knight, and the rook gives check." },
       hint: { "ar-EG": "الحصان بياخد الوزير على c3.", en: "The knight takes the queen on c3." },
       expect: "check",
+      gain: { "ar-EG": "خدت الوزير وكش مكتشف في نفس النقلة: الرخ اللي ورا الحصان هو اللي بيكش.", en: "You took the queen and gave discovered check in the same move: the rook behind the knight does the checking." },
+      why: { "ar-EG": "الحصان مش هو اللي بيكش، الرخ اللي وراه هو اللي بيكش. النقلة الصح تاخد الوزير وتفتح الطريق للرخ.", en: "The knight is not the piece giving check, the rook behind it is. The right move takes the queen and opens the rook's line." },
+      trap: {
+        move: "Nc5",
+        reply: "Qxe1",
+        cost: { "ar-EG": "الكش جه من الرخ اللي ورا الحصان، والوزير خد الرخ: الحصان كان لازم ياخد الوزير الأول.", en: "The check came from the rook behind the knight, and the queen took that rook: the knight had to take the queen first." },
+      },
     },
   },
 ];
@@ -1040,12 +1279,28 @@ const advancedLessons: Lesson[] = [
         "In this example, if Black takes the queen: the bishop takes a pawn with check, and then the knight gives mate.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتضحي بقطعة عشان توصل للمات", en: "Give up a piece to reach the mate" },
+    minutes: 7,
     practice: {
       fen: "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
       solutions: ["Nxe5"],
-      prompt: { "ar-EG": "دور الأبيض. الأسود لسه خد حصانك بالفيل. اضحّي بالملكة: خد البيدق بالحصان. لو الأسود خد الملكة، في كش مات في تلات نقلات.", en: "White to move. Black just pinned your knight with his bishop. Sacrifice the queen: take the pawn with the knight. If Black takes the queen, there is mate in three moves." },
-      hint: { "ar-EG": "الحصان على f3 بيروح للبيدق الأسود اللي في النص.", en: "The knight on f3 goes to the black pawn in the middle." },
+      prompt: {
+        "ar-EG": "دور الأبيض. فيل الأسود على g4 مثبّت حصانك، والوزير على d1 مربوط وراه. فيه نقلة واحدة بتضحي بالوزير، ولو أخده فيه كش مات في تلات نقلات. لاقيها.",
+        en: "White to move. Black's bishop on g4 has pinned your knight, and your queen on d1 is tied up behind it. One move offers the queen, and if Black takes it there is mate in three. Find it.",
+      },
+      hint: {
+        "ar-EG": "الحصان على f3 بيروح للبيدق الأسود اللي في النص. لو الوزير خد الحصان، شوف الفيل على c4 بيعمل إيه.",
+        en: "The knight on f3 goes to the black pawn in the middle. If the queen takes the knight, look at what the bishop on c4 does.",
+      },
       expect: "any",
+      gain: { "ar-EG": "ضحّيت بالوزير: خدت البيدق بالحصان، ولو أخده يبقى في كش مات في تلات نقلات.", en: "You offered the queen: the knight took the pawn, and if it is taken there is mate in three." },
+      why: { "ar-EG": "الوزير على d1 مربوط بالفيل اللي على g4. أي نقلة تحرك الحصان من غير ما تعمل حاجة بتخلي الفيل ياخد الوزير.", en: "The queen on d1 is tied to the bishop on g4. Any move that shifts the knight without doing damage lets the bishop take the queen." },
+      trap: {
+        move: "Nd4",
+        reply: "Bxd1",
+        cost: { "ar-EG": "الحصان مشي من غير ما يعمل حاجة، والفيل خد الوزير: Bxd1.", en: "The knight stepped away without achieving anything, and the bishop took the queen: Bxd1." },
+      },
     },
   },
   {
@@ -1058,6 +1313,9 @@ const advancedLessons: Lesson[] = [
       "ar-EG": "تعرف امتى ملكك يقدر يلحق البيدق قبل ما يترقّى.",
       en: "Know when your king can catch a running pawn before it promotes.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعرف ملكك يلحق البيدق ولا لأ", en: "Know whether your king catches the pawn" },
+    minutes: 6,
     points: {
       "ar-EG": [
         "الملك بيقف قدام البيدق، مش وراه.",
@@ -1085,6 +1343,8 @@ const advancedLessons: Lesson[] = [
       },
       expect: "approach",
       target: "b4",
+      gain: { "ar-EG": "الملك قرّب ناحية البيدق، وده اللي بيلحقه قبل ما يوصل للترقية.", en: "The king stepped toward the pawn, which is how it catches it before it promotes." },
+      why: { "ar-EG": "الملك هو اللي بيلحق البيدق، فلازم يمشي ناحيته مش بعيد عنه.", en: "The king is what catches a running pawn, so it has to walk toward it, not away." },
     },
   },
   {
@@ -1108,12 +1368,29 @@ const advancedLessons: Lesson[] = [
         "Do not rush the pawn. Clear the way with the king first.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتكسب نهاية ملك وبيدق ضد ملك", en: "Win king and pawn against a lone king" },
+    minutes: 8,
     practice: {
       fen: "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
       solutions: ["Kd6", "Kf6"],
-      prompt: { "ar-EG": "دور الأبيض. الملك على e6 قدام البيدق. اتحرك خطوة بجنب ملك الخصم لحد ما البيدق يعدي.", en: "White to move. Your king is on e6 in front of the pawn. Step beside the enemy king to make room for the pawn." },
-      hint: { "ar-EG": "الملك يتحرك يمين أو شمال على نفس الصف.", en: "The king steps left or right along the same row." },
+      prompt: {
+        "ar-EG": "دور الأبيض. ملكك على e6 قدام البيدق، والبيدق مش قادر يتقدم لأن ملكك واقف قصاده. لاقي النقلة اللي تفتح له الطريق.",
+        en: "White to move. Your king is on e6 in front of the pawn, and the pawn cannot move because your own king stands on its square. Find the move that opens the way.",
+      },
+      hint: {
+        "ar-EG": "الملك بيتحرك خطوة واحدة على نفس الصف. لو رجعت لورا، ملك الخصم هو اللي هيمسك الموقف.",
+        en: "The king steps one square along the same row. Step back, and the enemy king takes the position instead.",
+      },
       expect: "any",
+      gain: { "ar-EG": "ملكك بقى جنب ملك الخصم والبيدق حر وراك: الخصم مش قادر يعدّي.", en: "Your king is beside the enemy king and the pawn is free behind it: the enemy cannot get past." },
+      why: { "ar-EG": "الملك لازم يزحزح ملك الخصم بمربع واحد بينهم، وإلا البيدق مش هيتحرك.", en: "The king has to push the enemy king back with one square between them, otherwise the pawn never moves." },
+      trap: {
+        move: "Kd5",
+        reply: "Kd7",
+        soft: true,
+        cost: { "ar-EG": "رجعت بالملك لورا، وKd7 وقف قدام بيدقك: لو قدمت البيدق، Kxe6 هياخده. الملك كان لازم يفضل قدام البيدق.", en: "You took the king backwards and Kd7 stepped in front of your pawn: push it now and Kxe6 takes it. The king belonged in front of the pawn." },
+      },
     },
   },
   {
@@ -1137,12 +1414,23 @@ const advancedLessons: Lesson[] = [
         "Put your rook on an open file first, then go up to the seventh row.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتحط الرخ في الصف السابع وتاكل بيادق", en: "Put the rook on the seventh rank and eat pawns" },
+    minutes: 6,
     practice: {
       fen: "7k/pp3pp1/7p/8/8/8/PP3PPP/3R2K1 w - - 0 1",
       solutions: ["Rd7"],
-      prompt: { "ar-EG": "دور الأبيض. اطلع بالرخ لصف بيادق الأسود وهاجم أكتر من بيدق.", en: "White to move. Take the rook up to the row of the black pawns and attack more than one." },
-      hint: { "ar-EG": "الرخ على عمود d. اطلع لحد الصف السابع.", en: "The rook is on the d-file. Go up to the seventh row." },
+      prompt: {
+        "ar-EG": "دور الأبيض. الرخ على d1 ومش بيهدد ولا بيدق. لاقي المربع اللي يخلي الرخ يهدد أكتر من بيدق في نقلة واحدة.",
+        en: "White to move. The rook on d1 threatens no pawn at all. Find the square where it hits more than one pawn in a single move.",
+      },
+      hint: {
+        "ar-EG": "شوف الصف اللي واقف عليه بيادق الخصم، وشوف الرخ يقدر يوصل له من العمود d.",
+        en: "Look at the row the enemy pawns stand on, and at what the rook can reach up the d-file.",
+      },
       expect: "any",
+      gain: { "ar-EG": "الرخ على d7: بيهدد بيدقين في نفس الوقت، وواحد منهم هيتاخد.", en: "The rook on d7 threatens two pawns at once, and one of them is coming off." },
+      why: { "ar-EG": "الرخ في مكانه مش بيهدد حاجة، ولو طلع صف أقل مش هيوصل للبيادق. الصف السابع هو اللي فيه بيادق الخصم.", en: "Where it stands the rook threatens nothing, and a row lower does not reach the pawns. The seventh row is where the enemy pawns are." },
     },
   },
   {
@@ -1166,12 +1454,17 @@ const advancedLessons: Lesson[] = [
         "Count all the replies before you play, and watch out for stalemate.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعمل مات بملكك ووزيرك مع بعض", en: "Mate with your king and queen together" },
+    minutes: 7,
     practice: {
       fen: "7k/8/4K3/8/8/8/Q7/8 w - - 0 1",
       solutions: ["Kf7"],
       prompt: { "ar-EG": "دور الأبيض. من غير كش: قرّب ملكك خطوة، فالأسود مالوش غير رد واحد، وبعدها الملكة تدّي كش مات.", en: "White to move. No check: bring your king one step closer, so Black has only one reply, and then the queen gives mate." },
       hint: { "ar-EG": "الملك يروح مربع جنب الملك الأسود بمسافة واحدة.", en: "The king goes to a square one step away from the black king's escape squares." },
       expect: "mate2",
+      gain: { "ar-EG": "الملك قرّب من غير كش: الأسود مالوش غير رد واحد، وبعدها الملكة تدّي كش مات.", en: "The king stepped closer without checking: Black has one reply only, and then the queen mates." },
+      why: { "ar-EG": "الملكة لوحدها مبتعملش مات. الملك لازم يقف جنب ملك الخصم ويقفله الأول.", en: "A queen alone does not mate. The king has to stand next to the enemy king and box it in first." },
     },
   },
   {
@@ -1195,12 +1488,29 @@ const advancedLessons: Lesson[] = [
         "Your king walks behind the pawn and protects it, and the pawn makes room for the king.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتحرّك البيدق الحر في الوقت الصح", en: "Push a passed pawn at the right moment" },
+    minutes: 6,
     practice: {
       fen: "8/6k1/1P6/8/7p/8/8/6K1 w - - 0 1",
       solutions: ["b7"],
-      prompt: { "ar-EG": "دور الأبيض. عندك بيدق حر على b6، وبيدق الخصم على h4 فاضله تلات نقلات. قدّم بيدقك دلوقتي.", en: "White to move. Your passed pawn is on b6 and the opponent's pawn on h4 is three moves away. Push yours now." },
-      hint: { "ar-EG": "البيدق في b6، والخطوة اللي بعدها b7، وبعدها b8 يترقى.", en: "The pawn is on b6. One step is b7, and after that b8 promotes." },
+      prompt: {
+        "ar-EG": "دور الأبيض. عندك بيدق حر على b6، وبيدق الخصم على h4 محتاج تلات نقلات عشان يترقى. إيه أسرع حاجة تعملها؟",
+        en: "White to move. Your passed pawn is on b6 and the enemy pawn on h4 is three moves from promoting. What gets you there first?",
+      },
+      hint: {
+        "ar-EG": "البيدق في b6، والخطوة اللي بعدها b7، وبعدها b8 يترقى. عُد النقلات للاتنين.",
+        en: "The pawn is on b6. One step is b7, and after that b8 promotes. Count the moves for both pawns.",
+      },
       expect: "any",
+      gain: { "ar-EG": "البيدق الحر مشي: بقاله خطوة ويترقّى، وبيدق الخصم لسه محتاج تلاتة.", en: "The passed pawn moved: it is one step from promoting and the enemy pawn still needs three." },
+      why: { "ar-EG": "كل نقلة بتقرّب البيدق الحر من الترقية، وكل نقلة تضيعها بتقرّب بيدق الخصم. البيدق هو اللي بيمشي، مش الملك.", en: "Every move brings a passed pawn closer to promoting, and every move you waste brings the enemy pawn closer. The pawn moves, not the king." },
+      trap: {
+        move: "Kg2",
+        reply: "h3",
+        soft: true,
+        cost: { "ar-EG": "الملك مش محتاج يجري ورا البيدق دلوقتي: ضيّعت نقلة، وبعد h3 بقى بيدق الخصم هيترقى هو كمان. كان لازم تقدّم بيدقك الأول.", en: "The king is not needed behind the pawn yet: you lost a move, and after h3 the enemy pawn promotes too. Pushing your pawn first wins the race." },
+      },
     },
   },
   {
@@ -1213,6 +1523,9 @@ const advancedLessons: Lesson[] = [
       "ar-EG": "تلاقي القطعة اللي مش بتعمل حاجة وتحطها في مكان بتشتغل فيه.",
       en: "Find the piece that does nothing and put it where it works.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتحسّن أسوأ قطعة عندك", en: "Improve your worst piece" },
+    minutes: 7,
     points: {
       "ar-EG": [
         "قبل أي خطة، اسأل: إيه أسوأ قطعة عندي؟",
@@ -1239,6 +1552,8 @@ const advancedLessons: Lesson[] = [
         en: "The d-file has no pawns. The rook can reach it in one move.",
       },
       expect: "openfile",
+      gain: { "ar-EG": "الرخ على العمود المفتوح: بقى عنده صف كامل يشتغل فيه، مش واقف ورا بيدقه.", en: "The rook is on the open file: a whole file to work with instead of standing behind its own pawn." },
+      why: { "ar-EG": "الرخ ورا البيدق مش بيعمل حاجة. حطّه على العمود المفتوح اللي مفيش فيه بيادق.", en: "A rook behind its own pawn does nothing. Put it on the open file where no pawns stand." },
     },
   },
   {
@@ -1262,12 +1577,22 @@ const advancedLessons: Lesson[] = [
         "When you are behind, do the opposite: keep the pieces on the board.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتبسّط اللعبة وانت متقدم بتبديل الوزراء", en: "Trade queens and simplify while you are ahead" },
+    minutes: 6,
     practice: {
       fen: "3qk3/8/8/8/8/8/3Q4/R3K3 w - - 0 1",
       solutions: ["Qxd8+"],
       prompt: { "ar-EG": "دور الأبيض. أنت كسبان رخ زيادة. بدّل الملكة بالملكة.", en: "White to move. You are a rook ahead. Trade queen for queen." },
       hint: { "ar-EG": "الملكة تاخد الملكة السودا على نفس العمود.", en: "The queen takes the black queen on the same file." },
       expect: "any",
+      gain: { "ar-EG": "بدّلت الوزير بالوزير وانت متقدم رخ: اللعبة بقت أبسط وانت لسه كسبان.", en: "You traded queens while a rook up: the game got simpler and you are still winning." },
+      why: { "ar-EG": "التبديل معناه إنك تاخد وزيره. أي نقلة تانية بتسيب وزيرك هو اللي يتاخد.", en: "Trading means taking his queen. Any other move leaves your own queen to be taken." },
+      trap: {
+        move: "Qd3",
+        reply: "Qxd3",
+        cost: { "ar-EG": "الملكة على d3 ملهاش حماية: Qxd3 خدها، وخسرت الوزير بدل ما تبدّله.", en: "The queen on d3 had nothing defending it: Qxd3 took it, and you lost the queen instead of trading it." },
+      },
     },
   },
   {
@@ -1291,12 +1616,17 @@ const advancedLessons: Lesson[] = [
         "Once the mate is stopped, every other plan can wait. The king comes first.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتلاقي النقلة اللي بتقفل المات الجاي", en: "Find the move that stops mate in one" },
+    minutes: 6,
     practice: {
       fen: "6k1/2b2ppp/8/1b6/7q/8/PPP2PPP/R1RQ2K1 w - - 0 1",
       solutions: ["h3", "g3"],
       prompt: { "ar-EG": "دور الأبيض. الوزير الأسود على h4 والفيل على c7 بيهددوا مات على h2. العب نقلة بتقفل المات.", en: "White to move. The black queen on h4 and the bishop on c7 threaten mate on h2. Play a move that stops it." },
       hint: { "ar-EG": "الفيل على c7 بيحمي h2، فالملك مش هيقدر ياخد. ادّي ملكك مربع يهرب فيه.", en: "The bishop on c7 defends h2, so your king cannot take. Give the king a square to run to." },
       expect: "defend",
+      gain: { "ar-EG": "البيدق اللي اتحرك فتح مربع لملكك، فمات h2 اللي كان جاي بقى مش موجود.", en: "The pawn move opened a square for your king, so the mate on h2 is gone." },
+      why: { "ar-EG": "الوزير والفيل بيهددوا مات على h2. لازم نقلة تفتح مربع للملك أو تقفل الطريق.", en: "The queen and bishop threaten mate on h2. You need a move that opens a square for the king or blocks the way." },
     },
   },
 ];
@@ -1324,12 +1654,22 @@ const expertLessons: Lesson[] = [
         "Write down your repeating mistakes. Knowing your own habits improves you fastest.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتلاقي القطعة اللي سايبها الخصم من غير حماية", en: "Find what your opponent left undefended" },
+    minutes: 7,
     practice: {
       fen: "6k1/8/8/3q4/8/4N3/8/4K3 w - - 0 1",
       solutions: ["Nxd5"],
       prompt: { "ar-EG": "دور الأبيض. الخصم سابه وزيره من غير حماية. خده.", en: "White to move. The opponent left his queen with no protection. Take it." },
       hint: { "ar-EG": "حصانك على e3 بيشوف d5.", en: "Your knight on e3 sees d5." },
       expect: "any",
+      gain: { "ar-EG": "الوزير كان مكشوف: خدته بحصانك من غير ما تخسر حاجة.", en: "The queen was hanging: you took it with your knight and lost nothing." },
+      why: { "ar-EG": "الخصم سايب وزيره من غير حماية. دور على القطعة المكشوفة وخدها.", en: "The opponent left the queen undefended. Look for the loose piece and take it." },
+      trap: {
+        move: "Nf5",
+        reply: "Qxf5",
+        cost: { "ar-EG": "النقلة دي عرضت حصانك للوزير: Qxf5 خده. الوزير هو اللي كان مكشوف، مش الحصان.", en: "That move put your knight in the queen's way: Qxf5 took it. The queen was the loose piece, not your knight." },
+      },
     },
   },
   {
@@ -1353,12 +1693,17 @@ const expertLessons: Lesson[] = [
         "When the number jumps your way, something opened in the position: a loose piece, or a check that wins material.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتقرأ شريط التقييم وتعرف فين اللعبة اتقلبت", en: "Read the evaluation bar and find the turning point" },
+    minutes: 6,
     practice: {
       fen: "3q3k/8/8/4N3/8/8/8/6K1 w - - 0 1",
       solutions: ["Nf7+"],
       prompt: { "ar-EG": "دور الأبيض. في الموقف ده الشريط بينط لصالحك بنقلة واحدة. لاقيها.", en: "White to move. In this position the bar jumps your way with one move. Find it." },
       hint: { "ar-EG": "حصانك على e5. المربع f7 بيعمل كش وبيشوف الوزير على d8 في نفس الوقت.", en: "Your knight is on e5. The square f7 gives check and sees the queen on d8 at the same time." },
       expect: "check",
+      gain: { "ar-EG": "كش بالحصان، والحصان في نفس الوقت بيهدد الوزير اللي على d8.", en: "Check with the knight, and the same knight threatens the queen on d8." },
+      why: { "ar-EG": "الشريط بيتحرك لما تكسب مادة. دور على نقلة تهدد الملك والوزير مع بعض.", en: "The bar moves when you win material. Look for a move that hits the king and the queen at once." },
     },
     cta: "coach",
   },
@@ -1383,12 +1728,17 @@ const expertLessons: Lesson[] = [
         "Write the mistake in one line after each game, and read those lines before the next one.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هترجع لموقف غلط وتلاقي النقلة الصح", en: "Go back to a wrong turn and find the right move" },
+    minutes: 8,
     practice: {
       fen: "r4k2/p2n1ppp/8/8/Q7/8/PP3PPP/6K1 w - - 0 1",
       solutions: ["Qxd7"],
       prompt: { "ar-EG": "دور الأبيض. البيدق اللي على a7 طُعم: الرخ بيحميه. خد البيدق التاني اللي محدش بيحميه.", en: "White to move. The pawn on a7 is bait: the rook defends it. Take the other pawn that nothing defends." },
       hint: { "ar-EG": "الوزير على a4. عمود a بيوصلك لـ a7، والقطر بيوصلك لـ d7.", en: "The queen is on a4. The a-file reaches a7, and the diagonal reaches d7." },
       expect: "safecapture",
+      gain: { "ar-EG": "خدت الحصان اللي محدش بيحميه، وسيبت البيدق المسموم اللي الرخ بيحميه.", en: "You took the knight nobody defended and left the poisoned pawn the rook was guarding." },
+      why: { "ar-EG": "البيدق على a7 محمي بالرخ. القطعة اللي محدش بيحميها هي اللي تتاخد.", en: "The pawn on a7 is guarded by the rook. The piece nobody guards is the one to take." },
     },
     cta: "coach",
   },
@@ -1413,12 +1763,17 @@ const expertLessons: Lesson[] = [
         "The usual fix is a small pawn move in front of the king (g6), your queen on e7 to defend, or d5 to open your pieces.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعاقب أشهر غلطة في البدايات", en: "Punish the most common opening mistake" },
+    minutes: 6,
     practice: {
       fen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/5N2/PPPP1PPP/RNB1K2R w KQkq - 4 3",
       solutions: ["Qxf7#"],
       prompt: { "ar-EG": "دور الأبيض. الخصم ساب f7 محمي بملكه بس. اضرب المربع ده بالوزير.", en: "White to move. The opponent left f7 defended by the king alone. Hit that square with the queen." },
       hint: { "ar-EG": "الوزير على h5 والفيل على c4 بيحموا f7 مع بعض.", en: "The queen on h5 and the bishop on c4 cover f7 together." },
       expect: "mate",
+      gain: { "ar-EG": "الوزير ضرب f7: المربع محمي بالملك بس، فده كش مات في أول اللعبة.", en: "The queen hit f7: that square is guarded by the king alone, so it is mate in the opening." },
+      why: { "ar-EG": "f7 محمي بملك الأسود بس، وده المربع اللي بيتعاقب في البداية. الوزير هو اللي بيضربه.", en: "f7 is guarded by the enemy king alone, and it is the square beginners get punished on. The queen is the piece that hits it." },
     },
     cta: "coach",
   },
@@ -1443,12 +1798,17 @@ const expertLessons: Lesson[] = [
         "The opposition is the key to king and pawn endings.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتقفل ملك الخصم وتكسب النهاية", en: "Take the opposition and win the ending" },
+    minutes: 7,
     practice: {
       fen: "8/4k3/8/8/3KP3/8/8/8 w - - 0 1",
       solutions: ["Ke5"],
       prompt: { "ar-EG": "دور الأبيض. حط ملكك قدام الملك الأسود بمربع واحد بينهم، عشان البيدق يعدي.", en: "White to move. Place your king facing the black king with one square between them, so the pawn can get through." },
       hint: { "ar-EG": "الملك يتحرك قدام وناحية العمود اللي فيه الملك الأسود.", en: "The king goes forward onto the file of the black king." },
       expect: "opposition",
+      gain: { "ar-EG": "الملكين قدام بعض بمربع واحد، ودور الخصم: هو اللي يتراجع والبيدق يعدّي.", en: "The kings face each other with one square between them and it is the enemy's turn: it steps back and the pawn goes." },
+      why: { "ar-EG": "لازم ملكك يقف قدام ملك الخصم بمربع واحد بينهم. أي مسافة أكبر بتخلي الخصم يعدّي.", en: "Your king has to stand in front of the enemy king with one square between them. More distance lets it through." },
     },
   },
   {
@@ -1472,12 +1832,17 @@ const expertLessons: Lesson[] = [
         "After the rook takes, the knight finishes with mate. Count both moves before you sacrifice.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعمل مات على ملك محبوس بقطعه", en: "Mate a king smothered by its own pieces" },
+    minutes: 7,
     practice: {
       fen: "5r1k/6pp/4Q3/4N3/2B5/8/5PPP/6K1 w - - 0 1",
       solutions: ["Qg8+", "Ng6+"],
       prompt: { "ar-EG": "دور الأبيض. الملكة تروح للركن بكش. الرخ لازم ياخدها، وبعدها الحصان يكش مات.", en: "White to move. The queen goes to the corner with check. The rook has to take it, and then the knight gives mate." },
       hint: { "ar-EG": "الملكة على g8 بكش. الفيل بيحميها.", en: "The queen goes to g8 with check. The bishop protects it." },
       expect: "sacrifice",
+      gain: { "ar-EG": "الملكة راحت للركن بكش، والرخ اضطر ياخدها، فالحصان عمل كش مات والملك محبوس بقطعه.", en: "The queen went to the corner with check, the rook had to take it, and the knight mated a king smothered by its own pieces." },
+      why: { "ar-EG": "الملك محبوس بقطعه. لازم تضحية تجبر الرخ يتحرك من مكانه.", en: "The king is smothered by its own pieces. It takes a sacrifice to force the rook off its square." },
     },
   },
   {
@@ -1501,12 +1866,17 @@ const expertLessons: Lesson[] = [
         "The idea: shut every square, then give check.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعمل مات على الحافة بالحصان والرخ", en: "Mate on the edge with knight and rook" },
+    minutes: 7,
     practice: {
       fen: "8/4N1pk/8/8/8/8/1K6/R7 w - - 0 1",
       solutions: ["Rh1#"],
       prompt: { "ar-EG": "دور الأبيض. الحصان بيقفل مربعات حوالين الملك الأسود. الرخ يدّي كش مات على العمود.", en: "White to move. The knight shuts squares around the black king. The rook gives mate along the file." },
       hint: { "ar-EG": "الرخ يروح للركن اللي تحت ناحية اليمين.", en: "The rook goes to the bottom corner on the right." },
       expect: "mate",
+      gain: { "ar-EG": "الحصان قافل مربعات الهروب، والرخ كش مات على العمود من تحت.", en: "The knight covers the escape squares, and the rook mates up the file." },
+      why: { "ar-EG": "الملك على h7 والحصان بيقفل g8 و g6. الرخ محتاج يطلع على نفس العمود ويكش.", en: "The king is on h7 and the knight covers g8 and g6. The rook has to come up that file and check." },
     },
   },
   {
@@ -1530,12 +1900,17 @@ const expertLessons: Lesson[] = [
         "This is also the key question after a game: was there an unprotected piece we missed?",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتختار القطعة الآمنة لما يبقى قدامك اختيارين", en: "Choose the safe capture when two are offered" },
+    minutes: 5,
     practice: {
       fen: "4k3/8/2p5/3n3b/5N2/8/8/4K3 w - - 0 1",
       solutions: ["Nxh5"],
       prompt: { "ar-EG": "دور الأبيض. حصانك يقدر ياخد قطعتين. خد اللي مفيش حد بيحميها.", en: "White to move. Your knight can take two pieces. Take the one nobody protects." },
       hint: { "ar-EG": "الفيل الأسود على الحافة من غير حماية.", en: "The black bishop on the edge has no protection." },
       expect: "safecapture",
+      gain: { "ar-EG": "خدت الفيل اللي محدش بيحميه، وسيبت الحصان المحمي بالبيدق.", en: "You took the bishop nobody defended and left the knight the pawn was guarding." },
+      why: { "ar-EG": "قدامك قطعتين: واحدة محمية والتانية لأ. خد اللي مفيش حد بيحميها.", en: "Two pieces are on offer: one is guarded, one is not. Take the one nobody guards." },
     },
   },
 ];

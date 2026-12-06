@@ -41,7 +41,7 @@ begin
      registration_opens_at, starts_at, status, visibility, created_by)
   values
     (v_name,
-     'بطولة أسبوعية مفتوحة للكل، كل يوم جمعة الساعة ٩ بالليل بتوقيت القاهرة. 3+2، و٥ جولات.',
+     'بطولة أسبوعية مفتوحة للكل، كل يوم جمعة بتوقيت القاهرة.',
      'swiss', '3+2', 32, 5,
      now(), v_starts, 'published', 'public', v_organizer)
   returning id into v_id;
@@ -52,3 +52,10 @@ $function$;
 
 -- Runs daily; the function decides whether the coming arena exists.
 select cron.schedule('weekly-arena', '5 0 * * *', $$select public.ensure_weekly_arena();$$);
+
+-- The card shows the start time and the time control in their own rows, so the sentence carries
+-- neither: a hand-typed ٩ next to Latin 0/32 and 3+2 is three numeral forms on one card.
+update public.tournaments
+  set description = 'بطولة أسبوعية مفتوحة للكل، كل يوم جمعة بتوقيت القاهرة.'
+  where name = 'أرينا نَقْلة الأسبوعية'
+    and description like 'بطولة أسبوعية مفتوحة للكل%';

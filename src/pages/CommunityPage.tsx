@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { PageHeading } from "../components/PageHeading.tsx";
 import { EmptyState } from "../components/EmptyState.tsx";
 import { Link } from "../lib/router.tsx";
@@ -11,6 +11,7 @@ import { AuthorAvatar, MediaPicker, MediaView } from "../features/community/Medi
 import { FriendActionButton } from "../components/social/FriendActionButton.tsx";
 import { loadAvatars, type UploadedImage } from "../features/community/media.ts";
 import { takeCommunityDraft } from "../features/community/draft.ts";
+import { TOPICS, composerTopic, topicEmptyKey, topicLabelKey, type Topic } from "../features/community/topics.ts";
 import type { MyGame } from "../features/community/api.ts";
 import type { MessageKey } from "../i18n/translate.ts";
 import {
@@ -21,6 +22,7 @@ import {
   loadComments,
   loadFeed,
   loadMyGames,
+  loadTopics,
   reportPost,
   setReaction,
   type Comment,
@@ -75,6 +77,14 @@ export function CommunityPage() {
   const auth = useAuth();
   const [view, setView] = useState<"chat" | "posts" | "activity">("chat");
   const [scope, setScope] = useState<FeedScope>("all");
+  // null means "الكل": the feed exactly as it is today. A topic narrows it without changing the scope.
+  const [topic, setTopic] = useState<Topic | null>(null);
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  // Until the topics migration is applied, the chips would promise a filter that cannot run, so
+  // they stay hidden and the feed behaves exactly as it does today.
+  const [topicsReady, setTopicsReady] = useState(true);
+  const [composerFor, setComposerFor] = useState<Topic>("general");
+  const stripRef = useRef<HTMLDivElement | null>(null);
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [error, setError] = useState<CommunityErrorCode | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -112,11 +122,12 @@ export function CommunityPage() {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const result = await loadFeed(scope);
+      const result = await loadFeed(scope, topic);
       if (cancelled) return;
       if (result.ok) {
         setPosts(result.posts);
         setError(null);
+        if (!result.topics) setTopicsReady(false);
       } else {
         setPosts([]);
         setError(result.code);
@@ -125,7 +136,40 @@ export function CommunityPage() {
     return () => {
       cancelled = true;
     };
-  }, [scope, reload, signedIn]);
+  }, [scope, reload, signedIn, topic]);
+
+  // The chip numbers come from the database and are re-read whenever the feed is reloaded, so a
+  // new post shows up in its topic's count in the same tap.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const result = await loadTopics();
+      if (cancelled) return;
+      if (!result.ok) {
+        setTopicsReady(false);
+        return;
+      }
+      const next: Record<string, number> = {};
+      for (const row of result.topics) next[row.topic] = row.count;
+      setCounts(next);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [reload, signedIn]);
+
+  // Picking a topic is also a statement about what you are about to write.
+  useEffect(() => {
+    setComposerFor(composerTopic(topic));
+  }, [topic]);
+
+  // The strip scrolls sideways rather than pushing the page wide; the chosen chip is brought into
+  // view with block: 'nearest', so the page itself never moves vertically.
+  useEffect(() => {
+    const strip = stripRef.current;
+    const active = strip?.querySelector<HTMLElement>(".topic-chip.is-active");
+    active?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [topic]);
 
   const refresh = useCallback(() => setReload((value) => value + 1), []);
 
@@ -149,7 +193,7 @@ export function CommunityPage() {
     event.preventDefault();
     setBusy(true);
     setNotice(null);
-    const result = await createPost(body.trim(), visibility, composerImage?.path ?? null, composerSticker, gameId);
+    const result = await createPost(body.trim(), visibility, composerImage?.path ?? null, composerSticker, gameId, composerFor);
     setBusy(false);
     if (result.ok) {
       setBody("");
@@ -277,6 +321,33 @@ export function CommunityPage() {
 
       {view === "posts" && (
         <>
+      {topicsReady && (
+      <div className="topic-strip" role="tablist" aria-label={t("community.topicsLabel")} ref={stripRef}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={topic === null}
+          className={`topic-chip${topic === null ? " is-active" : ""}`}
+          onClick={() => setTopic(null)}
+        >
+          {t("community.topicAll")}
+        </button>
+        {TOPICS.map((item) => (
+          <button
+            key={item}
+            type="button"
+            role="tab"
+            aria-selected={topic === item}
+            className={`topic-chip${topic === item ? " is-active" : ""}`}
+            onClick={() => setTopic(item)}
+          >
+            <span>{t(topicLabelKey[item])}</span>
+            <span className="topic-count" dir="ltr">{counts[item] ?? 0}</span>
+          </button>
+        ))}
+      </div>
+      )}
+
       {signedIn ? (
         <form className="composer" onSubmit={(event) => void publish(event)}>
           <textarea
@@ -299,6 +370,16 @@ export function CommunityPage() {
             onError={setNotice}
           />
           <div className="composer-row">
+            {topicsReady && (
+            <label className="composer-visibility">
+              <span>{t("community.topicLabel")}</span>
+              <select className="import-input" value={composerFor} onChange={(event) => setComposerFor(event.target.value as Topic)}>
+                {TOPICS.map((item) => (
+                  <option key={item} value={item}>{t(topicLabelKey[item])}</option>
+                ))}
+              </select>
+            </label>
+            )}
             <label className="composer-visibility">
               <span>{t("community.visibilityLabel")}</span>
               <select className="import-input" value={visibility} onChange={(event) => setVisibility(event.target.value as PostVisibility)}>
@@ -348,13 +429,26 @@ export function CommunityPage() {
       {notice && <p className="account-notice" role="status">{notice}</p>}
       {error && <p className="import-error" role="alert">{t(errorKey[error])}</p>}
       {posts === null && <p className="account-note">{t("community.loading")}</p>}
-      {posts !== null && posts.length === 0 && !error && (
+      {posts !== null && posts.length === 0 && !error && topic === null && (
         <EmptyState
           title={t("community.empty")}
           body={t("empty.communityWhy")}
           action={{
             label: t("empty.communityAction"),
             onClick: () => document.getElementById("community-composer")?.focus(),
+          }}
+        />
+      )}
+      {posts !== null && posts.length === 0 && !error && topic !== null && (
+        <EmptyState
+          title={t(topicLabelKey[topic])}
+          body={t(topicEmptyKey[topic])}
+          action={{
+            label: t("community.emptyTopicAction"),
+            onClick: () => {
+              setComposerFor(topic);
+              document.getElementById("community-composer")?.focus();
+            },
           }}
         />
       )}
@@ -369,7 +463,10 @@ export function CommunityPage() {
                 <FriendActionButton authorId={post.author_id} />
               </span>
               <span className="post-meta">
-                <span className={`post-vis vis-${post.visibility}`}>{t(visibilityKey[post.visibility])}</span>
+                {topicsReady && <span className="post-topic">{t(topicLabelKey[post.topic])}</span>}
+                {post.visibility !== "public" && (
+                  <span className={`post-vis vis-${post.visibility}`}>{t(visibilityKey[post.visibility])}</span>
+                )}
                 <time dateTime={post.created_at}>{timeAgo(locale, post.created_at)}</time>
               </span>
             </div>

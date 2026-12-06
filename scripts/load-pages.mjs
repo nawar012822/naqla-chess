@@ -2,7 +2,7 @@
 /**
  * Where does the site break, and at what number?
  *
- *   node scripts/load-test.mjs [--base URL] [--levels 10,25,50,100,200] [--seconds 8]
+ *   node scripts/load-pages.mjs [--base URL] [--levels 10,25,50,100,200] [--seconds 8]
  *
  * Two things are measured, and they are different: the page path (Cloudflare serving the built
  * app, which is what a reviewer opening the site hits) and one API path (a Cloudflare function

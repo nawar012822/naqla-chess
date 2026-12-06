@@ -110,7 +110,7 @@ So a launch checklist may only claim browser coverage for a machine where `npx p
 
     npm run build
     npx vite preview --port 4173 &
-    node scripts/load-test.mjs --levels 10,25,50,100 --seconds 5
+    node scripts/load-pages.mjs --levels 10,25,50,100 --seconds 5
 
 No dependencies. It keeps N requests in flight against four real routes and reports requests, failures, p50 and p95 per level, then states the highest clean throughput, the worst clean p95, and the first level that produced a failure.
 
@@ -160,6 +160,33 @@ The last two rows are the point: many people behind one address no longer share 
 At 40 concurrent games driven by only two accounts (20 games each, about 720 moves a minute per account) 43 of 240 moves were still refused - all of them the per-user cap, which is 2 moves a second, far past anything a person does while playing one game. **Open:** a hundred *distinct* people behind one office address was not tested, because it needs about a hundred accounts; the per-person keying is what makes that case different from the measured one.
 
 Two honest limits of these numbers: they come from one client address on one machine, so the absolute latencies include this network's distance to Cloudflare (roughly 0.9 s per move even at 5 games), and they do not measure many *different* addresses. The database ceiling itself is still unknown; the limiter refuses long before the database is stressed.
+
+## CI: what the check proves, and what it does not
+
+`.github/workflows/ci.yml` runs on every push to main: `npm install`, `npm test`, `npm run typecheck`, `npm run build`. That is the whole check; there is no browser step and no database step.
+
+`npm test` is `node --test tests/*.test.mjs`. Do not change it to a bare `node --test`: that runs every file Node thinks is a test, anywhere in the repository, and Node counts `*-test.mjs` as one. On 2026-12-06 that executed `scripts/load-test.mjs`, a load generator that needs a server on port 4173, which CI never starts, so every push was red from `fa8c2ab` until `3e000c5` - seven commits in a row, none of them individually broken. The directory form `node --test tests/` does not work either: on Node 22.23.5 it treats the directory as a module and dies with `MODULE_NOT_FOUND`. The shell-expanded form above is the one that works, and `tests/test-discovery.test.mjs` fails if it changes, if a file under `scripts/` is named like a test, or if the suite loses files.
+
+`npm run test:ci` runs the same suite in chunks (`scripts/run-test-chunks.mjs`). Files that start PGlite or a browser run one at a time, because four at once made green files fail depending on who else was running; a file that fails beside its neighbours is retried once on its own, and a file that only passes on that retry is printed by name rather than hidden.
+
+The project's GitHub token cannot read Actions runs, check-runs or commit status - all three answer `403 Resource not accessible by personal access token` - so the conclusion of a run cannot be read through the API. What can be said, and how to say it:
+
+- **Proven:** the workflow's own steps pass, in order, on a fresh clone of the exact commit, with each exit code named.
+- **Not proven:** that the Actions run concluded green. Nobody can read that from here.
+- **Observed:** no failure email in the owner's inbox as of a stated time. A failure emails within about two minutes; silence is weak evidence and only while the inbox is current.
+
+Never write "CI green" on the strength of the steps alone. A green run sends no email, so silence plus passing steps is the strongest honest claim available, and it is weaker than the run's own conclusion.
+
+## Test data: what the sweep removes, and what it cannot
+
+`scripts/cleanup-test-data.mjs` deletes every test identity and the rows it produced, and prints the counts before and after. `--dry-run` executes the whole file and rolls it back, so a wrong column fails before anything is deleted. The owner's two real accounts (`ahmadnawar012822@gmail.com`, `ahmadnawar012822+mostafa@gmail.com`) are excluded by id, and the run fails loudly if either is missing afterwards.
+
+One thing the sweep cannot touch: **storage objects**. Deleting them needs the service_role key or the database password, neither of which is handed out for this project. Measured 2026-12-06:
+
+- `avatars`: 21 objects, 206,049 bytes. 20 of them belong to user ids that no longer exist in `auth.users` (leftovers of earlier test accounts); one is the owner's own avatar (`f05ace02-d4d6-4787-98c5-be54963e9de2/avatar-1796491672159.jpg`, 25,302 bytes) and must stay.
+- `community`: 3 objects, 2,046,287 bytes, all under user ids that no longer exist.
+
+So 23 orphaned objects holding 2,227,034 bytes (about 2.1 MB), and the owner's own avatar at 25,302 bytes: 2,252,336 bytes in the buckets altogether. They are bounded and harmless, and they are listed here on purpose - a reviewer who opens the buckets will see them, and this paragraph is why they are still there.
 
 ## Incident steps
 

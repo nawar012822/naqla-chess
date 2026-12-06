@@ -57,7 +57,17 @@ export function materialFor(fen: string, color: Color): number {
   return total;
 }
 
-export type FreeCapture = { square: SquareName; piece: PieceKind; by: PieceKind };
+export type FreeCapture = {
+  square: SquareName;
+  piece: PieceKind;
+  by: PieceKind;
+  /**
+   * True when one of the owner's own pieces stands guard over the square and the capture still
+   * costs nothing: the guard is pinned, or the recapture is not legal, or the capture is mate.
+   * The two cases read differently to a learner, so the fact is kept apart instead of flattened.
+   */
+  defended: boolean;
+};
 
 /**
  * Pieces of `color` that the other side can take without giving anything back.
@@ -93,7 +103,12 @@ export function freeCaptures(fen: string, color: Color): FreeCapture[] {
     const canRecapture = after.moves({ verbose: true }).some((reply) => reply.to === move.to && Boolean(reply.captured));
     if (canRecapture) continue;
     seen.add(move.to);
-    found.push({ square: move.to, piece: target.type, by: move.piece as PieceKind });
+    // Someone standing guard over the square is a fact of its own: the piece is defended and the
+    // opponent takes it anyway, which is a different lesson from an undefended piece.
+    const defended = chess
+      .attackers(move.to, color)
+      .some((square) => square !== move.to && square !== move.from);
+    found.push({ square: move.to, piece: target.type, by: move.piece as PieceKind, defended });
   }
 
   return found.sort((a, b) => PIECE_VALUE[b.piece] - PIECE_VALUE[a.piece]);

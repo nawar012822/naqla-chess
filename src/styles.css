@@ -104,15 +104,15 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .player-card small { color: var(--muted); font-size: 9px; }
 .player-turn { color: var(--green); font-size: 10px; margin-inline-start: auto; }
 .board-stage { width: min(100%, 610px); margin: 0 auto; }
-.board-coordinates { color: var(--muted); font-family: "DM Sans", sans-serif; font-size: 10px; font-weight: 700; }
+.board-coordinates { color: var(--coord, var(--muted)); font-family: "DM Sans", sans-serif; font-size: 10px; font-weight: 700; }
 .board-files { display: grid; grid-template-columns: repeat(8, 1fr); padding-inline-start: 20px; padding-bottom: 4px; text-align: center; }
 .board-with-ranks { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: stretch; }
 .board-ranks { display: grid; grid-template-rows: repeat(8, 1fr); align-items: center; text-align: center; padding-inline-end: 5px; }
 .chessboard, .board-coordinates, .board-stage, .board-with-ranks, .coach-puzzle-board { direction: ltr; }
 .chessboard { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); border: 5px solid #35483b; border-radius: 4px; overflow: hidden; aspect-ratio: 1; box-shadow: 0 7px 22px rgba(35,47,38,.13); direction: ltr; }
 .square { border: 0; border-radius: 0; padding: 0; margin: 0; position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 0; overflow: hidden; }
-.light-square { background: #e9dfc9; }
-.dark-square { background: #78927b; }
+.light-square { background: var(--sq-light, #e9dfc9); }
+.dark-square { background: var(--sq-dark, #78927b); }
 .square:hover:not(:disabled) { filter: brightness(1.08); }
 .selected-square { background: #d7b85f !important; }
 .last-square { box-shadow: inset 0 0 0 999px rgba(220,190,94,.22); }
@@ -1280,8 +1280,9 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 /* ------------------------------------------------------------------ */
 /* Admin dashboard (5.16): tabs, members, reports, announcements, audit */
 /* ------------------------------------------------------------------ */
-.admin-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 14px 0 4px; padding-bottom: 6px; border-bottom: 1px solid var(--line); scrollbar-width: none; }
-.admin-tabs::-webkit-scrollbar { display: none; }
+/* Wrap instead of scrolling: at 390px the admin panel has fourteen tabs, and a strip that scrolls with
+   its scrollbar hidden showed a half-cut label at the edge with nothing to say it could be scrolled. */
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 4px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .admin-tab { flex: 0 0 auto; border: 1px solid var(--line); background: var(--paper); color: var(--muted); border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 700; min-height: 34px; }
 .admin-tab.is-active { background: var(--green); border-color: var(--green); color: var(--paper); }
 
@@ -1414,6 +1415,15 @@ D
 .community-signin { margin: 0 0 16px; padding: 16px; border: 1px dashed var(--line); border-radius: 16px; background: var(--paper-soft); font-size: 12px; }
 .community-signin a { color: var(--green-dark); font-weight: 800; }
 .community-tabs { margin-top: 4px; }
+/* The topic chips scroll sideways inside their own strip. The page itself never widens: the strip
+   clips at its own edges and holds its height, so five topics and "all" cost no vertical space. */
+.topic-strip { display: flex; gap: 7px; margin: 0 0 12px; padding: 2px 2px 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; max-width: 100%; }
+.topic-strip::-webkit-scrollbar { display: none; }
+.topic-chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--paper); color: var(--green-dark); font: 800 12px "Cairo", "DM Sans", sans-serif; white-space: nowrap; cursor: pointer; }
+.topic-chip.is-active { background: var(--green); border-color: var(--green); color: var(--paper); }
+.topic-chip:focus-visible { outline: 2px solid var(--green-dark); outline-offset: 2px; }
+.topic-count { font-size: 10px; font-weight: 800; opacity: .75; }
+.post-topic { border-radius: 99px; padding: 3px 7px; font-size: 9px; font-weight: 800; background: var(--paper-soft); color: var(--muted); white-space: nowrap; }
 .post-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .post-card { display: grid; gap: 10px; padding: 15px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: var(--shadow); }
 .post-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
@@ -1987,6 +1997,75 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 @keyframes session-skeleton-pulse { 0%, 100% { opacity: .55; } 50% { opacity: .95; } }
 @media (prefers-reduced-motion: reduce) { .session-skeleton-bar, .session-skeleton-block { animation: none; } }
 .theme-dark .session-skeleton-bar, .theme-dark .session-skeleton-block { background: var(--paper-soft); }
+
+/* On a desktop the /play subtitle only repeats the heading, and every line above the board is
+   a line between the visitor and the board: it steps aside there too, not only on a phone. */
+@media (min-width: 641px) {
+  .play-page .content-heading { margin-bottom: 14px; }
+  .play-page .content-heading p { display: none; }
+  .play-page .content-heading h1 { margin-bottom: 0; }
+}
+
+/* A chess board is sized to the screen it is on, not the other way round. On a laptop the board,
+   both clocks and the state line have to be there without scrolling, so the board takes what is
+   left of the viewport after the header stack and the squares scale with it. */
+@media (min-width: 900px) {
+  .page-wrap:has(.play-page) { padding-top: 12px; }
+  .play-page { padding-top: 0; }
+  /* The panel head repeated the mode the switch right below it already shows. */
+  .play-page .board-panel-head { display: none; }
+  .play-page .board-panel { padding-top: 10px; }
+  .play-page .content-heading { margin-bottom: 8px; }
+  .play-page .content-heading .eyebrow { display: none; }
+  .play-page .content-heading h1 { font-size: 25px; margin: 0 0 2px; }
+  .play-page .game-mode-switch { margin-bottom: 8px; }
+  .play-page .match-settings { margin-bottom: 8px; }
+  .play-page .match-settings > summary { padding: 7px 12px; }
+  .play-page .players-row { margin-bottom: 8px; }
+  .play-page .player-card { padding: 6px 10px; }
+  .play-page .game-state { padding: 7px 12px; margin-bottom: 8px; }
+  .play-page .board-stage { width: min(100%, calc(100vh - 400px)); min-width: 480px; margin: 0 auto; }
+}
+
+/* Board colours (owner request): the picker shows the pair it will give you. */
+.theme-options { flex-wrap: wrap; }
+.theme-options button { display: inline-flex; align-items: center; gap: 6px; }
+.theme-swatch { width: 15px; height: 15px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, .22); background: linear-gradient(135deg, var(--sw-light) 0 50%, var(--sw-dark) 50% 100%); flex: 0 0 15px; }
+
+/* Black and white: a piece is carried by its outline, not by its fill, so both colours read on both
+   squares. Checked on screen at 390 for a white piece on a white square and a black one on black. */
+[data-board-theme="mono"] .white-piece { color: #fbfaf6; -webkit-text-stroke: 1.4px #14171a; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+[data-board-theme="mono"] .black-piece { color: #14171a; -webkit-text-stroke: 1.2px #f2f2ee; text-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+[data-board-theme="contrast"] .white-piece { -webkit-text-stroke: 1.3px #10160f; }
+[data-board-theme="contrast"] .black-piece { color: #0d1210; }
+
+/* A refused tap: the square nudges and holds a copper ring for a moment, next to the line that says why. */
+.flash-square { animation: square-nudge .42s ease; }
+.flash-square::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: 7px; box-shadow: inset 0 0 0 3px rgba(180, 86, 61, .9); }
+@keyframes square-nudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+
+/* The board comes first: six settings rows above it pushed the board off a phone screen. */
+.match-settings { margin: 0 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-soft); }
+.match-settings > summary { cursor: pointer; list-style: none; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; color: var(--green-dark); font-size: 11px; font-weight: 800; }
+.match-settings > summary::-webkit-details-marker { display: none; }
+.match-settings > summary::after { content: "▾"; color: var(--muted); font-size: 10px; }
+.match-settings[open] > summary::after { content: "▴"; }
+.match-settings-body { padding: 6px 12px 0; border-top: 1px solid var(--line); }
+.match-settings-body .difficulty-row:last-child { margin-bottom: 8px; }
+
+/* On a phone the board is the page: the mode row above the panel repeats the switch below it, and the
+   page subtitle repeats the heading, so both step aside and the whole board fits the first screen. */
+@media (max-width: 640px) {
+  .play-page .content-heading p { display: none; }
+  .play-page .board-panel-head { display: none; }
+  .play-page .content-heading { margin-bottom: 10px; }
+  /* Two cards share the width: neither may push its clock out of the card. */
+  .play-page .players-row { gap: 8px; }
+  .play-page .player-card { flex: 1 1 0; min-width: 0; padding-inline: 7px; }
+  .play-page .player-card strong, .play-page .player-card small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .play-page .player-clock { font-size: 13px; }
+}
+
 /* ============================================================================
    Design pass, 2026-12-06.
 
@@ -2362,7 +2441,7 @@ p { text-wrap: pretty; }
 .academy-progress { font-size: var(--fs-sm); margin: var(--sp-3) 0 var(--sp-6); }
 .academy-progress strong { font-size: 24px; font-weight: 800; }
 .level-stack { gap: var(--sp-6); }
-.level-head { gap: var(--sp-3); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--hairline); }
+.level-head { gap: var(--sp-3); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--hairline); flex-wrap: wrap; }
 .level-icon { width: 44px; height: 44px; border-radius: 13px; font-size: 22px; }
 .level-copy h2 { font-size: var(--fs-h3); }
 .level-copy p { font-size: var(--fs-sm); }
@@ -2433,3 +2512,169 @@ p { text-wrap: pretty; }
 .academy-daily strong { font-size: 17px; }
 .academy-daily span { font-size: var(--fs-sm); line-height: 1.8; color: var(--muted); }
 .academy-daily .academy-streak { font-size: var(--fs-xs); font-weight: 700; color: var(--ink); opacity: .8; }
+
+/* Academy level head on a phone: icon, count and the quiz button take the first row,
+   the title and description get the full card width underneath. Without this the copy
+   was squeezed to 95px and broke one word per line. Markup untouched; 420 and below only. */
+/* Page heroes on a phone: one type step down on the heading and the intro, every word
+   kept. Applied to every page so the type scale does not change from screen to screen. */
+@media (max-width: 420px) {
+  .content-heading .eyebrow { font-size: 11.5px; line-height: 1.4; margin-bottom: 6px; }
+  .content-heading h1 { font-size: 22px; line-height: 1.3; margin: 4px 0; }
+  .content-heading p { font-size: 13.5px; line-height: 1.55; }
+}
+
+/* Compact level header: icon and the copy block on one row, the level count and the
+   optional quiz label on the next. Two rows, no more. Above 420 the base row crushes the
+   copy to 126-225px and breaks the title over two or three lines, so this runs to 560. */
+@media (max-width: 560px) {
+  .level-head {
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--sp-2);
+    row-gap: var(--sp-1);
+    padding-bottom: var(--sp-2);
+  }
+  .level-icon { width: 30px; height: 30px; border-radius: 9px; font-size: 16px; }
+  .level-copy { flex: 1 1 190px; min-width: 0; }
+  .level-copy h2 { font-size: 15px; line-height: 1.35; margin-bottom: 2px; }
+  .level-copy p { font-size: 12px; line-height: 1.5; }
+  .level-count { font-size: 12px; order: 3; }
+  .level-orient { display: flex; align-items: center; gap: 8px; flex: 1 0 100%; order: 2; }
+  .level-quiz-button { font-size: 11.5px; padding: 2px 6px; min-height: 0; order: 4; }
+}
+
+/* Home: the map of the product. Three groups, one accent each from the manuscript family -
+   ink green, sepia ink, gold leaf - so a tile is recognisable as belonging to its group
+   before the label is read. Icons are pictures of the thing the tile goes to. */
+.home-map { display: grid; gap: var(--sp-5); margin: var(--sp-6) 0 var(--sp-7); }
+.dest-group {
+  display: grid; gap: var(--sp-3);
+  /* Ink green, sepia ink, gold leaf: one manuscript family, told apart by weight and
+     warmth. Arabic chess literature is this product's own heritage, so the colour comes
+     from the page, not from another chess site. */
+  --acc: #24483a; --acc-solid: #24483a;
+  --acc-soft: color-mix(in srgb, #24483a 15%, var(--paper));
+  --acc-on: #f7f4e9;
+}
+.dest-group[data-accent="wood"] {
+  --acc: #5a4632;
+  --acc-solid: #5a4632;
+  --acc-soft: color-mix(in srgb, #5a4632 15%, var(--paper));
+}
+.dest-group[data-accent="ebony"] {
+  --acc: #9c7c35;
+  --acc-solid: #9c7c35;
+  --acc-soft: color-mix(in srgb, #9c7c35 15%, var(--paper));
+  --acc-on: #fdf6e6;
+}
+.theme-dark .dest-group[data-accent="wood"] {
+  --acc: #c8b49a;
+  --acc-solid: #c8b49a;
+  --acc-soft: color-mix(in srgb, #c8b49a 9%, var(--paper));
+  --acc-on: #1b1f1a;
+}
+.theme-dark .dest-group[data-accent="ebony"] {
+  --acc: #d4b264;
+  --acc-solid: #d4b264;
+  --acc-soft: color-mix(in srgb, #d4b264 10%, var(--paper));
+  --acc-on: #1b1f1a;
+}
+.dest-group-label {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0; font-size: var(--fs-micro); font-weight: 800; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted);
+}
+[dir="rtl"] .dest-group-label { letter-spacing: 0; }
+.dest-group-label::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 3px; background: var(--acc); }
+.dest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--sp-3); }
+.dest-tile {
+  display: flex; align-items: center; gap: var(--sp-3); min-height: 74px;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid color-mix(in srgb, var(--acc) 24%, var(--hairline));
+  border-radius: var(--r-md);
+  background: var(--acc-soft);
+  color: var(--ink); text-decoration: none;
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.dest-tile:hover, .dest-tile:focus-visible {
+  transform: translateY(-1px); border-color: var(--acc); box-shadow: var(--elev-2);
+}
+.dest-tile-icon {
+  flex: none; display: grid; place-items: center; width: 46px; height: 46px;
+  border-radius: 13px; background: var(--acc-solid); color: var(--acc-on);
+}
+.dest-tile-icon svg { width: 26px; height: 26px; }
+.dest-tile-icon .cut { fill: var(--acc-solid); }
+.dest-tile-label { font-size: var(--fs-sm); font-weight: 700; line-height: 1.3; }
+@media (max-width: 420px) {
+  .home-map { gap: var(--sp-4); margin: var(--sp-5) 0 var(--sp-6); }
+  .dest-grid { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .dest-tile { flex: 1 1 140px; min-width: 0; min-height: 64px; padding: var(--sp-2) var(--sp-3); gap: var(--sp-2); }
+  .dest-tile-icon { width: 38px; height: 38px; border-radius: 11px; }
+  .dest-tile-icon svg { width: 22px; height: 22px; }
+  .dest-tile-label { font-size: var(--fs-xs); }
+}
+
+/* The top of the home page on a phone: a tinted panel with the board in it, so it reads as a
+   product shot rather than a heading floating on cream. */
+@media (max-width: 900px) {
+  .home-page .page-hero {
+    background:
+      radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--green) 18%, transparent) 0%, transparent 64%),
+      var(--paper);
+    border-color: color-mix(in srgb, var(--green) 22%, var(--line));
+  }
+  .home-page .page-hero .eyebrow {
+    padding: 4px 10px; border-radius: 99px;
+    background: color-mix(in srgb, var(--copper) 15%, var(--paper));
+  }
+}
+
+/* Desktop header between 1280 and 1440: the inline nav cannot hold eight links beside a
+   signed-out account button, so it clipped the last two. Tighten the links and drop the
+   settings word to its icon, which keeps its label for screen readers. */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .main-nav { gap: 2px; }
+  .main-nav .nav-link { padding-inline: 4px; }
+  .top-actions .settings-button:not(.account-button) > span { display: none; }
+}
+
+/* The academy level progress bar: a track that reads at 0 of 44, and a fill you can see. */
+.level-bar {
+  height: 8px; border-radius: 99px; overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 15%, var(--paper-soft));
+}
+.level-bar-fill { height: 100%; border-radius: 99px; background: var(--green); transition: width .3s ease; }
+
+/* One thought should not be justified across a desktop: the count, the level size and the test
+   link stay beside the name, and the progress bar stays the width of a progress bar. */
+@media (min-width: 561px) {
+  .level-copy { flex: 0 1 auto; max-width: 62ch; }
+  .path-copy { flex: 0 1 auto; max-width: 62ch; }
+  .level-orient { display: flex; align-items: center; gap: 10px; flex: 0 0 100%; order: 2; }
+  .level-orient .level-bar { flex: 1 1 auto; max-width: 460px; }
+}
+
+/* Phone: he asked for a grid of icons and on a 390 screen the hero was eating the whole
+   first screen, so no tile was visible without scrolling. The hero gives up height - a
+   smaller board and tighter margins - and the first row of tiles now starts above 760px. */
+@media (max-width: 420px) {
+  .page-hero { margin-bottom: var(--sp-4); }
+  .page-hero h1 { margin: var(--sp-3) 0 var(--sp-2); }
+  .hero-actions { margin-top: var(--sp-3); }
+  .hero-art { max-width: 208px; margin-top: var(--sp-3); }
+}
+
+/* Admin: tournament rounds, boards and standings, read-only */
+.admin-tour-detail { margin-top: var(--sp-4); padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-2); }
+.admin-tour-rounds { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.admin-tour-rounds > li { border-top: 1px solid var(--line); padding-top: var(--sp-2); }
+.admin-tour-boards { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; gap: var(--sp-1); }
+.admin-tour-boards > li { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: baseline; justify-content: space-between; }
+@media (max-width: 480px) {
+  .admin-tour-boards > li { flex-direction: column; gap: 2px; justify-content: flex-start; }
+  /* .admin-user-email carries flex: 1 1 160px for the row layout; stacked, that basis becomes a 160px
+     height and pushes the result far below the two names. */
+  .admin-tour-boards > li > * { flex: 0 0 auto; }
+}

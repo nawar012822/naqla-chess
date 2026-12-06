@@ -8,6 +8,7 @@
  */
 import { supabaseClient } from "../../lib/supabase.ts";
 import { gameLabel } from "./game-label.ts";
+import { topicOf, type Topic } from "./topics.ts";
 
 export type PostVisibility = "public" | "friends" | "private";
 export type FeedScope = "all" | "friends" | "mine";
@@ -31,6 +32,7 @@ export type Post = {
   sticker: string | null;
   game_label: string | null;
   game_result: string | null;
+  topic: Topic;
 };
 
 export type Comment = {
@@ -73,15 +75,37 @@ type Failure = { ok: false; code: CommunityErrorCode };
 type RpcError = { message?: string } | null;
 const fail = (error: RpcError): Failure => ({ ok: false, code: communityErrorCode(String(error?.message ?? "")) });
 
-export async function loadFeed(scope: FeedScope, before?: string | null): Promise<{ ok: true; posts: Post[] } | Failure> {
+export async function loadFeed(scope: FeedScope, topic: Topic | null = null, before?: string | null): Promise<{ ok: true; posts: Post[]; topics: boolean } | Failure> {
   const client = await supabaseClient();
   if (!client) return { ok: false, code: "failed" };
-  const { data, error } = await client.rpc("community_feed", { p_scope: scope, p_limit: 20, p_before: before ?? null });
+  let { data, error } = await client.rpc("community_feed", { p_scope: scope, p_limit: 20, p_before: before ?? null, p_topic: topic });
+  // A deploy can land the page before the topics migration. The feed then still works: it is
+  // re-read without the topic argument, and the caller hides the chips instead of showing zeros.
+  let topics = true;
+  if (error && /p_topic|does not exist|schema cache/i.test(String(error.message ?? ""))) {
+    topics = false;
+    const retry = await client.rpc("community_feed", { p_scope: scope, p_limit: 20, p_before: before ?? null });
+    data = retry.data;
+    error = retry.error;
+  }
   if (error) return fail(error);
-  return { ok: true, posts: ((data ?? []) as Post[]).map((post) => ({ ...post, reactions: Number(post.reactions ?? 0), comments: Number(post.comments ?? 0) })) };
+  return { ok: true, topics, posts: ((data ?? []) as Post[]).map((post) => ({ ...post, reactions: Number(post.reactions ?? 0), comments: Number(post.comments ?? 0), topic: topicOf(post.topic) })) };
 }
 
 export type MyGame = { id: string; label: string; result: string | null; created_at: string };
+
+/** One chip's number: how many discussions this viewer would see if they picked that topic. */
+export type TopicCount = { topic: Topic; count: number };
+
+/** The counts behind the chip row, straight from the database, refreshed after every post change. */
+export async function loadTopics(): Promise<{ ok: true; topics: TopicCount[] } | Failure> {
+  const client = await supabaseClient();
+  if (!client) return { ok: false, code: "failed" };
+  const { data, error } = await client.rpc("community_topics");
+  if (error) return fail(error);
+  const rows = (data ?? []) as { topic?: string; count?: number }[];
+  return { ok: true, topics: rows.map((row) => ({ topic: topicOf(row.topic), count: Number(row.count ?? 0) })) };
+}
 
 /** The author's own finished games, newest first, for the "share a game" picker. */
 export async function loadMyGames(): Promise<{ ok: true; games: MyGame[] } | Failure> {
@@ -114,6 +138,7 @@ export async function createPost(
   imagePath: string | null = null,
   sticker: string | null = null,
   gameId: string | null = null,
+  topic: Topic = "general",
 ): Promise<{ ok: true } | Failure> {
   const client = await supabaseClient();
   if (!client) return { ok: false, code: "failed" };
@@ -123,6 +148,7 @@ export async function createPost(
     p_game_id: gameId,
     p_image_path: imagePath,
     p_sticker: sticker,
+    p_topic: topic,
   });
   return error ? fail(error) : { ok: true };
 }
