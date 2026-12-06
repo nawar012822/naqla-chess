@@ -2624,3 +2624,13 @@ p { text-wrap: pretty; }
   .level-orient { display: flex; align-items: center; gap: 10px; flex: 0 0 100%; order: 2; }
   .level-orient .level-bar { flex: 1 1 auto; max-width: 460px; }
 }
+
+/* Phone: he asked for a grid of icons and on a 390 screen the hero was eating the whole
+   first screen, so no tile was visible without scrolling. The hero gives up height - a
+   smaller board and tighter margins - and the first row of tiles now starts above 760px. */
+@media (max-width: 420px) {
+  .page-hero { margin-bottom: var(--sp-4); }
+  .page-hero h1 { margin: var(--sp-3) 0 var(--sp-2); }
+  .hero-actions { margin-top: var(--sp-3); }
+  .hero-art { max-width: 208px; margin-top: var(--sp-3); }
+}
