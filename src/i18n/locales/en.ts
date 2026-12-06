@@ -437,6 +437,7 @@ export const en: Catalog = {
   "play.whiteWins": "White wins",
   "play.blackWins": "Black wins",
   "play.newGame": "New game",
+  "play.reviewWithCoach": "Review with coach",
   "play.undo": "Undo",
   "play.flip": "Flip board",
   "play.export": "Download PGN",

@@ -392,6 +392,7 @@ export const tr = {
   "play.whiteWins": "Beyaz kazanır",
   "play.blackWins": "Siyah kazanır",
   "play.newGame": "Yeni oyun",
+  "play.reviewWithCoach": "Antrenörle incele",
   "play.undo": "Geri al",
   "play.flip": "Çevirme tahtası",
   "play.export": "PGN'yi indirin",

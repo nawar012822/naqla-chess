@@ -438,6 +438,7 @@ export const arEG = {
   "play.whiteWins": "الأبيض كسب",
   "play.blackWins": "الأسود كسب",
   "play.newGame": "مباراة جديدة",
+  "play.reviewWithCoach": "راجع المباراة مع المدرّب",
   "play.undo": "تراجع",
   "play.flip": "اقلب الرقعة",
   "play.export": "تنزيل PGN",

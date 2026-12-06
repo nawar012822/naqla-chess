@@ -392,6 +392,7 @@ export const de = {
   "play.whiteWins": "Weiß gewinnt",
   "play.blackWins": "Schwarz gewinnt",
   "play.newGame": "Neues Spiel",
+  "play.reviewWithCoach": "Mit dem Trainer auswerten",
   "play.undo": "Rückgängig machen",
   "play.flip": "Flipboard",
   "play.export": "PGN herunterladen",

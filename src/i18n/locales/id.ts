@@ -392,6 +392,7 @@ export const id = {
   "play.whiteWins": "Putih menang",
   "play.blackWins": "Hitam menang",
   "play.newGame": "Permainan baru",
+  "play.reviewWithCoach": "Tinjau dengan pelatih",
   "play.undo": "Membuka",
   "play.flip": "Papan lipat",
   "play.export": "Unduh PGN",

@@ -392,6 +392,7 @@ export const ur = {
   "play.whiteWins": "سفید جیت گیا۔",
   "play.blackWins": "سیاہ جیت جاتا ہے۔",
   "play.newGame": "نیا کھیل",
+  "play.reviewWithCoach": "کوچ کے ساتھ جائزہ لیں",
   "play.undo": "کالعدم",
   "play.flip": "پلٹائیں بورڈ",
   "play.export": "PGN ڈاؤن لوڈ کریں۔",

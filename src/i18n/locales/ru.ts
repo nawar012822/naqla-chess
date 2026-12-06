@@ -392,6 +392,7 @@ export const ru = {
   "play.whiteWins": "Белые побеждают",
   "play.blackWins": "Черные побеждают",
   "play.newGame": "Новая игра",
+  "play.reviewWithCoach": "Разобрать с тренером",
   "play.undo": "Отменить",
   "play.flip": "Перекидная доска",
   "play.export": "Скачать PGN",

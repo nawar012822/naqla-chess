@@ -51,7 +51,6 @@ export function PlayPage() {
                 <small>{game.gameMode === "computer" ? t("play.computerName") : t("play.live")}</small>
               </span>
             </div>
-            <span className={game.ended ? "status-pill ended" : "status-pill"}><i />{game.status}</span>
           </div>
 
           <div className="game-mode-switch" role="group" aria-label={t("play.modeLabel")}>
@@ -69,7 +68,6 @@ export function PlayPage() {
               <button type="button" className={game.colorChoice === "random" ? "chosen" : ""} onClick={() => game.setColorChoice("random")}>{t("play.sideRandom")}</button>
               <button type="button" className={game.colorChoice === "b" ? "chosen" : ""} onClick={() => game.setColorChoice("b")}>{t("play.sideBlack")}</button>
             </div>
-            <small className="side-hint" data-side={game.playerColor}>{game.playerColor === "w" ? t("play.youPlayWhite") : t("play.youPlayBlack")}</small>
           </div>
 
           <div className="difficulty-row clock-row">
@@ -221,6 +219,9 @@ export function PlayPage() {
 
           <div className="board-controls">
             <button type="button" className="primary-button" onClick={game.resetGame}><span>＋</span>{t("play.newGame")}</button>
+            {game.history.length > 0 && (
+              <Link className="secondary-button review-link" to="/coach">▤ {t("play.reviewWithCoach")}</Link>
+            )}
             <button type="button" className="secondary-button" onClick={game.undoMove} disabled={game.history.length === 0 || game.engineThinking || game.ended}>↶ {t("play.undo")}</button>
             <button type="button" className="secondary-button" aria-label={t("settings.orientation")} onClick={() => game.setFlipped(!game.flipped)}>⇅ {t("play.flip")}</button>
           </div>
@@ -233,7 +234,7 @@ export function PlayPage() {
               <span className="move-count">{game.history.length}</span>
             </div>
             <MoveList history={game.history} emptyLabel={t("play.noMoves")} />
-            <div className="move-card-footer"><span className="live-indicator" />{game.ended ? t("play.gameOver") : game.status}</div>
+            <div className="move-card-footer"><span className="live-indicator" />{game.ended ? t("play.gameOver") : game.gameMode === "computer" ? t("play.computerName") : t("play.local")}</div>
           </section>
           <section className="online-card online-card-live">
             <div className="online-symbol">⌁</div>

@@ -392,6 +392,7 @@ export const es = {
   "play.whiteWins": "Las blancas ganan",
   "play.blackWins": "las negras ganan",
   "play.newGame": "Nuevo juego",
+  "play.reviewWithCoach": "Revisar con el entrenador",
   "play.undo": "Deshacer",
   "play.flip": "tablero giratorio",
   "play.export": "Descargar PGN",
