@@ -687,6 +687,7 @@ export const en: Catalog = {
   "tournaments.factPlayers": "Players",
   "tournaments.factStarts": "Starts",
   "tournaments.playersCount": "{n} of {max}",
+  "tournaments.needsTwoPlayers": "This tournament needs at least two players to start.",
   "tournaments.registrationOpensAt": "Registration opens {date}.",
   "tournaments.youAreIn": "You are in",
   "tournaments.register": "Register",

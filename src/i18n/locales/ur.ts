@@ -638,6 +638,7 @@ export const ur = {
   "tournaments.factPlayers": "کھلاڑی",
   "tournaments.factStarts": "شروع ہوتا ہے۔",
   "tournaments.playersCount": "{max} میں سے {n}",
+  "tournaments.needsTwoPlayers": "ٹورنامنٹ شروع ہونے کے لیے کم از کم دو کھلاڑی چاہیے۔",
   "tournaments.registrationOpensAt": "رجسٹریشن {date} کھلتی ہے۔",
   "tournaments.youAreIn": "آپ اندر ہیں۔",
   "tournaments.register": "رجسٹر کریں۔",

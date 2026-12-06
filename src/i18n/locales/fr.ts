@@ -638,6 +638,7 @@ export const fr = {
   "tournaments.factPlayers": "Joueurs",
   "tournaments.factStarts": "Commence",
   "tournaments.playersCount": "{n} sur {max}",
+  "tournaments.needsTwoPlayers": "Le tournoi a besoin d'au moins deux joueurs pour commencer.",
   "tournaments.registrationOpensAt": "Ouverture des inscriptions {date}.",
   "tournaments.youAreIn": "Vous êtes dans",
   "tournaments.register": "Registre",

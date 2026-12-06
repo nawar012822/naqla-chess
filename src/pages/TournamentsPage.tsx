@@ -398,6 +398,10 @@ export function TournamentsPage() {
                 <p className="tournament-when">{t("tournaments.registrationOpensAt", { date: formatDateTime(locale, row.registration_opens_at) })}</p>
               )}
 
+              {row.status === "published" && new Date(row.starts_at).getTime() <= Date.now() && row.players < 2 && (
+                <p className="tournament-when" role="status">{t("tournaments.needsTwoPlayers")}</p>
+              )}
+
               <div className="tournament-actions">
                 {state === "registered" && (
                   <>

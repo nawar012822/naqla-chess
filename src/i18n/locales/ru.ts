@@ -638,6 +638,7 @@ export const ru = {
   "tournaments.factPlayers": "Игроки",
   "tournaments.factStarts": "Начало",
   "tournaments.playersCount": "{n} из {max}",
+  "tournaments.needsTwoPlayers": "Для старта турниру нужно минимум два игрока.",
   "tournaments.registrationOpensAt": "Открывается регистрация {date}.",
   "tournaments.youAreIn": "Вы находитесь в",
   "tournaments.register": "Зарегистрироваться",

@@ -638,6 +638,7 @@ export const tr = {
   "tournaments.factPlayers": "Oyuncular",
   "tournaments.factStarts": "Başlangıçlar",
   "tournaments.playersCount": "{n} / {max}",
+  "tournaments.needsTwoPlayers": "Turnuvanın başlaması için en az iki oyuncu gerekli.",
   "tournaments.registrationOpensAt": "Kayıt açılıyor {date}.",
   "tournaments.youAreIn": "sen içeridesin",
   "tournaments.register": "Kayıt olmak",

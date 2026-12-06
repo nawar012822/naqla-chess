@@ -688,6 +688,7 @@ export const arEG = {
   "tournaments.factPlayers": "اللاعبين",
   "tournaments.factStarts": "البداية",
   "tournaments.playersCount": "{n} من {max}",
+  "tournaments.needsTwoPlayers": "البطولة محتاجة لاعبين اتنين على الأقل عشان تبدأ.",
   "tournaments.registrationOpensAt": "التسجيل يفتح {date}.",
   "tournaments.youAreIn": "أنت مسجل",
   "tournaments.register": "سجّل",
