@@ -1285,10 +1285,16 @@ const advancedLessons: Lesson[] = [
     practice: {
       fen: "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
       solutions: ["Nxe5"],
-      prompt: { "ar-EG": "دور الأبيض. الأسود لسه خد حصانك بالفيل. اضحّي بالملكة: خد البيدق بالحصان. لو الأسود خد الملكة، في كش مات في تلات نقلات.", en: "White to move. Black just pinned your knight with his bishop. Sacrifice the queen: take the pawn with the knight. If Black takes the queen, there is mate in three moves." },
-      hint: { "ar-EG": "الحصان على f3 بيروح للبيدق الأسود اللي في النص.", en: "The knight on f3 goes to the black pawn in the middle." },
+      prompt: {
+        "ar-EG": "دور الأبيض. فيل الأسود على g4 مثبّت حصانك، والوزير على d1 مربوط وراه. فيه نقلة واحدة بتضحي بالوزير، ولو أخده فيه كش مات في تلات نقلات. لاقيها.",
+        en: "White to move. Black's bishop on g4 has pinned your knight, and your queen on d1 is tied up behind it. One move offers the queen, and if Black takes it there is mate in three. Find it.",
+      },
+      hint: {
+        "ar-EG": "الحصان على f3 بيروح للبيدق الأسود اللي في النص. لو الوزير خد الحصان، شوف الفيل على c4 بيعمل إيه.",
+        en: "The knight on f3 goes to the black pawn in the middle. If the queen takes the knight, look at what the bishop on c4 does.",
+      },
       expect: "any",
-      gain: { "ar-EG": "ضحّيت بالملكة: خدت البيدق بالحصان، ولو الوزير خدها يبقى في كش مات في تل.", en: "You offered the queen: the knight took the pawn, and if the queen takes it there is mate in two." },
+      gain: { "ar-EG": "ضحّيت بالوزير: خدت البيدق بالحصان، ولو أخده يبقى في كش مات في تلات نقلات.", en: "You offered the queen: the knight took the pawn, and if it is taken there is mate in three." },
       why: { "ar-EG": "الوزير على d1 مربوط بالفيل اللي على g4. أي نقلة تحرك الحصان من غير ما تعمل حاجة بتخلي الفيل ياخد الوزير.", en: "The queen on d1 is tied to the bishop on g4. Any move that shifts the knight without doing damage lets the bishop take the queen." },
       trap: {
         move: "Nd4",
