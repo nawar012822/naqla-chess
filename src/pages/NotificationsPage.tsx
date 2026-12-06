@@ -8,6 +8,8 @@ import { useNotifications } from "../features/notifications/useNotifications.ts"
 import { renderNotification, safeLink } from "../features/notifications/format.ts";
 import { categories, type AppNotification, type NotificationCategory } from "../features/notifications/types.ts";
 import { catalogs, type MessageKey } from "../i18n/translate.ts";
+import { useAuth } from "../features/auth/useAuth.ts";
+import { SessionSkeleton } from "../components/SessionSkeleton.tsx";
 
 const KIND_ICON: Partial<Record<string, string>> = { achievement: "★", reaction: "♥", challenge_accepted: "✓", challenge_declined: "✗" };
 const ICON: Record<NotificationCategory, string> = { social: "☺", tournament: "♜", learning: "✎", moderation: "⚑", system: "✦" };
@@ -29,6 +31,7 @@ function ago(locale: string, iso: string): string {
 export function NotificationsPage() {
   const { t, locale } = useI18n();
   const { navigate } = useRouter();
+  const auth = useAuth();
   const n = useNotifications();
   const [filter, setFilter] = useState<NotificationCategory | "all">("all");
   const [showPrefs, setShowPrefs] = useState(false);
@@ -44,7 +47,9 @@ export function NotificationsPage() {
   return (
     <section className="content-page notif-page">
       <PageHeading eyebrow={t("notif.eyebrow")} title={t("notif.title")} intro={t("notif.intro")} />
-      {!n.signedIn ? (
+      {auth.status === "loading" ? (
+        <SessionSkeleton />
+      ) : !n.signedIn ? (
         <div className="notif-empty">
           <p>{t("notif.needAccount")}</p>
           <Link className="primary-button" to="/account">{t("nav.account")}</Link>

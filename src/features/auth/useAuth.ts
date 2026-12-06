@@ -21,7 +21,7 @@ export type AuthState = {
 export type AuthValue = AuthState & {
   configured: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string) => Promise<{ needsEmailConfirmation: boolean }>;
+  signUp: (email: string, password: string, displayName?: string) => Promise<{ needsEmailConfirmation: boolean }>;
   signOut: () => Promise<void>;
   resend: (email: string) => Promise<void>;
 };
@@ -106,8 +106,8 @@ export function useAuth(): AuthValue {
     await signInRequest(email, password);
   }, []);
 
-  const signUp = useCallback(async (email: string, password: string) => {
-    const result = await signUpRequest(email, password);
+  const signUp = useCallback(async (email: string, password: string, displayName?: string) => {
+    const result = await signUpRequest(email, password, displayName);
     // With email confirmation on, Supabase returns a user but no session.
     return { needsEmailConfirmation: !result.session };
   }, []);

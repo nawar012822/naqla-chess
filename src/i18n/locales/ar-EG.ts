@@ -943,6 +943,7 @@ export const arEG = {
   "account.signUpTitle": "اعمل حساب جديد",
   "account.intro": "بالحساب، مبارياتك ومراجعات المدرب بتتحفظ وترجع لها من أي جهاز.",
   "account.email": "البريد الإلكتروني",
+  "account.name": "اسمك (اللي هيظهر لباقي اللاعبين)",
   "account.password": "كلمة السر",
   "account.signIn": "دخول",
   "account.signUp": "إنشاء حساب",

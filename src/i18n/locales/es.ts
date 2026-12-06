@@ -885,6 +885,7 @@ export const es = {
   "account.signUpTitle": "Crea una cuenta",
   "account.intro": "Con una cuenta, tus juegos y reseñas de entrenadores se guardan y regresan a cualquier dispositivo.",
   "account.email": "Correo electrónico",
+  "account.name": "Tu nombre (lo ven los demás jugadores)",
   "account.password": "Contraseña",
   "account.signIn": "Iniciar sesión",
   "account.signUp": "Crear una cuenta",

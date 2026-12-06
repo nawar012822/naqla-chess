@@ -942,6 +942,7 @@ export const en: Catalog = {
   "account.signUpTitle": "Create an account",
   "account.intro": "With an account your games and coach reviews are saved and come back on any device.",
   "account.email": "Email",
+  "account.name": "Your name (shown to other players)",
   "account.password": "Password",
   "account.signIn": "Sign in",
   "account.signUp": "Create account",

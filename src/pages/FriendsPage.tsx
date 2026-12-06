@@ -39,6 +39,7 @@ import {
 import { isOnline, loadFriendsPresence } from "../features/social/presence.ts";
 import { FollowingFeed } from "../components/social/FollowingFeed.tsx";
 import type { MessageKey } from "../i18n/translate.ts";
+import { SessionSkeleton } from "../components/SessionSkeleton.tsx";
 
 type Tab = "friends" | "requests" | "challenges" | "board" | "search" | "following" | "privacy";
 
@@ -190,7 +191,9 @@ export function FriendsPage() {
     <section className="content-page social-page">
       <PageHeading eyebrow={t("social.eyebrow")} title={t("social.title")} intro={t("social.intro")} />
 
-      {!signedIn ? (
+      {auth.status === "loading" ? (
+        <SessionSkeleton />
+      ) : !signedIn ? (
         <div className="social-empty">
           <strong>{t("social.signInTitle")}</strong>
           <p>{t("social.signInBody")}</p>

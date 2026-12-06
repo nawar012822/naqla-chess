@@ -885,6 +885,7 @@ export const ru = {
   "account.signUpTitle": "Завести аккаунт",
   "account.intro": "Благодаря учетной записи ваши игры и обзоры тренеров сохраняются и доступны на любом устройстве.",
   "account.email": "Электронная почта",
+  "account.name": "Ваше имя (его видят другие игроки)",
   "account.password": "Пароль",
   "account.signIn": "Войти",
   "account.signUp": "Зарегистрироваться",

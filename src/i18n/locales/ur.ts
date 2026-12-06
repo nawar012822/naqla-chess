@@ -885,6 +885,7 @@ export const ur = {
   "account.signUpTitle": "ایک اکاؤنٹ بنائیں",
   "account.intro": "اکاؤنٹ کے ساتھ آپ کے گیمز اور کوچ کے جائزے محفوظ ہو جاتے ہیں اور کسی بھی ڈیوائس پر واپس آتے ہیں۔",
   "account.email": "ای میل",
+  "account.name": "آپ کا نام (دوسرے کھلاڑی دیکھیں گے)",
   "account.password": "پاس ورڈ",
   "account.signIn": "سائن ان کریں۔",
   "account.signUp": "اکاؤنٹ بنائیں",

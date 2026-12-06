@@ -885,6 +885,7 @@ export const de = {
   "account.signUpTitle": "Ein Konto erstellen",
   "account.intro": "Mit einem Konto werden Ihre Spiele und Trainerbewertungen gespeichert und sind auf jedem Gerät verfügbar.",
   "account.email": "E-Mail",
+  "account.name": "Dein Name (für andere Spieler sichtbar)",
   "account.password": "Passwort",
   "account.signIn": "anmelden",
   "account.signUp": "Benutzerkonto erstellen",

@@ -885,6 +885,7 @@ export const fr = {
   "account.signUpTitle": "Créer un compte",
   "account.intro": "Avec un compte, vos jeux et avis d'entraîneur sont enregistrés et reviennent sur n'importe quel appareil.",
   "account.email": "E-mail",
+  "account.name": "Ton nom (visible par les autres joueurs)",
   "account.password": "Mot de passe",
   "account.signIn": "Se connecter",
   "account.signUp": "Créer un compte",
