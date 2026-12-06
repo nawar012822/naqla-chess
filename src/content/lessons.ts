@@ -1487,11 +1487,23 @@ const advancedLessons: Lesson[] = [
     practice: {
       fen: "8/6k1/1P6/8/7p/8/8/6K1 w - - 0 1",
       solutions: ["b7"],
-      prompt: { "ar-EG": "دور الأبيض. عندك بيدق حر على b6، وبيدق الخصم على h4 فاضله تلات نقلات. قدّم بيدقك دلوقتي.", en: "White to move. Your passed pawn is on b6 and the opponent's pawn on h4 is three moves away. Push yours now." },
-      hint: { "ar-EG": "البيدق في b6، والخطوة اللي بعدها b7، وبعدها b8 يترقى.", en: "The pawn is on b6. One step is b7, and after that b8 promotes." },
+      prompt: {
+        "ar-EG": "دور الأبيض. عندك بيدق حر على b6، وبيدق الخصم على h4 محتاج تلات نقلات عشان يترقى. إيه أسرع حاجة تعملها؟",
+        en: "White to move. Your passed pawn is on b6 and the enemy pawn on h4 is three moves from promoting. What gets you there first?",
+      },
+      hint: {
+        "ar-EG": "البيدق في b6، والخطوة اللي بعدها b7، وبعدها b8 يترقى. عُد النقلات للاتنين.",
+        en: "The pawn is on b6. One step is b7, and after that b8 promotes. Count the moves for both pawns.",
+      },
       expect: "any",
-      gain: { "ar-EG": "البيدق الحر مشي: بقاله خطوة ويترقّى، وبيدق الخصم لسه بعيد.", en: "The passed pawn moved: it is one step from promoting, and the enemy pawn is still far away." },
-      why: { "ar-EG": "كل نقلة بتقرّب البيدق الحر من الترقية. لو استنيت، ملك الخصم هيلحقه.", en: "Every move brings a passed pawn closer to promoting. Wait, and the enemy king catches it." },
+      gain: { "ar-EG": "البيدق الحر مشي: بقاله خطوة ويترقّى، وبيدق الخصم لسه محتاج تلاتة.", en: "The passed pawn moved: it is one step from promoting and the enemy pawn still needs three." },
+      why: { "ar-EG": "كل نقلة بتقرّب البيدق الحر من الترقية، وكل نقلة تضيعها بتقرّب بيدق الخصم. البيدق هو اللي بيمشي، مش الملك.", en: "Every move brings a passed pawn closer to promoting, and every move you waste brings the enemy pawn closer. The pawn moves, not the king." },
+      trap: {
+        move: "Kg2",
+        reply: "h3",
+        soft: true,
+        cost: { "ar-EG": "الملك مش محتاج يجري ورا البيدق دلوقتي: ضيّعت نقلة، وبعد h3 بقى بيدق الخصم هيترقى هو كمان. كان لازم تقدّم بيدقك الأول.", en: "The king is not needed behind the pawn yet: you lost a move, and after h3 the enemy pawn promotes too. Pushing your pawn first wins the race." },
+      },
     },
   },
   {
