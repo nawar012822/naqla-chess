@@ -1259,8 +1259,9 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 /* ------------------------------------------------------------------ */
 /* Admin dashboard (5.16): tabs, members, reports, announcements, audit */
 /* ------------------------------------------------------------------ */
-.admin-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 14px 0 4px; padding-bottom: 6px; border-bottom: 1px solid var(--line); scrollbar-width: none; }
-.admin-tabs::-webkit-scrollbar { display: none; }
+/* Wrap instead of scrolling: at 390px the admin panel has fourteen tabs, and a strip that scrolls with
+   its scrollbar hidden showed a half-cut label at the edge with nothing to say it could be scrolled. */
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 4px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .admin-tab { flex: 0 0 auto; border: 1px solid var(--line); background: var(--paper); color: var(--muted); border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 700; min-height: 34px; }
 .admin-tab.is-active { background: var(--green); border-color: var(--green); color: var(--paper); }
 
@@ -2643,4 +2644,7 @@ p { text-wrap: pretty; }
 .admin-tour-boards > li { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: baseline; justify-content: space-between; }
 @media (max-width: 480px) {
   .admin-tour-boards > li { flex-direction: column; gap: 2px; justify-content: flex-start; }
+  /* .admin-user-email carries flex: 1 1 160px for the row layout; stacked, that basis becomes a 160px
+     height and pushes the result far below the two names. */
+  .admin-tour-boards > li > * { flex: 0 0 auto; }
 }
