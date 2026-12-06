@@ -1,13 +1,5 @@
 import { arEG, type Catalog, type MessageKey } from "./locales/ar-EG.ts";
 import { en } from "./locales/en.ts";
-import { fr } from "./locales/fr.ts";
-import { es } from "./locales/es.ts";
-import { de } from "./locales/de.ts";
-import { tr } from "./locales/tr.ts";
-import { ru } from "./locales/ru.ts";
-import { id } from "./locales/id.ts";
-import { pt } from "./locales/pt.ts";
-import { ur } from "./locales/ur.ts";
 import { LOCALE_CODES, localeMeta, isLocaleCode, type LocaleCode } from "./locales/registry.ts";
 
 export type { Catalog, MessageKey, LocaleCode };
@@ -34,15 +26,43 @@ export const fallbackLocale: UiLocale = "en";
 export const catalogs: Partial<Record<UiLocale, Catalog>> = {
   "ar-EG": arEG as Catalog,
   en,
-  fr: fr as Catalog,
-  es: es as Catalog,
-  de: de as Catalog,
-  tr: tr as Catalog,
-  ru: ru as Catalog,
-  ur: ur as Catalog,
-  id: id as Catalog,
-  pt: pt as Catalog,
 };
+
+/**
+ * The other eight catalogs are loaded on demand. Together they are most of a megabyte of source,
+ * and a visitor who never opens the language picker should not download every language the site
+ * speaks. The two hand-written languages are eager so the default interface never waits on a
+ * second request; picking another language fetches its catalog once, then it is cached by the
+ * module graph and by the service worker like any other build asset.
+ */
+const loadable: Partial<Record<UiLocale, () => Promise<Catalog>>> = {
+  fr: () => import("./locales/fr.ts").then((m) => m.fr as Catalog),
+  es: () => import("./locales/es.ts").then((m) => m.es as Catalog),
+  de: () => import("./locales/de.ts").then((m) => m.de as Catalog),
+  tr: () => import("./locales/tr.ts").then((m) => m.tr as Catalog),
+  ru: () => import("./locales/ru.ts").then((m) => m.ru as Catalog),
+  ur: () => import("./locales/ur.ts").then((m) => m.ur as Catalog),
+  id: () => import("./locales/id.ts").then((m) => m.id as Catalog),
+  pt: () => import("./locales/pt.ts").then((m) => m.pt as Catalog),
+};
+
+/** True while a language's strings still have to be fetched before it can be shown. */
+export function catalogPending(locale: UiLocale): boolean {
+  return catalogs[locale] === undefined && loadable[locale] !== undefined;
+}
+
+/** Load one language's catalog. Idempotent: a loaded or hand-written language resolves at once. */
+export async function ensureCatalog(locale: UiLocale): Promise<void> {
+  if (catalogs[locale] !== undefined) return;
+  const load = loadable[locale];
+  if (!load) return;
+  catalogs[locale] = await load();
+}
+
+/** Load every lazy catalog. Tests use this so a sweep over all languages still covers all ten. */
+export async function ensureAllCatalogs(): Promise<void> {
+  await Promise.all((Object.keys(loadable) as UiLocale[]).map((locale) => ensureCatalog(locale)));
+}
 
 export { isLocaleCode as isLocale };
 

@@ -4,7 +4,11 @@ import { descriptionFor, titleFor } from "../src/lib/seo.ts";
 import { routes, notFoundRoute } from "../src/lib/routes.ts";
 import { LOCALE_CODES } from "../src/i18n/locales/registry.ts";
 import { SITE_NAME } from "../src/lib/site.ts";
-import { catalogs } from "../src/i18n/translate.ts";
+import { catalogs, ensureAllCatalogs } from "../src/i18n/translate.ts";
+
+// The eight machine-translated catalogs are separate chunks; load them so a sweep over
+// every language still covers every language.
+await ensureAllCatalogs();
 
 const all = [...routes, notFoundRoute];
 

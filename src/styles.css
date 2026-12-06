@@ -2657,3 +2657,8 @@ p { text-wrap: pretty; }
      height and pushes the result far below the two names. */
   .admin-tour-boards > li > * { flex: 0 0 auto; }
 }
+
+/* A route's chunk is being fetched: keep the page height steady so the footer does not jump. */
+.route-loading {
+  min-height: 60vh;
+}

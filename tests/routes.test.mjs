@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { matchPath, normalizePath, notFoundRoute, routes, sitemapPaths } from "../src/lib/routes.ts";
-import { catalogs } from "../src/i18n/translate.ts";
+import { catalogs, ensureAllCatalogs } from "../src/i18n/translate.ts";
+
+// The eight machine-translated catalogs are separate chunks; load them so a sweep over
+// every language still covers every language.
+await ensureAllCatalogs();
 
 test("paths are normalized before matching", () => {
   assert.equal(normalizePath("/play/"), "/play");

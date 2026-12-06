@@ -2,7 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { arEG } from "../src/i18n/locales/ar-EG.ts";
 import { en } from "../src/i18n/locales/en.ts";
-import { catalogs, dirFor, extraKeys, interpolate, missingKeys, translate } from "../src/i18n/translate.ts";
+import { catalogs, dirFor, ensureAllCatalogs, extraKeys, interpolate, missingKeys, translate } from "../src/i18n/translate.ts";
+
+// The eight machine-translated catalogs are separate chunks; load them so a sweep over
+// every language still covers every language.
+await ensureAllCatalogs();
 
 test("every locale implements every message key", () => {
   for (const [locale, catalog] of Object.entries(catalogs)) {

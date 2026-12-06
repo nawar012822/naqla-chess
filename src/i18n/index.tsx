@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { readLocale, writeLocale } from "../lib/prefs.ts";
+import { catalogs as catalogsRef } from "./translate.ts";
 import {
   contentLocale,
   defaultLocale,
@@ -17,6 +18,7 @@ import {
 } from "./translate.ts";
 import { LOCALES, type LocaleMeta } from "./locales/registry.ts";
 import { loadRuntimeOverrides } from "./runtime-overrides.ts";
+import { ensureCatalog } from "./translate.ts";
 
 export type I18nValue = {
   /** The chosen interface language. */
@@ -55,6 +57,25 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     return () => { cancelled = true; };
   }, []);
 
+  // A machine-translated language's catalog is a separate chunk: wait for it before rendering,
+  // so the interface never flashes English under a chosen language. The two hand-written
+  // languages are eager and never wait.
+  const [catalogReady, setCatalogReady] = useState(() => catalogsRef[locale] !== undefined);
+  useEffect(() => {
+    if (catalogsRef[locale] !== undefined) {
+      setCatalogReady(true);
+      return;
+    }
+    let cancelled = false;
+    setCatalogReady(false);
+    void ensureCatalog(locale).then(() => {
+      if (cancelled) return;
+      setOverridesRevision((n) => n + 1);
+      setCatalogReady(true);
+    });
+    return () => { cancelled = true; };
+  }, [locale]);
+
   useEffect(() => {
     const root = document.documentElement;
     root.lang = htmlLangFor(locale);
@@ -83,6 +104,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     };
   }, [locale, setLocale]);
 
+  if (!catalogReady) return null;
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

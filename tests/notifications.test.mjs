@@ -3,8 +3,12 @@ import assert from "node:assert/strict";
 import { describeNotification, allTextVariants, safeLink, reminderDue, todayKey, tournamentReminderDue, achievementKey } from "../src/features/notifications/format.ts";
 import { categoryOf } from "../src/features/notifications/types.ts";
 import { parseExperience } from "../src/lib/experience.ts";
-import { catalogs } from "../src/i18n/translate.ts";
+import { catalogs, ensureAllCatalogs } from "../src/i18n/translate.ts";
 import { readFileSync } from "node:fs";
+
+// The eight machine-translated catalogs are separate chunks; load them so a sweep over
+// every language still covers every language.
+await ensureAllCatalogs();
 
 
 test("no notification title repeats the unread prefix", () => {

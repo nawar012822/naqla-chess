@@ -1,20 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { LOCALES, LOCALE_CODES, isLocaleCode, localeMeta } from "../src/i18n/locales/registry.ts";
-import {
-  catalogs,
-  contentLocale,
-  dirFor,
-  fallbackChain,
-  formatDate,
-  formatNumber,
-  htmlLangFor,
-  isMachineTranslated,
-  locales,
-  plural,
-  translate,
-} from "../src/i18n/translate.ts";
+import { catalogs, contentLocale, dirFor, ensureAllCatalogs, fallbackChain, formatDate, formatNumber, htmlLangFor, isMachineTranslated, locales, plural, translate } from "../src/i18n/translate.ts";
 import { arEG } from "../src/i18n/locales/ar-EG.ts";
+
+// The eight machine-translated catalogs are separate chunks; load them so a sweep over
+// every language still covers every language.
+await ensureAllCatalogs();
 
 test("the registry lists ten languages, each once, with a direction and an Intl tag", () => {
   assert.equal(LOCALE_CODES.length, 10);

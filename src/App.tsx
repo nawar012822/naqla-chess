@@ -15,30 +15,41 @@ import { Footer } from "./components/Footer.tsx";
 import { Toast } from "./components/Toast.tsx";
 import { useGame } from "./features/game/GameProvider.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
-import { PlayPage } from "./pages/PlayPage.tsx";
-import { OnlineGamePage } from "./pages/OnlineGamePage.tsx";
-import { OnlineLobbyPage } from "./pages/OnlineLobbyPage.tsx";
-import { OnlineInvitePage } from "./pages/OnlineInvitePage.tsx";
-import { CoachPage } from "./pages/CoachPage.tsx";
-import { AnalysisPage } from "./pages/AnalysisPage.tsx";
-import { AcademyPage } from "./pages/AcademyPage.tsx";
-import { PuzzlesPage } from "./pages/PuzzlesPage.tsx";
-import { TournamentsPage } from "./pages/TournamentsPage.tsx";
-import { CommunityPage } from "./pages/CommunityPage.tsx";
-import { FriendsPage } from "./pages/FriendsPage.tsx";
-import { LeaderboardPage } from "./pages/LeaderboardPage.tsx";
-import { MessagesPage } from "./pages/MessagesPage.tsx";
-import { PlayerPage } from "./pages/PlayerPage.tsx";
-import { PublicProfilePage } from "./pages/PublicProfilePage.tsx";
-import { ProfilePage } from "./pages/ProfilePage.tsx";
-import { AccountPage } from "./pages/AccountPage.tsx";
-import { ForgotPasswordPage } from "./pages/ForgotPasswordPage.tsx";
-import { ResetPasswordPage } from "./pages/ResetPasswordPage.tsx";
-import { SettingsPage } from "./pages/SettingsPage.tsx";
-import { NotificationsPage } from "./pages/NotificationsPage.tsx";
-import { AdminPage } from "./pages/AdminPage.tsx";
-import { LegalPage } from "./pages/LegalPage.tsx";
-import { NotFoundPage } from "./pages/NotFoundPage.tsx";
+import { lazy, Suspense } from "react";
+
+/**
+ * Every page except the home page is its own chunk.
+ *
+ * A visitor on a phone on a slow connection was waiting for the puzzle set, the lesson content and
+ * the admin panel before the home page could paint, because one bundle carried all 25 pages. Each
+ * page is now fetched when its route is opened, and the home page stays in the entry bundle so the
+ * first screen never waits on a second request.
+ */
+const PlayPage = lazy(() => import("./pages/PlayPage.tsx").then((m) => ({ default: m.PlayPage })));
+const OnlineGamePage = lazy(() => import("./pages/OnlineGamePage.tsx").then((m) => ({ default: m.OnlineGamePage })));
+const OnlineLobbyPage = lazy(() => import("./pages/OnlineLobbyPage.tsx").then((m) => ({ default: m.OnlineLobbyPage })));
+const OnlineInvitePage = lazy(() => import("./pages/OnlineInvitePage.tsx").then((m) => ({ default: m.OnlineInvitePage })));
+const CoachPage = lazy(() => import("./pages/CoachPage.tsx").then((m) => ({ default: m.CoachPage })));
+const AnalysisPage = lazy(() => import("./pages/AnalysisPage.tsx").then((m) => ({ default: m.AnalysisPage })));
+const AcademyPage = lazy(() => import("./pages/AcademyPage.tsx").then((m) => ({ default: m.AcademyPage })));
+const PuzzlesPage = lazy(() => import("./pages/PuzzlesPage.tsx").then((m) => ({ default: m.PuzzlesPage })));
+const TournamentsPage = lazy(() => import("./pages/TournamentsPage.tsx").then((m) => ({ default: m.TournamentsPage })));
+const CommunityPage = lazy(() => import("./pages/CommunityPage.tsx").then((m) => ({ default: m.CommunityPage })));
+const FriendsPage = lazy(() => import("./pages/FriendsPage.tsx").then((m) => ({ default: m.FriendsPage })));
+const LeaderboardPage = lazy(() => import("./pages/LeaderboardPage.tsx").then((m) => ({ default: m.LeaderboardPage })));
+const MessagesPage = lazy(() => import("./pages/MessagesPage.tsx").then((m) => ({ default: m.MessagesPage })));
+const PlayerPage = lazy(() => import("./pages/PlayerPage.tsx").then((m) => ({ default: m.PlayerPage })));
+const PublicProfilePage = lazy(() => import("./pages/PublicProfilePage.tsx").then((m) => ({ default: m.PublicProfilePage })));
+const ProfilePage = lazy(() => import("./pages/ProfilePage.tsx").then((m) => ({ default: m.ProfilePage })));
+const AccountPage = lazy(() => import("./pages/AccountPage.tsx").then((m) => ({ default: m.AccountPage })));
+const ForgotPasswordPage = lazy(() => import("./pages/ForgotPasswordPage.tsx").then((m) => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage.tsx").then((m) => ({ default: m.ResetPasswordPage })));
+const SettingsPage = lazy(() => import("./pages/SettingsPage.tsx").then((m) => ({ default: m.SettingsPage })));
+const NotificationsPage = lazy(() => import("./pages/NotificationsPage.tsx").then((m) => ({ default: m.NotificationsPage })));
+const AdminPage = lazy(() => import("./pages/AdminPage.tsx").then((m) => ({ default: m.AdminPage })));
+const LegalPage = lazy(() => import("./pages/LegalPage.tsx").then((m) => ({ default: m.LegalPage })));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage.tsx").then((m) => ({ default: m.NotFoundPage })));
+
 import type { RouteId } from "./lib/routes.ts";
 import { useEffect } from "react";
 
@@ -122,7 +133,9 @@ export default function App() {
       <MaintenanceBanner />
       <AnnouncementBanner />
       <main className="page-wrap" id="main-content" tabIndex={-1}>
-        <RouteView id={route.id} params={params} />
+        <Suspense fallback={<div className="route-loading" aria-busy="true" />}>
+          <RouteView id={route.id} params={params} />
+        </Suspense>
       </main>
       <Footer version={BUILD_VERSION} />
       <Toast message={toast} />
