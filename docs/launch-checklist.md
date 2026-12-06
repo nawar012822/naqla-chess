@@ -141,6 +141,8 @@ All of these are additive and safe to re-run; each is applied to the live projec
 | `docs/migration-dm-notification-prefs.sql` | A direct message no longer creates a notification for someone who muted notifications or switched the social category off | `docs/social-dm-schema.sql` still carries the older body of `dm_send`. If that file is re-applied, this fix is silently reverted: adopt the same body there. |
 | `docs/migration-dm-realtime.sql` | Adds `dm_messages` and `dm_threads` to the realtime publication so a message arrives without a reload | The participant SELECT policies were already there; only the publication was missing. |
 
+Note on the generated catalogs: the six notification titles (`friend_request`, `comment`, `reaction`, `message`, `lesson_unlocked`, `achievement`) were hand-corrected in fr, es, de, pt, ru, tr, ur and id to drop the leading word for "new", because the unread card already prints "جديد ·" in front of the title. Running `scripts/translate-catalog.mjs` again is safe and will keep them right, because the English titles no longer carry the word; do not hand-edit them back.
+
 ## 11. Launch decision
 
 | Gate | Status |

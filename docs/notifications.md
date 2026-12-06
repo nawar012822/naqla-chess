@@ -54,3 +54,7 @@ Two files were changed by the notifications track, so whoever owns messages revi
 
 - `src/pages/MessagesPage.tsx` and `src/features/social/messages.ts`: the open thread and the thread list now keep a realtime subscription (`subscribeToThread`, `subscribeToThreads`), so an incoming message appears without a reload. Each subscription uses its own channel topic, because supabase-js caches channels by topic and refuses handlers on one that is already subscribed. The publication change is `docs/migration-dm-realtime.sql`.
 - `docs/migration-dm-notification-prefs.sql` redefines `dm_send` so a direct message follows the recipient's notification settings. `docs/social-dm-schema.sql` still carries the older body; if that file is re-applied, the fix is reverted. Adopt the newer body there.
+
+## Known gap: no editing of posts or comments
+
+A person can write, comment, react, report and delete, but cannot edit their own post or comment; there is no editor in the UI and no update path in the database. The spec only forbids editing someone else's post, so this is a missing feature rather than a bug. It was deliberately left out on 2026-12-06 rather than half-built.
