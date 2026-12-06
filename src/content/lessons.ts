@@ -103,9 +103,6 @@ export type Lesson = {
   cta?: "coach";
 };
 
-const TAP_EN = "Tap the piece, then tap the green circle. If you are stuck, press Show me.";
-const TAP_AR = "اضغط على القطعة، وبعدين اضغط على الدايرة الخضرا. لو تهت، اضغط وريني.";
-
 /** Level 1 starts from zero: the board, then one piece per lesson, each with a tiny practice on the board. */
 
 /** Level 1: the board and the pieces, in the order the academy teaches it (see src/content/paths.ts). */
