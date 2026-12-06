@@ -14,6 +14,7 @@ import {
   startSolve,
 } from "../src/features/puzzles/solve.ts";
 import { DAILY_MAX_LEVEL, dailyBank, dailyPuzzle, dayKey, previousDay, streakFrom } from "../src/features/puzzles/daily.ts";
+import { DAILY_ROTATION } from "../src/content/daily-rotation.ts";
 import { tagLabels, tagOrder, tagsFor } from "../src/features/puzzles/tags.ts";
 import { BOX_DAYS, duePuzzles, mergeReview, nextBox, parseReview, recordReview, reviewCounts, reviewResult } from "../src/features/puzzles/review.ts";
 import { emptyProgress, parseProgress, recordAttempt, solvedCount } from "../src/features/puzzles/progress.ts";
@@ -348,6 +349,60 @@ test("the SQL seed matches the shipped bank, so the database copy cannot drift",
     assert.equal(row[5], puzzle.fen, puzzle.id + ": position drifted");
     assert.deepEqual(JSON.parse(row[6]), puzzle.line, puzzle.id + ": solution drifted");
   }
+});
+
+test("hiding puzzles cannot change the daily for a day", () => {
+  const day = "2026-12-06";
+  const pinned = dailyPuzzle(day, puzzles);
+  assert.ok(pinned, "the day needs a puzzle");
+
+  // The real incident: nine puzzles were unpublished, the pool changed size, and the daily moved.
+  const hidden = puzzles.filter((puzzle) => puzzle.id !== pinned.id).slice(0, 9);
+  const afterHiding = puzzles.filter((puzzle) => !hidden.some((gone) => gone.id === puzzle.id));
+  assert.equal(afterHiding.length, puzzles.length - 9);
+  assert.equal(dailyPuzzle(day, afterHiding).id, pinned.id, "unpublishing must not move the day's puzzle");
+
+  // A different subset of hidden puzzles, still the same day, still the same puzzle.
+  const otherHidden = puzzles.filter((puzzle) => puzzle.id !== pinned.id).slice(9, 20);
+  const afterOther = puzzles.filter((puzzle) => !otherHidden.some((gone) => gone.id === puzzle.id));
+  assert.equal(dailyPuzzle(day, afterOther).id, pinned.id);
+
+  // Adding a puzzle must not move it either.
+  const extra = { ...puzzles[0], id: "p-added-later", level: 1 };
+  assert.equal(dailyPuzzle(day, [...puzzles, extra]).id, pinned.id);
+
+  // Every player sees the same position for the day whatever order their bank arrives in.
+  const shuffled = [...puzzles].reverse();
+  assert.equal(dailyPuzzle(day, shuffled).id, pinned.id);
+});
+
+test("a day rollover keeps each date's daily fixed", () => {
+  // Simulate the calendar walking forward one day at a time across a year boundary, then read the
+  // same dates again out of order: every date must still resolve to the puzzle it had.
+  const seen = new Map();
+  let cursor = "2026-12-20";
+  for (let index = 0; index < 40; index += 1) {
+    seen.set(cursor, dailyPuzzle(cursor, puzzles).id);
+    cursor = new Date(Date.parse(cursor + "T00:00:00Z") + 86400000).toISOString().slice(0, 10);
+  }
+  assert.ok(seen.has("2026-12-31") && seen.has("2027-01-01"), "the run must cross a year boundary");
+  for (const [day, id] of [...seen.entries()].reverse()) {
+    assert.equal(dailyPuzzle(day, puzzles).id, id, day + " changed when read again");
+  }
+  // The rollover is a new day, so it must not be the same puzzle as the day before.
+  assert.notEqual(seen.get("2026-12-31"), seen.get("2027-01-01"));
+});
+
+test("the frozen rotation is a real, usable pool", () => {
+  assert.ok(DAILY_ROTATION.length > 40, "the rotation must be large enough to rotate");
+  assert.equal(new Set(DAILY_ROTATION).size, DAILY_ROTATION.length, "no puzzle twice in the rotation");
+  const byId = new Map(puzzles.map((puzzle) => [puzzle.id, puzzle]));
+  for (const id of DAILY_ROTATION) {
+    const puzzle = byId.get(id);
+    assert.ok(puzzle, id + " is in the rotation but not in the bank; regenerate scripts/daily-rotation.mjs");
+    assert.ok(puzzle.level <= DAILY_MAX_LEVEL, id + " is above the daily level cap");
+  }
+  assert.ok(new Set(dailyBank(puzzles).map((puzzle) => puzzle.id)).size >= DAILY_ROTATION.length);
 });
 
 test("the daily never asks a beginner for a level four or five position", () => {
