@@ -2416,12 +2416,12 @@ p { text-wrap: pretty; }
 /* Academy level head on a phone: icon, count and the quiz button take the first row,
    the title and description get the full card width underneath. Without this the copy
    was squeezed to 95px and broke one word per line. Markup untouched; 420 and below only. */
-/* /academy hero on a phone: one type step down on the heading and the intro, every word
-   kept, so the first lesson card reaches the fold. Scoped to the academy page. */
+/* Page heroes on a phone: one type step down on the heading and the intro, every word
+   kept. Applied to every page so the type scale does not change from screen to screen. */
 @media (max-width: 420px) {
-  .academy-page .content-heading .eyebrow { font-size: 11.5px; line-height: 1.4; margin-bottom: 6px; }
-  .academy-page .content-heading h1 { font-size: 22px; line-height: 1.3; margin: 4px 0; }
-  .academy-page .content-heading p { font-size: 13.5px; line-height: 1.55; }
+  .content-heading .eyebrow { font-size: 11.5px; line-height: 1.4; margin-bottom: 6px; }
+  .content-heading h1 { font-size: 22px; line-height: 1.3; margin: 4px 0; }
+  .content-heading p { font-size: 13.5px; line-height: 1.55; }
 }
 
 /* Compact level header: icon and the copy block on one row, the level count and the
