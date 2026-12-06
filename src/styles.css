@@ -1884,3 +1884,18 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 
 .online-game-over-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
 .online-game-over-actions > * { min-height: 44px; }
+
+/* Admin service health (5.16) */
+.svc-actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: .4rem 0 .8rem; }
+.svc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.svc-card { border: 1px solid var(--line, #e3e0d8); border-radius: 14px; padding: .7rem .8rem; background: var(--surface, #fff); }
+.svc-card.svc-down { border-color: #e0b4a8; }
+.svc-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.svc-detail { margin: .35rem 0 .5rem; font-size: .9rem; line-height: 1.5; }
+.svc-times { list-style: none; margin: 0; padding: 0; display: grid; gap: .2rem; font-size: .82rem; }
+.svc-times li { display: flex; justify-content: space-between; gap: .6rem; }
+.svc-pill-ok { background: #e3f0e2; color: #2f6b34; }
+.svc-pill-warn { background: #f7edd6; color: #8a5b12; }
+.svc-pill-down { background: #f6e2dd; color: #8a3b2a; }
+.svc-pill-unknown { background: #ececec; color: #555; }
+@media (max-width: 420px) { .svc-times li { flex-direction: column; gap: .1rem; } }

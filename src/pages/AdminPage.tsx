@@ -18,6 +18,7 @@ import {
   loadCapabilities,
   loadContentOverrides,
   loadHealth,
+  loadServiceStatus,
   loadManagedUsers,
   loadModeration,
   loadOwnerStats,
@@ -56,6 +57,7 @@ import {
   type ReportStatus,
   type StaffRole,
 } from "../features/admin/owner.ts";
+import type { ServiceCheck, ServiceStatus } from "../features/admin/owner.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { lessons } from "../content/lessons.ts";
 import { puzzles } from "../content/puzzles.ts";
@@ -64,7 +66,7 @@ import { localeMeta } from "../i18n/locales/registry.ts";
 import { useI18n } from "../i18n/index.tsx";
 import type { Locale } from "../i18n/translate.ts";
 
-type Tab = "overview" | "alerts" | "members" | "reports" | "announcements" | "content" | "puzzles" | "tournaments" | "languages" | "settings" | "errors" | "achievements" | "audit";
+type Tab = "overview" | "services" | "alerts" | "members" | "reports" | "announcements" | "content" | "puzzles" | "tournaments" | "languages" | "settings" | "errors" | "achievements" | "audit";
 
 const REPORT_FILTERS: (ReportStatus | "all")[] = ["open", "reviewing", "resolved", "dismissed", "all"];
 
@@ -96,6 +98,7 @@ export function AdminPage() {
 
   const [stats, setStats] = useState<OwnerStats | null>(null);
   const [health, setHealth] = useState<Health | null>(null);
+  const [services, setServices] = useState<ServiceStatus | null>(null);
   const [moderation, setModeration] = useState<Moderation | null>(null);
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [userSearch, setUserSearch] = useState("");
@@ -118,12 +121,22 @@ export function AdminPage() {
   const [puzzleOverrides, setPuzzleOverrides] = useState<ContentOverride[]>([]);
   const [busy, setBusy] = useState(false);
 
+  const serviceDetail = useCallback((check: ServiceCheck) => {
+    const detail = check.detail as Record<string, unknown>;
+    const n = (key: string) => (typeof detail[key] === "number" ? (detail[key] as number) : 0);
+    if (check.key === "database") return t("admin.svcDbDetail", { profiles: n("profiles"), games: n("games"), audit: n("audit_rows") });
+    if (check.key === "auth") return t("admin.svcAuthDetail", { accounts: n("accounts"), day: n("signed_in_24h") });
+    if (check.key === "storage") return t("admin.svcStorageDetail", { buckets: n("buckets"), objects: n("objects") });
+    return t("admin.svcAppDetail", { day: n("errors_24h"), total: n("errors_total") });
+  }, [t]);
+
   const canSee = useMemo(() => {
     const staff = Boolean(caps?.isAdmin);
     const moderate = Boolean(caps?.canModerate);
     const content = Boolean(caps?.canManageContent);
     return {
       overview: staff,
+      services: staff,
       alerts: moderate,
       members: staff || moderate,
       reports: moderate,
@@ -139,7 +152,7 @@ export function AdminPage() {
     } as Record<Tab, boolean>;
   }, [caps]);
 
-  const tabs = useMemo(() => (["overview", "alerts", "members", "reports", "announcements", "content", "puzzles", "tournaments", "languages", "settings", "errors", "achievements", "audit"] as Tab[]).filter((id) => canSee[id]), [canSee]);
+  const tabs = useMemo(() => (["overview", "services", "alerts", "members", "reports", "announcements", "content", "puzzles", "tournaments", "languages", "settings", "errors", "achievements", "audit"] as Tab[]).filter((id) => canSee[id]), [canSee]);
 
   const say = useCallback((key: string, vars?: Record<string, string | number>) => {
     setMessage(t(key as never, vars));
@@ -212,6 +225,10 @@ export function AdminPage() {
     setAudit(await loadAudit(30));
   }, []);
 
+  const refreshServices = useCallback(async () => {
+    setServices(await loadServiceStatus());
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     void (async () => {
@@ -240,8 +257,9 @@ export function AdminPage() {
     if (tab === "settings" && canSee.settings) void refreshSettings();
     if (tab === "errors" && canSee.errors) void refreshErrors();
     if (tab === "audit" && canSee.audit) void refreshAudit();
+    if (tab === "services" && canSee.services) void refreshServices();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, caps, reportFilter, canSee.overview, canSee.alerts, canSee.members, canSee.reports, canSee.announcements, canSee.content, canSee.tournaments, canSee.settings, canSee.errors, canSee.audit, refreshErrors, refreshOverview, refreshReports, refreshAnnouncements, refreshOverrides, refreshAlerts, refreshTournaments, refreshSettings, refreshAudit]);
+  }, [tab, caps, reportFilter, canSee.overview, canSee.alerts, canSee.members, canSee.reports, canSee.announcements, canSee.content, canSee.tournaments, canSee.settings, canSee.errors, canSee.audit, canSee.services, refreshServices, refreshErrors, refreshOverview, refreshReports, refreshAnnouncements, refreshOverrides, refreshAlerts, refreshTournaments, refreshSettings, refreshAudit]);
 
   async function togglePuzzle(id: string, hidden: boolean) {
     setBusy(true);
@@ -516,6 +534,44 @@ export function AdminPage() {
       </nav>
 
       {message && <p className="account-notice" role="status">{message}</p>}
+
+      {tab === "services" && canSee.services && (
+        <>
+          <p className="account-note">{t("admin.svcNote")}</p>
+          <div className="svc-actions">
+            <button type="button" className="secondary-button" disabled={busy} onClick={() => void refreshServices()}>{t("admin.svcCheck")}</button>
+            {services && (
+              <span className="account-note">
+                {t("admin.svcGenerated")}: <b dir="ltr">{stamp(locale, services.generatedAt)}</b>
+                {services.latencyMs !== null ? ` · ${services.latencyMs} ${t("admin.ms")}` : ""}
+              </span>
+            )}
+          </div>
+          {services === null ? <p className="account-note">{t("admin.loading")}</p> : (
+            <ul className="svc-list">
+              {services.checks.map((check) => {
+                const hist = services.history[check.key] ?? { last_ok_at: null, last_error_at: null };
+                return (
+                  <li key={check.key} className={`svc-card svc-${check.status}`}>
+                    <div className="svc-head">
+                      <b>{t(("admin.svc." + check.key) as never)}</b>
+                      <span className={`role-pill svc-pill-${check.status}`}>{t(("admin.svcState." + check.status) as never)}</span>
+                    </div>
+                    <p className="svc-detail">{serviceDetail(check)}</p>
+                    <ul className="svc-times">
+                      <li><span>{t("admin.svcLastOk")}</span><b dir="ltr">{hist.last_ok_at ? stamp(locale, hist.last_ok_at) : t("admin.svcNever")}</b></li>
+                      <li><span>{t("admin.svcLastErr")}</span><b dir="ltr">{hist.last_error_at ? stamp(locale, hist.last_error_at) : t("admin.svcNone")}</b></li>
+                    </ul>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {services?.previousRunAt && (
+            <p className="account-note">{t("admin.svcPrevious")}: <b dir="ltr">{stamp(locale, services.previousRunAt)}</b></p>
+          )}
+        </>
+      )}
 
       {tab === "overview" && canSee.overview && (
         <>
