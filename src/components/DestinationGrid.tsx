@@ -22,21 +22,21 @@ type IconName =
  * out of the solid one with .cut, so a chip stays one flat colour.
  */
 const ICONS: Record<IconName, ReactNode> = {
-  /* A pawn you would recognise on a board. */
   pawn: (
     <>
-      <circle cx="12" cy="5.9" r="3" fill="currentColor" />
-      <path fill="currentColor" d="M12 9.4c-2.2 0-3.9 1.7-3.9 3.7 0 1.8 1 2.7 2 3.5.6.5.9 1.2.9 1.9h2c0-.7.3-1.4.9-1.9 1-.8 2-1.7 2-3.5 0-2-1.7-3.7-3.9-3.7z" />
-      <rect x="7.2" y="18.5" width="9.6" height="2.1" rx="1" fill="currentColor" />
+      <rect x="2.2" y="2.8" width="19.6" height="18.4" rx="4.6" fill="currentColor" />
+      <path className="cut" d="M7.1 2.8h4.9v4.6H7.1zM16.9 2.8h4.9v4.6h-4.9zM12 7.4h4.9v4.6H12zM2.2 7.4h4.9v4.6H2.2zM16.9 12h4.9v4.6h-4.9zM7.1 12h4.9v4.6H7.1zM12 16.6h4.9v4.6H12zM2.2 16.6h4.9v4.6H2.2z" />
+      <path className="cut" d="M9.1 6.6L19.9 12 9.1 17.4z" />
+      <path fill="currentColor" d="M10.2 8.2l7.6 3.8-7.6 3.8z" />
     </>
   ),
-  /* A coach: a person, and the move they are telling you to play. */
   coach: (
     <>
-      <circle cx="7.6" cy="7.2" r="3.3" fill="currentColor" />
-      <path fill="currentColor" d="M7.6 11.9c-3 0-5.4 2.3-5.4 5.1v2c0 .6.5 1 1 1h8.8c.6 0 1-.4 1-1v-2c0-2.8-2.4-5.1-5.4-5.1z" />
-      <path fill="currentColor" d="M14.5 18.1l-1.7-1.7 5.3-5.3 1.7 1.7z" />
-      <path fill="currentColor" d="M21.5 9.3l-4.9 1 3.9 3.9z" />
+      <circle cx="8.2" cy="6.4" r="3" fill="currentColor" />
+      <path fill="currentColor" d="M8.2 10.8c-3 0-5.4 2.2-5.4 5v2.5c0 .6.5 1.1 1.1 1.1h8.6c.6 0 1.1-.5 1.1-1.1V15.8c0-2.8-2.4-5-5.4-5z" />
+      <rect x="14.4" y="8.6" width="7.2" height="10.8" rx="1.8" fill="currentColor" />
+      <rect x="16.2" y="6.6" width="3.6" height="2.4" rx="1" fill="currentColor" />
+      <path className="cut" d="M16 11.6h4v1.5h-4zM16 14.4h4v1.5h-4z" />
     </>
   ),
   /* A graduation cap. */
@@ -51,13 +51,11 @@ const ICONS: Record<IconName, ReactNode> = {
   puzzle: (
     <path fill="currentColor" d="M10 3.6a2.3 2.3 0 0 1 4.5 0c0 .6-.2.9.1 1.2.3.3.7.1 1.2.1h1.9c.6 0 1.1.5 1.1 1.1v2.4c0 .5-.2.9.1 1.2.3.3.6.1 1.2.1a2.3 2.3 0 0 1 0 4.5c-.6 0-.9-.2-1.2.1-.3.3-.1.7-.1 1.2V18c0 .6-.5 1.1-1.1 1.1h-2.4c-.5 0-.9.2-1.2-.1-.3-.3-.1-.6-.1-1.2a2.3 2.3 0 0 0-4.5 0c0 .6.2.9-.1 1.2-.3.3-.7.1-1.2.1H6.9c-.6 0-1.1-.5-1.1-1.1v-2.4c0-.5-.2-.9.1-1.2.3-.3.6-.1 1.2-.1a2.3 2.3 0 0 0 0-4.5c-.6 0-.9.2-1.2-.1-.3-.3-.1-.7-.1-1.2V7.1c0-.6.5-1.1 1.1-1.1h2.4c.5 0 .9.2 1.2-.1.3-.3.1-.6.1-1.2z" />
   ),
-  /* A magnifier held over a board. */
   magnifier: (
     <>
-      <circle cx="10.4" cy="10.2" r="6.6" fill="currentColor" />
+      <circle cx="10.2" cy="10.2" r="6.9" fill="currentColor" />
       <path fill="currentColor" d="M15.6 14.1l1.9-1.9 4.1 4.1a1.35 1.35 0 0 1 0 1.9 1.35 1.35 0 0 1-1.9 0z" />
-      <path className="cut" d="M6.4 7.4h8v1.5h-8z" />
-      <path className="cut" d="M6.4 11.4h8v1.5h-8z" />
+      <path className="cut" d="M6.9 13.6h1.7v2.4H6.9zM9.5 10.9h1.7v5.1H9.5zM12.1 8.1h1.7v7.9h-1.7z" />
     </>
   ),
   /* A cup. */
@@ -70,26 +68,21 @@ const ICONS: Record<IconName, ReactNode> = {
       <rect x="9.6" y="17.9" width="4.8" height="2.1" rx="1" fill="currentColor" />
     </>
   ),
-  /* Two pawns across the board: a match against someone. */
   duel: (
     <>
-      <g transform="translate(0.6 4.4) scale(0.6)">
-        <circle cx="12" cy="5.9" r="3" fill="currentColor" />
-        <path fill="currentColor" d="M12 9.4c-2.2 0-3.9 1.7-3.9 3.7 0 1.8 1 2.7 2 3.5.6.5.9 1.2.9 1.9h2c0-.7.3-1.4.9-1.9 1-.8 2-1.7 2-3.5 0-2-1.7-3.7-3.9-3.7z" />
-        <rect x="7.2" y="18.5" width="9.6" height="2.1" rx="1" fill="currentColor" />
+      <g transform="translate(14.9 4.1) scale(-0.62 0.62)">
+        <path fill="currentColor" d="M13.2 3.2c1.7 0 3.1 1 3.7 2.6l2 5c.2.5.3 1 .3 1.5v.9c0 .6-.5 1.1-1.1 1.1h-1.8l-.3 1.5c-.1.5-.3 1-.6 1.4l-.5.8v3.4c0 .6-.5 1.1-1.1 1.1H9.6c-.6 0-1.1-.5-1.1-1.1v-2.9c0-1.4.4-2.8 1.2-4l.9-1.4-1.5-2.6c-.2-.4-.1-.9.2-1.2l1.9-1.7c.4-.4.6-.9.6-1.4V4.3c0-.6.5-1.1 1.4-1.1z" />
       </g>
-      <g transform="translate(10.2 4.4) scale(0.6)">
-        <circle cx="12" cy="5.9" r="3" fill="currentColor" />
-        <path fill="currentColor" d="M12 9.4c-2.2 0-3.9 1.7-3.9 3.7 0 1.8 1 2.7 2 3.5.6.5.9 1.2.9 1.9h2c0-.7.3-1.4.9-1.9 1-.8 2-1.7 2-3.5 0-2-1.7-3.7-3.9-3.7z" />
-        <rect x="7.2" y="18.5" width="9.6" height="2.1" rx="1" fill="currentColor" />
+      <g transform="translate(9.1 4.1) scale(0.62 0.62)">
+        <path fill="currentColor" d="M13.2 3.2c1.7 0 3.1 1 3.7 2.6l2 5c.2.5.3 1 .3 1.5v.9c0 .6-.5 1.1-1.1 1.1h-1.8l-.3 1.5c-.1.5-.3 1-.6 1.4l-.5.8v3.4c0 .6-.5 1.1-1.1 1.1H9.6c-.6 0-1.1-.5-1.1-1.1v-2.9c0-1.4.4-2.8 1.2-4l.9-1.4-1.5-2.6c-.2-.4-.1-.9.2-1.2l1.9-1.7c.4-.4.6-.9.6-1.4V4.3c0-.6.5-1.1 1.4-1.1z" />
       </g>
     </>
   ),
-  /* A podium: second, first, third. */
   podium: (
     <>
+      <path fill="currentColor" d="M9.5 7.4V3.1l2.5 1.9 2.5-1.9v4.3z" />
       <rect x="3.1" y="10.1" width="5.4" height="8.4" rx="1.2" fill="currentColor" />
-      <rect x="9.3" y="5.9" width="5.4" height="12.6" rx="1.2" fill="currentColor" />
+      <rect x="9.3" y="8.6" width="5.4" height="9.9" rx="1.2" fill="currentColor" />
       <rect x="15.5" y="12.4" width="5.4" height="6.1" rx="1.2" fill="currentColor" />
       <rect x="3.1" y="18.4" width="17.8" height="2.1" rx="1" fill="currentColor" />
     </>
