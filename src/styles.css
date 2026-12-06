@@ -2396,3 +2396,24 @@ p { text-wrap: pretty; }
   .tournament-tabs { flex-wrap: wrap; overflow: visible; }
   .tournament-tab { min-height: 38px; padding-inline: 14px; }
 }
+
+/* About, privacy and terms at desktop: one narrow column pinned to the right edge left two
+   thirds of the page empty, which is the page a company reads when it audits the site. Above
+   1024 the heading becomes a rail on the start side and the document sits beside it on a fixed
+   measure, so the small print stops running the full width of the window and a reader's eye
+   finds the next line without hunting. The phone layout is untouched. */
+@media (min-width: 1024px) {
+  .about-page, .legal-page {
+    max-width: 1080px; margin-inline: auto;
+    display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+    column-gap: 64px; align-items: start;
+  }
+  .about-page > .content-heading, .legal-page > .content-heading {
+    grid-column: 1; grid-row: 1 / span 40; align-self: start;
+    position: sticky; top: 104px;
+  }
+  .about-page > *:not(.content-heading),
+  .legal-page > *:not(.content-heading) { grid-column: 2; max-inline-size: 640px; }
+  .legal-page .content-heading { margin-bottom: 0; }
+  .about-page .about-links, .legal-page .legal-links { margin-top: 36px; }
+}
