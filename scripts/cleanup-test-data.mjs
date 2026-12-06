@@ -38,7 +38,7 @@ const run = async (query) => {
 const TEST_PATTERN = `(email like 'naqla.%@example.com' or email like 'probe-%@naqla.test'
      or email like 'twodevice@naqla.test' or email like 'notif.test%@example.com'
      or email like 'qa.game%@example.com' or email like 'loadtest.%' or email like 'keyprobe.%'
-     or email like 'loadprobe.%' or email like 'oneuser.%')`;
+     or email like 'loadprobe.%' or email like 'oneuser.%' or email like 'coach.check.%@example.com')`;
 const TEST_TOURNAMENT = `(name ilike '%proof%' or name ilike 'e2e %' or name like '%اختبار%')`;
 
 const COUNTS = `

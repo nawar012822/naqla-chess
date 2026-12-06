@@ -33,7 +33,8 @@ where (u.email like 'naqla.%@example.com'
     or u.email like 'loadtest.%'
     or u.email like 'keyprobe.%'
     or u.email like 'loadprobe.%'
-    or u.email like 'oneuser.%')
+    or u.email like 'oneuser.%'
+    or u.email like 'coach.check.%@example.com')
   and u.id not in (select id from protected_ids);
 
 -- Games and everything hanging off them.
