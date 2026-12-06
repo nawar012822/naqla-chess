@@ -54,3 +54,19 @@ export const DEFAULT_API_RULE: RateRule = { limit: 60, windowMs: 60_000 };
 export function ruleForPath(pathname: string): RateRule {
   return API_RULES[pathname.replace(/\/+$/, "")] ?? DEFAULT_API_RULE;
 }
+
+/**
+ * Who a request is counted against.
+ *
+ * A signed-in request is counted against that person, so many people in one building (one
+ * client address) no longer share a single bucket: without this, the fourth simultaneous game in
+ * an office started getting refusals from a limit meant for one client. Everything else - signed
+ * out, no token, or a token that could not be verified - is counted against the address, which is
+ * what stops a script from farming fresh buckets by sending junk tokens.
+ *
+ * The numeric limits are unchanged; only the key changes.
+ */
+export function limiterKey(pathname: string, who: { ip: string; userId?: string | null }): string {
+  const path = pathname.replace(/\/+$/, "");
+  return who.userId ? `user:${who.userId}|${path}` : `ip:${who.ip}|${path}`;
+}
