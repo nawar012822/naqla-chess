@@ -463,7 +463,7 @@ export const en: Catalog = {
   "home.lessonKicker": "From the academy",
   "home.lessonTitle": "Start with the first lesson",
   "home.lessonMinutes": "{n} min",
-  "home.lessonCount": "{n} lessons across 5 levels",
+  "home.lessonCount": "{n} lessons in the academy",
   "home.lessonCta": "Open the lesson",
   "home.coachKicker": "Coach and analysis",
   "home.coachTitle": "Not just play: understand every move.",

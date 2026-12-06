@@ -419,7 +419,7 @@ export const id = {
   "home.lessonKicker": "Dari akademi",
   "home.lessonTitle": "Mulai dari pelajaran pertama",
   "home.lessonMinutes": "{n} mnt",
-  "home.lessonCount": "{n} pelajaran di 5 tingkat",
+  "home.lessonCount": "{n} pelajaran di akademi",
   "home.lessonCta": "Buka pelajaran",
   "home.coachKicker": "Pelatih dan analisis",
   "home.coachTitle": "Bukan cuma bermain: pahami setiap langkah.",

@@ -419,7 +419,7 @@ export const ur = {
   "home.lessonKicker": "اکیڈمی سے",
   "home.lessonTitle": "پہلے سبق سے شروع کریں",
   "home.lessonMinutes": "{n} منٹ",
-  "home.lessonCount": "5 سطحوں پر {n} اسباق",
+  "home.lessonCount": "اکیڈمی میں {n} اسباق",
   "home.lessonCta": "سبق کھولیں",
   "home.coachKicker": "کوچ اور تجزیہ",
   "home.coachTitle": "صرف کھیلیں نہیں: ہر چال سمجھیں۔",

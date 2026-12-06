@@ -419,7 +419,7 @@ export const ru = {
   "home.lessonKicker": "Из академии",
   "home.lessonTitle": "Начните с первого урока",
   "home.lessonMinutes": "{n} мин",
-  "home.lessonCount": "{n} уроков на 5 уровнях",
+  "home.lessonCount": "{n} уроков в академии",
   "home.lessonCta": "Открыть урок",
   "home.coachKicker": "Тренер и анализ",
   "home.coachTitle": "Не просто играйте: понимайте каждый ход.",

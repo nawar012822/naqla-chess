@@ -14,9 +14,12 @@ function serve(handler) {
   });
 }
 
-function run(base) {
+function run(base, env = {}) {
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, ["scripts/health-check.mjs", "--base", base], { cwd: new URL("..", import.meta.url).pathname });
+    const child = spawn(process.execPath, ["scripts/health-check.mjs", "--base", base], {
+      cwd: new URL("..", import.meta.url).pathname,
+      env: { ...process.env, ...env },
+    });
     let out = "";
     child.stdout.on("data", (chunk) => { out += chunk; });
     child.stderr.on("data", (chunk) => { out += chunk; });
@@ -69,4 +72,38 @@ test("an unreachable host fails instead of pretending", async () => {
   const { code, out } = await run("http://127.0.0.1:9");
   assert.equal(code, 1, out);
   assert.match(out, /FAIL site loads/);
+});
+
+// The database check asks the one question a signed-out visitor's first page asks, against a view
+// anon is actually granted. It used to probe `puzzles`, which anon cannot read by design, so it
+// reported the database as broken on a healthy project. These two tests pin both directions so the
+// probe cannot quietly go back to a table nobody may read.
+
+const fakeSupabase = (status, body) => (req, res) => {
+  res.writeHead(status, { "content-type": "application/json" });
+  res.end(body);
+};
+
+test("the database check passes when the signed-out view answers", async (t) => {
+  const site = await serve(healthy);
+  const db = await serve(fakeSupabase(200, "[]"));
+  t.after(() => { site.server.close(); db.server.close(); });
+  const { code, out } = await run(`http://127.0.0.1:${site.port}`, {
+    SUPABASE_URL: `http://127.0.0.1:${db.port}`,
+    SUPABASE_ANON_KEY: "test-key",
+  });
+  assert.equal(code, 0, out);
+  assert.match(out, /ok   the database answers: leaderboard view answered with a row set/);
+});
+
+test("the database check fails when the database refuses the query", async (t) => {
+  const site = await serve(healthy);
+  const db = await serve(fakeSupabase(401, '{"message":"permission denied"}'));
+  t.after(() => { site.server.close(); db.server.close(); });
+  const { code, out } = await run(`http://127.0.0.1:${site.port}`, {
+    SUPABASE_URL: `http://127.0.0.1:${db.port}`,
+    SUPABASE_ANON_KEY: "test-key",
+  });
+  assert.equal(code, 1, out);
+  assert.match(out, /FAIL the database answers: status 401/);
 });
