@@ -91,12 +91,13 @@ function RouteView({ id, params }: { id: RouteId; params: Record<string, string>
 
 export default function App() {
   const { route, params } = useRouter();
-  const { locale, dir, t } = useI18n();
+  const { uiLocale, dir, t } = useI18n();
   const { dark, toggleTheme } = useTheme();
   const { toast } = useGame();
   const auth = useAuth();
 
-  usePageMeta(route, locale);
+  // The interface language drives the tab title and description, not the content language.
+  usePageMeta(route, uiLocale);
 
   // A tournament starts when its time arrives. The database job does that every minute; this also
   // asks on every visit, so a site that has no cron job running still starts what is due.

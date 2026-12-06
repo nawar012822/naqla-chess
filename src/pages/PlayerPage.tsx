@@ -4,6 +4,7 @@ import { Avatar } from "../components/Avatar.tsx";
 import { ChallengeDialog } from "../components/social/ChallengeDialog.tsx";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n } from "../i18n/index.tsx";
+import { formatDate } from "../i18n/translate.ts";
 import { Link, useRouter } from "../lib/router.tsx";
 import { PublicProfileBlocks } from "../components/PublicProfileBlocks.tsx";
 import { BadgesBlock } from "../components/profile/BadgesBlock.tsx";
@@ -152,7 +153,7 @@ export function PlayerPage({ playerId }: { playerId: string }) {
             {privateProfile
               ? t("social.profilePrivate")
               : t("social.playerJoined", {
-                  date: new Intl.DateTimeFormat("ar-EG", { dateStyle: "long" }).format(new Date(ownerProfile?.joined_at ?? profile.created_at)),
+                  date: formatDate(locale, new Date(ownerProfile?.joined_at ?? profile.created_at)),
                 })}
           </p>
           {published?.bio ? <p className="profile-bio">{published.bio}</p> : null}

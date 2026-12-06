@@ -61,7 +61,7 @@ import type { ServiceCheck, ServiceStatus } from "../features/admin/owner.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { lessons } from "../content/lessons.ts";
 import { puzzles } from "../content/puzzles.ts";
-import { catalogs, locales, translationState } from "../i18n/translate.ts";
+import { catalogs, formatDateTime, locales, translationState } from "../i18n/translate.ts";
 import { localeMeta } from "../i18n/locales/registry.ts";
 import { useI18n } from "../i18n/index.tsx";
 import type { Locale } from "../i18n/translate.ts";
@@ -74,7 +74,7 @@ function stamp(locale: Locale, value: string | null): string {
   if (!value) return "-";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "-";
-  return new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" }).format(date);
+  return formatDateTime(locale, date);
 }
 
 function reasonMessageKey(reason: FailReason) {

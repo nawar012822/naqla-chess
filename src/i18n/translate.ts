@@ -161,6 +161,23 @@ export function formatDate(locale: UiLocale, value: Date): string {
   }).format(value);
 }
 
+/**
+ * A date with its time, always with a spelled-out month.
+ *
+ * Numeric shapes like 04/12/2026 are the one date format bidi can scramble inside an Arabic
+ * paragraph: the separators and the year run get reordered and the reader sees "042026/12/".
+ * A month name has no separator to reorder, so the date stays readable in every locale.
+ */
+export function formatDateTime(locale: UiLocale, value: Date): string {
+  return new Intl.DateTimeFormat(localeMeta(locale).intl, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(value);
+}
+
 /** Keys present in the reference catalog but missing or empty in another locale. */
 export function missingKeys(reference: Catalog, candidate: Partial<Catalog>): MessageKey[] {
   return (Object.keys(reference) as MessageKey[]).filter((key) => {

@@ -18,6 +18,8 @@ export type BoardProps = {
   label: string;
   /** A square shown as "the goal" (static ring). */
   markSquare?: Square | null;
+  /** The king that is in check: marked so the refusal of every other move is visible. */
+  checkSquare?: Square | null;
   /** The show-me demonstration: the piece, where it can go, and an animated trip to the goal. */
   demo?: { from: Square; to: Square; glyph: string; white: boolean } | null;
 };
@@ -26,7 +28,7 @@ function squareAt(file: number, row: number): Square {
   return `${files[file]}${8 - row}` as Square;
 }
 
-export function Board({ board, flipped, selected, legalTargets, lastMove, disabled, onSelect, label, markSquare = null, demo = null }: BoardProps) {
+export function Board({ board, flipped, selected, legalTargets, lastMove, disabled, onSelect, label, markSquare = null, checkSquare = null, demo = null }: BoardProps) {
   const { pieceSet } = useBoardStyle();
   const order = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
 
@@ -52,7 +54,7 @@ export function Board({ board, flipped, selected, legalTargets, lastMove, disabl
                 <button
                   key={square}
                   type="button"
-                  className={`square ${isLight ? "light-square" : "dark-square"} ${isSelected ? "selected-square" : ""} ${isLast ? "last-square" : ""} ${isTarget ? "legal-target" : ""} ${markSquare === square ? "mark-square" : ""} ${demo?.from === square ? "demo-from" : ""}`}
+                  className={`square ${isLight ? "light-square" : "dark-square"} ${isSelected ? "selected-square" : ""} ${isLast ? "last-square" : ""} ${isTarget ? "legal-target" : ""} ${markSquare === square ? "mark-square" : ""} ${checkSquare === square ? "check-square" : ""} ${demo?.from === square ? "demo-from" : ""}`}
                   onClick={() => onSelect(square)}
                   aria-label={piece ? `${square} ${piece.color === "w" ? "white" : "black"} ${piece.type}` : square}
                   aria-pressed={isSelected}

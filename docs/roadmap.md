@@ -256,3 +256,47 @@ small person-plus icon (`src/components/social/FriendActionButton.tsx`) that sen
 one tap and becomes a check once it is sent, with no text label. It never renders for your own rows, for
 a blocked player, or while signed out.
 Open: nothing on this track that the owner has asked for.
+
+## Puzzles: a bounded CC0 import (next week, not started)
+
+The library is 179 published puzzles out of 188 authored, against hundreds of thousands on the big
+sites, so a beginner can run out of material in two evenings. The plan below was scoped and agreed
+as a next-week item; nothing of it is built.
+
+**Licence, verified on 2026-12-06 at https://database.lichess.org/.** The page states that lichess
+database exports are released under the Creative Commons CC0 licence and may be used for commercial
+purposes, modified and redistributed without asking permission. The puzzles file is listed in that
+export: the page's puzzle section reports 6,217,718 rated and tagged puzzles, last updated
+2026-12-02, in CSV with the fields
+`PuzzleId, FEN, Moves, Rating, RatingDeviation, Popularity, NbPlays, Themes, GameUrl, OpeningTags, DailyDate`.
+In lichess's format the first move of `Moves` is the opponent's setup move and the solver's moves
+follow. The archive itself was not downloaded during this scoping, so its contents are documented,
+not inspected.
+
+**What to import.** 1,000 to 2,000 positions in the 700-1400 rating band, seeded into `public.puzzles`
+as active rows (`id, theme, level, rating, fen, line, active`), served from the database behind the
+existing level, theme and tag filters, with a theme-derived Arabic goal line (for example "كش مات في
+نقلة واحدة") and no per-puzzle explanation. They are marked as imported CC0 positions, and the
+curated 188 stay the fully labelled set with written goals and explanations.
+
+**Two hard dependencies, both found while scoping.**
+1. `puzzle_attempts.puzzle_id` is a foreign key to `puzzles(id)`, and `record_puzzle_attempt` raises
+   `unknown-puzzle` unless the row exists and is active. Imported puzzles must be seeded before any
+   attempt can be recorded, or the attempt fails with no rating change.
+2. The "solved / total" tile is solved-count over `puzzles.length`. With an import it would read
+   something like "2 / 6,217,718", so the tile needs a new meaning before any import ships: solved
+   out of the curated set, or solved with no denominator, or solved within the current filter.
+
+**What does not change.** The daily puzzle: `dailyPuzzle` reads the frozen `DAILY_ROTATION` of
+curated ids and falls back to the next published one, so imported ids can never move a date's
+puzzle. The rating path works once rows exist, but lichess ratings reach about 3000 while the player
+rating clamps between 400 and 2400, so the top band needs a level decision.
+
+**What the page needs.** The list currently ships in the bundle and filters in the browser, so an
+import means reading the list from the database with server-side filtering and paging. The layout
+can stay as it is: same cards, same filter chips, same four tiles, with paging instead of one long
+list.
+
+**Audit.** The bank's promise is that every puzzle is proven at depth 20 and every label measured on
+the board. Imported puzzles cannot carry that promise: for them the audit proves structure (legal
+FEN, the line replays, one move a ply) and that the goal wording matches the theme.

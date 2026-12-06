@@ -228,6 +228,28 @@ export async function saveReview(game: GameForSync, summary: ReviewSummary, move
   return { gameId: savedGame.id as string, reviewId: review.id as string };
 }
 
+/**
+ * Save a finished offline or computer game so /analysis?game=<id> can open it.
+ *
+ * The online bridge writes the row for an online game; offline play has no server event, so the board
+ * writes its own row here. The id is returned for the review link, and a repeat save with the same
+ * external id reuses the row instead of making a second one.
+ */
+export async function saveOfflineGame(game: GameForSync): Promise<string> {
+  const client = await requireClient();
+  const ownerId = await currentUserId();
+  if (!ownerId) throw new Error("not-signed-in");
+  const { data, error } = await client
+    .from("games")
+    .upsert(gameRowFor(ownerId, game), { onConflict: "owner_id,source,external_id" })
+    .select("id")
+    .single();
+  if (error) throw error;
+  const savedId = (data as { id?: string } | null)?.id;
+  if (!savedId) throw new Error("game-not-saved");
+  return savedId;
+}
+
 export type SavedReviewRow = {
   id: string;
   created_at: string;

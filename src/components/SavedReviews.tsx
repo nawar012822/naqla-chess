@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { useGame } from "../features/game/GameProvider.tsx";
+import { formatDate } from "../i18n/translate.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { useRouter } from "../lib/router.tsx";
 import { EmptyState } from "./EmptyState.tsx";
@@ -43,11 +44,11 @@ export function SavedReviews() {
 
   if (auth.status !== "signedIn") return null;
 
-  const dateFormat = new Intl.DateTimeFormat(locale === "ar-EG" ? "ar-EG-u-nu-latn" : locale, { dateStyle: "medium" });
+  /** The shared date helper: a spelled-out month, so Arabic cannot reorder a numeric date. */
   const when = (row: SavedReviewRow) => {
     const stamp = row.games?.played_at ?? row.created_at;
     const date = new Date(stamp);
-    return Number.isNaN(date.getTime()) ? "" : dateFormat.format(date);
+    return Number.isNaN(date.getTime()) ? "" : formatDate(locale, date);
   };
 
   /** Hand the review to the community page as a draft the person can edit before publishing. */
