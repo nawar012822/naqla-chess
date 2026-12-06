@@ -527,7 +527,7 @@ function LessonView({
           : t("academy.next");
 
   return (
-    <div className="lesson-view">
+    <div className="lesson-view" style={{ marginInline: "auto", width: "100%" }}>
       <button type="button" className="text-button lesson-back" onClick={onBack}>{t("academy.back")}</button>
       <h2>{lesson.title[locale]}</h2>
       <p className="lesson-goal">{lesson.goal[locale]}</p>

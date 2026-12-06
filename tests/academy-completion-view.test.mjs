@@ -24,3 +24,8 @@ test('finishing scrolls and focuses the completion action, including a completed
   assert.ok(view.includes('setJustFinished(true);'));
   assert.ok(view.includes('if (ok) complete();'));
 });
+
+test('the bounded lesson column is centered without reducing the board size', () => {
+  assert.ok(view.includes('style={{ marginInline: "auto", width: "100%" }}'));
+  assert.ok(!view.includes('maxWidth:'), 'keep the existing lesson and board measures');
+});
