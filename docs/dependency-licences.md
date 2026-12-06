@@ -71,11 +71,3 @@ lockfile with a tool that produces an SPDX report, check the two or three packag
 changed between versions, generate a single attribution file for the deployed site, and get the
 Stockfish question decided by someone qualified to decide it. None of that is needed before
 handover; all of it is cheap to do afterwards.
-
-## Audio
-
-The board's move, capture, check and end sounds are synthesised at run time with the browser's own
-Web Audio API (`src/lib/sound.ts`: oscillators and gain envelopes, a few dozen lines). Nothing is
-downloaded, no audio file is shipped in the bundle, and no third-party sound is used, so there is no
-audio licence to record here. If a recorded sound is ever added, it needs its own row above with a
-licence that clearly permits commercial web use.
