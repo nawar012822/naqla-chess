@@ -1415,7 +1415,7 @@ export const ru = {
   "notif.message.body": "{name} отправил вам сообщение.",
   "notif.tournament_started.title": "Турнир начался",
   "notif.tournament_invite.title": "Приглашение на турнир",
-  "notif.tournament_invite.body": "{from} приглашает вас на {tournament}.",
+  "notif.tournament_invite.body": "{name} приглашает вас на {tournament}.",
   "notif.tournament_started.body": "{tournament} стартовал. Иди играй.",
   "notif.tournament_reminder.title": "Скоро турнир",
   "notif.tournament_reminder.body": "Скоро старт {tournament}.",

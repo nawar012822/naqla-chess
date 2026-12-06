@@ -17,6 +17,7 @@ import {
   listTournaments,
   pairingAction,
   registerForTournament,
+  inviteFriendsToTournament,
   registrationState,
   reportResult,
   resultFor,
@@ -186,6 +187,20 @@ export function TournamentsPage() {
       await loadDetail(row);
     } else {
       setNotice(t(errorKey[outcome.code]));
+    }
+  }
+
+  /** Invite the organizer's friends to this tournament; each friend gets one notification. */
+  async function onInviteFriends(row: TournamentRow) {
+    setBusy(row.id);
+    const result = await inviteFriendsToTournament(row.id);
+    setBusy(null);
+    if (result.ok) {
+      setNotice(result.invited > 0
+        ? t("tournaments.invitedNotice", { n: result.invited })
+        : t("tournaments.inviteNobody"));
+    } else {
+      setNotice(t(errorKey[result.code]));
     }
   }
 
@@ -408,6 +423,12 @@ export function TournamentsPage() {
                 <button type="button" className="secondary-button" onClick={() => void onTogglePeople(row)} aria-expanded={isOpen}>
                   {t("tournaments.participants")} ({row.players})
                 </button>
+
+                {row.can_manage && (row.status === "published" || row.status === "running") && (
+                  <button type="button" className="secondary-button" disabled={busy === row.id} onClick={() => void onInviteFriends(row)}>
+                    {t("tournaments.inviteFriends")}
+                  </button>
+                )}
 
                 {row.can_manage && (row.status === "published" || row.status === "running") && (
                   <button type="button" className="secondary-button danger" disabled={busy === row.id} onClick={() => void onCancel(row)}>

@@ -1482,7 +1482,7 @@ export const en: Catalog = {
   "notif.message.body": "{name} sent you a message.",
   "notif.tournament_started.title": "Tournament started",
   "notif.tournament_invite.title": "Tournament invite",
-  "notif.tournament_invite.body": "{from} invited you to {tournament}.",
+  "notif.tournament_invite.body": "{name} invited you to {tournament}.",
   "notif.tournament_started.body": "{tournament} has started. Go play.",
   "notif.tournament_reminder.title": "Tournament soon",
   "notif.tournament_reminder.body": "{tournament} starts soon.",

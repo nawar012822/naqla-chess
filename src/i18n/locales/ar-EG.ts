@@ -1483,7 +1483,7 @@ export const arEG = {
   "notif.message.body": "{name} بعتلك رسالة.",
   "notif.tournament_started.title": "البطولة بدأت",
   "notif.tournament_invite.title": "عزومة بطولة",
-  "notif.tournament_invite.body": "{from} عزمك على بطولة {tournament}.",
+  "notif.tournament_invite.body": "{name} عزمك على بطولة {tournament}.",
   "notif.tournament_started.body": "بطولة {tournament} بدأت. ادخل العب.",
   "notif.tournament_reminder.title": "البطولة قربت",
   "notif.tournament_reminder.body": "بطولة {tournament} هتبدأ قريب.",
