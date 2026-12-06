@@ -126,7 +126,12 @@ export function GameReview({ pgn, autoStart = false, origin, onSaved }: { pgn: s
   );
 
   // Saving to the account is the default for a finished review; signed-out visitors keep it on the device.
+  // The save is bounded to 20 seconds; when it fails the page offers the same save again rather
+  // than leaving a reader with an error and no way forward.
+  const lastSave = useRef<{ reviewed: ReviewedMove[]; truncated: boolean; headers: Record<string, string | null>; depth?: number } | null>(null);
+
   async function saveToAccount(reviewed: ReviewedMove[], wasTruncated: boolean, headers: Record<string, string | null>, depth?: number) {
+    lastSave.current = { reviewed, truncated: wasTruncated, headers, depth };
     if (!isConfigured()) {
       setSaveState("off");
       return;
@@ -447,7 +452,21 @@ export function GameReview({ pgn, autoStart = false, origin, onSaved }: { pgn: s
         {phase === "done" && saveState === "saving" && <p className="coach-save" role="status">{t("coach.saveSaving")}</p>}
         {phase === "done" && saveState === "saved" && <p className="coach-save coach-save-ok" role="status">{t("coach.saveSaved")}</p>}
         {phase === "done" && saveState === "signin" && <p className="coach-save">{t("coach.saveSignin")}</p>}
-        {phase === "done" && saveState === "failed" && <p className="coach-save coach-save-error" role="alert">{t("coach.saveFailed")}</p>}
+        {phase === "done" && saveState === "failed" && (
+          <p className="coach-save coach-save-error" role="alert">
+            {t("coach.saveFailed")}{" "}
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => {
+                const last = lastSave.current;
+                if (last) void saveToAccount(last.reviewed, last.truncated, last.headers, last.depth);
+              }}
+            >
+              {t("common.retry")}
+            </button>
+          </p>
+        )}
         {phase === "done" && <p className="coach-note">{t("coach.note")}</p>}
       </div>
 

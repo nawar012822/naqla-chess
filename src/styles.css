@@ -14,7 +14,7 @@
   --paper: #fbf9f4;
   --paper-soft: #f0ece2;
   --ink: #202a24;
-  --muted: #777c71;
+  --muted: #5c6357;
   --line: #e4dfd3;
   --green: #315f4b;
   --green-dark: #244a39;
@@ -37,7 +37,7 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   --paper: #202a24;
   --paper-soft: #29342d;
   --ink: #f0eee6;
-  --muted: #a7b0a7;
+  --muted: #c6cec5;
   --line: #39443c;
   --green: #85ae91;
   --green-dark: #a8c9ae;
@@ -59,7 +59,7 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .nav-link:hover, .nav-link.active { color: var(--green); }
 .nav-link.active { border-bottom-color: var(--green); }
 .top-actions { display: flex; align-items: center; gap: 9px; }
-.icon-button, .settings-button { height: 38px; min-width: 40px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); color: var(--ink); font-weight: 700; }
+.icon-button, .settings-button { height: 44px; min-width: 44px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); color: var(--ink); font-weight: 700; }
 .icon-button { font-size: 17px; }
 .language-button { min-width: 48px; font-size: 11px; }
 .settings-button { padding: 0 12px; display: flex; align-items: center; gap: 7px; font-size: 12px; text-decoration: none; }

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "node scripts/copy-engine.mjs && tsc -b && vite build && node scripts/site-url.mjs",
+    "build": "node scripts/copy-engine.mjs && tsc -b && vite build && node scripts/site-url.mjs && node -e \"console.log('BUILD OK')\"",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "test": "node --test",
