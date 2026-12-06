@@ -1,9 +1,11 @@
 import { isLocale, type UiLocale } from "../i18n/translate.ts";
+import { DEFAULT_BOARD_THEME, isBoardTheme, type BoardThemeId } from "./boardThemes.ts";
 
 const LOCALE_KEY = "naqla-locale";
 const THEME_KEY = "naqla-theme";
 const PIECE_SET_KEY = "naqla-piece-set";
 const BOARD_STYLE_KEY = "naqla-board-style";
+const BOARD_THEME_KEY = "naqla-board-theme";
 const PLAY_COLOR_KEY = "naqla-play-color";
 const PLAY_CLOCK_KEY = "naqla-play-clock";
 
@@ -52,6 +54,15 @@ export function readPieceSet(): PieceSet {
 
 export function writePieceSet(set: PieceSet) {
   write(PIECE_SET_KEY, set);
+}
+
+export function readBoardTheme(): BoardThemeId {
+  const stored = read(BOARD_THEME_KEY);
+  return isBoardTheme(stored) ? stored : DEFAULT_BOARD_THEME;
+}
+
+export function writeBoardTheme(theme: BoardThemeId) {
+  write(BOARD_THEME_KEY, theme);
 }
 
 export function readBoardStyle(): BoardStyle {

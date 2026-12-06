@@ -7,6 +7,7 @@ import { Link } from "../lib/router.tsx";
 import { SKILL_PRESETS } from "../features/game/useChessGame.ts";
 import { OFFLINE_TIME_CONTROLS, formatClock } from "../features/game/clock.ts";
 import { useBoardStyle } from "../lib/boardStyle.tsx";
+import { BOARD_THEMES } from "../lib/boardThemes.ts";
 
 const PROMOTION_CHOICES = ["q", "r", "b", "n"] as const;
 
@@ -17,7 +18,7 @@ export function PlayPage() {
   const { t } = useI18n();
   const game = useGame();
   // The same store /settings writes, so the two screens can never disagree.
-  const { pieceSet, boardStyle, setPieceSet, setBoardStyle } = useBoardStyle();
+  const { pieceSet, boardStyle, boardTheme, setPieceSet, setBoardStyle, setBoardTheme } = useBoardStyle();
 
   const promotionLabel = (choice: "q" | "r" | "b" | "n") =>
     choice === "q" ? t("play.queen") : choice === "r" ? t("play.rook") : choice === "b" ? t("play.bishop") : t("play.knight");
@@ -58,6 +59,9 @@ export function PlayPage() {
             <button type="button" className={game.gameMode === "computer" ? "chosen" : ""} onClick={() => game.startMode("computer")}>♞ {t("play.computerMode")}</button>
           </div>
 
+          <details className="match-settings">
+            <summary>{t("play.matchSettings")}</summary>
+            <div className="match-settings-body">
           <div className="difficulty-row side-row">
             <span>{t("play.sideLabel")}</span>
             <div className="difficulty-options" role="group" aria-label={t("play.sideLabel")}>
@@ -94,6 +98,23 @@ export function PlayPage() {
               <button type="button" className={boardStyle === "3d" ? "chosen" : ""} onClick={() => setBoardStyle("3d")}>{t("settings.display3d")}</button>
             </div>
             </div>
+            <div className="difficulty-row theme-row">
+            <span>{t("settings.boardTheme")}</span>
+            <div className="difficulty-options theme-options" role="group" aria-label={t("settings.boardTheme")}>
+              {BOARD_THEMES.map((theme) => (
+                <button
+                  type="button"
+                  key={theme.id}
+                  className={boardTheme === theme.id ? "chosen" : ""}
+                  aria-pressed={boardTheme === theme.id}
+                  onClick={() => setBoardTheme(theme.id)}
+                >
+                  <span className="theme-swatch" style={{ "--sw-light": theme.light, "--sw-dark": theme.dark } as React.CSSProperties} aria-hidden="true" />
+                  {t(theme.labelKey)}
+                </button>
+              ))}
+            </div>
+            </div>
           </div>
 
           {game.gameMode === "computer" && (
@@ -106,6 +127,9 @@ export function PlayPage() {
               </div>
             </div>
           )}
+
+            </div>
+          </details>
 
           <div className="players-row">
             <div className={game.ended ? "player-card" : game.game.turn() === "b" ? "player-card active-player" : "player-card inactive-player"}>
@@ -145,6 +169,7 @@ export function PlayPage() {
             legalTargets={game.legalTargets}
             lastMove={game.lastMove}
             checkSquare={game.checkSquare}
+            flashSquare={game.flashSquare}
             disabled={game.ended || Boolean(game.promotion) || game.engineThinking || (game.gameMode === "computer" && game.game.turn() !== game.playerColor)}
             onSelect={game.chooseSquare}
             label={t("play.boardLabel")}
@@ -166,7 +191,7 @@ export function PlayPage() {
           )}
 
           <p className="board-hint">
-            {game.engineError || (game.ended ? t("play.boardLocked") : game.engineThinking ? t("play.computerThinking") : t("play.boardHint"))}
+            {game.engineError || game.tapHint || (game.ended ? t("play.boardLocked") : game.engineThinking ? t("play.computerThinking") : t("play.boardHint"))}
           </p>
 
           {game.ended && (

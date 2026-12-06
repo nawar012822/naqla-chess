@@ -1,6 +1,7 @@
 import { useI18n } from "../i18n/index.tsx";
 import { useTheme } from "../lib/theme.tsx";
 import { useBoardStyle } from "../lib/boardStyle.tsx";
+import { BOARD_THEMES } from "../lib/boardThemes.ts";
 import { useGame } from "../features/game/GameProvider.tsx";
 import { NotificationSettings } from "../components/NotificationSettings.tsx";
 import { ExperienceSettings } from "../components/ExperienceSettings.tsx";
@@ -12,7 +13,7 @@ import { SessionSkeleton } from "../components/SessionSkeleton.tsx";
 export function SettingsPage() {
   const { t, isRtl, locale, setLocale } = useI18n();
   const { dark, setTheme } = useTheme();
-  const { pieceSet, boardStyle, setPieceSet, setBoardStyle } = useBoardStyle();
+  const { pieceSet, boardStyle, boardTheme, setPieceSet, setBoardStyle, setBoardTheme } = useBoardStyle();
   const game = useGame();
   const auth = useAuth();
 
@@ -47,6 +48,23 @@ export function SettingsPage() {
           <div className="segmented-control">
             <button type="button" className={boardStyle === "2d" ? "chosen" : ""} onClick={() => setBoardStyle("2d")}>{t("settings.display2d")}</button>
             <button type="button" className={boardStyle === "3d" ? "chosen" : ""} onClick={() => setBoardStyle("3d")}>{t("settings.display3d")}</button>
+          </div>
+        </div>
+        <div className="setting-row">
+          <div><strong>{t("settings.boardTheme")}</strong></div>
+          <div className="segmented-control theme-options">
+            {BOARD_THEMES.map((theme) => (
+              <button
+                type="button"
+                key={theme.id}
+                className={boardTheme === theme.id ? "chosen" : ""}
+                aria-pressed={boardTheme === theme.id}
+                onClick={() => setBoardTheme(theme.id)}
+              >
+                <span className="theme-swatch" style={{ "--sw-light": theme.light, "--sw-dark": theme.dark } as React.CSSProperties} aria-hidden="true" />
+                {t(theme.labelKey)}
+              </button>
+            ))}
           </div>
         </div>
         <div className="setting-row">

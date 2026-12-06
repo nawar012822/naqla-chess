@@ -104,15 +104,15 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .player-card small { color: var(--muted); font-size: 9px; }
 .player-turn { color: var(--green); font-size: 10px; margin-inline-start: auto; }
 .board-stage { width: min(100%, 610px); margin: 0 auto; }
-.board-coordinates { color: var(--muted); font-family: "DM Sans", sans-serif; font-size: 10px; font-weight: 700; }
+.board-coordinates { color: var(--coord, var(--muted)); font-family: "DM Sans", sans-serif; font-size: 10px; font-weight: 700; }
 .board-files { display: grid; grid-template-columns: repeat(8, 1fr); padding-inline-start: 20px; padding-bottom: 4px; text-align: center; }
 .board-with-ranks { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: stretch; }
 .board-ranks { display: grid; grid-template-rows: repeat(8, 1fr); align-items: center; text-align: center; padding-inline-end: 5px; }
 .chessboard, .board-coordinates, .board-stage, .board-with-ranks, .coach-puzzle-board { direction: ltr; }
 .chessboard { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); border: 5px solid #35483b; border-radius: 4px; overflow: hidden; aspect-ratio: 1; box-shadow: 0 7px 22px rgba(35,47,38,.13); direction: ltr; }
 .square { border: 0; border-radius: 0; padding: 0; margin: 0; position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 0; overflow: hidden; }
-.light-square { background: #e9dfc9; }
-.dark-square { background: #78927b; }
+.light-square { background: var(--sq-light, #e9dfc9); }
+.dark-square { background: var(--sq-dark, #78927b); }
 .square:hover:not(:disabled) { filter: brightness(1.08); }
 .selected-square { background: #d7b85f !important; }
 .last-square { box-shadow: inset 0 0 0 999px rgba(220,190,94,.22); }
@@ -1966,6 +1966,46 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 @keyframes session-skeleton-pulse { 0%, 100% { opacity: .55; } 50% { opacity: .95; } }
 @media (prefers-reduced-motion: reduce) { .session-skeleton-bar, .session-skeleton-block { animation: none; } }
 .theme-dark .session-skeleton-bar, .theme-dark .session-skeleton-block { background: var(--paper-soft); }
+
+/* Board colours (owner request): the picker shows the pair it will give you. */
+.theme-options { flex-wrap: wrap; }
+.theme-options button { display: inline-flex; align-items: center; gap: 6px; }
+.theme-swatch { width: 15px; height: 15px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, .22); background: linear-gradient(135deg, var(--sw-light) 0 50%, var(--sw-dark) 50% 100%); flex: 0 0 15px; }
+
+/* Black and white: a piece is carried by its outline, not by its fill, so both colours read on both
+   squares. Checked on screen at 390 for a white piece on a white square and a black one on black. */
+[data-board-theme="mono"] .white-piece { color: #fbfaf6; -webkit-text-stroke: 1.4px #14171a; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+[data-board-theme="mono"] .black-piece { color: #14171a; -webkit-text-stroke: 1.2px #f2f2ee; text-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+[data-board-theme="contrast"] .white-piece { -webkit-text-stroke: 1.3px #10160f; }
+[data-board-theme="contrast"] .black-piece { color: #0d1210; }
+
+/* A refused tap: the square nudges and holds a copper ring for a moment, next to the line that says why. */
+.flash-square { animation: square-nudge .42s ease; }
+.flash-square::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: 7px; box-shadow: inset 0 0 0 3px rgba(180, 86, 61, .9); }
+@keyframes square-nudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+
+/* The board comes first: six settings rows above it pushed the board off a phone screen. */
+.match-settings { margin: 0 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-soft); }
+.match-settings > summary { cursor: pointer; list-style: none; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; color: var(--green-dark); font-size: 11px; font-weight: 800; }
+.match-settings > summary::-webkit-details-marker { display: none; }
+.match-settings > summary::after { content: "▾"; color: var(--muted); font-size: 10px; }
+.match-settings[open] > summary::after { content: "▴"; }
+.match-settings-body { padding: 6px 12px 0; border-top: 1px solid var(--line); }
+.match-settings-body .difficulty-row:last-child { margin-bottom: 8px; }
+
+/* On a phone the board is the page: the mode row above the panel repeats the switch below it, and the
+   page subtitle repeats the heading, so both step aside and the whole board fits the first screen. */
+@media (max-width: 640px) {
+  .play-page .content-heading p { display: none; }
+  .play-page .board-panel-head { display: none; }
+  .play-page .content-heading { margin-bottom: 10px; }
+  /* Two cards share the width: neither may push its clock out of the card. */
+  .play-page .players-row { gap: 8px; }
+  .play-page .player-card { flex: 1 1 0; min-width: 0; padding-inline: 7px; }
+  .play-page .player-card strong, .play-page .player-card small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .play-page .player-clock { font-size: 13px; }
+}
+
 /* ============================================================================
    Design pass, 2026-12-06.
 

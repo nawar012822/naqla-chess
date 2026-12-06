@@ -2,6 +2,7 @@ import type React from "react";
 import type { Square } from "chess.js";
 import { glyphFor } from "../lib/pieces.ts";
 import { useBoardStyle } from "../lib/boardStyle.tsx";
+import { boardThemeFor, boardThemeVars } from "../lib/boardThemes.ts";
 
 type PieceView = { type: string; color: "w" | "b" } | null;
 
@@ -20,6 +21,8 @@ export type BoardProps = {
   markSquare?: Square | null;
   /** The king that is in check: marked so the refusal of every other move is visible. */
   checkSquare?: Square | null;
+  /** A square whose tap was refused: nudged so the person sees the tap landed. */
+  flashSquare?: Square | null;
   /** The show-me demonstration: the piece, where it can go, and an animated trip to the goal. */
   demo?: { from: Square; to: Square; glyph: string; white: boolean } | null;
 };
@@ -28,12 +31,15 @@ function squareAt(file: number, row: number): Square {
   return `${files[file]}${8 - row}` as Square;
 }
 
-export function Board({ board, flipped, selected, legalTargets, lastMove, disabled, onSelect, label, markSquare = null, checkSquare = null, demo = null }: BoardProps) {
-  const { pieceSet } = useBoardStyle();
+export function Board({ board, flipped, selected, legalTargets, lastMove, disabled, onSelect, label, markSquare = null, checkSquare = null, flashSquare = null, demo = null }: BoardProps) {
+  const { pieceSet, boardTheme } = useBoardStyle();
+  // The chosen colours are handed to the board as custom properties, so the picker and the board
+  // cannot disagree and every screen that renders this board gets the same colours.
+  const themeStyle = boardThemeVars(boardThemeFor(boardTheme)) as React.CSSProperties;
   const order = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
 
   return (
-    <div className="board-stage">
+    <div className="board-stage" style={themeStyle} data-board-theme={boardTheme}>
       <div className="board-coordinates board-files">
         {(flipped ? [...files].reverse() : [...files]).map((file) => <span key={file}>{file}</span>)}
       </div>
@@ -54,7 +60,7 @@ export function Board({ board, flipped, selected, legalTargets, lastMove, disabl
                 <button
                   key={square}
                   type="button"
-                  className={`square ${isLight ? "light-square" : "dark-square"} ${isSelected ? "selected-square" : ""} ${isLast ? "last-square" : ""} ${isTarget ? "legal-target" : ""} ${markSquare === square ? "mark-square" : ""} ${checkSquare === square ? "check-square" : ""} ${demo?.from === square ? "demo-from" : ""}`}
+                  className={`square ${isLight ? "light-square" : "dark-square"} ${isSelected ? "selected-square" : ""} ${isLast ? "last-square" : ""} ${isTarget ? "legal-target" : ""} ${markSquare === square ? "mark-square" : ""} ${checkSquare === square ? "check-square" : ""} ${flashSquare === square ? "flash-square" : ""} ${demo?.from === square ? "demo-from" : ""}`}
                   onClick={() => onSelect(square)}
                   aria-label={piece ? `${square} ${piece.color === "w" ? "white" : "black"} ${piece.type}` : square}
                   aria-pressed={isSelected}

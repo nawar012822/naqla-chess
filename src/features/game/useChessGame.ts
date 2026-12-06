@@ -40,7 +40,8 @@ export function useChessGame() {
   const engineRef = useRef<StockfishClient | null>(null);
   const gameSessionRef = useRef(0);
   const [revision, setRevision] = useState(0);
-  const [gameMode, setGameMode] = useState<GameMode>("local");
+  // A visitor lands on a game that is ready to play: against the computer, White, 10+0.
+  const [gameMode, setGameMode] = useState<GameMode>("computer");
   const [skillLevel, setSkillLevel] = useState<number>(SKILL_PRESETS.medium);
   const [engineThinking, setEngineThinking] = useState(false);
   const [engineError, setEngineError] = useState("");
@@ -64,6 +65,10 @@ export function useChessGame() {
   const [pgnInput, setPgnInput] = useState("");
   const [pgnMessage, setPgnMessage] = useState("");
   const [toast, setToast] = useState("");
+  /** One line under the board when a tap cannot do anything, and the square that was tapped. */
+  const [tapHint, setTapHint] = useState("");
+  const [flashSquare, setFlashSquare] = useState<Square | null>(null);
+  const tapTimer = useRef<number | null>(null);
   const toastTimer = useRef<number | null>(null);
   const auth = useAuth();
   /** Saving a finished offline game for review: the review link needs the row id. */
@@ -130,8 +135,20 @@ export function useChessGame() {
 
   useEffect(() => () => {
     if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
+    if (tapTimer.current !== null) window.clearTimeout(tapTimer.current);
     engineRef.current?.terminate();
   }, []);
+
+  /** A refused tap must say why: a beginner taps a black piece on White's move and the board looks dead. */
+  function showTap(square: Square, message: string) {
+    setTapHint(message);
+    setFlashSquare(square);
+    if (tapTimer.current !== null) window.clearTimeout(tapTimer.current);
+    tapTimer.current = window.setTimeout(() => {
+      setTapHint("");
+      setFlashSquare(null);
+    }, 2400);
+  }
 
   // The names a saved or exported game carries: against the computer the person is "You", the engine is Stockfish.
   const whiteName = gameMode === "computer" ? (playerColor === "w" ? t("play.you") : "Stockfish") : t("play.white");
@@ -341,8 +358,25 @@ export function useChessGame() {
   }
 
   function chooseSquare(square: Square) {
-    if (ended || promotion || engineThinking || (gameMode === "computer" && game.turn() !== playerColor)) return;
+    const turn = game.turn() as Side;
+    const turnWords = t("play.turnTemplate", { side: turn === "w" ? t("play.white") : t("play.black") });
     const piece = game.get(square) as PieceView;
+
+    if (ended) {
+      showTap(square, t("play.boardLocked"));
+      return;
+    }
+    if (promotion) return;
+    // Against the computer the engine's turn is not the person's: say so instead of ignoring the tap.
+    if (gameMode === "computer" && turn !== playerColor) {
+      showTap(square, engineThinking ? t("play.computerThinking") : turnWords);
+      return;
+    }
+    if (engineThinking) {
+      showTap(square, t("play.computerThinking"));
+      return;
+    }
+
     if (selected) {
       const candidates = game.moves({ square: selected, verbose: true }).filter((move) => move.to === square);
       if (candidates.length) {
@@ -350,8 +384,24 @@ export function useChessGame() {
         else makeMove(selected, square);
         return;
       }
+      // Tapping one of your own pieces moves the selection; anything else is refused out loud.
+      if (piece && piece.color === turn) {
+        setSelected(square);
+        return;
+      }
+      showTap(square, piece ? turnWords : t("play.cannotReach"));
+      return;
     }
-    setSelected(piece && piece.color === game.turn() ? square : null);
+
+    if (!piece) {
+      showTap(square, t("play.selectFirst"));
+      return;
+    }
+    if (piece.color !== turn) {
+      showTap(square, turnWords);
+      return;
+    }
+    setSelected(square);
   }
 
   function choosePromotion(choice: PromotionChoice) {
@@ -368,7 +418,8 @@ export function useChessGame() {
       gameRef.current = candidate;
       setGameMode("local");
       setFlagged(null);
-      setClock(handOver(freshClock(timeControl, Date.now()), candidate.turn(), Date.now()));
+      // A loaded game is a position to look at, not a running game: the clock waits for a move.
+      setClock(freshClock(timeControl));
       prevTurnRef.current = candidate.turn();
       setEngineThinking(false);
       setSelected(null);
@@ -460,6 +511,8 @@ export function useChessGame() {
     lastMove,
     legalTargets,
     checkSquare,
+    tapHint,
+    flashSquare,
     boardState,
     reviewSave,
     retryReviewSave,
