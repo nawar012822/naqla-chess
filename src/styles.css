@@ -259,7 +259,9 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   .intro-row h1, .content-heading h1 { font-size: 29px; }
   .intro-row p, .content-heading p { font-size: 12px; }
   .intro-side { display: none; }
-  .play-layout { grid-template-columns: 1fr; }
+  /* minmax(0, 1fr), not 1fr: a bare 1fr track cannot go below its content's min-content width,
+     so the board panel was sized by the players row and pushed 39px past a 390px phone. */
+  .play-layout { grid-template-columns: minmax(0, 1fr); }
   .board-panel { padding: 16px 12px; border-radius: 17px; }
   .board-panel-head { align-items: flex-start; }
   .status-pill { font-size: 9px; max-width: 52%; }
@@ -2038,9 +2040,12 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
   .play-page .content-heading p { display: none; }
   .play-page .board-panel-head { display: none; }
   .play-page .content-heading { margin-bottom: 10px; }
-  /* Two cards share the width: neither may push its clock out of the card. */
+  /* Two cards share the width: neither may push its clock out of the card. The name block is the
+     one child that has to be allowed to give up width - without it the two cards' minimums add up
+     to 318px and the row pushes the panel past the edge of a 320px phone (measured 2026-12-06). */
   .play-page .players-row { gap: 8px; }
   .play-page .player-card { flex: 1 1 0; min-width: 0; padding-inline: 7px; }
+  .play-page .player-card .player-name { min-width: 0; }
   .play-page .player-card strong, .play-page .player-card small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .play-page .player-clock { font-size: 13px; }
 }

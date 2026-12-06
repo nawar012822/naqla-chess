@@ -132,7 +132,7 @@ export function PlayPage() {
           <div className="players-row">
             <div className={game.ended ? "player-card" : game.game.turn() === "b" ? "player-card active-player" : "player-card inactive-player"}>
               <span className="avatar black-avatar">♚</span>
-              <span>
+              <span className="player-name">
                 <strong>{game.gameMode === "computer" ? (game.playerColor === "b" ? t("play.you") : t("play.computerName")) : t("play.black")}</strong>
                 <small>{game.gameMode === "computer" && game.playerColor !== "b" ? "Stockfish 19 · " + t("play.black") : t("play.darkPieces")}</small>
               </span>
@@ -143,7 +143,7 @@ export function PlayPage() {
             </div>
             <div className={game.ended ? "player-card" : game.game.turn() === "w" ? "player-card active-player" : "player-card inactive-player"}>
               <span className="avatar white-avatar">♔</span>
-              <span>
+              <span className="player-name">
                 <strong>{game.gameMode === "computer" ? (game.playerColor === "w" ? t("play.you") : t("play.computerName")) : t("play.white")}</strong>
                 <small>{game.gameMode === "computer" && game.playerColor !== "w" ? "Stockfish 19 · " + t("play.white") : t("play.lightPieces")}</small>
               </span>
