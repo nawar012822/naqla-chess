@@ -2004,6 +2004,9 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
   --hairline: rgba(32, 42, 36, .085);
   --field-bg: #f6f2e9;
   --accent-ring: 0 0 0 3px rgba(49, 95, 75, .16);
+  /* Copper #b47a4a is 3.4:1 on cream: fine for a dot or a rule, not for words.
+     Copper text reads from this darker one (5.2:1). */
+  --copper-ink: #8f5f38;
 }
 .theme-dark {
   --elev-1: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 12px -6px rgba(0, 0, 0, .5);
@@ -2012,6 +2015,7 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
   --hairline: rgba(255, 255, 255, .10);
   --field-bg: #1b2420;
   --accent-ring: 0 0 0 3px rgba(133, 174, 145, .26);
+  --copper-ink: #d19a6a;
 }
 
 /* --- Base: one body size, one leading, Arabic never squeezed ---------------- */
@@ -2082,7 +2086,9 @@ p { text-wrap: pretty; }
 /* --- Kickers: the copper caps line, sized to be read, not squinted at ------ */
 .eyebrow, .card-kicker {
   font-size: var(--fs-micro); font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--copper-ink);
 }
+.principle-top > span, .lesson-index, .puzzle-theme, .tournament-when, .not-found-code { color: var(--copper-ink); }
 [dir="rtl"] .eyebrow { letter-spacing: 0; font-size: var(--fs-xs); }
 .eyebrow-dot { width: 6px; height: 6px; }
 
