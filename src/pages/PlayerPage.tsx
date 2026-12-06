@@ -8,7 +8,7 @@ import { formatDate } from "../i18n/translate.ts";
 import { Link, useRouter } from "../lib/router.tsx";
 import { PublicProfileBlocks } from "../components/PublicProfileBlocks.tsx";
 import { BadgesBlock } from "../components/profile/BadgesBlock.tsx";
-import { loadPublicProfile } from "../lib/supabase.ts";
+import { loadPublicProfile, loadPublicProfileById } from "../lib/supabase.ts";
 import {
   blockPlayer,
   cancelRequest,
@@ -16,7 +16,6 @@ import {
   loadFriendState,
   loadPlayerRatings,
   loadHandleForPlayer,
-  loadOwnerPublicProfile,
   loadProfile,
   removeFriend,
   reportPlayer,
@@ -86,12 +85,18 @@ export function PlayerPage({ playerId }: { playerId: string }) {
       setProfile(found);
       setState("ready");
       const handle = await loadHandleForPlayer(playerId).catch(() => null);
-      const owner = handle ? await loadOwnerPublicProfile(handle).catch(() => null) : null;
-      setOwnerProfile(owner);
-      setPublished(handle ? await loadPublicProfile(handle).catch(() => null) : null);
+      // The privacy switches decide whether this page is public, not whether a handle exists.
+      // A leaderboard row opens here by id, so a public profile with no handle still renders.
+      const shared = handle
+        ? await loadPublicProfile(handle).catch(() => null)
+        : await loadPublicProfileById(playerId).catch(() => null);
+      setOwnerProfile(shared ? (shared as unknown as OwnerPublicProfile) : null);
+      setPublished(shared);
       if (signedIn) {
-        setFriendState(await loadFriendState(playerId));
-        if (!isMe && owner) {
+        if (!isMe) setFriendState(await loadFriendState(playerId));
+        // The owner sees their own ratings here too: /players/<own id> used to say "no rating yet"
+        // while /profile showed the number.
+        if (isMe || shared) {
           setRatings(await loadPlayerRatings(playerId).catch(() => []));
         }
       }

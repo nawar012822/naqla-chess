@@ -129,6 +129,17 @@ before opening sign-up, not after.
 | Arabic-Indic decimals in copy | done | The UI font has no glyph for U+066B ARABIC DECIMAL SEPARATOR: it renders as nothing, so "٠٫٥" reads as "٠٥", and a trailing period on an RTL line floats to the left end. Any Arabic-Indic decimal must use a plain point (U+002E) and must not leave a period at the end of the line. Fixed for the tournament scoring rule in 28aaf0c. |
 | Periodic performance and security review | open | Today's security pass is the first. |
 
+### Database migrations applied by hand (notifications and messages)
+
+All of these are additive and safe to re-run; each is applied to the live project already.
+
+| File | What it does | Watch out for |
+| --- | --- | --- |
+| `docs/migration-notifications.sql` | Notification tables, kinds, preferences, the emit/notify functions | Re-running widens the kind list; it never drops a kind. |
+| `docs/migration-push.sql` | Web Push: subscriptions, the private config row, the trigger that calls the push endpoint | The endpoint URL lives in `push_config`; changing host means one update, not a redeploy. |
+| `docs/migration-dm-notification-prefs.sql` | A direct message no longer creates a notification for someone who muted notifications or switched the social category off | `docs/social-dm-schema.sql` still carries the older body of `dm_send`. If that file is re-applied, this fix is silently reverted: adopt the same body there. |
+| `docs/migration-dm-realtime.sql` | Adds `dm_messages` and `dm_threads` to the realtime publication so a message arrives without a reload | The participant SELECT policies were already there; only the publication was missing. |
+
 ## 11. Launch decision
 
 | Gate | Status |

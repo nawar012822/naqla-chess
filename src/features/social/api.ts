@@ -460,6 +460,11 @@ export async function savePrivacy(settings: PrivacySettings): Promise<void> {
   if (error) throw error;
 }
 
+/** One player on the board and nothing else: say so in words rather than leaving a lone row unexplained. */
+export function showsSinglePlayerNote(rowCount: number, visibleCount: number): boolean {
+  return rowCount === 1 && visibleCount === 1;
+}
+
 export type LeaderboardPeriod = "now" | "week" | "month";
 
 export async function loadLeaderboard(options: {

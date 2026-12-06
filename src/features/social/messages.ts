@@ -83,3 +83,55 @@ export async function unreadTotal(): Promise<number> {
   const threads = await loadThreads();
   return threads.reduce((sum, thread) => sum + Number(thread.unread || 0), 0);
 }
+
+/**
+ * Live delivery. A chat that needs a reload to show the other side is not a chat, so the page keeps
+ * a realtime subscription to the open thread and to the thread list. Every subscription gets its own
+ * topic suffix: supabase-js caches channels by topic and refuses handlers on a subscribed one, so a
+ * re-subscribe after a page change must not reuse the old topic.
+ */
+let liveTopic = 0;
+
+type Row = Record<string, unknown>;
+
+export function subscribeToThread(threadId: string, onMessage: (message: DmMessage) => void): () => void {
+  let closed = false;
+  let cleanup: (() => void) | null = null;
+  const topic = `dm-thread-${threadId}-${++liveTopic}`;
+  void (async () => {
+    const value = await client();
+    if (closed) return;
+    const channel = value
+      .channel(topic)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "dm_messages", filter: `thread_id=eq.${threadId}` },
+        (payload: { new?: Row }) => {
+          const row = payload?.new as unknown as DmMessage | undefined;
+          if (row?.id && row.sender_id) onMessage(row);
+        },
+      )
+      .subscribe();
+    cleanup = () => { void value.removeChannel(channel); };
+    if (closed) cleanup();
+  })();
+  return () => { closed = true; cleanup?.(); };
+}
+
+export function subscribeToThreads(onChange: () => void): () => void {
+  let closed = false;
+  let cleanup: (() => void) | null = null;
+  const topic = `dm-threads-${++liveTopic}`;
+  void (async () => {
+    const value = await client();
+    if (closed) return;
+    const channel = value
+      .channel(topic)
+      .on("postgres_changes", { event: "*", schema: "public", table: "dm_threads" }, () => onChange())
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "dm_messages" }, () => onChange())
+      .subscribe();
+    cleanup = () => { void value.removeChannel(channel); };
+    if (closed) cleanup();
+  })();
+  return () => { closed = true; cleanup?.(); };
+}

@@ -1285,6 +1285,7 @@ export const id = {
   "social.boardNotYet": "Klasemen tidak tersedia saat ini",
   "social.boardNotYetBody": "Tidak ada data peringkat yang dihasilkan. Coba lagi sebentar lagi.",
   "social.boardNote": "Hanya permainan berperingkat yang diperhitungkan dalam klasemen.",
+  "social.boardOnePlayer": "Sejauh ini baru ada satu pemain di klasemen. Begitu pemain kedua menyelesaikan permainan berperingkat, ia akan muncul di sini di sampingnya.",
   "social.boardGamesShort": "{count} permainan",
   "social.playerTitle": "Profil pemain",
   "social.playerIntro": "Halaman publik pemain: peringkat dan teman.",

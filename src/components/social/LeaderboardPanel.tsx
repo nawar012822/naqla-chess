@@ -11,6 +11,7 @@ import {
   formatRating,
   loadFriendRows,
   loadLeaderboard,
+  showsSinglePlayerNote,
   otherSide,
   type LeaderboardPeriod,
   type LeaderboardRow,
@@ -176,6 +177,10 @@ export function LeaderboardPanel({ signedIn, userId }: { signedIn: boolean; user
           body={t("social.boardEmptyBody")}
           action={{ label: t("empty.leaderboardAction"), to: "/play/online" }}
         />
+      ) : null}
+
+      {state === "ready" && showsSinglePlayerNote(rows.length, visible.length) ? (
+        <p className="social-muted small board-single-player">{t("social.boardOnePlayer")}</p>
       ) : null}
 
       {state === "ready" && rows.length > 0 ? (
