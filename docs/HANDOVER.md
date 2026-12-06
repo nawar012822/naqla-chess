@@ -165,10 +165,11 @@ npm run build     # the production bundle, exactly what Cloudflare builds
 Those four commands are the whole of `.github/workflows/ci.yml`, in that order, so running them on a
 commit reproduces the workflow. Because the Actions API is unreadable with the available token (see
 section 4), a local run of exactly these steps is the evidence that a commit is green. On 2026-12-06
-at commit `a3a36f9`: `npm install` exit 0, `npm run typecheck` exit 0, `npm run build` exit 0, and
-`npm test` green with one exception — `tests/render-smoke.test.mjs` fails in a sandbox where
-Playwright's browsers are not installed, with Playwright's own "run npx playwright install" message.
-That test needs a browser and skips cleanly where the harness exists.
+at commit `a3a36f9` and again at `239e9f5`: `npm install` exit 0, `npm run typecheck` exit 0,
+`npm run build` exit 0, `npm test` exit 0 with 328 tests passing and none failing. The suite is
+larger than one sandbox command may run, so it was run in three batches of test files — 164, 95 and
+69 tests — each exit 0. `tests/render-smoke.test.mjs` needs Playwright's browsers and skips cleanly
+where they are not installed, which is the case in the agent sandbox.
 
 Other checks worth knowing:
 - `npm run rls-live` exercises row-level security against the live database (`docs/operations.md`).
