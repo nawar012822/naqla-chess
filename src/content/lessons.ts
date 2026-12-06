@@ -181,17 +181,24 @@ const beginnerLessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "7k/7p/8/3p4/8/8/8/3RK3 w - - 0 1",
-      solutions: ["Rxd5"],
-      mark: "d5",
+      fen: "6k1/8/2p5/3pp3/8/5N2/8/3RK3 w - - 0 1",
+      solutions: ["Nxe5"],
       prompt: {
-        "ar-EG": "الرخ الأبيض (البرج) يقدر ياخد البيدق الأسود. حرّكه لمربع البيدق الأخضر وخده. " + TAP_AR,
-        en: "The white rook (the tower) can take the black pawn. Move it onto the green pawn square and take it. " + TAP_EN,
+        "ar-EG": "قدامك بيدقين للأسود: واحد على d5 وواحد على e5. خد اللي محدش بيحميه.",
+        en: "Black has two pawns you can take: one on d5 and one on e5. Take the one nothing defends.",
       },
-      hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+      hint: {
+        "ar-EG": "شوف مين بيحمي كل بيدق قبل ما تاخد. اللي وراه حامي هيكلفك أكتر من اللي هتكسبه.",
+        en: "Check what guards each pawn before you take. The guarded one costs you more than it gives.",
+      },
       expect: "any",
-      gain: { "ar-EG": "خدت البيدق وطلع من الرقعة: ده الأكل.", en: "You took the pawn and it left the board: that is capturing." },
-      why: { "ar-EG": "الأكل معناه إنك تقف على مربع القطعة نفسها، وده المربع الأخضر.", en: "Capturing means landing on the piece's own square, which is the green one." },
+      gain: { "ar-EG": "خدت البيدق اللي محدش بيحميه، وسيبت اللي وراه حامي.", en: "You took the pawn nothing defended and left the guarded one alone." },
+      why: { "ar-EG": "الأكل مش على أول قطعة تشوفها: البيدق اللي على d5 محمي، واللي على e5 محدش بيحميه.", en: "Capturing is not about the first piece you see: the pawn on d5 is guarded and the one on e5 is not." },
+      trap: {
+        move: "Rxd5",
+        reply: "cxd5",
+        cost: { "ar-EG": "البيدق على d5 محمي بالبيدق c6: cxd5 خد الرخ. البيدق اللي على e5 كان محدش بيحميه.", en: "The pawn on d5 is guarded by the c6 pawn: cxd5 took your rook. The pawn on e5 was the free one." },
+      },
     },
   },
   {
