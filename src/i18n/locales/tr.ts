@@ -1631,5 +1631,8 @@ export const tr = {
   "profile.lessonCount.many": "{count} lessons",
   "profile.lessonCount.other": "{count} lessons",
   "online.reviewGame": "Oyununuzu inceleyin",
+  "online.rematch": "Rövanş",
+  "online.rematchSent": "Rövanş isteği gönderildi, rakibin bekleniyor.",
+  "online.rematchFailed": "Rövanş isteği gönderilemedi.",
 } as const;
 

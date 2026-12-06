@@ -1631,5 +1631,8 @@ export const id = {
   "profile.lessonCount.many": "{count} lessons",
   "profile.lessonCount.other": "{count} lessons",
   "online.reviewGame": "Tinjau permainan Anda",
+  "online.rematch": "Tanding ulang",
+  "online.rematchSent": "Permintaan tanding ulang terkirim, menunggu lawan.",
+  "online.rematchFailed": "Permintaan tanding ulang gagal dikirim.",
 } as const;
 

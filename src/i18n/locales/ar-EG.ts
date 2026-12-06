@@ -1658,6 +1658,9 @@ export const arEG = {
   "profile.lessonCount.many": "{count} درس",
   "profile.lessonCount.other": "{count} درس",
   "online.reviewGame": "راجع مباراتك",
+  "online.rematch": "ماتش تاني",
+  "online.rematchSent": "طلب الماتش التاني اتبعت، مستني الخصم.",
+  "online.rematchFailed": "مقدرناش نبعت طلب الماتش التاني.",
 } as const;
 
 export type MessageKey = keyof typeof arEG;

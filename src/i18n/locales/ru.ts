@@ -1631,5 +1631,8 @@ export const ru = {
   "profile.lessonCount.many": "{count} lessons",
   "profile.lessonCount.other": "{count} lessons",
   "online.reviewGame": "Разберите свою партию",
+  "online.rematch": "Реванш",
+  "online.rematchSent": "Запрос на реванш отправлен, ждём соперника.",
+  "online.rematchFailed": "Не удалось отправить запрос на реванш.",
 } as const;
 

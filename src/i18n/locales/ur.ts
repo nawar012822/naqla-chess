@@ -1631,5 +1631,8 @@ export const ur = {
   "profile.lessonCount.many": "{count} lessons",
   "profile.lessonCount.other": "{count} lessons",
   "online.reviewGame": "اپنی بازی کا جائزہ لیں",
+  "online.rematch": "دوبارہ میچ",
+  "online.rematchSent": "دوبارہ میچ کی درخواست بھیج دی گئی، حریف کا انتظار ہے۔",
+  "online.rematchFailed": "دوبارہ میچ کی درخواست نہیں بھیجی جا سکی۔",
 } as const;
 

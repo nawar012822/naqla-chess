@@ -1631,5 +1631,8 @@ export const fr = {
   "profile.lessonCount.many": "{count} lessons",
   "profile.lessonCount.other": "{count} lessons",
   "online.reviewGame": "Revoir votre partie",
+  "online.rematch": "Revanche",
+  "online.rematchSent": "Demande de revanche envoyée, en attente de l'adversaire.",
+  "online.rematchFailed": "Impossible d'envoyer la demande de revanche.",
 } as const;
 

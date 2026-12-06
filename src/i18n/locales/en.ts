@@ -1657,4 +1657,7 @@ export const en: Catalog = {
   "profile.lessonCount.many": "{count} lessons",
   "profile.lessonCount.other": "{count} lessons",
   "online.reviewGame": "Review your game",
+  "online.rematch": "Rematch",
+  "online.rematchSent": "Rematch request sent, waiting for your opponent.",
+  "online.rematchFailed": "Could not send the rematch request.",
 };

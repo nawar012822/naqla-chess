@@ -8,7 +8,9 @@ import { useOnlineGame } from "../features/online/useOnlineGame.ts";
 import { drawOfferState, gameActions } from "../features/online/draw.ts";
 import { reviewGameIdFor } from "../features/online/game-over-actions.ts";
 import { ShareToCommunity } from "../components/social/ShareToCommunity.tsx";
-import { Link } from "../lib/router.tsx";
+import { createChallenge } from "../features/social/api.ts";
+import { rematchChallengeInput } from "../features/online/rematch.ts";
+import { Link, useRouter } from "../lib/router.tsx";
 import { loadReviewIdForOnlineGame } from "../lib/supabase.ts";
 
 function formatClock(ms: number): string {
@@ -23,6 +25,7 @@ function formatClock(ms: number): string {
 
 export function OnlineGamePage({ gameId }: { gameId: string }) {
   const { t } = useI18n();
+  const { navigate } = useRouter();
   const [userId, setUserId] = useState<string | null>(null);
   const [selected, setSelected] = useState<Square | null>(null);
   const [message, setMessage] = useState("");
@@ -31,6 +34,8 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
   const [notice, setNotice] = useState("");
   const lastOffer = useRef<"none" | "sent" | "received" | "closed">("none");
   const [savedGameId, setSavedGameId] = useState<string | null>(null);
+  // "sent" keeps the button dead after one press, so a second tap cannot open a second challenge.
+  const [rematch, setRematch] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   useEffect(() => {
     void currentUserId().then(setUserId);
@@ -142,6 +147,19 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
     setMessage(result.ok ? "" : t("online.actionFailed"));
   }
 
+
+  async function sendRematch() {
+    if (!game || !userId || !opponent?.id || rematch !== "idle") return;
+    setRematch("sending");
+    try {
+      await createChallenge(rematchChallengeInput(game, userId, opponent.id, myColor));
+      setRematch("sent");
+      // Land on the waiting card, where the ordinary sent challenge sits with its cancel.
+      navigate("/friends?tab=challenges");
+    } catch {
+      setRematch("error");
+    }
+  }
   return (
     <section className="content-page online-game-page">
       <div className="content-heading">
@@ -199,6 +217,19 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
             <div className="online-game-over-actions">
               <Link className="primary-button" to={`/analysis?game=${reviewGameId}`}>{t("online.reviewGame")}</Link>
               <ShareToCommunity kind="game" id={reviewGameId} />
+            </div>
+          )}
+          {finished && opponent?.id && (
+            <div className="online-game-over-actions">
+              <button
+                type="button"
+                className="secondary-button online-rematch"
+                disabled={rematch === "sending" || rematch === "sent"}
+                onClick={() => void sendRematch()}
+              >
+                {rematch === "sent" ? t("online.rematchSent") : t("online.rematch")}
+              </button>
+              {rematch === "error" && <span className="error-message" role="alert">{t("online.rematchFailed")}</span>}
             </div>
           )}
         </div>

@@ -66,8 +66,9 @@ function shortDate(iso: string): string {
 export function FriendsPage() {
   const { t } = useI18n();
   const auth = useAuth();
-  const { navigate } = useRouter();
-  const [tab, setTab] = useState<Tab>("friends");
+  const { navigate, search } = useRouter();
+  // A rematch sends the player here with ?tab=challenges so they land on the waiting card.
+  const [tab, setTab] = useState<Tab>(() => (new URLSearchParams(search).get("tab") === "challenges" ? "challenges" : "friends"));
   const [friends, setFriends] = useState<{ id: string; since: string }[]>([]);
   const [requests, setRequests] = useState<RequestRow[]>([]);
   const [challenges, setChallenges] = useState<ChallengeRow[]>([]);
