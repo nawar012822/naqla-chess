@@ -17,6 +17,26 @@ import { useAuth } from "../features/auth/useAuth.ts";
 type Filter = { level: PuzzleLevel | "all"; theme: Puzzle["theme"] | "all"; tag: PuzzleTag | "all" };
 
 const PROMISE_KEY = "naqla-puzzle-promise-hidden";
+const PROMISE_SEEN_KEY = "naqla-puzzle-promise-seen";
+
+/**
+ * The explainer and the long page description are for a first visit. After that the page opens
+ * straight onto the puzzles: on a phone the board sat below the fold, behind a wall of prose.
+ * "إيه ده؟" brings the description and the explainer back on demand.
+ */
+/** Decided once per page load: the page remounts when the session resolves, and the explainer
+ *  must not vanish on the reader in the middle of the first visit. */
+let aboutOpenThisLoad: boolean | null = null;
+
+function readAboutOpen(): boolean {
+  if (aboutOpenThisLoad !== null) return aboutOpenThisLoad;
+  try {
+    aboutOpenThisLoad = window.localStorage.getItem(PROMISE_SEEN_KEY) !== "1";
+  } catch {
+    aboutOpenThisLoad = true;
+  }
+  return aboutOpenThisLoad;
+}
 
 function readPromiseHidden(): boolean {
   try {
@@ -38,6 +58,23 @@ export function PuzzlesPage() {
   const [openId, setOpenId] = useState<string | null>(null);
   // The promise line explains the bank once; a reader who has read it can put it away for good.
   const [promiseHidden, setPromiseHidden] = useState(readPromiseHidden);
+  const [aboutOpen, setAboutOpen] = useState(readAboutOpen);
+  // The explainer counts as read once it has been on screen for a few seconds, or the moment the
+  // reader puts it away. It is not stamped at mount: a fresh visit reloads once when the service
+  // worker takes over, and a stamp written before that reload would hide the block from the very
+  // person it was written for.
+  useEffect(() => {
+    if (!aboutOpen) return;
+    const timer = window.setTimeout(() => {
+      aboutOpenThisLoad = false;
+      try {
+        window.localStorage.setItem(PROMISE_SEEN_KEY, "1");
+      } catch {
+        // Without storage the explainer opens once per page load, which is the safe way round.
+      }
+    }, 8000);
+    return () => window.clearTimeout(timer);
+  }, [aboutOpen]);
   function hidePromise() {
     setPromiseHidden(true);
     try {
@@ -210,8 +247,27 @@ export function PuzzlesPage() {
 
   return (
     <section className="content-page puzzles-page">
-      <PageHeading eyebrow={t("puzzles.eyebrow")} title={t("puzzles.title")} intro={t("puzzles.intro")}>
-        {!promiseHidden && (
+      <PageHeading
+        eyebrow={t("puzzles.eyebrow")}
+        title={t("puzzles.title")}
+        intro={!open && aboutOpen ? t("puzzles.intro") : undefined}
+      >
+        {!open && (
+          <button type="button" className="text-button puzzle-about-toggle" aria-expanded={aboutOpen} onClick={() => setAboutOpen((current) => {
+              aboutOpenThisLoad = !current;
+              if (current) {
+                try {
+                  window.localStorage.setItem(PROMISE_SEEN_KEY, "1");
+                } catch {
+                  // Nothing to remember without storage.
+                }
+              }
+              return !current;
+            })}>
+            {t("puzzles.about")}
+          </button>
+        )}
+        {!open && aboutOpen && !promiseHidden && (
           <p className="puzzle-promise">
             <span>{t("puzzles.promise")}</span>
             <button type="button" className="puzzle-promise-close" aria-label={t("common.close")} onClick={hidePromise}>

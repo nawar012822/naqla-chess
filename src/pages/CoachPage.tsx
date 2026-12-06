@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChessComImport } from "../components/ChessComImport.tsx";
+import { CoachBoard } from "../components/CoachBoard.tsx";
 import { GameReview } from "../components/GameReview.tsx";
 import { useGame } from "../features/game/GameProvider.tsx";
 import { useI18n } from "../i18n/index.tsx";
@@ -42,6 +43,7 @@ export function CoachPage() {
         <p>{t("coach.intro")}</p>
       </div>
 
+      <CoachBoard />
       <ChessComImport onImport={importGame} />
       <GameReview key={reviewRun} pgn={game.pgnText} autoStart={autoStart} origin={origin} />
     </section>

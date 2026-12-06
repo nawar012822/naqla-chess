@@ -59,7 +59,7 @@ Status as of 2026-12-06 06:15, main at 8742eff. Strict reading: a line is **done
 | --- | --- | --- |
 | Titles and descriptions per page | done | Set per route (`src/lib/seo.ts`); not re-checked live for every route. |
 | Sitemap and robots.txt | partial | Now generated at build time from `src/lib/site.ts` (`scripts/site-url.mjs`), and the build fails if any other hostname appears in `dist`. Verified in `dist`: canonical link, `og:url`, `og:image`, `robots.txt` and all 15 sitemap entries name `https://naqla-chess-test.pages.dev`. Locally verified; the live copies update with the next deploy. A custom domain is one line in `src/lib/site.ts` plus DNS. |
-| Link previews | partial | Open Graph and Twitter tags exist, the image is the app icon, `og:url` is the vercel host. No real share card. |
+| Link previews | partial | Open Graph and Twitter tags exist, the image is the app icon, `og:url` is the Cloudflare Pages host. No real share card. |
 | Share public profiles and games within privacy settings | partial | Public profile pages respect privacy settings. Public game sharing was not verified. |
 | No private content for search engines | partial | Non-public routes get `noindex` set by script at runtime. Crawlers that do not run scripts see the default tags. `robots.txt` does not disallow private paths. |
 
@@ -79,7 +79,7 @@ Status as of 2026-12-06 06:15, main at 8742eff. Strict reading: a line is **done
 | List of services, role, cost, free limits | partial | `docs/external-services.md` lists them. Free-plan limits were not verified today and are marked so. |
 | Single-provider risk | partial | Listed per service. The coach already uses a provider chain. |
 | No paid plan without approval | done | Nothing paid was enabled by this track. Owner statement is the rule in force. |
-| Provider can be swapped | partial | Coach providers are pluggable (`docs/coach-providers.md`). Hosting runs on Cloudflare Pages with Vercel config kept as backup. Supabase is not swappable without work. |
+| Provider can be swapped | partial | Coach providers are pluggable (`docs/coach-providers.md`). Hosting runs on Cloudflare Pages, which is the only host. Supabase is not swappable without work. |
 
 ## 8. Licenses
 
@@ -142,6 +142,8 @@ All of these are additive and safe to re-run; each is applied to the live projec
 | `docs/migration-dm-notification-prefs.sql` | A direct message no longer creates a notification for someone who muted notifications or switched the social category off | `docs/social-dm-schema.sql` still carries the older body of `dm_send`. If that file is re-applied, this fix is silently reverted: adopt the same body there. |
 | `docs/migration-dm-realtime.sql` | Adds `dm_messages` and `dm_threads` to the realtime publication so a message arrives without a reload | The participant SELECT policies were already there; only the publication was missing. |
 
+Note on the generated catalogs: the six notification titles (`friend_request`, `comment`, `reaction`, `message`, `lesson_unlocked`, `achievement`) were hand-corrected in fr, es, de, pt, ru, tr, ur and id to drop the leading word for "new", because the unread card already prints "جديد ·" in front of the title. Running `scripts/translate-catalog.mjs` again is safe and will keep them right, because the English titles no longer carry the word; do not hand-edit them back.
+
 ## 11. Launch decision
 
 | Gate | Status |
@@ -160,8 +162,58 @@ All of these are additive and safe to re-run; each is applied to the live projec
 1. GitHub token with the `workflow` scope (and Actions read) for the CI jobs in `docs/ci/ci.yml.proposed`, and for the one-line Chromium install step in `.github/workflows/ci.yml`.
 2. Cloudflare Turnstile widget (optional but recommended before opening sign-up).
 3. Turn email confirmation back on, with free SMTP (Brevo or similar).
+   Until then every auth email goes out through Supabase's built-in mailer, which is capped at
+   2 messages an hour for the whole project (`rate_limit_email_sent` = 2) and cannot be raised:
+   the Management API refuses with "Custom SMTP required to configure SMTP_SENDER_NAME or
+   RATE_LIMIT_EMAIL_SENT. Missing SMTP_ADMIN_EMAIL, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS
+   fields." That cap is invisible while `mailer_autoconfirm` is on, because signup then sends
+   nothing; it bites the moment confirmation is on or more than two people ask for a password
+   reset in the same hour. Upgrade path, in order: a verified sending domain on a free SMTP
+   provider (Resend 3k/month, Brevo 300/day, Mailgun free trial) entered in Supabase Auth ->
+   Emails -> SMTP settings with the provider's own credentials, then raise
+   `rate_limit_email_sent` to something like 30. Nothing in the app code changes: signup,
+   confirmation resend and password reset already go through Supabase Auth.
 4. Final domain (SEO, redirects, share previews all depend on it).
 5. Confirm the proposed retention and response-time targets, and a real contact address.
 6. A free uptime service account for availability alerts, or a runner we control.
 7. Where backups live and whether to pay for Supabase's daily backups.
 8. The rate limiter now counts people rather than addresses; if a per-person cap of 120 moves a minute is too tight for a tournament format, that is a decision, not a bug.
+
+### Post-handover: commit authorship
+
+Every commit made before 2026-12-06 carries an address that is not his. Counted over all 446
+commits on `main`:
+
+| Author address | Commits |
+| --- | --- |
+| `agent@instinct.com` | 178 |
+| `354584476+nawar012822@users.noreply.github.com` | 168 |
+| `ahmadnawar012822@gmail.com` | 72 |
+| `build@naqla.local` | 11 |
+| `bot@naqla.local` | 8 |
+| `agent@local` | 6 |
+| `agent@naqla.local` | 3 |
+
+28 commits carry a `naqla.local` address and 184 carry an agent address; an auditor opening the
+history sees commits by a machine, not by him. It was deliberately not rewritten on handover day:
+a force-push of `main` breaks every clone and open pull request and needs every track to stop
+pushing at once.
+
+The plan for after the handover:
+
+1. Announce a freeze: no track pushes to `main` for the window.
+2. `git filter-repo --mailmap mailmap.txt` where `mailmap.txt` maps `build@naqla.local`,
+   `bot@naqla.local`, `agent@naqla.local`, `agent@local` and `agent@instinct.com` to
+   `nawar012822 <ahmadnawar012822@gmail.com>`, leaving the noreply address alone.
+3. `git push --force-with-lease origin main`.
+4. Every track re-clones instead of pulling, and any open pull request is reopened from a fresh
+   branch.
+5. From then on every clone sets the author once: `git config user.name nawar012822` and
+   `git config user.email ahmadnawar012822@gmail.com`.
+
+### Post-handover options, deliberately not done today
+
+- **Arabic display face.** Headings and the hero use Cairo at weight 800. At that weight Cairo draws the lam-ain connector as a long, flat bar, which at 25-31px reads as a small gap inside a word such as العب. Measured on 2026-12-06: the effect survives `font-feature-settings` off, `font-kerning: none`, `text-rendering: auto`, and weights 400/600/700/800, and Noto Sans Arabic renders the same join tight. Not changed, because swapping the face changes every heading on the site and that is not a change to make hours before an audit. If it is ever worth doing, it is one `font-family` line on `h1`-`h4` in the design block of `src/styles.css`.
+  The separate defect that was fixed the same day: the hero carried `letter-spacing: -0.9px` (section `h2` -0.4px, brand -0.5px), and negative tracking really does pull Arabic joins apart. All Arabic-bearing tracking is now 0; only Latin strings keep it.
+- **Desktop content width.** The shared page container keeps a 24px side margin at any width, so at 1440 the content runs almost full-bleed and cards read as edge-hugging even though they sit inside the box. Measured 2026-12-06: nothing overflows - `scrollWidth` equals `clientWidth` on `/academy` and `/play` at 390, 768, 1280 and 1440 - so this is a taste question, not a bug. The suggested fix is a `max-width` of 1100-1200px, centred, on the shared content container: a few lines in the design block of `src/styles.css`, but it moves every page at once, which is why it was not done on handover day.
+- **The design pass itself** is one override layer at the end of `src/styles.css` (from the comment "Design pass, 2026-12-06" to the end of the file) plus `public/hero-board.png`. Revert both with `git revert 339c130 87cf403`, or delete the block.

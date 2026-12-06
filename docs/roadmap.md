@@ -273,6 +273,13 @@ In lichess's format the first move of `Moves` is the opponent's setup move and t
 follow. The archive itself was not downloaded during this scoping, so its contents are documented,
 not inspected.
 
+**Content gap found while auditing the bank: every puzzle is white to move.** All 188 authored
+puzzles have the solver playing white (`solverColor` returns `w` for every one of them), so a
+beginner never solves a position as black. The solve screen derives the side from the puzzle and
+says "أنت الأبيض · دورك", so the day a black-to-move puzzle exists the screen and the board flip
+follow it; what is missing is the puzzles, not the plumbing. Any new set, curated or imported,
+should carry a share of black-to-move positions.
+
 **What to import.** 1,000 to 2,000 positions in the 700-1400 rating band, seeded into `public.puzzles`
 as active rows (`id, theme, level, rating, fen, line, active`), served from the database behind the
 existing level, theme and tag filters, with a theme-derived Arabic goal line (for example "كش مات في
@@ -300,3 +307,17 @@ list.
 **Audit.** The bank's promise is that every puzzle is proven at depth 20 and every label measured on
 the board. Imported puzzles cannot carry that promise: for them the audit proves structure (legal
 FEN, the line replays, one move a ply) and that the goal wording matches the theme.
+
+## Academy: the ten-lesson reviews sit in the sequence, not at level ends
+
+The owner asked for a review test every ten lessons, and that is what the academy has: a required
+review after lessons 10, 20, 30 and 40 of the 44, drawn from the ten lessons before it, passing it
+opens the next block. The checkpoints deliberately do **not** follow the level boundaries - every one
+of them falls inside a level (checkpoint 1 is two lessons into level 2, checkpoint 2 is three into
+level 3, checkpoint 3 is three into level 4, checkpoint 4 is four into level 5). Cutting them at level
+ends would have been a different feature from the one he asked for, so do not "tidy" them onto the
+levels. The level quiz is a separate, optional thing and gates nothing.
+
+There is no review after the last block: the last four lessons end the academy, and a required review
+exists to unlock what comes next. **Idea, not a gap:** an optional capstone review after lesson 44, if
+he ever wants one.

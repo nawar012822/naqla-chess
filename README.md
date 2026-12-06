@@ -22,7 +22,7 @@ An Arabic-first chess space built around learning, playing, and reviewing real g
 - Light/dark theme and local interface preferences.
 - Automated tests for legal moves, castling, en passant, promotion, checkmate, PGN round-trip, evaluation maths, piece glyphs, translation key parity and routing.
 - Per-page SEO metadata, `sitemap.xml`, `robots.txt`, installable PWA manifest and an offline app shell.
-- Security headers and a report-only Content Security Policy in `vercel.json`.
+- Security headers and a report-only Content Security Policy in `public/_headers`, served by Cloudflare Pages, the only host.
 - GitHub Actions checks for tests, TypeScript, and production build.
 
 ## Project layout

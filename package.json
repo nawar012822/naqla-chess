@@ -8,13 +8,13 @@
     "build": "node scripts/copy-engine.mjs && tsc -b && vite build && node scripts/site-url.mjs && node -e \"console.log('BUILD OK')\"",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
-    "test": "node --test",
+    "test": "node --test tests/*.test.mjs",
     "backup": "node scripts/backup.mjs",
     "restore-check": "node scripts/restore-check.mjs",
     "rls-live": "node scripts/rls-live.mjs",
     "e2e": "playwright test",
     "scan:secrets": "node scripts/secret-scan.mjs --history",
-    "test:ci": "node scripts/test-ci.mjs"
+    "test:ci": "node scripts/run-test-chunks.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

@@ -23,7 +23,7 @@ Numbers and dates go through `Intl` with the active locale. Text direction is se
 
 ## Routing
 
-A small history-API router in `src/lib/router.tsx` with route metadata in `src/lib/routes.ts`. `Link` renders a real anchor, so middle-click, copy-link and search-engine crawling behave normally. `vercel.json` rewrites unknown paths to `index.html` for the SPA while leaving assets, the engine and the manifest untouched.
+A small history-API router in `src/lib/router.tsx` with route metadata in `src/lib/routes.ts`. `Link` renders a real anchor, so middle-click, copy-link and search-engine crawling behave normally. `public/_redirects` rewrites unknown paths to `index.html` for the SPA while leaving assets, the engine and the manifest untouched.
 
 ## Game state
 

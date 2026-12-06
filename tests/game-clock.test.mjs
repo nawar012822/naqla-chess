@@ -26,15 +26,25 @@ test("an unknown or missing control falls back to the default", () => {
   assert.equal(findTimeControl(undefined).id, "rapid-10-0");
 });
 
-test("white starts with the full time and the clock runs", () => {
+test("the clock waits for the first move, so reading the settings costs nothing", () => {
   const clock = freshClock(rapid, 1000);
+  assert.equal(clock.running, null);
   assert.equal(remainingFor(clock, "w", 1000), 600000);
-  assert.equal(remainingFor(clock, "w", 61000), 540000);
+  assert.equal(remainingFor(clock, "w", 61000), 600000);
   assert.equal(remainingFor(clock, "b", 61000), 600000);
+  assert.equal(flaggedSide(clock, 9999999), null);
+});
+
+test("the first move starts the other side's clock without charging or adding time", () => {
+  const started = afterMove(freshClock(rapid, 0), "w", 5000, 2000);
+  assert.equal(started.w, 600000);
+  assert.equal(started.running, "b");
+  assert.equal(started.startedAt, 5000);
+  assert.equal(remainingFor(started, "b", 6000), 599000);
 });
 
 test("a move charges the mover, adds the increment and hands over", () => {
-  const clock = freshClock(rapid, 0);
+  const clock = handOver(freshClock(rapid, 0), "w", 0);
   const after = afterMove(clock, "w", 4000, 2000);
   assert.equal(after.w, 598000);
   assert.equal(after.b, 600000);
@@ -43,7 +53,7 @@ test("a move charges the mover, adds the increment and hands over", () => {
 });
 
 test("a flag falls only for the side on the move", () => {
-  const clock = freshClock(rapid, 0);
+  const clock = handOver(freshClock(rapid, 0), "w", 0);
   assert.equal(flaggedSide(clock, 599999), null);
   assert.equal(flaggedSide(clock, 600001), "w");
   const after = afterMove(clock, "w", 3000, 0);

@@ -8,11 +8,11 @@ Everything here uses free tools. Nothing in it needs a paid plan.
 | --- | --- | --- |
 | Site and `/api/*` functions | Cloudflare Pages, project `naqla-chess-test` | Deployed from `main` by the build track. |
 | Database, auth, realtime | Supabase free project `kitkcnprrplukogmyddk` | The free plan has **no automatic backups**. Use the scripts below. |
-| Backup host for the site | Vercel (`vercel.json` keeps the same headers) | |
+| Host | Cloudflare Pages, project `naqla-chess-test` (the only host) | |
 
 ## Security headers and limits
 
-- `public/_headers` sets the CSP, `X-Frame-Options`, HSTS, COOP, `Permissions-Policy`, `Referrer-Policy` and cache rules on Cloudflare Pages. `vercel.json` carries the same set for Vercel. Change both together. `tests/headers.test.mjs` guards the important parts.
+- `public/_headers` sets the CSP, `X-Frame-Options`, HSTS, COOP, `Permissions-Policy`, `Referrer-Policy` and cache rules. Cloudflare Pages is the only host, so this file is the only place they live; `tests/headers.test.mjs` guards the important parts.
 - If a new feature loads something from another origin (images, fonts, an API), add that origin to the matching CSP directive, or the browser blocks it. Check the console for `Content Security Policy` errors after every such change.
 - `functions/api/_middleware.ts` limits each client address per `/api` path (coach 20/min, move 120/min, push 60/min, others 60/min) and refuses bodies over 64 KB. Counters live in memory per Cloudflare isolate, so this is a brake on bursts, not an exact quota.
 - Sign-in, sign-up, OTP and token limits are enforced by Supabase Auth for every client (Authentication, Rate Limits). The email-sending limit is low (2 per hour) until custom SMTP is set up.
@@ -110,7 +110,7 @@ So a launch checklist may only claim browser coverage for a machine where `npx p
 
     npm run build
     npx vite preview --port 4173 &
-    node scripts/load-test.mjs --levels 10,25,50,100 --seconds 5
+    node scripts/load-pages.mjs --levels 10,25,50,100 --seconds 5
 
 No dependencies. It keeps N requests in flight against four real routes and reports requests, failures, p50 and p95 per level, then states the highest clean throughput, the worst clean p95, and the first level that produced a failure.
 
@@ -160,6 +160,22 @@ The last two rows are the point: many people behind one address no longer share 
 At 40 concurrent games driven by only two accounts (20 games each, about 720 moves a minute per account) 43 of 240 moves were still refused - all of them the per-user cap, which is 2 moves a second, far past anything a person does while playing one game. **Open:** a hundred *distinct* people behind one office address was not tested, because it needs about a hundred accounts; the per-person keying is what makes that case different from the measured one.
 
 Two honest limits of these numbers: they come from one client address on one machine, so the absolute latencies include this network's distance to Cloudflare (roughly 0.9 s per move even at 5 games), and they do not measure many *different* addresses. The database ceiling itself is still unknown; the limiter refuses long before the database is stressed.
+
+## CI: what the check proves, and what it does not
+
+`.github/workflows/ci.yml` runs on every push to main: `npm install`, `npm test`, `npm run typecheck`, `npm run build`. That is the whole check; there is no browser step and no database step.
+
+`npm test` is `node --test tests/*.test.mjs`. Do not change it to a bare `node --test`: that runs every file Node thinks is a test, anywhere in the repository, and Node counts `*-test.mjs` as one. On 2026-12-06 that executed `scripts/load-test.mjs`, a load generator that needs a server on port 4173, which CI never starts, so every push was red from `fa8c2ab` until `3e000c5` - seven commits in a row, none of them individually broken. The directory form `node --test tests/` does not work either: on Node 22.23.5 it treats the directory as a module and dies with `MODULE_NOT_FOUND`. The shell-expanded form above is the one that works, and `tests/test-discovery.test.mjs` fails if it changes, if a file under `scripts/` is named like a test, or if the suite loses files.
+
+`npm run test:ci` runs the same suite in chunks (`scripts/run-test-chunks.mjs`). Files that start PGlite or a browser run one at a time, because four at once made green files fail depending on who else was running; a file that fails beside its neighbours is retried once on its own, and a file that only passes on that retry is printed by name rather than hidden.
+
+The project's GitHub token cannot read Actions runs, check-runs or commit status - all three answer `403 Resource not accessible by personal access token` - so the conclusion of a run cannot be read through the API. What can be said, and how to say it:
+
+- **Proven:** the workflow's own steps pass, in order, on a fresh clone of the exact commit, with each exit code named.
+- **Not proven:** that the Actions run concluded green. Nobody can read that from here.
+- **Observed:** no failure email in the owner's inbox as of a stated time. A failure emails within about two minutes; silence is weak evidence and only while the inbox is current.
+
+Never write "CI green" on the strength of the steps alone. A green run sends no email, so silence plus passing steps is the strongest honest claim available, and it is weaker than the run's own conclusion.
 
 ## Incident steps
 
