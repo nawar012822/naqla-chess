@@ -9,6 +9,7 @@ import {
   type ChessComGameSummary,
 } from "../lib/chesscom.ts";
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
+import { formatDate } from "../i18n/translate.ts";
 
 const RECENT_MONTHS = 3;
 const MAX_GAMES = 24;
@@ -59,7 +60,7 @@ export function ChessComImport({ onImport }: { onImport: (pgn: string, summary: 
   const [chosen, setChosen] = useState("");
 
   // Latin digits in Arabic too: game dates read better next to ratings and move numbers.
-  const dateFormat = new Intl.DateTimeFormat(locale === "ar-EG" ? "ar-EG-u-nu-latn" : locale, { dateStyle: "medium" });
+  const dateFormat = { format: (date: Date) => formatDate(locale, date) };
 
   async function load(event: FormEvent) {
     event.preventDefault();
