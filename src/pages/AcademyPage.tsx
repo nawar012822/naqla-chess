@@ -108,10 +108,11 @@ export function AcademyPage() {
     <section className="content-page academy-page">
       <PageHeading eyebrow={t("academy.eyebrow")} title={t("academy.title")} intro={t("academy.intro")} />
       {!quizOpen && !reviewQuizOpen && !open && !requested && (
-        <div className="academy-progress" role="status">
+        <div className="academy-progress" role="group" aria-label={t("academy.daily")} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
           <button type="button" className="text-button academy-daily-link" onClick={() => setDailyOpen(true)}>
-            {t("academy.daily")} <span aria-hidden="true">{isRtl ? "←" : "→"}</span>
+            {dailyDoneToday ? t("academy.dailyAgain") : t("academy.daily")} <span aria-hidden="true">{isRtl ? "←" : "→"}</span>
           </button>
+          <span className="academy-streak">{t("academy.dailyStreak")}: {stats.dailyStreak}</span>
         </div>
       )}
       {requested && gate && !reviewQuizOpen && !quizOpen && (
@@ -296,17 +297,7 @@ export function AcademyPage() {
         </div>
       )}
       {!quizOpen && !reviewQuizOpen && !open && !requested && (
-        <>
-          <div className="academy-daily" role="group" aria-label={t("academy.daily")}>
-            <div>
-              <strong>{t("academy.daily")}</strong>
-              <span>{dailyDoneToday ? t("academy.dailyDone") : t("academy.dailyIntro")}</span>
-              <span className="academy-streak">{t("academy.dailyStreak")}: {stats.dailyStreak}</span>
-            </div>
-            <button type="button" className="primary-button" onClick={() => setDailyOpen(true)}>{dailyDoneToday ? t("academy.dailyAgain") : t("academy.dailyStart")}</button>
-          </div>
-          <p className="academy-growing">{t("academy.growing")}</p>
-        </>
+        <p className="academy-growing">{t("academy.growing")}</p>
       )}
     </section>
   );
