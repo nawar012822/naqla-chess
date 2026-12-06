@@ -37,7 +37,7 @@ function normalize(san: string): string {
 }
 
 export function AcademyPage() {
-  const { t, locale } = useI18n();
+  const { t, locale, isRtl } = useI18n();
   const [completed, setCompleted] = useState<string[]>(readCompleted);
   const [openId, setOpenId] = useState<string | null>(null);
   const [quizLevel, setQuizLevel] = useState<string | null>(null);
@@ -99,6 +99,11 @@ export function AcademyPage() {
 
   const stats = academyStats(completed, todayKey);
 
+  const doneCount = completed.filter((id) => shownLessons.some((lesson) => lesson.id === id)).length;
+  const currentLesson = shownLessons.find((lesson) => !completed.includes(lesson.id)) ?? shownLessons[shownLessons.length - 1];
+  const currentLevel = currentLesson ? levels.find((level) => level.id === currentLesson.level) : undefined;
+  const currentPosition = currentLesson ? positionOf(shownLessons, currentLesson.id) : 0;
+
   return (
     <section className="content-page academy-page">
       <PageHeading eyebrow={t("academy.eyebrow")} title={t("academy.title")} intro={t("academy.intro")} />
@@ -107,8 +112,33 @@ export function AcademyPage() {
           <strong>{completed.filter((id) => shownLessons.some((lesson) => lesson.id === id)).length}</strong>
           <span>{t("academy.progressOf")} {shownLessons.length}</span>
           <button type="button" className="text-button academy-daily-link" onClick={() => setDailyOpen(true)}>
-            {t("academy.daily")}
+            {t("academy.daily")} <span aria-hidden="true">{isRtl ? "←" : "→"}</span>
           </button>
+        </div>
+      )}
+      {!quizOpen && !reviewQuizOpen && !open && !requested && currentLesson && (
+        <div className="academy-orient" style={{ display: "grid", gap: "6px", margin: "0 0 12px" }}>
+          <p style={{ margin: 0, fontSize: "var(--fs-sm)", fontWeight: 700, color: "var(--green)" }}>
+            {currentLevel ? currentLevel.title[locale] + " · " : ""}
+            {t("academy.lessonOf", { n: currentPosition, total: shownLessons.length })}
+          </p>
+          <div
+            role="progressbar"
+            aria-label={t("academy.progressLabel")}
+            aria-valuemin={0}
+            aria-valuemax={shownLessons.length}
+            aria-valuenow={doneCount}
+            style={{ height: "6px", borderRadius: "99px", background: "var(--line)", overflow: "hidden" }}
+          >
+            <div
+              style={{
+                height: "100%",
+                borderRadius: "99px",
+                background: "var(--green)",
+                width: (shownLessons.length ? Math.round((doneCount / shownLessons.length) * 100) : 0) + "%",
+              }}
+            />
+          </div>
         </div>
       )}
       {requested && gate && !reviewQuizOpen && !quizOpen && (
@@ -177,7 +207,13 @@ export function AcademyPage() {
                     <h2 id={`level-${level.id}`}>{level.title[locale]}</h2>
                     <p>{level.goal[locale]}</p>
                   </div>
-                  <span className="level-count" dir="ltr">{doneInLevel} / {inLevel.length}</span>
+                  <span className="level-count">
+                    {doneInLevel === 0
+                      ? t("academy.levelMetaNone", { total: inLevel.length })
+                      : doneInLevel === inLevel.length
+                        ? t("academy.levelMetaAll", { total: inLevel.length })
+                        : t("academy.levelMeta", { total: inLevel.length, done: doneInLevel })}
+                  </span>
                   {isLevelReady(level.id) && <span className="lesson-badge level-ready">{t("academy.quizReady")}</span>}
                   {!isLevelReady(level.id) && (
                     <button type="button" className="text-button level-quiz-button" onClick={() => setQuizLevel(level.id)}>
@@ -197,7 +233,13 @@ export function AcademyPage() {
                           <h3 id={`path-${path.id}`}>{path.title[locale]}</h3>
                           <p>{path.goal[locale]}</p>
                         </div>
-                        <span className="path-count" dir="ltr">{doneInPath} / {pathLessons.length}</span>
+                        <span className="path-count">
+                          {doneInPath === 0
+                            ? t("academy.levelMetaNone", { total: pathLessons.length })
+                            : doneInPath === pathLessons.length
+                              ? t("academy.levelMetaAll", { total: pathLessons.length })
+                              : t("academy.levelMeta", { total: pathLessons.length, done: doneInPath })}
+                        </span>
                       </header>
                       <ul className="lesson-list">
                         {pathLessons.map((lesson) => {
@@ -216,7 +258,12 @@ export function AcademyPage() {
                                   {isNext && !done && <span className="lesson-badge lesson-badge-next">{t("academy.next")}</span>}
                                 </div>
                                 <h2>{lesson.title[locale]}</h2>
-                                <p>{lesson.goal[locale]}</p>
+                                <p>
+                                  {lesson.can[locale]}{" "}
+                                  <span style={{ whiteSpace: "nowrap" }}>
+                                    · {lesson.minutes} {t("academy.minutes")}
+                                  </span>
+                                </p>
                                 {lessonGate ? (
                                   <button type="button" className="primary-button lesson-locked" onClick={() => setOpenId(lesson.id)}>
                                     {t("academy.locked")} <span aria-hidden="true">🔒</span>

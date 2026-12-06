@@ -83,6 +83,10 @@ export type Lesson = {
   icon: string;
   title: Localized;
   goal: Localized;
+  /** One line for the card: what the learner can do after this lesson, in plain words. */
+  can: Localized;
+  /** How long the lesson takes, in minutes. A whole number; the card renders it with Latin digits. */
+  minutes: number;
   points: Record<Locale, string[]>;
   practice: LessonPractice;
   /** When set, the lesson offers a button that opens the named page. */
@@ -106,6 +110,9 @@ const beginnerLessons: Lesson[] = [
       "ar-EG": "تتعرف على الرقعة وإزاي كل مربع له اسم.",
       en: "Get to know the board and how every square has a name.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعرف أسماء المربعات وتحرّك الملك على الرقعة", en: "Name the squares and move the king on the board" },
+    minutes: 4,
     points: {
       "ar-EG": [
         "الشطرنج لعبة بين لاعبين على رقعة فيها 64 مربع، فاتح وغامق بالتبادل.",
@@ -142,6 +149,9 @@ const beginnerLessons: Lesson[] = [
       "ar-EG": "تتعلم إزاي تاخد قطعة الخصم.",
       en: "Learn how to take an enemy piece.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتاخد قطعة الخصم من على الرقعة", en: "Take an enemy piece off the board" },
+    minutes: 4,
     points: {
       "ar-EG": [
         "عشان تاخد قطعة الخصم، حرّك قطعتك على مربعها. القطعة المأخوذة بتتشال من الرقعة.",
@@ -178,6 +188,9 @@ const beginnerLessons: Lesson[] = [
       "ar-EG": "تعرف الرخ وإزاي بيتحرك.",
       en: "Know the rook and how it moves.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتحرّك الرخ في الصف والعمود وتاخد بيه", en: "Move the rook along ranks and files, and take with it" },
+    minutes: 5,
     points: {
       "ar-EG": [
         "الرخ شكله زي برج القلعة. بيبدأ في أركان الرقعة.",
@@ -212,6 +225,9 @@ const beginnerLessons: Lesson[] = [
       "ar-EG": "تعرف الفيل وإنه بيمشي بالقطري.",
       en: "Know the bishop and that it moves diagonally.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتحرّك الفيل بالقطري على لونه", en: "Move the bishop diagonally on its colour" },
+    minutes: 5,
     points: {
       "ar-EG": [
         "الفيل عليه شق من فوق، زي طاقية. بيبدأ جنب الملك والوزير.",
@@ -246,6 +262,9 @@ const beginnerLessons: Lesson[] = [
       "ar-EG": "تعرف الوزير: أقوى قطعة في اللعبة.",
       en: "Know the queen: the strongest piece in the game.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتحرّك الوزير في أي اتجاه على الرقعة", en: "Move the queen in any direction" },
+    minutes: 5,
     points: {
       "ar-EG": [
         "الوزير عليه تاج. بيبدأ جنب الملك، على المربع بلونه.",
@@ -280,6 +299,9 @@ const beginnerLessons: Lesson[] = [
       "ar-EG": "تعرف الحصان وحركته المختلفة.",
       en: "Know the knight and its different move.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتحرّك الحصان على شكل حرف L", en: "Move the knight in its L shape" },
+    minutes: 6,
     points: {
       "ar-EG": [
         "الحصان شكله راس حصان.",
@@ -314,6 +336,9 @@ const beginnerLessons: Lesson[] = [
       "ar-EG": "تعرف الملك: أهم قطعة في اللعبة.",
       en: "Know the king: the most important piece.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتحرّك الملك مربع واحد وتعرف ليه هو أهم قطعة", en: "Move the king one square and see why it matters most" },
+    minutes: 4,
     points: {
       "ar-EG": [
         "لو الملك اتحاصر وماقدرش ينقذ نفسه، اللعبة بتنتهي وبتخسر.",
@@ -348,6 +373,9 @@ const beginnerLessons: Lesson[] = [
       "ar-EG": "تعرف البيدق: أصغر قطعة وأكتر قطعة عندك.",
       en: "Know the pawn: the smallest piece and the one you have most of.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتحرّك البيدق لقدام وتاخد بيه بالقطري", en: "Push a pawn forward and take with it diagonally" },
+    minutes: 6,
     points: {
       "ar-EG": [
         "عندك 8 بيادق، في الصف التاني قدام باقي القطع. البيدق أصغر قطعة.",
@@ -388,6 +416,9 @@ const rulesLessons: Lesson[] = [
       "ar-EG": "تفرّق بين الكش والكش مات، وتعرف الردود الثلاثة على الكش.",
       en: "Tell check apart from checkmate, and know the three answers to a check.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتشوف الكش وتلاقي الرد المناسب عليه", en: "Spot a check and answer it" },
+    minutes: 6,
     points: {
       "ar-EG": [
         "الكش معناه إن ملكك مهدد، ولازم ترد عليه في نفس النقلة.",
@@ -426,6 +457,9 @@ const rulesLessons: Lesson[] = [
       "ar-EG": "تشوف الكش مات قبل ما تلعبه، وتعرف ليه الملك مش لاقي مكان.",
       en: "See a mate before you play it, and know why the king has nowhere to go.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتدّي كش مات في نقلة واحدة", en: "Play checkmate in one move" },
+    minutes: 6,
     points: {
       "ar-EG": [
         "قبل أي نقلة، بص على ملك الخصم: حواليه قطع بتقفله؟",
@@ -475,6 +509,9 @@ const rulesLessons: Lesson[] = [
         "Before you move, ask: does that king still have a square to go to? Or is this checkmate?",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتفرّق بين التعادل والفوز لما الملك يتقفل", en: "Tell a draw from a win when the king is stuck" },
+    minutes: 5,
     practice: {
       fen: "7k/8/5K2/8/8/8/8/6Q1 w - - 0 1",
       solutions: ["Qg7#"],
@@ -493,6 +530,9 @@ const rulesLessons: Lesson[] = [
       "ar-EG": "توصل بيدقك للصف الأخير وتحوّله لملكة.",
       en: "Walk a pawn to the last rank and turn it into a queen.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتوصل بالبيدق لآخر صف وتبدّله بملكة", en: "Walk a pawn to the last rank and promote it" },
+    minutes: 5,
     points: {
       "ar-EG": [
         "أي بيدق يوصل للصف الأخير بيتحوّل لأي قطعة تختارها، إلا الملك.",
@@ -531,6 +571,9 @@ const rulesLessons: Lesson[] = [
       "ar-EG": "تاخد بيدق عدا جنب بيدقك بنقلتين في نقلة واحدة.",
       en: "Capture a pawn that slipped past yours in one move.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتاخد بيدق عدا جنب بيدقك", en: "Take a pawn that runs past yours" },
+    minutes: 5,
     points: {
       "ar-EG": [
         "لما بيدق الخصم يتحرك نقلتين ويقف جنب بيدقك، تقدر تاخده كأنه كان نقلة واحدة.",
@@ -580,6 +623,9 @@ const rulesLessons: Lesson[] = [
         "You cannot castle out of check, or through a square that is under attack.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتبيّت ملكك وتطلّع الرخ في نقلة واحدة", en: "Castle to safety and bring the rook out in one move" },
+    minutes: 5,
     practice: {
       fen: "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 1",
       solutions: ["O-O"],
@@ -609,6 +655,9 @@ const rulesLessons: Lesson[] = [
         "The rules are the same as short castling: neither the king nor the rook has moved, and no check.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتبيّت ناحية الرخ البعيد", en: "Castle on the far side of the board" },
+    minutes: 5,
     practice: {
       fen: "r1bqkb1r/pp3ppp/2nppn2/6B1/3NP3/2N5/PPPQ1PPP/R3KB1R w KQkq - 0 1",
       solutions: ["O-O-O"],
@@ -627,6 +676,9 @@ const rulesLessons: Lesson[] = [
       "ar-EG": "تطلع قطعك، تأمّن ملكك، وتوصل لموقف مريح من غير مغامرات.",
       en: "Get your pieces out, keep the king safe, and reach a comfortable position without adventures.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتفتح لعبتك وتأمّن ملكك في أول ست نقلات", en: "Open the game and keep your king safe in six moves" },
+    minutes: 8,
     points: {
       "ar-EG": [
         "ابدأ بتحريك بيدق من اللي في النص قدام الملك أو الملكة، عشان يفتح طريق الفيل والملكة.",
@@ -665,6 +717,9 @@ const rulesLessons: Lesson[] = [
       "ar-EG": "تعرف امتى تاخد قطعة وامتى تسيبها، وليه البيدق مش زي الملكة.",
       en: "Know when to trade and when to hold, and why a pawn is not a queen.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعرف قيمة كل قطعة وامتى تبدّل", en: "Learn what each piece is worth and when to trade" },
+    minutes: 6,
     points: {
       "ar-EG": [
         "البيدق 1، الحصان والفيل 3، الرخ 5، الملكة 9.",
@@ -718,6 +773,9 @@ const intermediateLessons: Lesson[] = [
         "Look for two pieces on the same line, with the bigger one in front.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتشوك قطعتين وتكسب اللي وراها", en: "Skewer two pieces and win the one behind" },
+    minutes: 6,
     practice: {
       fen: "3r4/8/8/8/3k4/8/8/R5K1 w - - 0 1",
       solutions: ["Rd1+"],
@@ -747,6 +805,9 @@ const intermediateLessons: Lesson[] = [
         "Ask yourself: does the enemy king have a square to run to?",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعمل مات على ملك محبوس ورا بيادقه", en: "Mate a king trapped behind its own pawns" },
+    minutes: 6,
     practice: {
       fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
       solutions: ["Rd8#"],
@@ -776,6 +837,9 @@ const intermediateLessons: Lesson[] = [
         "Move only one rook at a time, and keep the other protecting it.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعمل مات بالرخين نقلة ورا نقلة", en: "Mate with two rooks, one step at a time" },
+    minutes: 7,
     practice: {
       fen: "7k/8/8/8/8/8/R7/1R5K w - - 0 1",
       solutions: ["Rb7", "Ra7", "Rg1"],
@@ -805,6 +869,9 @@ const intermediateLessons: Lesson[] = [
         "A window is the cheapest protection against mate on the last row.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتفتح مربع هروب لملكك قبل ما المات يجي", en: "Make room for your king before the mate lands" },
+    minutes: 5,
     practice: {
       fen: "r5k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1",
       solutions: ["h3", "g3", "f3", "h4", "g4", "f4"],
@@ -823,6 +890,9 @@ const intermediateLessons: Lesson[] = [
       "ar-EG": "تهاجم قطعتين بنقلة واحدة، وتكسب واحدة منهم.",
       en: "Attack two pieces with one move, and win one of them.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتهاجم قطعتين بنقلة واحدة وتكسب واحدة", en: "Attack two pieces with one move and win one" },
+    minutes: 6,
     points: {
       "ar-EG": [
         "الحصان أفضل قطعة في الشوكة لأنه بيغير اتجاهه فجأة.",
@@ -872,6 +942,9 @@ const intermediateLessons: Lesson[] = [
         "Before you play it, make sure nothing can take the pawn.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعمل شوكة ببيدق على قطعتين كبار", en: "Fork two big pieces with a pawn" },
+    minutes: 6,
     practice: {
       fen: "7k/8/2r1r3/8/3P4/8/8/Q5K1 w - - 0 1",
       solutions: ["d5+"],
@@ -901,6 +974,9 @@ const intermediateLessons: Lesson[] = [
         "Look for an unprotected piece on the same diagonal or row.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتكش وتاخد في نفس النقلة", en: "Check and take on the same move" },
+    minutes: 6,
     practice: {
       fen: "6k1/8/8/8/2r5/8/PP6/3Q2K1 w - - 0 1",
       solutions: ["Qd5+"],
@@ -919,6 +995,9 @@ const intermediateLessons: Lesson[] = [
       "ar-EG": "تجمّد قطعة الخصم في مكانها لأنها لو اتحركت تكشف ملكه.",
       en: "Freeze an enemy piece in place, because moving it would expose its king.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتجمّد قطعة الخصم في مكانها", en: "Pin an enemy piece so it cannot move" },
+    minutes: 6,
     points: {
       "ar-EG": [
         "التثبيت قطعة قدام قطعة أهم منها على نفس الخط.",
@@ -958,6 +1037,9 @@ const intermediateLessons: Lesson[] = [
       "ar-EG": "تحرّك قطعة فتفتح الطريق لقطعة تانية تكش، والاتنين يكشّوا مع بعض.",
       en: "Move one piece out of the way so another checks too, with both attacking at once.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتكش بقطعتين في نفس الوقت", en: "Give check with two pieces at once" },
+    minutes: 7,
     points: {
       "ar-EG": [
         "الكشف لما قطعة تتحرك وتفتح الطريق لقطعة تانية على نفس الخط.",
@@ -1007,6 +1089,9 @@ const intermediateLessons: Lesson[] = [
         "Ask: if I move this piece, who is behind it and what does it attack?",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتاخد حاجة وتكش في نفس النقلة", en: "Win a piece and give check with one move" },
+    minutes: 7,
     practice: {
       fen: "4k3/8/8/8/4N3/2q5/8/4R1K1 w - - 0 1",
       solutions: ["Nxc3+"],
@@ -1040,6 +1125,9 @@ const advancedLessons: Lesson[] = [
         "In this example, if Black takes the queen: the bishop takes a pawn with check, and then the knight gives mate.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتضحي بقطعة عشان توصل للمات", en: "Give up a piece to reach the mate" },
+    minutes: 7,
     practice: {
       fen: "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
       solutions: ["Nxe5"],
@@ -1058,6 +1146,9 @@ const advancedLessons: Lesson[] = [
       "ar-EG": "تعرف امتى ملكك يقدر يلحق البيدق قبل ما يترقّى.",
       en: "Know when your king can catch a running pawn before it promotes.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعرف ملكك يلحق البيدق ولا لأ", en: "Know whether your king catches the pawn" },
+    minutes: 6,
     points: {
       "ar-EG": [
         "الملك بيقف قدام البيدق، مش وراه.",
@@ -1108,6 +1199,9 @@ const advancedLessons: Lesson[] = [
         "Do not rush the pawn. Clear the way with the king first.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتكسب نهاية ملك وبيدق ضد ملك", en: "Win king and pawn against a lone king" },
+    minutes: 8,
     practice: {
       fen: "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
       solutions: ["Kd6", "Kf6"],
@@ -1137,6 +1231,9 @@ const advancedLessons: Lesson[] = [
         "Put your rook on an open file first, then go up to the seventh row.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتحط الرخ في الصف السابع وتاكل بيادق", en: "Put the rook on the seventh rank and eat pawns" },
+    minutes: 6,
     practice: {
       fen: "7k/pp3pp1/7p/8/8/8/PP3PPP/3R2K1 w - - 0 1",
       solutions: ["Rd7"],
@@ -1166,6 +1263,9 @@ const advancedLessons: Lesson[] = [
         "Count all the replies before you play, and watch out for stalemate.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعمل مات بملكك ووزيرك مع بعض", en: "Mate with your king and queen together" },
+    minutes: 7,
     practice: {
       fen: "7k/8/4K3/8/8/8/Q7/8 w - - 0 1",
       solutions: ["Kf7"],
@@ -1195,6 +1295,9 @@ const advancedLessons: Lesson[] = [
         "Your king walks behind the pawn and protects it, and the pawn makes room for the king.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتحرّك البيدق الحر في الوقت الصح", en: "Push a passed pawn at the right moment" },
+    minutes: 6,
     practice: {
       fen: "8/6k1/1P6/8/7p/8/8/6K1 w - - 0 1",
       solutions: ["b7"],
@@ -1213,6 +1316,9 @@ const advancedLessons: Lesson[] = [
       "ar-EG": "تلاقي القطعة اللي مش بتعمل حاجة وتحطها في مكان بتشتغل فيه.",
       en: "Find the piece that does nothing and put it where it works.",
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتحسّن أسوأ قطعة عندك", en: "Improve your worst piece" },
+    minutes: 7,
     points: {
       "ar-EG": [
         "قبل أي خطة، اسأل: إيه أسوأ قطعة عندي؟",
@@ -1262,6 +1368,9 @@ const advancedLessons: Lesson[] = [
         "When you are behind, do the opposite: keep the pieces on the board.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتبسّط اللعبة وانت متقدم بتبديل الوزراء", en: "Trade queens and simplify while you are ahead" },
+    minutes: 6,
     practice: {
       fen: "3qk3/8/8/8/8/8/3Q4/R3K3 w - - 0 1",
       solutions: ["Qxd8+"],
@@ -1291,6 +1400,9 @@ const advancedLessons: Lesson[] = [
         "Once the mate is stopped, every other plan can wait. The king comes first.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتلاقي النقلة اللي بتقفل المات الجاي", en: "Find the move that stops mate in one" },
+    minutes: 6,
     practice: {
       fen: "6k1/2b2ppp/8/1b6/7q/8/PPP2PPP/R1RQ2K1 w - - 0 1",
       solutions: ["h3", "g3"],
@@ -1324,6 +1436,9 @@ const expertLessons: Lesson[] = [
         "Write down your repeating mistakes. Knowing your own habits improves you fastest.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتلاقي القطعة اللي سايبها الخصم من غير حماية", en: "Find what your opponent left undefended" },
+    minutes: 7,
     practice: {
       fen: "6k1/8/8/3q4/8/4N3/8/4K3 w - - 0 1",
       solutions: ["Nxd5"],
@@ -1353,6 +1468,9 @@ const expertLessons: Lesson[] = [
         "When the number jumps your way, something opened in the position: a loose piece, or a check that wins material.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتقرأ شريط التقييم وتعرف فين اللعبة اتقلبت", en: "Read the evaluation bar and find the turning point" },
+    minutes: 6,
     practice: {
       fen: "3q3k/8/8/4N3/8/8/8/6K1 w - - 0 1",
       solutions: ["Nf7+"],
@@ -1383,6 +1501,9 @@ const expertLessons: Lesson[] = [
         "Write the mistake in one line after each game, and read those lines before the next one.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هترجع لموقف غلط وتلاقي النقلة الصح", en: "Go back to a wrong turn and find the right move" },
+    minutes: 8,
     practice: {
       fen: "r4k2/p2n1ppp/8/8/Q7/8/PP3PPP/6K1 w - - 0 1",
       solutions: ["Qxd7"],
@@ -1413,6 +1534,9 @@ const expertLessons: Lesson[] = [
         "The usual fix is a small pawn move in front of the king (g6), your queen on e7 to defend, or d5 to open your pieces.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعاقب أشهر غلطة في البدايات", en: "Punish the most common opening mistake" },
+    minutes: 6,
     practice: {
       fen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/5N2/PPPP1PPP/RNB1K2R w KQkq - 4 3",
       solutions: ["Qxf7#"],
@@ -1443,6 +1567,9 @@ const expertLessons: Lesson[] = [
         "The opposition is the key to king and pawn endings.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتقفل ملك الخصم وتكسب النهاية", en: "Take the opposition and win the ending" },
+    minutes: 7,
     practice: {
       fen: "8/4k3/8/8/3KP3/8/8/8 w - - 0 1",
       solutions: ["Ke5"],
@@ -1472,6 +1599,9 @@ const expertLessons: Lesson[] = [
         "After the rook takes, the knight finishes with mate. Count both moves before you sacrifice.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعمل مات على ملك محبوس بقطعه", en: "Mate a king smothered by its own pieces" },
+    minutes: 7,
     practice: {
       fen: "5r1k/6pp/4Q3/4N3/2B5/8/5PPP/6K1 w - - 0 1",
       solutions: ["Qg8+", "Ng6+"],
@@ -1501,6 +1631,9 @@ const expertLessons: Lesson[] = [
         "The idea: shut every square, then give check.",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتعمل مات على الحافة بالحصان والرخ", en: "Mate on the edge with knight and rook" },
+    minutes: 7,
     practice: {
       fen: "8/4N1pk/8/8/8/8/1K6/R7 w - - 0 1",
       solutions: ["Rh1#"],
@@ -1530,6 +1663,9 @@ const expertLessons: Lesson[] = [
         "This is also the key question after a game: was there an unprotected piece we missed?",
       ],
     },
+    /** One line for the card: what the learner walks away able to do, and how long it takes. */
+    can: { "ar-EG": "هتختار القطعة الآمنة لما يبقى قدامك اختيارين", en: "Choose the safe capture when two are offered" },
+    minutes: 5,
     practice: {
       fen: "4k3/8/2p5/3n3b/5N2/8/8/4K3 w - - 0 1",
       solutions: ["Nxh5"],
