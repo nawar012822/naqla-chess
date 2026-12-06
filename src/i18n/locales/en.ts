@@ -174,7 +174,7 @@ export const en: Catalog = {
   "admin.sections": "Admin sections",
   "admin.tab.overview": "Overview",
   "admin.tab.languages": "Languages",
-  "admin.langNote": "Read only: coverage and missing wording per language. The text is edited in the locale files. Anything saved through the translation editor is staged for the next build and does not change the live site yet.",
+  "admin.langNote": "Read only: coverage and missing wording per language. The text is edited in the locale files; anything saved in the translation table now loads with the site and shows straight away.",
   "admin.langState.ready": "ready",
   "admin.langState.machine": "machine",
   "admin.langState.pending": "pending",

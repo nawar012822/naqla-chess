@@ -8,6 +8,7 @@ import {
   isMachineTranslated,
   translationState,
   type TranslationState,
+  setRuntimeOverrides,
   translate,
   type Locale,
   type MessageKey,
@@ -15,6 +16,7 @@ import {
   type UiLocale,
 } from "./translate.ts";
 import { LOCALES, type LocaleMeta } from "./locales/registry.ts";
+import { loadRuntimeOverrides } from "./runtime-overrides.ts";
 
 export type I18nValue = {
   /** The chosen interface language. */
@@ -39,12 +41,25 @@ const I18nContext = createContext<I18nValue | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<UiLocale>(() => readLocale() ?? defaultLocale);
+  // Bumped when the panel's text arrives, so every screen re-renders with it.
+  const [overridesRevision, setOverridesRevision] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const map = await loadRuntimeOverrides();
+      if (cancelled || !map) return;
+      setRuntimeOverrides(map);
+      setOverridesRevision((n) => n + 1);
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
     root.lang = htmlLangFor(locale);
     root.dir = dirFor(locale);
-  }, [locale]);
+  }, [locale, overridesRevision]);
 
   const setLocale = useCallback((next: UiLocale) => {
     setLocaleState(next);
