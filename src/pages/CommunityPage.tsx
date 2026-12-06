@@ -87,7 +87,6 @@ export function CommunityPage() {
   // they stay hidden and the feed behaves exactly as it does today.
   const [topicsReady, setTopicsReady] = useState(true);
   const [composerFor, setComposerFor] = useState<Topic>("general");
-  const stripRef = useRef<HTMLDivElement | null>(null);
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [error, setError] = useState<CommunityErrorCode | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -175,13 +174,6 @@ export function CommunityPage() {
     setComposerFor(composerTopic(topic));
   }, [topic]);
 
-  // The strip scrolls sideways rather than pushing the page wide; the chosen chip is brought into
-  // view with block: 'nearest', so the page itself never moves vertically.
-  useEffect(() => {
-    const strip = stripRef.current;
-    const active = strip?.querySelector<HTMLElement>(".topic-chip.is-active");
-    active?.scrollIntoView({ block: "nearest", inline: "center" });
-  }, [topic]);
 
   const refresh = useCallback(() => setReload((value) => value + 1), []);
 
@@ -334,7 +326,7 @@ export function CommunityPage() {
       {view === "posts" && (
         <>
       {topicsReady && (
-      <div className="topic-strip" role="tablist" aria-label={t("community.topicsLabel")} ref={stripRef}>
+      <div className="topic-strip" role="tablist" aria-label={t("community.topicsLabel")}>
         <button
           type="button"
           role="tab"
