@@ -161,6 +161,22 @@ At 40 concurrent games driven by only two accounts (20 games each, about 720 mov
 
 Two honest limits of these numbers: they come from one client address on one machine, so the absolute latencies include this network's distance to Cloudflare (roughly 0.9 s per move even at 5 games), and they do not measure many *different* addresses. The database ceiling itself is still unknown; the limiter refuses long before the database is stressed.
 
+## CI: what the check proves, and what it does not
+
+`.github/workflows/ci.yml` runs on every push to main: `npm install`, `npm test`, `npm run typecheck`, `npm run build`. That is the whole check; there is no browser step and no database step.
+
+`npm test` is `node --test tests/*.test.mjs`. Do not change it to a bare `node --test`: that runs every file Node thinks is a test, anywhere in the repository, and Node counts `*-test.mjs` as one. On 2026-12-06 that executed `scripts/load-test.mjs`, a load generator that needs a server on port 4173, which CI never starts, so every push was red from `fa8c2ab` until `3e000c5` - seven commits in a row, none of them individually broken. The directory form `node --test tests/` does not work either: on Node 22.23.5 it treats the directory as a module and dies with `MODULE_NOT_FOUND`. The shell-expanded form above is the one that works, and `tests/test-discovery.test.mjs` fails if it changes, if a file under `scripts/` is named like a test, or if the suite loses files.
+
+`npm run test:ci` runs the same suite in chunks (`scripts/run-test-chunks.mjs`). Files that start PGlite or a browser run one at a time, because four at once made green files fail depending on who else was running; a file that fails beside its neighbours is retried once on its own, and a file that only passes on that retry is printed by name rather than hidden.
+
+The project's GitHub token cannot read Actions runs, check-runs or commit status - all three answer `403 Resource not accessible by personal access token` - so the conclusion of a run cannot be read through the API. What can be said, and how to say it:
+
+- **Proven:** the workflow's own steps pass, in order, on a fresh clone of the exact commit, with each exit code named.
+- **Not proven:** that the Actions run concluded green. Nobody can read that from here.
+- **Observed:** no failure email in the owner's inbox as of a stated time. A failure emails within about two minutes; silence is weak evidence and only while the inbox is current.
+
+Never write "CI green" on the strength of the steps alone. A green run sends no email, so silence plus passing steps is the strongest honest claim available, and it is weaker than the run's own conclusion.
+
 ## Incident steps
 
 1. Site broken after a deploy: Cloudflare Pages, Deployments, roll back to the last good one.
