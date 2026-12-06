@@ -1545,8 +1545,6 @@ export const fr = {
   "exp.contrastHint": "Des couleurs plus claires et des bordures plus épaisses.",
   "exp.reduceMotion": "Réduire les mouvements",
   "exp.reduceMotionHint": "Arrête les transitions et les mouvements. Suit automatiquement les paramètres de votre appareil.",
-  "exp.sound": "Sons des coups",
-  "exp.soundHint": "Un ton doux à chaque coup, plus marqué sur une prise, un échec ou la fin de la partie.",
   "notif.settingsTitle": "Notifications",
   "notif.dismiss": "Rejeter",
   "notif.moderation_mute.title": "Chat coupé pendant un moment",

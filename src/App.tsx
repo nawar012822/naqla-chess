@@ -8,7 +8,6 @@ import { AnnouncementBanner } from "./components/AnnouncementBanner.tsx";
 import { MaintenanceBanner } from "./components/MaintenanceBanner.tsx";
 import { usePublicSettings, isOn } from "./features/settings/public.ts";
 import { useAuth } from "./features/auth/useAuth.ts";
-import { useSoundPreference } from "./features/settings/useSoundPreference.ts";
 import { startDueTournaments } from "./features/tournaments/api.ts";
 import { startPresenceHeartbeat } from "./features/social/presence.ts";
 import { Footer } from "./components/Footer.tsx";
@@ -96,8 +95,6 @@ export default function App() {
   const { dark, toggleTheme } = useTheme();
   const { toast } = useGame();
   const auth = useAuth();
-  // The account's sound choice follows the person onto this device.
-  useSoundPreference();
 
   // The interface language drives the tab title and description, not the content language.
   usePageMeta(route, uiLocale);

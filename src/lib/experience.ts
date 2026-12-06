@@ -1,10 +1,10 @@
-/** Accessibility and comfort settings kept on the device: text size, contrast, motion, sound. */
+/** Accessibility and comfort settings kept on the device: text size, contrast and motion. */
 export type TextSize = "normal" | "large" | "xlarge";
 export type MotionPref = "system" | "reduced";
-export type Experience = { textSize: TextSize; highContrast: boolean; motion: MotionPref; sound: boolean };
+export type Experience = { textSize: TextSize; highContrast: boolean; motion: MotionPref };
 
 const KEY = "naqla-experience";
-export const defaultExperience: Experience = { textSize: "normal", highContrast: false, motion: "system", sound: true };
+export const defaultExperience: Experience = { textSize: "normal", highContrast: false, motion: "system" };
 
 export function parseExperience(raw: string | null): Experience {
   try {
@@ -13,9 +13,6 @@ export function parseExperience(raw: string | null): Experience {
       textSize: v.textSize === "large" || v.textSize === "xlarge" ? v.textSize : "normal",
       highContrast: v.highContrast === true,
       motion: v.motion === "reduced" ? "reduced" : "system",
-      // Anything but an explicit "off" keeps sound on, so a stored setting from before this
-      // preference existed does not silence the board for someone who never chose that.
-      sound: v.sound !== false,
     };
   } catch {
     return defaultExperience;

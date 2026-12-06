@@ -3,7 +3,6 @@ import { Chess } from "chess.js";
 import { supabaseClient } from "../../lib/supabase.ts";
 import type { Color, GameResult, GameStatus, ResultReason } from "./rules.ts";
 import { createGameChannel, removeGameChannel, type RealtimeClientLike } from "./realtime.ts";
-import { playSound, soundForMove } from "../../lib/sound.ts";
 
 /**
  * One live game as the browser sees it. Everything shown here comes from the database rows the
@@ -226,28 +225,6 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
 
   const myColor: Color | null = !game || !userId ? null : game.white_id === userId ? "w" : game.black_id === userId ? "b" : null;
   const fen = moves.length === 0 ? (game?.fen ?? START_FEN) : rebuild(moves);
-
-  // A move that arrives from the server makes the same sound it would have made on this device.
-  const playedPlyRef = useRef<number | null>(null);
-  useEffect(() => {
-    const ply = moves.length;
-    const previous = playedPlyRef.current;
-    playedPlyRef.current = ply;
-    if (previous === null || ply <= previous) return;
-    const ordered = [...moves].sort((a, b) => a.ply - b.ply);
-    const board = new Chess();
-    try {
-      for (const move of ordered.slice(0, ply - 1)) {
-        board.move({ from: move.uci.slice(0, 2), to: move.uci.slice(2, 4), ...(move.uci[4] ? { promotion: move.uci[4] } : {}) });
-      }
-      const last = ordered[ply - 1];
-      if (!last) return;
-      const played = board.move({ from: last.uci.slice(0, 2), to: last.uci.slice(2, 4), ...(last.uci[4] ? { promotion: last.uci[4] } : {}) });
-      playSound(soundForMove({ captured: Boolean(played.captured), check: board.isCheck(), over: board.isGameOver() }));
-    } catch {
-      // A move that does not replay is not a move worth a sound.
-    }
-  }, [moves]);
 
   // The clock of the side to move reaching zero is a fact the server settles; the page only asks for
   // it once, so a flag that falls while someone is watching ends the game without waiting for a reload.

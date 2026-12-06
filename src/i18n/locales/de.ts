@@ -1545,8 +1545,6 @@ export const de = {
   "exp.contrastHint": "Klarere Farben und dickere Ränder.",
   "exp.reduceMotion": "Bewegung reduzieren",
   "exp.reduceMotionHint": "Stoppt Übergänge und Bewegungen. Folgt automatisch Ihren Geräteeinstellungen.",
-  "exp.sound": "Zuggeräusche",
-  "exp.soundHint": "Ein leiser Ton bei jedem Zug, deutlicher beim Schlagen, Schach oder Spielende.",
   "notif.settingsTitle": "Benachrichtigungen",
   "notif.dismiss": "Zurückweisen",
   "notif.moderation_mute.title": "Chat für eine Weile stummgeschaltet",

@@ -1545,8 +1545,6 @@ export const ur = {
   "exp.contrastHint": "واضح رنگ اور موٹی سرحدیں.",
   "exp.reduceMotion": "حرکت کو کم کریں۔",
   "exp.reduceMotionHint": "منتقلی اور نقل و حرکت کو روکتا ہے۔ خود بخود آپ کے آلے کی ترتیب کی پیروی کرتا ہے۔",
-  "exp.sound": "چال کی آوازیں",
-  "exp.soundHint": "ہر چال پر ہلکی آواز، مہرے مارنے، شہ یا کھیل کے اختتام پر قدرے بلند۔",
   "notif.settingsTitle": "اطلاعات",
   "notif.dismiss": "برطرف کرنا",
   "notif.moderation_mute.title": "چیٹ تھوڑی دیر کے لیے خاموش ہو گئی۔",

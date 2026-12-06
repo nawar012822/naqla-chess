@@ -1545,8 +1545,6 @@ export const es = {
   "exp.contrastHint": "Colores más claros y bordes más gruesos.",
   "exp.reduceMotion": "Reducir el movimiento",
   "exp.reduceMotionHint": "Detiene las transiciones y el movimiento. Sigue la configuración de su dispositivo automáticamente.",
-  "exp.sound": "Sonidos de jugadas",
-  "exp.soundHint": "Un tono suave en cada jugada, más marcado al capturar, en jaque o al final de la partida.",
   "notif.settingsTitle": "Notificaciones",
   "notif.dismiss": "Despedir",
   "notif.moderation_mute.title": "Chat silenciado por un tiempo",

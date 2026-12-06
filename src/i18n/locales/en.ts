@@ -1612,8 +1612,6 @@ export const en: Catalog = {
   "exp.contrastHint": "Clearer colours and thicker borders.",
   "exp.reduceMotion": "Reduce motion",
   "exp.reduceMotionHint": "Stops transitions and movement. Follows your device setting automatically.",
-  "exp.sound": "Move sounds",
-  "exp.soundHint": "A soft tone on each move, louder on a capture, a check or the end of the game.",
   "notif.settingsTitle": "Notifications",
   "notif.dismiss": "Dismiss",
   "notif.moderation_mute.title": "Chat muted for a while",
