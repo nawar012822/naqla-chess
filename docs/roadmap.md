@@ -307,3 +307,17 @@ list.
 **Audit.** The bank's promise is that every puzzle is proven at depth 20 and every label measured on
 the board. Imported puzzles cannot carry that promise: for them the audit proves structure (legal
 FEN, the line replays, one move a ply) and that the goal wording matches the theme.
+
+## Academy: the ten-lesson reviews sit in the sequence, not at level ends
+
+The owner asked for a review test every ten lessons, and that is what the academy has: a required
+review after lessons 10, 20, 30 and 40 of the 44, drawn from the ten lessons before it, passing it
+opens the next block. The checkpoints deliberately do **not** follow the level boundaries - every one
+of them falls inside a level (checkpoint 1 is two lessons into level 2, checkpoint 2 is three into
+level 3, checkpoint 3 is three into level 4, checkpoint 4 is four into level 5). Cutting them at level
+ends would have been a different feature from the one he asked for, so do not "tidy" them onto the
+levels. The level quiz is a separate, optional thing and gates nothing.
+
+There is no review after the last block: the last four lessons end the academy, and a required review
+exists to unlock what comes next. **Idea, not a gap:** an optional capstone review after lesson 44, if
+he ever wants one.
