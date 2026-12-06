@@ -95,6 +95,17 @@ Apply once, with the owner's tooling (additive: one table, three functions, noth
 
 Limits: 30 reports a minute for the whole site, the same error on the same page within an hour counts up on one row, 30 days kept, 2000 rows at most.
 
+## Tests that need more than Node
+
+`npm test` runs everything except the browser tests. Two of them mount the real app, and both need the browser harness installed first:
+
+    npm install && npx playwright install chromium
+
+- `tests/render-smoke.test.mjs` (part of `npm test`) mounts every main route in Chromium, signed out and with a mocked signed-in session. Without the harness or the Chromium binary it prints one line saying it did not run and marks itself skipped, so a machine that never installed them has no browser coverage, whatever the suite says.
+- `npm run e2e` (`e2e/smoke.spec.mjs`) drives the deployed site or a local preview at `BASE_URL`.
+
+So a launch checklist may only claim browser coverage for a machine where `npx playwright install chromium` has actually run.
+
 ## Incident steps
 
 1. Site broken after a deploy: Cloudflare Pages, Deployments, roll back to the last good one.
