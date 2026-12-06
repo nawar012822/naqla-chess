@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hasPendingChallengeTo, rematchChallengeInput, rematchColorChoice } from "../src/features/online/rematch.ts";
+import { hasPendingChallengeTo, planRematch, rematchChallengeInput, rematchColorChoice } from "../src/features/online/rematch.ts";
 import { challengeRowFor } from "../src/features/social/api.ts";
 
 const game = { time_category: "blitz", initial_ms: 300000, increment_ms: 0, rated: true };
@@ -48,4 +48,29 @@ test("a second press sees the waiting challenge and does not send another", () =
   assert.equal(hasPendingChallengeTo(rows, "me", "other"), false);
   assert.equal(hasPendingChallengeTo([{ status: "declined", challenger_id: "me", opponent_id: "them" }], "me", "them"), false);
   assert.equal(hasPendingChallengeTo([], "me", "them"), false);
+});
+
+test("a friend gets the challenge straight away", () => {
+  const step = planRematch({ friends: true, incomingRequestId: null, outgoingRequestId: null, blocked: false });
+  assert.deepEqual(step, { kind: "challenge" });
+});
+
+test("a stranger gets a friend request and the challenge in the same tap", () => {
+  const step = planRematch({ friends: false, incomingRequestId: null, outgoingRequestId: null, blocked: false });
+  assert.deepEqual(step, { kind: "requestThenChallenge" });
+});
+
+test("when they already asked us, the rematch accepts their request first", () => {
+  const step = planRematch({ friends: false, incomingRequestId: "req-1", outgoingRequestId: null, blocked: false });
+  assert.deepEqual(step, { kind: "acceptThenChallenge", requestId: "req-1" });
+});
+
+test("a request of ours that is still waiting does not fire a second one", () => {
+  const step = planRematch({ friends: false, incomingRequestId: null, outgoingRequestId: "req-2", blocked: false });
+  assert.deepEqual(step, { kind: "waitingOnRequest" });
+});
+
+test("a blocked opponent gets nothing", () => {
+  const step = planRematch({ friends: true, incomingRequestId: null, outgoingRequestId: null, blocked: true });
+  assert.deepEqual(step, { kind: "blocked" });
 });

@@ -4,7 +4,7 @@ import { StockfishAnalyzer, type EngineAnalysis } from "../lib/StockfishAnalyzer
 import { classify, evaluationLoss, storableDepth, formatLossPawns, isEquivalentMove, isMateLoss, scoreAsWhite, scoreForMover, type MoveCategory } from "../lib/analysis.ts";
 import { EvalGraph, type EvalPoint } from "./EvalGraph.tsx";
 import { sanLine, sanMove } from "../features/coach/san.ts";
-import { buildReportText, phaseOfPly, summarizePhases } from "../features/coach/report.ts";
+import { buildReportText, summarizePhases } from "../features/coach/report.ts";
 import { CoachExplain } from "./CoachExplain.tsx";
 import { currentUserId, gameForSave, isConfigured, saveReview, type GameForSync } from "../lib/supabase.ts";
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
@@ -78,7 +78,7 @@ function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
 }
 
 export function GameReview({ pgn, autoStart = false, origin, onSaved }: { pgn: string; autoStart?: boolean; origin?: GameForSync; onSaved?: () => void }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [phase, setPhase] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [saveState, setSaveState] = useState<SaveState>("off");
   const [progress, setProgress] = useState({ done: 0, total: 0 });
@@ -436,10 +436,18 @@ export function GameReview({ pgn, autoStart = false, origin, onSaved }: { pgn: s
         {phase === "loading" ? (
           <button type="button" className="secondary-button" onClick={cancelAnalysis}>{t("coach.cancel")}</button>
         ) : (
-          <button type="button" className="primary-button" onClick={() => void startAnalysis()} disabled={!pgn.trim()}>
+          <button
+            type="button"
+            className="primary-button"
+            onClick={() => void startAnalysis()}
+            disabled={!pgn.trim()}
+            aria-describedby={pgn.trim() ? undefined : "coach-needs-game"}
+          >
             {phase === "done" ? t("coach.retry") : t("coach.review")} <span>↗</span>
           </button>
         )}
+        {/* A disabled button with no explanation reads as a broken page: say what is missing. */}
+        {!pgn.trim() && <p className="coach-note" id="coach-needs-game">{t("coach.empty")}</p>}
         {phase === "loading" && (
           <div className="coach-progress" role="status" aria-live="polite">
             <div className="coach-progress-top"><span>{t("coach.loading")}</span><strong>{progress.done}/{progress.total}</strong></div>
@@ -561,17 +569,14 @@ export function GameReview({ pgn, autoStart = false, origin, onSaved }: { pgn: s
                     </button>
                   </div>
                   <CoachExplain
-                    facts={{
-                      fen: move.fen,
-                      side: move.color,
-                      moveNumber: move.moveNumber,
-                      playedSan: move.san,
-                      bestSan: move.bestMove !== "—" ? move.bestMove : undefined,
-                      lossCp: isMateLoss(move.lossCp) ? null : move.lossCp,
+                    input={{
+                      fenBefore: move.fen,
+                      played: { from: move.from, to: move.to, san: move.san },
+                      bestUci: move.bestMoveUci && move.bestMove !== "—" ? move.bestMoveUci : null,
+                      bestSan: move.bestMove !== "—" ? move.bestMove : null,
+                      lossCp: move.lossCp,
                       mateLoss: isMateLoss(move.lossCp),
                       category: move.category,
-                      phase: phaseOfPly(move.ply),
-                      locale,
                     }}
                   />
                   {move.bestMoveUci && move.bestMove !== "—" && (

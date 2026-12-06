@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
 import { Link } from "../lib/router.tsx";
+import { safeNextPath } from "../lib/returnTo.ts";
 
 /** Supabase returns English messages; map the ones a person can act on to real sentences. */
 export function authMessageKey(message: string): MessageKey {
@@ -32,8 +33,7 @@ export function AccountPanel() {
 
   /** Where the person was headed before they were sent here, when it is a path on this site. */
   function returnTo(): string {
-    const next = new URLSearchParams(window.location.search).get("next") ?? "";
-    return next.startsWith("/") && !next.startsWith("//") ? next : "";
+    return safeNextPath(window.location.search) ?? "";
   }
 
   async function submit(event: FormEvent) {

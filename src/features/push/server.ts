@@ -1,4 +1,5 @@
 import { sendPush, type VapidKeys } from "./webpush.ts";
+import { SITE_URL } from "../../lib/site.ts";
 
 export type PushEnv = {
   SUPABASE_URL?: string;
@@ -76,7 +77,7 @@ export async function handlePushRequest(req: PushRequest, fetchImpl: typeof fetc
   if (!targetsResponse.ok) return { status: 502, body: { error: "targets-failed" } };
   const targets = (await targetsResponse.json()) as Target[];
 
-  const keys: VapidKeys = { publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY, subject: env.VAPID_SUBJECT ?? "https://naqla-chess.vercel.app" };
+  const keys: VapidKeys = { publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY, subject: env.VAPID_SUBJECT ?? SITE_URL };
   let sent = 0;
   let removed = 0;
   for (const target of targets) {
