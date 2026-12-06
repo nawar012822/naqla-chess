@@ -84,3 +84,18 @@ test("no address, phone number or credential is invented in the about and instal
     }
   }
 });
+
+test("the page states no figure or social proof it cannot stand behind", () => {
+  // An auditor reads this page first. A user count, a founding year, a team size, a rating or a
+  // "trusted by" line would be the easiest thing to invent and the first thing to be caught, so
+  // the copy carries no numeral at all in any language, and no social-proof phrase.
+  const numeral = /[0-9\u0660-\u0669\u06F0-\u06F9]/;
+  const proof = /\b(trusted|trusted by|since 20\d\d|team of|certified|accredited|award)\b/i;
+  for (const [locale, catalog] of Object.entries(catalogs)) {
+    for (const [key, value] of Object.entries(catalog)) {
+      if (!/^(about|install)\./.test(key)) continue;
+      assert.ok(!numeral.test(value), `${locale}.${key} carries a numeral`);
+      assert.ok(!proof.test(value), `${locale}.${key} carries social proof`);
+    }
+  }
+});
