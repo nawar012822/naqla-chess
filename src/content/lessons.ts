@@ -319,17 +319,24 @@ const beginnerLessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "7k/7p/8/8/8/8/8/3QK3 w - - 0 1",
-      solutions: ["Qd6"],
-      mark: "d6",
+      fen: "3r2k1/3p4/1p6/8/3Q4/8/8/4K3 w - - 0 1",
+      solutions: ["Qxb6"],
       prompt: {
-        "ar-EG": "ده الوزير الأبيض (التاج). وديه للمربع الأخضر في خط مستقيم لفوق. " + TAP_AR,
-        en: "This is the white queen (the crown). Take it straight up to the green square. " + TAP_EN,
+        "ar-EG": "الوزير بيجمع حركة الرخ والفيل: صفوف وأعمدة وقطريات. خد البيدق اللي محدش بيحميه.",
+        en: "The queen moves like the rook and the bishop together: ranks, files and diagonals. Take the pawn that nothing defends.",
       },
-      hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+      hint: {
+        "ar-EG": "البيدق اللي على d7 وراه رخ على d8. البيدق اللي على b6 على قطري الوزير ومحدش بيحميه.",
+        en: "The pawn on d7 has a rook behind it on d8. The pawn on b6 sits on your diagonal with nothing guarding it.",
+      },
       expect: "any",
-      gain: { "ar-EG": "الوزير وصل في خط مستقيم، وهو كمان بيقدر يمشي بالقطري في أي اتجاه.", en: "The queen got there in a straight line, and it can go diagonally too, in any direction." },
-      why: { "ar-EG": "الوزير بيوصل للمربع الأخضر من d1 لـ d6 في خط مستقيم.", en: "The queen reaches the green square from d1 to d6 in a straight line." },
+      gain: { "ar-EG": "الوزير مشي بالقطري وخد البيدق اللي محدش بيحميه: بياخد زي الرخ وزي الفيل.", en: "The queen travelled a diagonal and took the pawn nothing defended: it captures like a rook and like a bishop." },
+      why: { "ar-EG": "الوزير بيمشي في الصفوف والأعمدة والقطريات. البيدق اللي على d7 محمي بالرخ اللي على d8.", en: "The queen travels ranks, files and diagonals. The pawn on d7 is guarded by the rook on d8." },
+      trap: {
+        move: "Qxd7",
+        reply: "Rxd7",
+        cost: { "ar-EG": "البيدق على d7 محمي بالرخ على d8: Rxd7 خد الوزير. البيدق اللي على b6 كان محدش بيحميه.", en: "The pawn on d7 is guarded by the rook on d8: Rxd7 took your queen. The pawn on b6 was the free one." },
+      },
     },
   },
   {
