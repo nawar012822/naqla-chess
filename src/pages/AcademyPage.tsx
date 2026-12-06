@@ -103,21 +103,10 @@ export function AcademyPage() {
     <section className="content-page academy-page">
       <PageHeading eyebrow={t("academy.eyebrow")} title={t("academy.title")} intro={t("academy.intro")} />
       {!quizOpen && !reviewQuizOpen && !open && !requested && (
-        <>
-          <div className="academy-progress" role="status">
-            <strong>{completed.filter((id) => shownLessons.some((lesson) => lesson.id === id)).length}</strong>
-            <span>{t("academy.progressOf")} {shownLessons.length}</span>
-          </div>
-          <div className="academy-daily" role="group" aria-label={t("academy.daily")}>
-            <div>
-              <strong>{t("academy.daily")}</strong>
-              <span>{dailyDoneToday ? t("academy.dailyDone") : t("academy.dailyIntro")}</span>
-              <span className="academy-streak">{t("academy.dailyStreak")}: {stats.dailyStreak}</span>
-            </div>
-            <button type="button" className="primary-button" onClick={() => setDailyOpen(true)}>{dailyDoneToday ? t("academy.dailyAgain") : t("academy.dailyStart")}</button>
-          </div>
-          <p className="academy-growing">{t("academy.growing")}</p>
-        </>
+        <div className="academy-progress" role="status">
+          <strong>{completed.filter((id) => shownLessons.some((lesson) => lesson.id === id)).length}</strong>
+          <span>{t("academy.progressOf")} {shownLessons.length}</span>
+        </div>
       )}
       {requested && gate && !reviewQuizOpen && !quizOpen && (
         <div className="account-note locked-panel" role="alert" ref={gatePanel} tabIndex={-1}>
@@ -261,6 +250,19 @@ export function AcademyPage() {
             );
           })}
         </div>
+      )}
+      {!quizOpen && !reviewQuizOpen && !open && !requested && (
+        <>
+          <div className="academy-daily" role="group" aria-label={t("academy.daily")}>
+            <div>
+              <strong>{t("academy.daily")}</strong>
+              <span>{dailyDoneToday ? t("academy.dailyDone") : t("academy.dailyIntro")}</span>
+              <span className="academy-streak">{t("academy.dailyStreak")}: {stats.dailyStreak}</span>
+            </div>
+            <button type="button" className="primary-button" onClick={() => setDailyOpen(true)}>{dailyDoneToday ? t("academy.dailyAgain") : t("academy.dailyStart")}</button>
+          </div>
+          <p className="academy-growing">{t("academy.growing")}</p>
+        </>
       )}
     </section>
   );
