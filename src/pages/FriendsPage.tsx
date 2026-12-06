@@ -5,6 +5,8 @@ import { ChallengeDialog } from "../components/social/ChallengeDialog.tsx";
 import { LeaderboardPanel } from "../components/social/LeaderboardPanel.tsx";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { useI18n } from "../i18n/index.tsx";
+import { formatDate } from "../i18n/translate.ts";
+import type { UiLocale } from "../i18n/index.tsx";
 import { Avatar } from "../components/Avatar.tsx";
 import { Link, useRouter } from "../lib/router.tsx";
 import { matchRoute } from "../lib/routes.ts";
@@ -58,14 +60,14 @@ function errorKeyFor(error: unknown): MessageKey {
   return socialMessageKey(text);
 }
 
-function shortDate(iso: string): string {
+/** A friend's date in the reader's own language: the month name comes from the interface locale. */
+function shortDate(locale: UiLocale, iso: string): string {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("ar-EG", { month: "short", day: "numeric" }).format(date);
+  return Number.isNaN(date.getTime()) ? "" : formatDate(locale, date);
 }
 
 export function FriendsPage() {
-  const { t } = useI18n();
+  const { t, uiLocale } = useI18n();
   const auth = useAuth();
   const { navigate, search } = useRouter();
   // A rematch sends the player here with ?tab=challenges so they land on the waiting card.
@@ -252,7 +254,7 @@ export function FriendsPage() {
                             {t("social.onlineNow")}
                           </>
                         ) : (
-                          t("social.friendSince", { date: shortDate(friend.since) })
+                          t("social.friendSince", { date: shortDate(uiLocale, friend.since) })
                         )}
                       </span>
                     </div>
