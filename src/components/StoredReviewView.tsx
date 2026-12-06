@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import { Chess } from "chess.js";
 import { Board } from "./Board.tsx";
 import { EvalGraph, type EvalPoint } from "./EvalGraph.tsx";
-import { accuracyFor, MIN_ACCURACY_MOVES } from "../lib/analysis.ts";
+import { accuracyFor, isMateLoss, MIN_ACCURACY_MOVES } from "../lib/analysis.ts";
+import { CoachExplain } from "./CoachExplain.tsx";
+import { sanMove } from "../features/coach/san.ts";
 import { shareReviewDraft } from "../features/community/review-share.ts";
 import { useRouter } from "../lib/router.tsx";
 import { useI18n, type MessageKey } from "../i18n/index.tsx";
@@ -49,6 +51,27 @@ export function StoredReviewView({ review, moves }: { review: SavedReviewRow; mo
     [moves],
   );
 
+  /**
+   * The played moves, replayed from the same pgn as the positions: the stored row carries the move
+   * number, the notation, the engine's move and the loss, but not the squares, and the explanation
+   * needs the squares to read the board.
+   */
+  const playedMoves = useMemo(() => {
+    const out: { from: string; to: string; promotion?: string }[] = [];
+    const pgn = review.games?.pgn ?? "";
+    if (!pgn.trim()) return out;
+    try {
+      const parsed = new Chess();
+      parsed.loadPgn(pgn);
+      for (const move of parsed.history({ verbose: true })) {
+        out.push({ from: move.from, to: move.to, ...(move.promotion ? { promotion: move.promotion } : {}) });
+      }
+    } catch {
+      // An unreadable pgn leaves the list empty rather than pointing at the wrong squares.
+    }
+    return out;
+  }, [review.games?.pgn]);
+
   const lastPly = positions.length - 1;
   const shownPly = Math.min(viewPly, lastPly);
   const fen = positions[shownPly] ?? positions[0];
@@ -60,6 +83,24 @@ export function StoredReviewView({ review, moves }: { review: SavedReviewRow; mo
   const stamp = review.games?.played_at ?? review.created_at;
   const played = new Date(stamp);
   const when = Number.isNaN(played.getTime()) ? "" : formatDate(locale, played);
+
+  /** The explanation input for one stored move, or null when the board for it is not available. */
+  function explainInput(move: StoredMoveRow) {
+    const fenBefore = positions[move.ply - 1];
+    const played = playedMoves[move.ply - 1];
+    if (!fenBefore || !played) return null;
+    const playedUci = played.from + played.to + (played.promotion ?? "");
+    const better = move.best_uci && move.best_uci !== playedUci ? move.best_uci : null;
+    return {
+      fenBefore,
+      played: { ...played, san: move.san },
+      bestUci: better,
+      bestSan: better ? sanMove(fenBefore, better) : null,
+      lossCp: move.loss_cp,
+      mateLoss: isMateLoss(move.loss_cp),
+      category: move.category,
+    };
+  }
 
   function jump(ply: number) {
     setViewPly(Math.max(0, Math.min(lastPly, ply)));
@@ -136,6 +177,8 @@ export function StoredReviewView({ review, moves }: { review: SavedReviewRow; mo
                   <span className="review-move-tag"><bdi>{t(CATEGORY_KEY[move.category])}</bdi> · <bdi dir="ltr">{(move.loss_cp / 100).toFixed(2)}</bdi></span>
                 )}
               </button>
+              {/* Why the move was flagged, from the stored engine numbers and the board it was played on. */}
+              {move.category !== "good" && explainInput(move) && <CoachExplain input={explainInput(move)!} />}
             </li>
           ))}
         </ol>

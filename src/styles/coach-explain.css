@@ -1,0 +1,7 @@
+/* The grounded explanation panel, wherever it appears: a live review, the coach board, or a
+   review read back from the account. Kept beside the component so a page that shows the panel
+   carries its styling. */
+
+.coach-explain-headline { color: var(--green); font-size: 11px; }
+.coach-explain-points { margin: 0; padding-inline-start: 16px; display: grid; gap: 5px; }
+.coach-explain-points li { font-size: 11px; line-height: 1.95; color: var(--text); }

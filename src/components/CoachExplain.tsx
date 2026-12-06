@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useI18n } from "../i18n/index.tsx";
 import { explainMove, type ExplainInput } from "../features/coach/explain.ts";
+import "../styles/coach-explain.css";
 
 /**
  * "Explain this move" for one reviewed move.
