@@ -2410,7 +2410,7 @@ p { text-wrap: pretty; }
 .academy-progress { font-size: var(--fs-sm); margin: var(--sp-3) 0 var(--sp-6); }
 .academy-progress strong { font-size: 24px; font-weight: 800; }
 .level-stack { gap: var(--sp-6); }
-.level-head { gap: var(--sp-3); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--hairline); }
+.level-head { gap: var(--sp-3); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--hairline); flex-wrap: wrap; }
 .level-icon { width: 44px; height: 44px; border-radius: 13px; font-size: 22px; }
 .level-copy h2 { font-size: var(--fs-h3); }
 .level-copy p { font-size: var(--fs-sm); }
@@ -2544,3 +2544,11 @@ p { text-wrap: pretty; }
   .dest-tile-icon svg { width: 19px; height: 19px; }
   .dest-tile-label { font-size: var(--fs-xs); }
 }
+
+/* Academy: the level header is the one orientation block. The position line and the progress
+   bar live inside it instead of in a separate strip above, so the level name is said once. */
+.level-orient { flex: 1 0 100%; order: 2; display: flex; align-items: center; gap: var(--sp-2); }
+.level-position { font-size: var(--fs-xs); font-weight: 700; color: var(--green); white-space: nowrap; }
+.level-bar { flex: 1 1 60px; min-width: 40px; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.level-bar-fill { height: 100%; border-radius: 99px; background: var(--green); transition: width .3s ease; }
+.academy-progress { display: flex; align-items: center; gap: var(--sp-2); }

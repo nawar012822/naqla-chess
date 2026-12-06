@@ -114,31 +114,6 @@ export function AcademyPage() {
           </button>
         </div>
       )}
-      {!quizOpen && !reviewQuizOpen && !open && !requested && currentLesson && (
-        <div className="academy-orient" style={{ display: "grid", gap: "6px", margin: "0 0 12px" }}>
-          <p style={{ margin: 0, fontSize: "var(--fs-sm)", fontWeight: 700, color: "var(--green)" }}>
-            {currentLevel ? currentLevel.title[locale] + " · " : ""}
-            {t("academy.lessonOf", { n: currentPosition, total: shownLessons.length })}
-          </p>
-          <div
-            role="progressbar"
-            aria-label={t("academy.progressLabel")}
-            aria-valuemin={0}
-            aria-valuemax={shownLessons.length}
-            aria-valuenow={doneCount}
-            style={{ height: "6px", borderRadius: "99px", background: "var(--line)", overflow: "hidden" }}
-          >
-            <div
-              style={{
-                height: "100%",
-                borderRadius: "99px",
-                background: "var(--green)",
-                width: (shownLessons.length ? Math.round((doneCount / shownLessons.length) * 100) : 0) + "%",
-              }}
-            />
-          </div>
-        </div>
-      )}
       {requested && gate && !reviewQuizOpen && !quizOpen && (
         <div className="account-note locked-panel" role="alert" ref={gatePanel} tabIndex={-1}>
           <p><strong>{requested.title[locale]}</strong> 🔒</p>
@@ -205,6 +180,26 @@ export function AcademyPage() {
                     <h2 id={`level-${level.id}`}>{level.title[locale]}</h2>
                     <p>{level.goal[locale]}</p>
                   </div>
+                  {currentLevel?.id === level.id && (
+                    <div className="level-orient">
+                      <span className="level-position">
+                        {t("academy.lessonOf", { n: currentPosition, total: shownLessons.length })}
+                      </span>
+                      <div
+                        className="level-bar"
+                        role="progressbar"
+                        aria-label={t("academy.progressLabel")}
+                        aria-valuemin={0}
+                        aria-valuemax={shownLessons.length}
+                        aria-valuenow={doneCount}
+                      >
+                        <div
+                          className="level-bar-fill"
+                          style={{ width: (shownLessons.length ? Math.round((doneCount / shownLessons.length) * 100) : 0) + "%" }}
+                        />
+                      </div>
+                    </div>
+                  )}
                   <span className="level-count">
                     {doneInLevel === 0
                       ? t("academy.levelMetaNone", { total: inLevel.length })
