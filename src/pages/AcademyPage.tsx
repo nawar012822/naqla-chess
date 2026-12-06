@@ -106,6 +106,9 @@ export function AcademyPage() {
         <div className="academy-progress" role="status">
           <strong>{completed.filter((id) => shownLessons.some((lesson) => lesson.id === id)).length}</strong>
           <span>{t("academy.progressOf")} {shownLessons.length}</span>
+          <button type="button" className="text-button academy-daily-link" onClick={() => setDailyOpen(true)}>
+            {t("academy.daily")}
+          </button>
         </div>
       )}
       {requested && gate && !reviewQuizOpen && !quizOpen && (
