@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { outcomeFor, gameRecord, recentGames, gamesInProgress, opponentId, bestRatings, orderRatings } from "../src/features/account/dashboard.ts";
+import { outcomeFor, gameRecord, recentGames, gamesInProgress, opponentId, bestRatings, orderRatings, trainingPlan } from "../src/features/account/dashboard.ts";
 
 const me = "me";
 const g = (id, white, black, status, result, ended) => ({ id, white_id: white, black_id: black, status, result, rated: true, time_category: "blitz", created_at: "2026-12-05T10:00:00Z", ended_at: ended ?? null });
@@ -46,4 +46,23 @@ test("best rating is the higher of history and the current rating, never invente
 
 test("ratings are listed bullet, blitz, rapid, classical", () => {
   assert.deepEqual(orderRatings([{ category: "classical" }, { category: "bullet" }, { category: "rapid" }]).map((r) => r.category), ["bullet", "rapid", "classical"]);
+});
+
+test("the training plan adds up the player's own reviews and points at the weakest game", () => {
+  const plan = trainingPlan([
+    { id: "r1", game_id: "g1", blunders: 2, mistakes: 3, created_at: "2026-12-05T10:00:00Z" },
+    { id: "r2", game_id: "g2", blunders: 5, mistakes: 1, created_at: "2026-12-05T11:00:00Z" },
+    { id: "r3", game_id: "g3", blunders: null, mistakes: null, created_at: "2026-12-05T12:00:00Z" },
+  ]);
+  assert.equal(plan.reviews, 3);
+  assert.equal(plan.blunders, 7);
+  assert.equal(plan.mistakes, 4);
+  assert.deepEqual(plan.weakest, { gameId: "g2", blunders: 5 });
+});
+
+test("the training plan is empty, and suggests nothing, when the player has no reviews", () => {
+  const plan = trainingPlan([]);
+  assert.equal(plan.reviews, 0);
+  assert.equal(plan.blunders, 0);
+  assert.equal(plan.weakest, null);
 });

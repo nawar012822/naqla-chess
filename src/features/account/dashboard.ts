@@ -92,3 +92,37 @@ export function orderRatings<T extends { category: string }>(rows: T[]): T[] {
   };
   return [...rows].sort((a, b) => rank(a.category) - rank(b.category));
 }
+
+export type DashboardReviewRow = {
+  id: string;
+  game_id: string | null;
+  blunders: number | null;
+  mistakes: number | null;
+  created_at: string;
+};
+
+export type TrainingPlan = {
+  reviews: number;
+  blunders: number;
+  mistakes: number;
+  /** The reviewed game with the most blunders, which is the one worth looking at again. */
+  weakest: { gameId: string; blunders: number } | null;
+};
+
+/**
+ * Spec 5.3 "suggested training": what the player should work on, taken from their own saved
+ * reviews. Nothing here is invented - with no reviews the plan is empty and the panel says so.
+ */
+export function trainingPlan(reviews: DashboardReviewRow[]): TrainingPlan {
+  let blunders = 0;
+  let mistakes = 0;
+  let weakest: TrainingPlan["weakest"] = null;
+  for (const row of reviews) {
+    const b = Number(row.blunders ?? 0);
+    const m = Number(row.mistakes ?? 0);
+    blunders += b;
+    mistakes += m;
+    if (row.game_id && b > 0 && (!weakest || b > weakest.blunders)) weakest = { gameId: row.game_id, blunders: b };
+  }
+  return { reviews: reviews.length, blunders, mistakes, weakest };
+}

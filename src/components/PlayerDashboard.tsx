@@ -13,9 +13,11 @@ import {
   orderRatings,
   outcomeFor,
   recentGames,
+  trainingPlan,
   type DashboardGameRow,
   type DashboardHistoryRow,
   type DashboardRatingRow,
+  type DashboardReviewRow,
 } from "../features/account/dashboard.ts";
 
 type ChallengeRow = { id: string; challenger_id: string; opponent_id: string; time_category: string; rated: boolean; status: string; created_at: string };
@@ -27,6 +29,7 @@ type DashboardData = {
   games: DashboardGameRow[];
   challenges: ChallengeRow[];
   tournaments: TournamentRow[];
+  reviews: DashboardReviewRow[];
   names: Record<string, string>;
 };
 
@@ -50,7 +53,7 @@ async function loadDashboard(userId: string): Promise<DashboardData | null> {
   // Opening the dashboard finishes any of this player's games whose clock has run out, so a dead
   // game is closed by looking at it and never lingers as an active row (spec 5.6).
   await client.rpc("settle_my_expired_online_games").then(() => null, () => null);
-  const [ratings, history, games, challenges, tournaments] = await Promise.all([
+  const [ratings, history, games, challenges, tournaments, reviews] = await Promise.all([
     client.from("user_ratings").select("category, rating, games").eq("user_id", userId),
     client.from("rating_history").select("category, rating_after").eq("user_id", userId).limit(1000),
     client
@@ -66,8 +69,9 @@ async function loadDashboard(userId: string): Promise<DashboardData | null> {
       .order("created_at", { ascending: false })
       .limit(20),
     client.from("tournament_entries").select("tournament_id, status, tournaments(name, starts_at, status)").eq("user_id", userId).neq("status", "removed"),
+    client.from("reviews").select("id, game_id, blunders, mistakes, created_at").eq("owner_id", userId).order("created_at", { ascending: false }).limit(20),
   ]);
-  if (ratings.error || history.error || games.error || challenges.error || tournaments.error) return null;
+  if (ratings.error || history.error || games.error || challenges.error || tournaments.error || reviews.error) return null;
   const gameRows = (games.data ?? []) as unknown as DashboardGameRow[];
   const challengeRows = (challenges.data ?? []) as unknown as ChallengeRow[];
   const ids = new Set<string>();
@@ -91,6 +95,7 @@ async function loadDashboard(userId: string): Promise<DashboardData | null> {
     games: gameRows,
     challenges: challengeRows,
     tournaments: (tournaments.data ?? []) as unknown as TournamentRow[],
+    reviews: (reviews.data ?? []) as unknown as DashboardReviewRow[],
     names,
   };
 }
@@ -145,6 +150,7 @@ export function PlayerDashboard({ userId }: { userId: string }) {
   const sent = data.challenges.filter((row) => row.challenger_id === userId);
   const received = data.challenges.filter((row) => row.opponent_id === userId);
   const outcomeLabel = { win: t("dash.win"), loss: t("dash.loss"), draw: t("dash.draw") };
+  const plan = trainingPlan(data.reviews);
 
   return (
     <>
@@ -214,6 +220,35 @@ export function PlayerDashboard({ userId }: { userId: string }) {
                 </li>
               );
             })}
+          </ul>
+        )}
+      </section>
+
+      <section className="public-games dashboard-panel" aria-labelledby="dash-training-title">
+        <div className="card-heading">
+          <div>
+            <span className="card-kicker">NAQLA / TRAINING</span>
+            <h2 id="dash-training-title">{t("dash.training")}</h2>
+          </div>
+          <Link className="secondary-button" to="/coach">{t("dash.toCoach")}</Link>
+        </div>
+        {plan.reviews === 0 ? (
+          <p className="panel-empty">{t("dash.trainingEmpty")}</p>
+        ) : (
+          <ul className="public-game-list">
+            <li>
+              <span className="public-game-meta">
+                {t("dash.trainingSummary", { reviews: plan.reviews, blunders: plan.blunders, mistakes: plan.mistakes })}
+              </span>
+            </li>
+            {plan.weakest && (
+              <li>
+                <Link to={`/analysis?game=${plan.weakest.gameId}`}>{t("dash.trainingReview")}</Link>
+              </li>
+            )}
+            <li>
+              <Link to="/puzzles">{t("dash.trainingPuzzles")}</Link>
+            </li>
           </ul>
         )}
       </section>
