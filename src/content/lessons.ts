@@ -74,6 +74,16 @@ export type LessonPractice = {
   target?: string;
   /** A square drawn on the board as the goal, for the first lessons where the move is shown rather than described. */
   mark?: string;
+  /** One line on what the right move gained, shown when the learner finds it. */
+  gain?: Localized;
+  /** Why the move the learner played does not do this lesson's job, in one short sentence. */
+  why?: Localized;
+  /**
+   * A tempting wrong move the position actually punishes. The player's move is shown, then the
+   * opponent's answer is played on the board and `cost` says in one sentence what it lost.
+   * `reply` is omitted only when the punishment is that there is no reply at all (stalemate).
+   */
+  trap?: { move: string; reply?: string; cost: Localized };
 };
 
 export type Lesson = {
@@ -137,6 +147,8 @@ const beginnerLessons: Lesson[] = [
       },
       hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
       expect: "any",
+      gain: { "ar-EG": "الملك اتحرك مربع واحد، والمربع اللي وقف عليه اسمه e2.", en: "The king moved one square, and the square it landed on is called e2." },
+      why: { "ar-EG": "الملك بيمشي مربع واحد بس، والدرس عايزه على المربع الأخضر.", en: "The king moves one square only, and this lesson wants it on the green square." },
     },
   },
   {
@@ -176,6 +188,8 @@ const beginnerLessons: Lesson[] = [
       },
       hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
       expect: "any",
+      gain: { "ar-EG": "خدت البيدق وطلع من الرقعة: ده الأكل.", en: "You took the pawn and it left the board: that is capturing." },
+      why: { "ar-EG": "الأكل معناه إنك تقف على مربع القطعة نفسها، وده المربع الأخضر.", en: "Capturing means landing on the piece's own square, which is the green one." },
     },
   },
   {
@@ -213,6 +227,8 @@ const beginnerLessons: Lesson[] = [
       },
       hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
       expect: "any",
+      gain: { "ar-EG": "الرخ مشي في عمود واحد من a1 لـ a5: صف أو عمود، مفيش قطري.", en: "The rook went up one file from a1 to a5: ranks and files, never diagonals." },
+      why: { "ar-EG": "الرخ بيمشي في صف أو عمود مستقيم، والمربع الأخضر على نفس عمود الرخ.", en: "The rook moves in straight lines along a rank or file, and the green square is on its file." },
     },
   },
   {
@@ -250,6 +266,8 @@ const beginnerLessons: Lesson[] = [
       },
       hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
       expect: "any",
+      gain: { "ar-EG": "الفيل مشي بالقطري وفضل على نفس لونه.", en: "The bishop went diagonally and stayed on its own colour." },
+      why: { "ar-EG": "الفيل بيمشي بالقطري بس، من c1 لـ g5.", en: "The bishop only moves diagonally, from c1 to g5." },
     },
   },
   {
@@ -287,6 +305,8 @@ const beginnerLessons: Lesson[] = [
       },
       hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
       expect: "any",
+      gain: { "ar-EG": "الوزير وصل في خط مستقيم، وهو كمان بيقدر يمشي بالقطري في أي اتجاه.", en: "The queen got there in a straight line, and it can go diagonally too, in any direction." },
+      why: { "ar-EG": "الوزير بيوصل للمربع الأخضر من d1 لـ d6 في خط مستقيم.", en: "The queen reaches the green square from d1 to d6 in a straight line." },
     },
   },
   {
@@ -324,6 +344,8 @@ const beginnerLessons: Lesson[] = [
       },
       hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
       expect: "any",
+      gain: { "ar-EG": "الحصان عمل حرف L: مربعين في اتجاه ومربع على الجنب.", en: "The knight made its L: two squares one way and one to the side." },
+      why: { "ar-EG": "الحصان مش بيمشي مستقيم. من b1 بيوصل لـ c3 بحرف L.", en: "The knight does not move in straight lines. From b1 it reaches c3 in an L." },
     },
   },
   {
@@ -361,6 +383,8 @@ const beginnerLessons: Lesson[] = [
       },
       hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
       expect: "any",
+      gain: { "ar-EG": "الملك خطوة واحدة بالقطري، ومش بيقدر يبعد أكتر من كده.", en: "The king took one diagonal step, and it can never go further than that." },
+      why: { "ar-EG": "الملك خطوة واحدة في أي اتجاه، والمربع الأخضر على بعد خطوة واحدة.", en: "The king moves one square in any direction, and the green square is one step away." },
     },
   },
   {
@@ -400,6 +424,8 @@ const beginnerLessons: Lesson[] = [
       },
       hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
       expect: "any",
+      gain: { "ar-EG": "البيدق في أول نقلة ليه بيمشي خطوتين، وبعد كده خطوة واحدة.", en: "On its first move a pawn goes two squares, and one square after that." },
+      why: { "ar-EG": "البيدق بيمشي لقدام بس، والأخضر على e4 قدامه مباشرة.", en: "A pawn only moves forward, and the green square is straight ahead on e4." },
     },
   },
 ];
@@ -445,6 +471,8 @@ const rulesLessons: Lesson[] = [
         en: "The rook is on a1, and the whole eighth rank is empty.",
       },
       expect: "check",
+      gain: { "ar-EG": "كش من على نفس الصف: الملك لازم يتحرك، أو تحط قطعة في النص، أو تاخد الرخ.", en: "A check along the rank: the king must move, a piece must block, or the rook must be taken." },
+      why: { "ar-EG": "النقلة دي مش كش: الرخ لازم يقف على صف الملك (الصف التامن) عشان يهدده.", en: "That move is not a check: the rook has to stand on the king's rank, the eighth, to threaten it." },
     },
   },
   {
@@ -486,6 +514,8 @@ const rulesLessons: Lesson[] = [
         en: "The rook is on a1. The eighth rank is empty.",
       },
       expect: "mate",
+      gain: { "ar-EG": "الملك محبوس ورا بيادقه، والرخ على الصف التامن سدّ كل مربعات الهروب: كش مات.", en: "The king was boxed in by its own pawns, and the rook on the eighth took every escape square: mate." },
+      why: { "ar-EG": "النقلة دي سابت للملك مربع يهرب منه. المات محتاج الرخ على الصف التامن.", en: "That move left the king a square to run to. The mate needs the rook on the eighth rank." },
     },
   },
   {
@@ -518,6 +548,12 @@ const rulesLessons: Lesson[] = [
       prompt: { "ar-EG": "دور الأبيض. اعمل كش مات، وخلي بالك: لو حبست الملك من غير كش تبقى تعادل.", en: "White to move. Give checkmate, and be careful: boxing the king in without check is a draw." },
       hint: { "ar-EG": "الملكة تقرب جنب ملكك عشان تتحمى وهي بتكش.", en: "The queen comes next to your king, so it is protected while it gives check." },
       expect: "mate",
+      gain: { "ar-EG": "كش ومفيش مربع للملك: كش مات، مش تعادل.", en: "Check with no square for the king: mate, not a draw." },
+      why: { "ar-EG": "لو حبست الملك من غير كش تبقى تعادل، مش فوز.", en: "Boxing the king in without check is a draw, not a win." },
+      trap: {
+        move: "Qg6",
+        cost: { "ar-EG": "الملك مش في كش ومالوش نقلة: ده تعادل. الفرصة دي كانت فوز.", en: "The king is not in check and has no move: that is a draw. That chance was a win." },
+      },
     },
   },
   {
@@ -559,6 +595,8 @@ const rulesLessons: Lesson[] = [
         en: "Push the pawn to the eighth rank and choose the queen.",
       },
       expect: "promotion",
+      gain: { "ar-EG": "البيدق وصل آخر صف وبقى ملكة، أقوى قطعة على الرقعة.", en: "The pawn reached the last rank and became a queen, the strongest piece on the board." },
+      why: { "ar-EG": "الترقية لملكة هي اللي بتكسب. الحصان أو الفيل مش هيعملوا الشغل ده.", en: "Promoting to a queen is what wins. A knight or a bishop will not do that job." },
     },
   },
   {
@@ -705,6 +743,13 @@ const rulesLessons: Lesson[] = [
         en: "The king and a bishop are still on their starting squares. One move puts both somewhere safer.",
       },
       expect: "any",
+      gain: { "ar-EG": "التبييت حمى الملك وطلّع الرخ في نقلة واحدة: دي أول حاجة تظبطها في الفتحة.", en: "Castling hid the king and brought the rook out in one move: the first thing to fix in an opening." },
+      why: { "ar-EG": "النقلة دي مش بتأمّن الملك. في الفتحة: طلّع القطع، وبعدين بيّت.", en: "That move does not make the king safe. In an opening: get the pieces out, then castle." },
+      trap: {
+        move: "Bf4",
+        reply: "exf4",
+        cost: { "ar-EG": "الفيل على f4 كان واقف قدام بيدق e5 من غير حماية: exf4 خده، وخسرت فيل.", en: "The bishop on f4 stood in front of the e5 pawn with nothing defending it: exf4 took it, and you lost a bishop." },
+      },
     },
   },
   {
@@ -746,6 +791,13 @@ const rulesLessons: Lesson[] = [
         en: "The knight on f3 sees the pawn on e5, and the bishop on c4 sees f7.",
       },
       expect: "any",
+      gain: { "ar-EG": "خدت الرخ بحصانك: الرخ أغلى من الحصان، فده مكسب.", en: "You took the rook with your knight: a rook is worth more than a knight, so that is a gain." },
+      why: { "ar-EG": "النقلة دي مش بتاخد الرخ. الرخ على d5 مكشوف، وخده بحصانك مكسب واضح.", en: "That move does not take the rook. The rook on d5 is undefended, and taking it with your knight is a clear gain." },
+      trap: {
+        move: "Nb5",
+        reply: "Rxb5",
+        cost: { "ar-EG": "الحصان على b5 كان مكشوف للرخ: Rxb5 خده، وخسرت قطعة كاملة.", en: "The knight on b5 was hanging to the rook: Rxb5 took it, and you lost a whole piece." },
+      },
     },
   },
 ];
@@ -1445,6 +1497,13 @@ const expertLessons: Lesson[] = [
       prompt: { "ar-EG": "دور الأبيض. الخصم سابه وزيره من غير حماية. خده.", en: "White to move. The opponent left his queen with no protection. Take it." },
       hint: { "ar-EG": "حصانك على e3 بيشوف d5.", en: "Your knight on e3 sees d5." },
       expect: "any",
+      gain: { "ar-EG": "الوزير كان مكشوف: خدته بحصانك من غير ما تخسر حاجة.", en: "The queen was hanging: you took it with your knight and lost nothing." },
+      why: { "ar-EG": "الخصم سايب وزيره من غير حماية. دور على القطعة المكشوفة وخدها.", en: "The opponent left the queen undefended. Look for the loose piece and take it." },
+      trap: {
+        move: "Nf5",
+        reply: "Qxf5",
+        cost: { "ar-EG": "النقلة دي عرضت حصانك للوزير: Qxf5 خده. الوزير هو اللي كان مكشوف، مش الحصان.", en: "That move put your knight in the queen's way: Qxf5 took it. The queen was the loose piece, not your knight." },
+      },
     },
   },
   {

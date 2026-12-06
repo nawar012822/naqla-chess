@@ -433,6 +433,9 @@ function LessonView({
   const [selected, setSelected] = useState<Square | null>(null);
   const [message, setMessage] = useState<"none" | "correct" | "wrong">("none");
   const [justFinished, setJustFinished] = useState(false);
+  // Set when the player's move is the lesson's authored trap: the opponent answers it on the board.
+  const [punish, setPunish] = useState<{ cost: { "ar-EG": string; en: string } } | null>(null);
+  const trapTimer = useRef<number | null>(null);
   const panel = useRef<HTMLElement>(null);
   const game = useMemo(() => new Chess(fen), [fen]);
   const demo = useShowMe(lesson.practice.fen, lesson.practice);
@@ -451,6 +454,24 @@ function LessonView({
     onFinish();
   }
 
+  function clearTrap() {
+    if (trapTimer.current !== null) {
+      window.clearTimeout(trapTimer.current);
+      trapTimer.current = null;
+    }
+  }
+
+  useEffect(() => clearTrap, []);
+
+  function resetBoard(show: boolean) {
+    clearTrap();
+    setFen(lesson.practice.fen);
+    setSelected(null);
+    setMessage("none");
+    setPunish(null);
+    demo.setOn(show);
+  }
+
   function pick(square: Square) {
     demo.setOn(false);
     if (message === "correct") return;
@@ -466,6 +487,25 @@ function LessonView({
         setSelected(null);
         setFen(probe.fen());
         setMessage(ok ? "correct" : "wrong");
+        // A wrong move that the position actually punishes: the opponent answers it on the board, so
+        // the learner sees what the move cost instead of being told only that it was wrong.
+        const trap = lesson.practice.trap;
+        if (ok || !trap || normalize(trap.move) !== normalize(played.san)) {
+          setPunish(null);
+        } else {
+          setPunish({ cost: trap.cost });
+          if (trap.reply) {
+            const answer = new Chess(probe.fen());
+            try {
+              answer.move(trap.reply);
+              const answerFen = answer.fen();
+              clearTrap();
+              trapTimer.current = window.setTimeout(() => setFen(answerFen), 700);
+            } catch {
+              // An authored reply that does not fit its position is caught by tests/lessons.test.mjs.
+            }
+          }
+        }
         // The board task is the lesson: solving it is what finishes the lesson.
         if (ok) complete();
         return;
@@ -533,15 +573,21 @@ function LessonView({
         <h3>{t("academy.practice")}</h3>
         <p>{lesson.practice.prompt[locale]}</p>
         <div className="lesson-board">
-          <Board board={game.board()} flipped={false} selected={demo.info ? demo.info.from : selected} legalTargets={demo.info ? demo.info.legal : legalTargets} lastMove={null} markSquare={(lesson.practice.mark as Square | undefined) ?? null} demo={demo.info} disabled={message === "correct"} onSelect={pick} label={t("academy.practice")} />
+          <Board board={game.board()} flipped={false} selected={demo.info ? demo.info.from : selected} legalTargets={demo.info ? demo.info.legal : legalTargets} lastMove={null} markSquare={(lesson.practice.mark as Square | undefined) ?? null} demo={demo.info} disabled={message === "correct" || punish !== null} onSelect={pick} label={t("academy.practice")} />
         </div>
-        {message === "correct" && <p className="lesson-result lesson-ok" role="status">{t("academy.correct")}</p>}
-        {message === "wrong" && <p className="lesson-result lesson-bad" role="alert">{t("academy.wrong")}</p>}
+        {message === "correct" && (
+          <p className="lesson-result lesson-ok" role="status">{lesson.practice.gain ? lesson.practice.gain[locale] : t("academy.correct")}</p>
+        )}
+        {message === "wrong" && (
+          <p className="lesson-result lesson-bad" role="alert">
+            {punish ? punish.cost[locale] : lesson.practice.why ? lesson.practice.why[locale] : t("academy.wrong")}
+          </p>
+        )}
         {done && message !== "correct" && <p className="lesson-result lesson-ok">{t("academy.alreadyDone")}</p>}
         {message !== "correct" && (
           <div className="lesson-actions">
-            <button type="button" className="secondary-button show-me-button" onClick={() => { setFen(lesson.practice.fen); setSelected(null); setMessage("none"); demo.setOn(true); }}>{t("academy.showMe")}</button>
-            <button type="button" className="text-button" onClick={() => { setFen(lesson.practice.fen); setSelected(null); setMessage("none"); demo.setOn(false); }}>{t("academy.reset")}</button>
+            <button type="button" className="secondary-button show-me-button" onClick={() => resetBoard(true)}>{t("academy.showMe")}</button>
+            <button type="button" className="text-button" onClick={() => resetBoard(false)}>{t("academy.reset")}</button>
           </div>
         )}
       </div>
