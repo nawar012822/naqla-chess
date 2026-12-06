@@ -44,7 +44,7 @@ export function describeNotification(n: Pick<AppNotification, "kind" | "params">
 
 export const allTextVariants = [
   "friend_request", "friend_accepted", "challenge", "message", "comment", "reaction", "challenge_accepted", "challenge_declined",
-  "tournament_started", "tournament_reminder", "tournament_finished", "tournament_canceled",
+  "tournament_started", "tournament_reminder", "tournament_finished", "tournament_canceled", "tournament_invite",
   "learning_reminder", "lesson_unlocked", "achievement",
   "moderation_suspended", "moderation_restored", "appeal_accepted", "appeal_rejected",
   "moderation_mute", "moderation_warning", "moderation_ban", "moderation_hide",

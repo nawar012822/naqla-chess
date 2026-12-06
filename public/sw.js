@@ -1,7 +1,9 @@
 /* NAQLA service worker: caches the app shell so the site opens offline.
    Navigation is network-first so a new deploy is picked up on the next visit.
-   Hashed build assets are cache-first because their names change on every build. */
-const CACHE = "naqla-v2";
+   Hashed build assets are cache-first because their names change on every build.
+   The chess engine is cached on first use (not on install: it is about 1.9 MB and most visits
+   never play the computer), so a computer game works offline once it has been played online. */
+const CACHE = "naqla-v3";
 const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -23,7 +25,6 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/engine/")) return;
 
   if (request.mode === "navigate") {
     event.respondWith(
@@ -40,7 +41,7 @@ self.addEventListener("fetch", (event) => {
 
   event.respondWith(
     caches.match(request).then((cached) => cached ?? fetch(request).then((response) => {
-      if (response.ok && (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/icons/"))) {
+      if (response.ok && (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/engine/"))) {
         const copy = response.clone();
         caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
       }

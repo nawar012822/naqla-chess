@@ -95,6 +95,15 @@ function fail(error: RpcError): { ok: false; code: TournamentErrorCode } {
   return { ok: false, code: tournamentErrorCode(String(error?.message ?? "")) };
 }
 
+/** Starts every published tournament whose start time has arrived, then returns what it started. */
+export async function startDueTournaments(): Promise<{ ok: true; count: number } | { ok: false; code: TournamentErrorCode }> {
+  const client = await supabaseClient();
+  if (!client) return { ok: false, code: "failed" };
+  const { data, error } = await client.rpc("start_due_tournaments");
+  if (error) return fail(error);
+  return { ok: true, count: Number((data as { count?: number } | null)?.count ?? 0) };
+}
+
 export async function listTournaments(scope: TournamentScope): Promise<{ ok: true; rows: TournamentRow[] } | { ok: false; code: TournamentErrorCode }> {
   const client = await supabaseClient();
   if (!client) return { ok: false, code: "failed" };
@@ -140,6 +149,16 @@ export async function joinTournamentByCode(code: string): Promise<{ ok: true; id
     return fail(error);
   }
   return data ? { ok: true, id: data as string } : { ok: false, code: "failed" };
+}
+
+/** Invites the organizer's friends to this tournament; each one gets a notification. */
+export async function inviteFriendsToTournament(tournamentId: string): Promise<{ ok: true; invited: number; alreadyIn: number } | { ok: false; code: TournamentErrorCode }> {
+  const client = await supabaseClient();
+  if (!client) return { ok: false, code: "failed" };
+  const { data, error } = await client.rpc("invite_friends_to_tournament", { p_tournament_id: tournamentId });
+  if (error) return fail(error);
+  const row = data as { invited?: number; already_in?: number } | null;
+  return { ok: true, invited: Number(row?.invited ?? 0), alreadyIn: Number(row?.already_in ?? 0) };
 }
 
 export async function registerForTournament(tournamentId: string): Promise<{ ok: true; changed: boolean } | { ok: false; code: TournamentErrorCode }> {
