@@ -460,17 +460,25 @@ const beginnerLessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "7k/7p/8/8/8/8/4P3/4K3 w - - 0 1",
-      solutions: ["e4"],
-      mark: "e4",
+      fen: "6k1/8/6p1/3p1p2/4P3/8/8/4K3 w - - 0 1",
+      solutions: ["exd5"],
       prompt: {
-        "ar-EG": "ده البيدق الأبيض (القطعة الصغيرة قدام الملك). ده أول مرة هيتحرك، فخليه يمشي خطوتين للمربع الأخضر. " + TAP_AR,
-        en: "This is the white pawn (the small piece in front of the king). It is its first move, so let it go two steps to the green square. " + TAP_EN,
+        "ar-EG": "البيدق بيمشي لقدام وبياكل بالقطري. قدامك بيدقين تقدر تاكلهم، واحد على d5 وواحد على f5. خد اللي محدش بيحميه.",
+        en: "A pawn walks forward and captures diagonally. Two pawns are there to take, one on d5 and one on f5. Take the one nothing defends.",
       },
-      hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+      hint: {
+        "ar-EG": "شوف مين بيحمي كل بيدق قبل ما تاكل. البيدق اللي على f5 وراه بيدق g6.",
+        en: "Check what guards each pawn before you take. The pawn on f5 has the g6 pawn behind it.",
+      },
       expect: "any",
-      gain: { "ar-EG": "البيدق في أول نقلة ليه بيمشي خطوتين، وبعد كده خطوة واحدة.", en: "On its first move a pawn goes two squares, and one square after that." },
-      why: { "ar-EG": "البيدق بيمشي لقدام بس، والأخضر على e4 قدامه مباشرة.", en: "A pawn only moves forward, and the green square is straight ahead on e4." },
+      gain: { "ar-EG": "البيدق مشي بالقطري وخد البيدق اللي محدش بيحميه.", en: "The pawn captured diagonally and took the pawn nothing defended." },
+      why: { "ar-EG": "البيدق بياكل بالقطري بس. البيدق اللي على f5 محمي بالبيدق g6، واللي على d5 محدش بيحميه.", en: "A pawn only captures diagonally. The pawn on f5 is guarded by the g6 pawn and the one on d5 is not." },
+      trap: {
+        move: "exf5",
+        reply: "gxf5",
+        soft: true,
+        cost: { "ar-EG": "البيدق على f5 محمي بالبيدق g6: gxf5 خد البيدق. اللي على d5 كان محدش بيحميه.", en: "The pawn on f5 is guarded by the g6 pawn: gxf5 took your pawn. The one on d5 was free." },
+      },
     },
   },
 ];
