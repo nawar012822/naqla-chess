@@ -1583,11 +1583,11 @@ const advancedLessons: Lesson[] = [
     practice: {
       fen: "3qk3/8/8/8/8/8/3Q4/R3K3 w - - 0 1",
       solutions: ["Qxd8+"],
-      prompt: { "ar-EG": "دور الأبيض. أنت كسبان رخ زيادة. بدّل الملكة بالملكة.", en: "White to move. You are a rook ahead. Trade queen for queen." },
+      prompt: { "ar-EG": "دور الأبيض. أنت متقدم رخ، والوزيرين على نفس العمود بيواجهوا بعض. إيه أحسن حاجة تعملها بوزيرك؟", en: "White to move. You are a rook ahead and the two queens face each other on the same file. What is the best thing to do with your queen?" },
       hint: { "ar-EG": "الملكة تاخد الملكة السودا على نفس العمود.", en: "The queen takes the black queen on the same file." },
       expect: "any",
       gain: { "ar-EG": "بدّلت الوزير بالوزير وانت متقدم رخ: اللعبة بقت أبسط وانت لسه كسبان.", en: "You traded queens while a rook up: the game got simpler and you are still winning." },
-      why: { "ar-EG": "التبديل معناه إنك تاخد وزيره. أي نقلة تانية بتسيب وزيرك هو اللي يتاخد.", en: "Trading means taking his queen. Any other move leaves your own queen to be taken." },
+      why: { "ar-EG": "مش لازم تخسر الوزير على طول، بس انت متقدم رخ: كل تبديل بيقرّبك من الفوز، وأي نقلة تانية بتسيب وزيره على الرقعة. والتبديل هنا مضمون لأن ملكه هو اللي بيرد.", en: "You do not lose the queen at once, but you are a rook ahead: every trade brings the win closer, and anything else leaves his queen on the board. Here the trade is safe because his king has to recapture." },
       trap: {
         move: "Qd3",
         reply: "Qxd3",
