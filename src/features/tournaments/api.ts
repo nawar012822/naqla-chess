@@ -213,6 +213,9 @@ export type Pairing = {
   result_status: "pending" | "reported" | "confirmed";
   reported_by: string | null;
   confirmed_by: string | null;
+  /** The board this pairing is played on, once someone opens it. */
+  game_id: string | null;
+  game_status: "waiting" | "active" | "finished" | "aborted" | null;
 };
 
 export type Round = { id: string; round_no: number; status: "running" | "finished"; pairings: Pairing[] };
@@ -262,6 +265,16 @@ export const startTournament = (id: string) => callTournamentRpc("start_tourname
 export const generateRound = (id: string) => callTournamentRpc("generate_round", { p_tournament_id: id });
 export const finishTournament = (id: string) => callTournamentRpc("finish_tournament", { p_tournament_id: id });
 export const confirmResult = (pairingId: string) => callTournamentRpc("confirm_result", { p_pairing_id: pairingId });
+/** Opens the board for a pairing and returns the game id, reusing one that is already open. */
+export async function startPairingGame(pairingId: string): Promise<{ ok: true; gameId: string } | { ok: false; code: TournamentErrorCode }> {
+  const client = await supabaseClient();
+  if (!client) return { ok: false, code: "failed" };
+  const { data, error } = await client.rpc("start_pairing_game", { p_pairing_id: pairingId });
+  if (error) return fail(error);
+  if (typeof data !== "string") return { ok: false, code: "failed" };
+  return { ok: true, gameId: data };
+}
+
 export const reportResult = (pairingId: string, result: "1-0" | "0-1" | "1/2-1/2") =>
   callTournamentRpc("report_result", { p_pairing_id: pairingId, p_result: result });
 
