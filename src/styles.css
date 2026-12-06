@@ -656,6 +656,16 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .lesson-badge-next { color: var(--paper); background: var(--green); }
 .academy-growing { margin: -14px 0 24px; color: var(--muted); font-size: 12px; line-height: 1.8; }
 
+/* A learning path inside a level: named track, its own progress, its own lessons. */
+.path-block { display: grid; gap: 10px; padding-inline-start: 8px; border-inline-start: 2px solid var(--line); }
+.path-head { display: flex; align-items: flex-start; gap: 10px; padding: 2px 0 6px; }
+.path-icon { width: 28px; height: 28px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 9px; background: var(--panel, rgba(128,128,128,.12)); color: var(--green); font-size: 15px; }
+.path-copy { flex: 1; min-width: 0; }
+.path-copy h3 { margin: 0 0 3px; font-size: 14px; }
+.path-copy p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.75; }
+.path-count { font: 700 12px "Dm Sans", sans-serif; color: var(--muted); white-space: nowrap; }
+@media (max-width: 420px) { .path-block { padding-inline-start: 6px; } .path-copy h3 { font-size: 13px; } }
+
 /* Placement quiz: a level can be marked ready by passing its quiz, never by a lock. */
 .level-quiz-button { font-size: 11px; white-space: nowrap; }
 .level-ready { color: var(--paper); background: var(--green); }
