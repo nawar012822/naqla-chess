@@ -88,7 +88,12 @@ export function MessagesPage() {
         if (current.some((message) => message.id === incoming.id)) return current;
         return [...current, incoming];
       });
-      void markThreadRead(activeId).catch(() => null);
+      // Read first, then refresh the list: otherwise the list can show an unread badge for a message
+      // the person is looking at right now.
+      void markThreadRead(activeId)
+        .then(() => loadThreads())
+        .then(setThreads)
+        .catch(() => null);
     });
   }, [activeId]);
 
