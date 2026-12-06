@@ -981,6 +981,7 @@ export const id = {
   "puzzles.reset": "Atur ulang posisi",
   "puzzles.correct": "Betul, itu solusinya.",
   "puzzles.wrong": "Itu bukanlah solusinya.",
+  "puzzles.about": "Apa ini?",
   "puzzles.youAreSide": "Kamu {side}",
   "puzzles.ratingFlatHint": "Kamu memakai petunjuk, jadi peringkatmu tidak berubah. Menyelesaikan tanpa petunjuk menaikkannya.",
   "puzzles.ratingNow": "Peringkat Anda",

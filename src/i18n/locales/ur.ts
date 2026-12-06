@@ -981,6 +981,7 @@ export const ur = {
   "puzzles.reset": "پوزیشن کو دوبارہ ترتیب دیں۔",
   "puzzles.correct": "ٹھیک ہے، یہ حل ہے.",
   "puzzles.wrong": "یہ حل نہیں ہے۔",
+  "puzzles.about": "یہ کیا ہے؟",
   "puzzles.youAreSide": "آپ {side} ہیں",
   "puzzles.ratingFlatHint": "آپ نے اشارہ استعمال کیا، اس لیے ریٹنگ نہیں بدلی۔ اشارے کے بغیر حل کرنے سے ریٹنگ بڑھتی ہے۔",
   "puzzles.ratingNow": "آپ کی درجہ بندی",

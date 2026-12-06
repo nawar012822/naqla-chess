@@ -981,6 +981,7 @@ export const fr = {
   "puzzles.reset": "Réinitialiser la position",
   "puzzles.correct": "C'est vrai, c'est la solution.",
   "puzzles.wrong": "Ce n'est pas la solution.",
+  "puzzles.about": "C'est quoi ?",
   "puzzles.youAreSide": "Vous jouez {side}",
   "puzzles.ratingFlatHint": "Vous avez utilisé un indice, donc votre classement n'a pas changé. Une solution sans indice le fait monter.",
   "puzzles.ratingNow": "Votre note",

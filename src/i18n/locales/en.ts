@@ -1039,6 +1039,7 @@ export const en: Catalog = {
   "puzzles.reset": "Reset position",
   "puzzles.correct": "Right, that is the solution.",
   "puzzles.wrong": "That is not the solution.",
+  "puzzles.about": "What is this?",
   "puzzles.youAreSide": "You are {side}",
   "puzzles.ratingFlatHint": "You used a hint, so your rating did not change. A solve without a hint raises it.",
   "puzzles.ratingNow": "Your rating",

@@ -980,6 +980,7 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .puzzle-done { color: var(--accent, #c9a227); font-weight: 800; }
 .puzzle-solve { display: grid; gap: 12px; max-width: 520px; }
 .puzzle-solve-head { display: flex; align-items: center; gap: 8px; }
+.puzzle-about-toggle { justify-self: start; margin-top: 4px; font-size: 12px; }
 .puzzle-turn { margin: 0 0 10px; }
 .puzzle-daily-badge { font-size: 10px; font-weight: 800; border-radius: 99px; padding: 3px 9px; border: 1px solid var(--green); color: var(--green); }
 .puzzle-solve-goal { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.7; }
