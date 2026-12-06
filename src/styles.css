@@ -2661,9 +2661,12 @@ p { text-wrap: pretty; }
 /* Board colours, second set (2026-12-06). Revert: git revert the commit that adds this block.
    Pieces keep a light edge on the themes whose dark squares swallow a black piece, and the move
    hints get a pale halo there so they show on both square colours. */
+/* The light edge is what keeps a black piece visible on these dark squares. No text-shadow here:
+   depth mode gives every piece a lifted shadow, and a shadow declared on this line would win the
+   cascade and flatten these pieces onto the board in 3D. */
 [data-board-theme="contrast"] .black-piece,
 [data-board-theme="walnut"] .black-piece,
-[data-board-theme="midnight"] .black-piece { color: #0d1210; -webkit-text-stroke: 1.1px #efe9da; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+[data-board-theme="midnight"] .black-piece { color: #0d1210; -webkit-text-stroke: 1.1px #efe9da; }
 [data-board-theme="walnut"] .white-piece,
 [data-board-theme="midnight"] .white-piece { -webkit-text-stroke: 1.3px #10160f; }
 [data-board-theme="contrast"] .target-dot, [data-board-theme="mono"] .target-dot,
