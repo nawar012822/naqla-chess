@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { rematchChallengeInput, rematchColorChoice } from "../src/features/online/rematch.ts";
+import { hasPendingChallengeTo, rematchChallengeInput, rematchColorChoice } from "../src/features/online/rematch.ts";
 import { challengeRowFor } from "../src/features/social/api.ts";
 
 const game = { time_category: "blitz", initial_ms: 300000, increment_ms: 0, rated: true };
@@ -37,4 +37,15 @@ test("the row the database receives carries the swapped colour", () => {
   assert.equal(row.initial_ms, 300000);
   assert.equal(row.rated, true);
   assert.equal(row.message, null);
+});
+
+test("a second press sees the waiting challenge and does not send another", () => {
+  const rows = [
+    { status: "accepted", challenger_id: "me", opponent_id: "them" },
+    { status: "pending", challenger_id: "me", opponent_id: "them" },
+  ];
+  assert.equal(hasPendingChallengeTo(rows, "me", "them"), true);
+  assert.equal(hasPendingChallengeTo(rows, "me", "other"), false);
+  assert.equal(hasPendingChallengeTo([{ status: "declined", challenger_id: "me", opponent_id: "them" }], "me", "them"), false);
+  assert.equal(hasPendingChallengeTo([], "me", "them"), false);
 });

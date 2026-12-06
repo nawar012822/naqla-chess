@@ -8,8 +8,8 @@ import { useOnlineGame } from "../features/online/useOnlineGame.ts";
 import { drawOfferState, gameActions } from "../features/online/draw.ts";
 import { reviewGameIdFor } from "../features/online/game-over-actions.ts";
 import { ShareToCommunity } from "../components/social/ShareToCommunity.tsx";
-import { createChallenge } from "../features/social/api.ts";
-import { rematchChallengeInput } from "../features/online/rematch.ts";
+import { createChallenge, loadChallenges } from "../features/social/api.ts";
+import { hasPendingChallengeTo, rematchChallengeInput } from "../features/online/rematch.ts";
 import { Link, useRouter } from "../lib/router.tsx";
 import { loadReviewIdForOnlineGame } from "../lib/supabase.ts";
 
@@ -152,7 +152,11 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
     if (!game || !userId || !opponent?.id || rematch !== "idle") return;
     setRematch("sending");
     try {
-      await createChallenge(rematchChallengeInput(game, userId, opponent.id, myColor));
+      // Coming back to this board and pressing again must not open a second challenge: if one is
+      // already waiting on this opponent, go to the waiting card instead of sending another.
+      const pending = await loadChallenges().catch(() => []);
+      const alreadyWaiting = hasPendingChallengeTo(pending, userId, opponent.id);
+      if (!alreadyWaiting) await createChallenge(rematchChallengeInput(game, userId, opponent.id, myColor));
       setRematch("sent");
       // Land on the waiting card, where the ordinary sent challenge sits with its cancel.
       navigate("/friends?tab=challenges");

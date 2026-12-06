@@ -36,3 +36,17 @@ export function rematchChallengeInput(
     colorChoice: rematchColorChoice(myColor),
   };
 }
+
+/**
+ * True when a challenge from this player to this opponent is still waiting, so a second press of
+ * the rematch button cannot leave two identical cards on the opponent's screen.
+ */
+export function hasPendingChallengeTo(
+  rows: { status: string; challenger_id: string; opponent_id: string }[],
+  challengerId: string,
+  opponentId: string,
+): boolean {
+  return rows.some(
+    (row) => row.status === "pending" && row.challenger_id === challengerId && row.opponent_id === opponentId,
+  );
+}
