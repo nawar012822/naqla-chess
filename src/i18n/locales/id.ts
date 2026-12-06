@@ -1751,6 +1751,7 @@ export const id = {
   "explain.sideWhite": "Putih",
   "explain.sideBlack": "Hitam",
   "explain.source": "Setiap baris di atas berasal dari nomor mesin atau fakta di papan. Tidak ada yang bisa ditebak di sini.",
+  "explain.modelNote": "Kalimat ini berasal dari {model}; langkah dan angka di baliknya berasal dari mesin.",
   "coachBoard.kicker": "NAQLA / DEWAN PELATIH",
   "coachBoard.title": "Tanyakan kepada pelatih tentang posisi apa pun",
   "coachBoard.intro": "Atur posisi apa pun di papan, atau mainkan suatu gerakan, dan mesin akan memberi tahu Anda gerakan terkuat dan alasannya, dengan kata-kata sederhana dan tanpa memerlukan perhitungan apa pun.",

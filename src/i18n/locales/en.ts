@@ -1777,6 +1777,7 @@ export const en: Catalog = {
   "explain.sideWhite": "White",
   "explain.sideBlack": "Black",
   "explain.source": "Every line above comes from the engine's numbers or a fact on the board. Nothing here is guessed.",
+  "explain.modelNote": "This wording comes from {model}; the moves and numbers behind it come from the engine.",
   "coachBoard.kicker": "NAQLA / COACH BOARD",
   "coachBoard.title": "Ask the coach about any position",
   "coachBoard.intro": "Set up any position on the board, or play a move, and the engine tells you the strongest move and why, in plain words and with no account needed.",
