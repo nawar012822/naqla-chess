@@ -1,0 +1,39 @@
+/* Coach board and move explanations.
+   Kept out of the shared stylesheet so the coach's styling travels with the coach: the panel is
+   one block, and nothing here changes a class the rest of the app already uses. */
+
+.coach-board-panel { display: grid; gap: 16px; margin: 0 0 20px; padding: 20px; border: 1px solid var(--line); border-radius: 19px; background: var(--paper); box-shadow: var(--shadow); }
+.coach-board-head h2 { margin: 5px 0 5px; font-size: 20px; }
+.coach-board-head p { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.9; }
+.coach-board-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 18px; align-items: start; }
+.coach-board-stage { display: grid; gap: 9px; }
+.coach-board-status { margin: 0; min-height: 34px; color: var(--muted); font-size: 11px; line-height: 1.8; }
+.coach-board-turn { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-soft); font-size: 11px; color: var(--muted); }
+.coach-board-turn strong { color: var(--ink); font-size: 12px; }
+.coach-board-turn .text-button { margin-inline-start: auto; font-size: 10px; }
+.coach-board-side { display: grid; gap: 10px; align-content: start; }
+.coach-board-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.coach-board-modes button { min-height: 38px; font-size: 11px; }
+.coach-board-palette { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; padding: 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-soft); direction: ltr; }
+.coach-palette-button { display: grid; place-items: center; min-height: 36px; padding: 0; border: 1px solid transparent; border-radius: 9px; background: var(--paper); font-size: 20px; line-height: 1; cursor: pointer; }
+.coach-palette-button.coach-palette-on { border-color: var(--green); box-shadow: inset 0 0 0 2px var(--green); }
+.coach-palette-button span { font-family: "Segoe UI Symbol", "Arial Unicode MS", sans-serif; }
+.coach-board-resets { display: flex; flex-wrap: wrap; gap: 8px; }
+.coach-board-resets button { min-height: 34px; font-size: 10px; }
+.coach-board-ask { min-height: 42px; font-size: 12.5px; }
+.coach-board-note { margin: 0; padding: 9px 11px; border-radius: 10px; background: var(--paper-soft); color: #c16b52; font-size: 10.5px; line-height: 1.9; }
+.coach-board-answer { display: grid; gap: 7px; padding: 13px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper-soft); }
+.coach-board-answer-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 10px; font-weight: 700; }
+.coach-board-answer-top strong { color: var(--ink); font: 800 16px "DM Sans", sans-serif; }
+.coach-board-headline { margin: 0; color: var(--green); font-size: 12px; font-weight: 800; }
+.coach-board-line { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.9; }
+.coach-board-link { margin: 2px 0 0; }
+.coach-board-link .text-button { font-size: 10px; }
+.coach-explain-headline { color: var(--green); font-size: 11px; }
+.coach-explain-points { margin: 0; padding-inline-start: 16px; display: grid; gap: 5px; }
+.coach-explain-points li { font-size: 11px; line-height: 1.95; color: var(--text); }
+@media (max-width: 720px) {
+  .coach-board-panel { padding: 14px; }
+  .coach-board-body { grid-template-columns: minmax(0, 1fr); }
+  .coach-board-head h2 { font-size: 17px; }
+}

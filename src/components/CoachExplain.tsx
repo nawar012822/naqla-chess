@@ -1,67 +1,47 @@
 import { useState } from "react";
 import { useI18n } from "../i18n/index.tsx";
-import { requestExplanation, type ExplanationResult } from "../features/coach/ai.ts";
-import type { CoachFacts } from "../features/coach/providers.ts";
+import { explainMove, type ExplainInput } from "../features/coach/explain.ts";
 
 /**
- * "Explain this position" for one reviewed move.
+ * "Explain this move" for one reviewed move.
  *
- * The explanation is written by a language model from engine facts, and the panel says so. When
- * no provider is configured, or every free quota is used up, the panel says that plainly instead
- * of pretending: the engine review above it stands on its own.
+ * The explanation is built from the engine's own numbers and from facts that can be read off the
+ * board, so it works with no key, no account and no network. When the position supports nothing
+ * certain, it says exactly that instead of filling the space.
+ *
+ * This is the seam for a language model: `explainMove` returns the grounded lines, and a model
+ * that is configured later can be asked to rewrite them in its own words. Nothing here calls out
+ * to a provider, so the panel behaves the same on a plane and on a server.
  */
-export function CoachExplain({ facts }: { facts: CoachFacts }) {
+export function CoachExplain({ input }: { input: ExplainInput }) {
   const { t } = useI18n();
-  const [state, setState] = useState<ExplanationResult | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  async function explain() {
-    setLoading(true);
-    const result = await requestExplanation(facts);
-    setState(result);
-    setLoading(false);
-  }
+  const [open, setOpen] = useState(false);
+  const explanation = explainMove(input, t);
 
   return (
     <div className="coach-explain">
-      {state === null || state.kind === "error" || state.kind === "limited" || state.kind === "signed-out" ? (
-        <button type="button" className="text-button coach-explain-button" onClick={explain} disabled={loading}>
-          {loading ? t("coach.ai.loading") : state === null ? `✎ ${t("coach.ai.button")}` : `↻ ${t("coach.ai.retry")}`}
-        </button>
-      ) : null}
+      <button
+        type="button"
+        className="text-button coach-explain-button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+      >
+        {open ? `▴ ${t("explain.hide")}` : `✎ ${t("explain.show")}`}
+      </button>
 
-      {state === null && !loading && <p className="coach-explain-note">{t("coach.ai.hint")}</p>}
-      {loading && <p className="coach-explain-note" role="status">{t("coach.ai.loading")}</p>}
-
-      {state?.kind === "ok" && (
+      {open && (
         <div className="coach-explain-body" role="status">
-          <p>{state.text}</p>
-          <span className="coach-explain-source">
-            {t("coach.ai.by", { provider: state.label })}
-            {state.model ? ` · ${state.model}` : ""}
-          </span>
-          <span className="coach-explain-note">{t("coach.ai.disclaimer")}</span>
-        </div>
-      )}
-      {state?.kind === "no-provider" && (
-        <div className="coach-explain-body coach-explain-muted" role="status">
-          <strong>{t("coach.ai.noProvider")}</strong>
-          <span className="coach-explain-note">{t("coach.ai.noProviderHint")}</span>
-        </div>
-      )}
-      {state?.kind === "limited" && (
-        <div className="coach-explain-body coach-explain-muted" role="status">
-          <strong>{t("coach.ai.limited")}</strong>
-        </div>
-      )}
-      {state?.kind === "signed-out" && (
-        <div className="coach-explain-body coach-explain-muted" role="status">
-          <strong>{t("coach.ai.signedOut")}</strong>
-        </div>
-      )}
-      {state?.kind === "error" && (
-        <div className="coach-explain-body coach-explain-muted" role="status">
-          <strong>{t("coach.ai.error")}</strong>
+          <strong className="coach-explain-headline">{t(explanation.headline.key)}</strong>
+          {explanation.lines.length === 0 ? (
+            <p>{t("explain.nothing")}</p>
+          ) : (
+            <ul className="coach-explain-points">
+              {explanation.lines.map((line, index) => (
+                <li key={line.key + index}>{t(line.key, line.vars)}</li>
+              ))}
+            </ul>
+          )}
+          <span className="coach-explain-note">{t("explain.source")}</span>
         </div>
       )}
     </div>
