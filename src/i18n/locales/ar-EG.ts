@@ -739,7 +739,7 @@ export const arEG = {
   "tournaments.qualifiedPill": "متأهل",
   "tournaments.ruleRegistration": "التسجيل بيفضل مفتوح لحد ما البطولة تبدأ، والعدد محدود.",
   "tournaments.ruleWithdraw": "الانسحاب متاح قبل البداية. بعد البداية المنظم بس يقدر يعدّل القائمة.",
-  "tournaments.rulePoints": "النقاط: فوز ١، تعادل ٠٫٥، خسارة ٠.",
+  "tournaments.rulePoints": "النقاط: فوز ١، تعادل ٠.٥، خسارة ٠",
   "tournaments.ruleOrder": "الترتيب وكسر التعادل بقواعد معلنة قبل البداية، مش بنتايج عشوائية.",
   "tournaments.rulePrize": "الفايز بياخد شارة بطل البطولة، وأول تلاتة بياخدو شارة المنصة. مفيش جوايز فلوس.",
   "tournaments.inviteFriends": "اعزم أصحابك",
