@@ -450,7 +450,7 @@ export const id = {
   "coach.saveSaving": "Menyimpan ulasan ke akun Anda...",
   "coach.saveSaved": "Ulasan disimpan ke akun Anda.",
   "coach.saveSignin": "Ulasan disimpan di perangkat ini. Masuk untuk menyimpannya di akun Anda juga.",
-  "coach.saveFailed": "Ulasan disimpan di perangkat ini, namun gagal menyimpannya ke akun Anda. Coba review lagi sebentar lagi.",
+  "coach.saveFailed": "Ulasan disimpan di perangkat ini, namun gagal menyimpannya ke akun Anda. ",
   "coach.practice": "Latih posisi ini",
   "coach.puzzleTitle": "Selesaikan sendiri posisinya",
   "coach.puzzleIntro": "Mainkan gerakan terkuat di posisi ini. Mesin mengambilnya selama peninjauan.",

@@ -450,7 +450,7 @@ export const tr = {
   "coach.saveSaving": "İnceleme hesabınıza kaydediliyor...",
   "coach.saveSaved": "İnceleme hesabınıza kaydedildi.",
   "coach.saveSignin": "İnceleme bu cihaza kaydedildi. Hesabınızda da tutmak için oturum açın.",
-  "coach.saveFailed": "İnceleme bu cihaza kaydedildi ancak hesabınıza kaydedilemedi. Bir süre sonra incelemeyi tekrar deneyin.",
+  "coach.saveFailed": "İnceleme bu cihaza kaydedildi ancak hesabınıza kaydedilemedi. ",
   "coach.practice": "Bu pozisyonu uygulayın",
   "coach.puzzleTitle": "Konumu kendiniz çözün",
   "coach.puzzleIntro": "Bu pozisyonda en güçlü hamleyi oynayın. Motor inceleme sırasında bunu seçti.",

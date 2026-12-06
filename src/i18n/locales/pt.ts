@@ -450,7 +450,7 @@ export const pt = {
   "coach.saveSaving": "Salvando a avaliação em sua conta...",
   "coach.saveSaved": "A avaliação é salva em sua conta.",
   "coach.saveSignin": "A avaliação é salva neste dispositivo. Faça login para mantê-lo em sua conta também.",
-  "coach.saveFailed": "A avaliação foi salva neste dispositivo, mas não foi possível salvá-la em sua conta. Tente a revisão novamente em alguns instantes.",
+  "coach.saveFailed": "A avaliação foi salva neste dispositivo, mas não foi possível salvá-la em sua conta. ",
   "coach.practice": "Pratique esta posição",
   "coach.puzzleTitle": "Resolva a situação você mesmo",
   "coach.puzzleIntro": "Jogue o movimento mais forte nesta posição. O motor o escolheu durante a revisão.",

@@ -450,7 +450,7 @@ export const fr = {
   "coach.saveSaving": "Enregistrer l'avis sur votre compte...",
   "coach.saveSaved": "L'avis est enregistré sur votre compte.",
   "coach.saveSignin": "L'avis est enregistré sur cet appareil. Connectez-vous pour le conserver également dans votre compte.",
-  "coach.saveFailed": "L'avis est enregistré sur cet appareil, mais son enregistrement sur votre compte a échoué. Réessayez l'examen dans un instant.",
+  "coach.saveFailed": "L'avis est enregistré sur cet appareil, mais son enregistrement sur votre compte a échoué. ",
   "coach.practice": "Pratiquez cette position",
   "coach.puzzleTitle": "Résolvez la situation vous-même",
   "coach.puzzleIntro": "Jouez le coup le plus fort dans cette position. Le moteur l'a choisi lors de l'examen.",

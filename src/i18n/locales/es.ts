@@ -450,7 +450,7 @@ export const es = {
   "coach.saveSaving": "Guardando la reseña en su cuenta...",
   "coach.saveSaved": "La reseña se guarda en su cuenta.",
   "coach.saveSignin": "La reseña se guarda en este dispositivo. Inicia sesión para mantenerlo en tu cuenta también.",
-  "coach.saveFailed": "La reseña se guarda en este dispositivo, pero no se pudo guardar en su cuenta. Intente la revisión nuevamente en un momento.",
+  "coach.saveFailed": "La reseña se guarda en este dispositivo, pero no se pudo guardar en su cuenta. ",
   "coach.practice": "Practica esta posición",
   "coach.puzzleTitle": "Resuelve la posición tú mismo",
   "coach.puzzleIntro": "Realiza el movimiento más fuerte en esta posición. El motor lo detectó durante la revisión.",

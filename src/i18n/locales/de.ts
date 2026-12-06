@@ -450,7 +450,7 @@ export const de = {
   "coach.saveSaving": "Die Bewertung wird in Ihrem Konto gespeichert...",
   "coach.saveSaved": "Die Bewertung wird in Ihrem Konto gespeichert.",
   "coach.saveSignin": "Die Bewertung wird auf diesem Gerät gespeichert. Melden Sie sich an, um es auch in Ihrem Konto zu behalten.",
-  "coach.saveFailed": "Die Bewertung wird auf diesem Gerät gespeichert, das Speichern in Ihrem Konto ist jedoch fehlgeschlagen. Probieren Sie die Rezension gleich noch einmal aus.",
+  "coach.saveFailed": "Die Bewertung wird auf diesem Gerät gespeichert, das Speichern in Ihrem Konto ist jedoch fehlgeschlagen. ",
   "coach.practice": "Üben Sie diese Position",
   "coach.puzzleTitle": "Lösen Sie die Position selbst",
   "coach.puzzleIntro": "Spielen Sie in dieser Position den stärksten Zug. Der Motor hat es während der Überprüfung ausgewählt.",

@@ -489,7 +489,7 @@ export const en: Catalog = {
   "coach.saveSaving": "Saving the review to your account...",
   "coach.saveSaved": "The review is saved to your account.",
   "coach.saveSignin": "The review is saved on this device. Sign in to keep it in your account too.",
-  "coach.saveFailed": "The review is saved on this device, but saving it to your account failed. Try the review again in a moment.",
+  "coach.saveFailed": "The review is saved on this device, but saving it to your account failed. ",
   "coach.practice": "Practise this position",
   "coach.puzzleTitle": "Solve the position yourself",
   "coach.puzzleIntro": "Play the strongest move in this position. The engine picked it during the review.",
