@@ -78,12 +78,12 @@ begin
       and g.white_id is not null
       and g.black_id is not null
   ),
-  -- 1. Uniform timing: how much the gaps between a player's own moves vary.
+  -- 1. Uniform timing: how much the gap since the previous ply, excluding the opponent's thinking time vary.
   gaps as (
     select
       case when mv.color = 'w' then g.white_id else g.black_id end as player_id,
       mv.game_id,
-      extract(epoch from (mv.played_at - lag(mv.played_at) over (partition by mv.game_id, mv.color order by mv.ply))) * 1000 as gap_ms
+      extract(epoch from (mv.played_at - lag(mv.played_at) over (partition by mv.game_id order by mv.ply))) * 1000 as gap_ms
     from public.online_moves mv
     join public.online_games g on g.id = mv.game_id
     where g.created_at > now() - interval '30 days'

@@ -57,7 +57,7 @@ async function fresh() {
 }
 
 /** A game with moves for both colours; `gaps` gives the milliseconds between each colour's moves. */
-async function addGame(db, { id, white, black, result, rated = true, moves = 0, gapMs = 1000, jitter = 0 }) {
+async function addGame(db, { id, white, black, result, rated = true, moves = 0, gapMs = 1000, jitter = 0, blackJitter = 0 }) {
   await db.query(
     "insert into public.online_games (id, white_id, black_id, status, result, rated, created_at) values ($1,$2,$3,'finished',$4,$5, now())",
     [id, white, black, result, rated],
@@ -65,7 +65,7 @@ async function addGame(db, { id, white, black, result, rated = true, moves = 0, 
   let clock = Date.now() - 3_600_000;
   for (let ply = 1; ply <= moves; ply++) {
     const color = ply % 2 === 1 ? "w" : "b";
-    clock += gapMs + (jitter > 0 ? Math.floor(Math.random() * jitter) : 0);
+    clock += gapMs + (jitter > 0 ? ((ply * 7919) % jitter) : 0) + (color === "b" && blackJitter > 0 ? ((ply * 7919) % blackJitter) : 0);
     await db.query("insert into public.online_moves (game_id, ply, color, played_at) values ($1,$2,$3, to_timestamp($4))", [
       id,
       ply,
@@ -81,11 +81,12 @@ test("a player whose moves arrive at one fixed speed is flagged for uniform timi
   const db = await fresh();
   t.after(() => db.close());
   for (let g = 0; g < 3; g++) {
-    await addGame(db, { id: `00000000-0000-0000-0000-00000000b0${g}${g}`, white: P.bot, black: P.human, result: "white", moves: 30, gapMs: 1000 });
+    await addGame(db, { id: `00000000-0000-0000-0000-00000000b0${g}${g}`, white: P.bot, black: P.human, result: "white", moves: 30, gapMs: 1000, blackJitter: 8000 });
   }
   await db.query("select set_config('test.staff', 'true', false)");
   const { rows } = await db.query("select * from admin_cheat_flags()");
   assert.ok(signalsFor(rows, P.bot).includes("uniform_timing"), "the bot should be flagged");
+  assert.ok(!signalsFor(rows, P.human).includes("uniform_timing"), "the opponent thinking at varied speeds must not be blamed");
   const flag = rows.find((row) => row.player_id === P.bot && row.signal === "uniform_timing");
   assert.ok(Number(flag.spread_ms) < 150, "the spread it reports is the one it judged");
   assert.ok(Number(flag.moves) >= 40);
@@ -161,7 +162,7 @@ test("a decision is stored once per player and signal, and shows on the same row
   const db = await fresh();
   t.after(() => db.close());
   for (let g = 0; g < 3; g++) {
-    await addGame(db, { id: `00000000-0000-0000-0000-0000000110${g}${g}`, white: P.bot, black: P.human, result: "white", moves: 30, gapMs: 1000 });
+    await addGame(db, { id: `00000000-0000-0000-0000-0000000110${g}${g}`, white: P.bot, black: P.human, result: "white", moves: 30, gapMs: 1000, blackJitter: 8000 });
   }
   await db.query("select set_config('test.staff', 'true', false)");
   await db.query("select set_config('test.uid', $1, false)", [P.staff]);
