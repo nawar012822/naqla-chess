@@ -411,17 +411,25 @@ const beginnerLessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "7k/7p/8/8/8/8/8/4K3 w - - 0 1",
-      solutions: ["Kd2"],
-      mark: "d2",
+      fen: "6k1/8/8/P7/8/4K3/4p3/8 w - - 0 1",
+      solutions: ["Kxe2"],
       prompt: {
-        "ar-EG": "الملك الأبيض (الصليب) هيتحرك خطوة بالقطري للمربع الأخضر. " + TAP_AR,
-        en: "The white king (the cross) will take one step diagonally to the green square. " + TAP_EN,
+        "ar-EG": "الملك بيمشي مربع واحد. البيدق الأسود على e2 على بعد نقلة من الترقية، والملك جنبه. خده.",
+        en: "The king moves one square. The black pawn on e2 is one move from promoting and the king is next to it. Take it.",
       },
-      hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+      hint: {
+        "ar-EG": "الملك على e3 والبيدق على e2: مربع واحد بينهم. لو سيبته هيبقي وزير.",
+        en: "The king is on e3 and the pawn on e2: one square apart. Leave it and it becomes a queen.",
+      },
       expect: "any",
-      gain: { "ar-EG": "الملك خطوة واحدة بالقطري، ومش بيقدر يبعد أكتر من كده.", en: "The king took one diagonal step, and it can never go further than that." },
-      why: { "ar-EG": "الملك خطوة واحدة في أي اتجاه، والمربع الأخضر على بعد خطوة واحدة.", en: "The king moves one square in any direction, and the green square is one step away." },
+      gain: { "ar-EG": "الملك مشي مربع واحد وخد البيدق قبل ما يترقى.", en: "The king moved one square and took the pawn before it could promote." },
+      why: { "ar-EG": "البيدق اللي على e2 كان على بعد نقلة من الترقية. الملك بيمشي مربع واحد، فالمربع اللي جنبه هو اللي بيوصله.", en: "The pawn on e2 was one move from promoting. The king moves one square, so the square next to it is the one that saves you." },
+      trap: {
+        move: "Kd3",
+        reply: "e1=Q",
+        soft: true,
+        cost: { "ar-EG": "سيبت البيدق على e2 يترقى: e1=Q. بقى وزير وانت واقف جنبه.", en: "You left the pawn on e2 to promote: e1=Q. It became a queen while you stood next to it." },
+      },
     },
   },
   {
