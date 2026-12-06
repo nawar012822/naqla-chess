@@ -12,9 +12,16 @@ import {
   type ClockState,
 } from "./clock.ts";
 import { otherSide, resolveSide, type ColorChoice, type Side } from "./side.ts";
+import { checkedKingSquare } from "./check.ts";
+import { boardStateView, pgnResultOf } from "./board-state.ts";
+import { clearPendingOfflineGame, offlineExternalId, offlineFileName, offlineGameForSave, offlinePgnOf, readPendingOfflineGame, stashPendingOfflineGame } from "./offline-save.ts";
+import { useAuth } from "../auth/useAuth.ts";
+import { isConfigured, saveOfflineGame } from "../../lib/supabase.ts";
 import { useI18n } from "../../i18n/index.tsx";
 
 export type GameMode = "local" | "computer";
+/** Where the finished game's review row stands: saved, saving, signed out, or failed. */
+export type ReviewSave = { status: "idle" | "saving" | "saved" | "failed" | "signedOut"; gameId: string | null };
 export type PromotionChoice = "q" | "r" | "b" | "n";
 type PieceView = { type: string; color: "w" | "b" } | null;
 
@@ -58,6 +65,12 @@ export function useChessGame() {
   const [pgnMessage, setPgnMessage] = useState("");
   const [toast, setToast] = useState("");
   const toastTimer = useRef<number | null>(null);
+  const auth = useAuth();
+  /** Saving a finished offline game for review: the review link needs the row id. */
+  const [reviewSave, setReviewSave] = useState<ReviewSave>({ status: "idle", gameId: null });
+  const savedForSessionRef = useRef<number | null>(null);
+  const lastRecordRef = useRef<ReturnType<typeof offlineGameForSave> | null>(null);
+  const flushedPendingRef = useRef(false);
 
   const game = gameRef.current;
   const board = useMemo(() => game.board() as PieceView[][], [game, game.fen()]);
@@ -70,6 +83,13 @@ export function useChessGame() {
   const ended = game.isGameOver() || flagged !== null;
   const engineColor = otherSide(playerColor);
   const fen = game.fen();
+  // Spec 5.4/5.5: the checked king is marked on the board, so a refused move has a visible reason.
+  const checkSquare = checkedKingSquare(fen);
+  // Whose turn it is, whether a king is attacked and how the game ended, all in one decided state.
+  const boardState = useMemo(
+    () => boardStateView({ game, mode: gameMode, playerColor, engineThinking, flagged }),
+    [fen, game, gameMode, playerColor, engineThinking, flagged],
+  );
 
   // The clock reads the same game state the board does: every position change hands it over.
   useEffect(() => {
@@ -112,6 +132,100 @@ export function useChessGame() {
     if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
     engineRef.current?.terminate();
   }, []);
+
+  // The names a saved or exported game carries: against the computer the person is "You", the engine is Stockfish.
+  const whiteName = gameMode === "computer" ? (playerColor === "w" ? t("play.you") : "Stockfish") : t("play.white");
+  const blackName = gameMode === "computer" ? (playerColor === "b" ? t("play.you") : "Stockfish") : t("play.black");
+
+  /** The PGN the export card shows, copies and downloads: real headers, and nothing before a first move. */
+  const pgnText = useMemo(() => {
+    if (history.length === 0) return "";
+    try {
+      return offlinePgnOf({
+        mode: gameMode,
+        moves: history.map((move) => move.san),
+        result: pgnResultOf(boardState),
+        whiteName,
+        blackName,
+        timeControlLabel: `${timeControl.initialMs / 60000}+${timeControl.incrementMs / 1000}`,
+        timeClass: timeControl.id.split("-")[0],
+        playedAt: new Date().toISOString(),
+      });
+    } catch {
+      return "";
+    }
+  }, [history, boardState, whiteName, blackName, gameMode, timeControl]);
+
+  /**
+   * A finished offline game is saved the way an online game is: a public.games row the review page can
+   * open. Signed out, the row waits in session storage, so the promise on the board ("sign in to save
+   * this game for review") is kept rather than printed.
+   */
+  useEffect(() => {
+    if (!ended) return;
+    if (auth.status === "loading") return;
+    const session = gameSessionRef.current;
+    if (savedForSessionRef.current === session) return;
+    const moves = game.history();
+    if (moves.length === 0) return;
+    let record: ReturnType<typeof offlineGameForSave>;
+    try {
+      record = offlineGameForSave({
+        mode: gameMode,
+        moves,
+        result: pgnResultOf(boardState),
+        whiteName,
+        blackName,
+        timeControlLabel: `${timeControl.initialMs / 60000}+${timeControl.incrementMs / 1000}`,
+        timeClass: timeControl.id.split("-")[0],
+        playedAt: new Date().toISOString(),
+        externalId: offlineExternalId(),
+      });
+    } catch {
+      // A move list chess.js cannot replay is a bug, not a reason to break the finished board.
+      savedForSessionRef.current = session;
+      setReviewSave({ status: "failed", gameId: null });
+      return;
+    }
+    lastRecordRef.current = record;
+    savedForSessionRef.current = session;
+    if (auth.status !== "signedIn" || !isConfigured()) {
+      stashPendingOfflineGame(record);
+      setReviewSave({ status: "signedOut", gameId: null });
+      return;
+    }
+    setReviewSave({ status: "saving", gameId: null });
+    void saveOfflineGame(record)
+      .then((gameId) => setReviewSave({ status: "saved", gameId }))
+      .catch(() => setReviewSave({ status: "failed", gameId: null }));
+  }, [ended, revision, auth.status, whiteName, blackName, gameMode, boardState, timeControl]);
+
+  // Coming back signed in saves the game that was played before signing in.
+  useEffect(() => {
+    if (auth.status !== "signedIn" || !isConfigured() || flushedPendingRef.current) return;
+    const pending = readPendingOfflineGame();
+    if (!pending) return;
+    flushedPendingRef.current = true;
+    clearPendingOfflineGame();
+    setReviewSave({ status: "saving", gameId: null });
+    void saveOfflineGame(pending)
+      .then((gameId) => setReviewSave({ status: "saved", gameId }))
+      .catch(() => setReviewSave({ status: "failed", gameId: null }));
+  }, [auth.status]);
+
+  function retryReviewSave() {
+    const record = lastRecordRef.current;
+    if (!record) return;
+    if (auth.status !== "signedIn") {
+      stashPendingOfflineGame(record);
+      setReviewSave({ status: "signedOut", gameId: null });
+      return;
+    }
+    setReviewSave({ status: "saving", gameId: null });
+    void saveOfflineGame(record)
+      .then((gameId) => setReviewSave({ status: "saved", gameId }))
+      .catch(() => setReviewSave({ status: "failed", gameId: null }));
+  }
 
   const status = useMemo(() => {
     if (flagged) return t("play.clockTimeout", { side: flagged === "w" ? t("play.black") : t("play.white") });
@@ -273,7 +387,7 @@ export function useChessGame() {
   }
 
   function downloadPgn() {
-    const contents = game.pgn({ maxWidth: 80, newline: "\n" });
+    const contents = pgnText;
     if (!contents.trim()) {
       showToast(t("play.noPgn"));
       return;
@@ -282,7 +396,7 @@ export function useChessGame() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "naqla-game.pgn";
+    anchor.download = offlineFileName({ playedAt: new Date().toISOString(), whiteName, blackName });
     anchor.click();
     URL.revokeObjectURL(url);
     showToast(t("play.exportReady"));
@@ -290,7 +404,7 @@ export function useChessGame() {
 
   async function copyPgn() {
     try {
-      await navigator.clipboard.writeText(game.pgn({ maxWidth: 80, newline: "\n" }));
+      await navigator.clipboard.writeText(pgnText);
       showToast(t("play.copied"));
     } catch {
       showToast(t("play.clipboardBlocked"));
@@ -336,11 +450,15 @@ export function useChessGame() {
 
   return {
     game,
-    pgnText: game.pgn({ maxWidth: 80, newline: "\n" }),
+    pgnText,
     board,
     history,
     lastMove,
     legalTargets,
+    checkSquare,
+    boardState,
+    reviewSave,
+    retryReviewSave,
     selected,
     status,
     ended,
