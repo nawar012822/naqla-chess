@@ -1393,6 +1393,15 @@ D
 .community-signin { margin: 0 0 16px; padding: 16px; border: 1px dashed var(--line); border-radius: 16px; background: var(--paper-soft); font-size: 12px; }
 .community-signin a { color: var(--green-dark); font-weight: 800; }
 .community-tabs { margin-top: 4px; }
+/* The topic chips scroll sideways inside their own strip. The page itself never widens: the strip
+   clips at its own edges and holds its height, so five topics and "all" cost no vertical space. */
+.topic-strip { display: flex; gap: 7px; margin: 0 0 12px; padding: 2px 2px 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; max-width: 100%; }
+.topic-strip::-webkit-scrollbar { display: none; }
+.topic-chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--paper); color: var(--green-dark); font: 800 12px "Cairo", "DM Sans", sans-serif; white-space: nowrap; cursor: pointer; }
+.topic-chip.is-active { background: var(--green); border-color: var(--green); color: var(--paper); }
+.topic-chip:focus-visible { outline: 2px solid var(--green-dark); outline-offset: 2px; }
+.topic-count { font-size: 10px; font-weight: 800; opacity: .75; }
+.post-topic { border-radius: 99px; padding: 3px 7px; font-size: 9px; font-weight: 800; background: var(--paper-soft); color: var(--muted); white-space: nowrap; }
 .post-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .post-card { display: grid; gap: 10px; padding: 15px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: var(--shadow); }
 .post-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
