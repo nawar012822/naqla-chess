@@ -1017,7 +1017,7 @@ export const lessons: Lesson[] = [
   },
   {
     id: "endgame",
-    level: "intermediate",
+    level: "advanced",
     index: "28",
     icon: "\u265A",
     title: { "ar-EG": "النهايات: الملك بيوقف البيدق", en: "Endgames: the king stops the pawn" },

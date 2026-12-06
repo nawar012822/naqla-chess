@@ -7,6 +7,7 @@ import { PageHeading } from "../components/PageHeading.tsx";
 import { Link } from "../lib/router.tsx";
 import { pathFor } from "../lib/routes.ts";
 import { lessons, levels, type Lesson, type LessonPractice } from "../content/lessons.ts";
+import { lessonsInPath, pathsForLevel } from "../content/paths.ts";
 import { quizForLevel, type Quiz } from "../content/quizzes.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { loadCompletedFromAccount, readCompleted, saveCompletedToAccount, writeCompleted } from "../features/academy/progress.ts";
@@ -157,33 +158,50 @@ export function AcademyPage() {
                     </button>
                   )}
                 </header>
-                <ul className="lesson-list">
-                  {inLevel.map((lesson) => {
-                    const done = completed.includes(lesson.id);
-                    const isNext = nextLesson?.id === lesson.id;
-                    return (
-                      <li key={lesson.id} className={`lesson-card ${done ? "lesson-done" : ""} ${isNext ? "lesson-next" : ""} ${unlocked(lesson) ? "" : "lesson-blocked"}`}>
-                        <div className="lesson-top">
-                          <span className="lesson-index">{lesson.index}</span>
-                          <b aria-hidden="true">{lesson.icon}</b>
-                          {done && <span className="lesson-badge">{t("academy.completed")}</span>}
-                          {isNext && !done && <span className="lesson-badge lesson-badge-next">{t("academy.next")}</span>}
+                {pathsForLevel(level.id).map((path) => {
+                  const pathLessons = lessonsInPath(path, inLevel);
+                  if (pathLessons.length === 0) return null;
+                  const doneInPath = pathLessons.filter((lesson) => completed.includes(lesson.id)).length;
+                  return (
+                    <section className="path-block" key={path.id} aria-labelledby={`path-${path.id}`}>
+                      <header className="path-head">
+                        <span className="path-icon" aria-hidden="true">{path.icon}</span>
+                        <div className="path-copy">
+                          <h3 id={`path-${path.id}`}>{path.title[locale]}</h3>
+                          <p>{path.goal[locale]}</p>
                         </div>
-                        <h2>{lesson.title[locale]}</h2>
-                        <p>{lesson.goal[locale]}</p>
-                        {unlocked(lesson) ? (
-                          <button type="button" className="primary-button" onClick={() => setOpenId(lesson.id)}>
-                            {done ? t("academy.review") : t("academy.start")} <span aria-hidden="true">&#8599;</span>
-                          </button>
-                        ) : (
-                          <button type="button" className="primary-button lesson-locked" onClick={() => setOpenId(lesson.id)}>
-                            {t("academy.locked")} <span aria-hidden="true">🔒</span>
-                          </button>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
+                        <span className="path-count" dir="ltr">{doneInPath} / {pathLessons.length}</span>
+                      </header>
+                      <ul className="lesson-list">
+                        {pathLessons.map((lesson) => {
+                          const done = completed.includes(lesson.id);
+                          const isNext = nextLesson?.id === lesson.id;
+                          return (
+                            <li key={lesson.id} className={`lesson-card ${done ? "lesson-done" : ""} ${isNext ? "lesson-next" : ""} ${unlocked(lesson) ? "" : "lesson-blocked"}`}>
+                              <div className="lesson-top">
+                                <span className="lesson-index">{lesson.index}</span>
+                                <b aria-hidden="true">{lesson.icon}</b>
+                                {done && <span className="lesson-badge">{t("academy.completed")}</span>}
+                                {isNext && !done && <span className="lesson-badge lesson-badge-next">{t("academy.next")}</span>}
+                              </div>
+                              <h2>{lesson.title[locale]}</h2>
+                              <p>{lesson.goal[locale]}</p>
+                              {unlocked(lesson) ? (
+                                <button type="button" className="primary-button" onClick={() => setOpenId(lesson.id)}>
+                                  {done ? t("academy.review") : t("academy.start")} <span aria-hidden="true">&#8599;</span>
+                                </button>
+                              ) : (
+                                <button type="button" className="primary-button lesson-locked" onClick={() => setOpenId(lesson.id)}>
+                                  {t("academy.locked")} <span aria-hidden="true">🔒</span>
+                                </button>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </section>
+                  );
+                })}
               </section>
             );
           })}

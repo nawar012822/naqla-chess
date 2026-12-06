@@ -47,7 +47,7 @@ insert into public.academy_lesson_levels (lesson_id, level, level_ord) values
   ('backrank', 'intermediate', 3),
   ('ladder', 'intermediate', 3),
   ('luft', 'intermediate', 3),
-  ('endgame', 'intermediate', 3),
+  ('endgame', 'advanced', 4),
   ('sacrifice', 'advanced', 4),
   ('kingpawn', 'advanced', 4),
   ('rook7', 'advanced', 4),
