@@ -1666,5 +1666,13 @@ export const de = {
   "online.rematch": "Revanche",
   "online.rematchSent": "Revanche-Anfrage gesendet, warte auf den Gegner.",
   "online.rematchFailed": "Die Revanche-Anfrage konnte nicht gesendet werden.",
+  "online.rematchRequestAndChallenge": "Freundschaftsanfrage und Herausforderung zusammen gesendet.",
+  "online.rematchRequestSent": "Freundschaftsanfrage gesendet. Die Herausforderung kommt, sobald sie angenommen ist.",
+  "online.rematchWaitingRequest": "Deine Freundschaftsanfrage wartet noch. Die Herausforderung geht erst nach der Annahme raus.",
+  "online.rematchRequestFailed": "Die Freundschaftsanfrage wurde nicht gesendet. Versuch es erneut.",
+  "online.rematchChallengeFailed": "Die Herausforderung wurde nicht gesendet. Versuch es erneut.",
+  "online.rematchBlocked": "Du kannst diesem Spieler keine Herausforderungen senden.",
+  "online.inviteSignedOut": "Eine Einladung zu einer Partie wartet auf dich. Melde dich an oder erstelle ein Konto, wir bringen dich zurück.",
+  "online.inviteSignInCta": "Anmelden und Einladung annehmen",
 } as const;
 

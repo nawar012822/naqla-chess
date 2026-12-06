@@ -1666,5 +1666,13 @@ export const tr = {
   "online.rematch": "Rövanş",
   "online.rematchSent": "Rövanş isteği gönderildi, rakibin bekleniyor.",
   "online.rematchFailed": "Rövanş isteği gönderilemedi.",
+  "online.rematchRequestAndChallenge": "Arkadaşlık isteği ve meydan okuma birlikte gönderildi.",
+  "online.rematchRequestSent": "Arkadaşlık isteği gönderildi. Kabul edince meydan okuma ulaşacak.",
+  "online.rematchWaitingRequest": "Arkadaşlık isteğin hâlâ bekliyor. Meydan okuma ancak kabul edilince gider.",
+  "online.rematchRequestFailed": "Arkadaşlık isteği gönderilemedi. Tekrar dene.",
+  "online.rematchChallengeFailed": "Meydan okuma gönderilemedi. Tekrar dene.",
+  "online.rematchBlocked": "Bu oyuncuya meydan okuma gonderemezsin.",
+  "online.inviteSignedOut": "Seni bekleyen bir maç daveti var. Giriş yap ya da hesap aç, seni oraya geri getiririz.",
+  "online.inviteSignInCta": "Giriş yap ve daveti kabul et",
 } as const;
 

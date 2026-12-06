@@ -2,14 +2,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { Board } from "../components/Board.tsx";
 import { MoveList } from "../components/MoveList.tsx";
-import { useI18n } from "../i18n/index.tsx";
+import { useI18n, type MessageKey } from "../i18n/index.tsx";
 import { currentUserId, refreshAchievementsSoon } from "../lib/supabase.ts";
 import { useOnlineGame } from "../features/online/useOnlineGame.ts";
 import { drawOfferState, gameActions } from "../features/online/draw.ts";
 import { reviewGameIdFor } from "../features/online/game-over-actions.ts";
 import { ShareToCommunity } from "../components/social/ShareToCommunity.tsx";
-import { createChallenge, loadChallenges } from "../features/social/api.ts";
-import { hasPendingChallengeTo, rematchChallengeInput } from "../features/online/rematch.ts";
+import { createChallenge, loadChallenges, loadFriendState, respondToRequest, sendFriendRequest } from "../features/social/api.ts";
+import { hasPendingChallengeTo, planRematch, rematchChallengeInput } from "../features/online/rematch.ts";
 import { Link, useRouter } from "../lib/router.tsx";
 import { loadReviewIdForOnlineGame } from "../lib/supabase.ts";
 
@@ -35,7 +35,18 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
   const lastOffer = useRef<"none" | "sent" | "received" | "closed">("none");
   const [savedGameId, setSavedGameId] = useState<string | null>(null);
   // "sent" keeps the button dead after one press, so a second tap cannot open a second challenge.
-  const [rematch, setRematch] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  // A stranger needs a friend request first, and each step says which part failed.
+  const [rematch, setRematch] = useState<
+    | "idle"
+    | "sending"
+    | "sent"
+    | "requestAndChallenge"
+    | "requestSent"
+    | "waitingOnRequest"
+    | "requestFailed"
+    | "challengeFailed"
+    | "blocked"
+  >("idle");
 
   useEffect(() => {
     void currentUserId().then(setUserId);
@@ -149,21 +160,65 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
 
 
   async function sendRematch() {
-    if (!game || !userId || !opponent?.id || rematch !== "idle") return;
+    if (!game || !userId || !opponent?.id) return;
+    if (rematch === "sending" || rematch === "sent" || rematch === "requestAndChallenge") return;
     setRematch("sending");
+    let step;
     try {
-      // Coming back to this board and pressing again must not open a second challenge: if one is
-      // already waiting on this opponent, go to the waiting card instead of sending another.
-      const pending = await loadChallenges().catch(() => []);
-      const alreadyWaiting = hasPendingChallengeTo(pending, userId, opponent.id);
-      if (!alreadyWaiting) await createChallenge(rematchChallengeInput(game, userId, opponent.id, myColor));
-      setRematch("sent");
-      // Land on the waiting card, where the ordinary sent challenge sits with its cancel.
-      navigate("/friends?tab=challenges");
+      step = planRematch(await loadFriendState(opponent.id));
     } catch {
-      setRematch("error");
+      setRematch("challengeFailed");
+      return;
     }
+    if (step.kind === "blocked") return setRematch("blocked");
+    if (step.kind === "waitingOnRequest") return setRematch("waitingOnRequest");
+    if (step.kind === "acceptThenChallenge") {
+      try {
+        await respondToRequest(step.requestId, true);
+      } catch {
+        return setRematch("requestFailed");
+      }
+    }
+    if (step.kind === "requestThenChallenge") {
+      try {
+        await sendFriendRequest(opponent.id);
+      } catch {
+        return setRematch("requestFailed");
+      }
+    }
+    // Coming back to this board and pressing again must not open a second challenge.
+    const pending = await loadChallenges().catch(() => []);
+    if (hasPendingChallengeTo(pending, userId, opponent.id)) {
+      setRematch(step.kind === "requestThenChallenge" ? "requestAndChallenge" : "sent");
+      navigate("/friends?tab=challenges");
+      return;
+    }
+    try {
+      await createChallenge(rematchChallengeInput(game, userId, opponent.id, myColor));
+    } catch {
+      // A stranger's challenge is refused until they accept the request we just sent.
+      setRematch(step.kind === "requestThenChallenge" ? "requestSent" : "challengeFailed");
+      return;
+    }
+    setRematch(step.kind === "requestThenChallenge" ? "requestAndChallenge" : "sent");
+    navigate("/friends?tab=challenges");
   }
+
+  const rematchNote: MessageKey | null =
+    rematch === "requestAndChallenge"
+      ? "online.rematchRequestAndChallenge"
+      : rematch === "requestSent"
+        ? "online.rematchRequestSent"
+        : rematch === "waitingOnRequest"
+          ? "online.rematchWaitingRequest"
+          : rematch === "requestFailed"
+            ? "online.rematchRequestFailed"
+            : rematch === "challengeFailed"
+              ? "online.rematchChallengeFailed"
+              : rematch === "blocked"
+                ? "online.rematchBlocked"
+                : null;
+
   return (
     <section className="content-page online-game-page">
       <div className="content-heading">
@@ -228,12 +283,16 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
               <button
                 type="button"
                 className="secondary-button online-rematch"
-                disabled={rematch === "sending" || rematch === "sent"}
+                disabled={rematch === "sending" || rematch === "sent" || rematch === "requestAndChallenge"}
                 onClick={() => void sendRematch()}
               >
-                {rematch === "sent" ? t("online.rematchSent") : t("online.rematch")}
+                {rematch === "sent" || rematch === "requestAndChallenge" ? t("online.rematchSent") : t("online.rematch")}
               </button>
-              {rematch === "error" && <span className="error-message" role="alert">{t("online.rematchFailed")}</span>}
+              {rematchNote && (
+                <span className={rematch === "requestAndChallenge" || rematch === "sent" ? "online-meta" : "error-message"} role={rematch === "requestAndChallenge" || rematch === "sent" ? "status" : "alert"}>
+                  {t(rematchNote)}
+                </span>
+              )}
             </div>
           )}
         </div>
