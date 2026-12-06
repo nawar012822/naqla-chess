@@ -209,3 +209,9 @@ The plan for after the handover:
    branch.
 5. From then on every clone sets the author once: `git config user.name nawar012822` and
    `git config user.email ahmadnawar012822@gmail.com`.
+
+### Post-handover options, deliberately not done today
+
+- **Arabic display face.** Headings and the hero use Cairo at weight 800. At that weight Cairo draws the lam-ain connector as a long, flat bar, which at 25-31px reads as a small gap inside a word such as العب. Measured on 2026-12-06: the effect survives `font-feature-settings` off, `font-kerning: none`, `text-rendering: auto`, and weights 400/600/700/800, and Noto Sans Arabic renders the same join tight. Not changed, because swapping the face changes every heading on the site and that is not a change to make hours before an audit. If it is ever worth doing, it is one `font-family` line on `h1`-`h4` in the design block of `src/styles.css`.
+  The separate defect that was fixed the same day: the hero carried `letter-spacing: -0.9px` (section `h2` -0.4px, brand -0.5px), and negative tracking really does pull Arabic joins apart. All Arabic-bearing tracking is now 0; only Latin strings keep it.
+- **The design pass itself** is one override layer at the end of `src/styles.css` (from the comment "Design pass, 2026-12-06" to the end of the file) plus `public/hero-board.png`. Revert both with `git revert 339c130 87cf403`, or delete the block.

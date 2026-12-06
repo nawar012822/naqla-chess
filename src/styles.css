@@ -2402,3 +2402,12 @@ p { text-wrap: pretty; }
   .tournament-tabs { flex-wrap: wrap; overflow: visible; }
   .tournament-tab { min-height: 38px; padding-inline: 14px; }
 }
+
+/* Academy daily card: the body sat at 12px on a 19px line, so the sentence ran to the
+   card's edge and the streak line read as a continuation of it. Give the copy room and
+   make the streak a labelled figure of its own. */
+.academy-daily { gap: var(--sp-4); padding: var(--sp-4); border-radius: var(--r-md); }
+.academy-daily > div { gap: var(--sp-2); }
+.academy-daily strong { font-size: 17px; }
+.academy-daily span { font-size: var(--fs-sm); line-height: 1.8; color: var(--muted); }
+.academy-daily .academy-streak { font-size: var(--fs-xs); font-weight: 700; color: var(--ink); opacity: .8; }
