@@ -1689,7 +1689,7 @@ export const pt = {
   "about.limitNoNumbers": "Não há números de usuários ou de partidas inventados. Qualquer número no site vem de dados reais, e quando os dados não bastam dizemos isso em vez de inventar um número.",
   "about.limitNoHumanCoach": "Não é possível marcar um treinador humano no site. O treinador explica a partir dos números do motor e de fatos do tabuleiro, e diz menos quando não tem certeza.",
   "about.contactTitle": "Contato",
-  "about.contactNone": "O projeto ainda não tem uma caixa pública, e nenhum endereço ou telefone foi publicado. O único caminho que funciona de fora do site é o formulário de denúncia dentro dele, depois de entrar.",
+  "about.contactNone": "O projeto ainda não tem uma caixa de correio pública, e nenhum endereço ou telefone foi publicado. O único caminho que funciona de fora do site é o formulário de denúncia dentro dele, depois de entrar.",
   "about.contactEmail": "Você pode escrever para a gente em {address}.",
   "about.contactReportLink": "O formulário de denúncia fica na página de privacidade",
   "about.licensesLink": "Licenças",

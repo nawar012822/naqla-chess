@@ -1689,7 +1689,7 @@ export const fr = {
   "about.limitNoNumbers": "Aucun chiffre d'utilisateurs ou de parties n'est inventé. Tout chiffre affiché vient de données réelles, et quand les données manquent, nous le disons au lieu d'inventer un chiffre.",
   "about.limitNoHumanCoach": "On ne peut pas réserver un entraîneur humain sur le site. L'entraîneur explique à partir des chiffres du moteur et de faits sur l'échiquier, et en dit moins quand il n'est pas sûr.",
   "about.contactTitle": "Contact",
-  "about.contactNone": "Le projet n'a pas encore de boîte publique, et aucune adresse ni numéro de téléphone n'est publié. La seule voie qui fonctionne depuis l'extérieur du site est le formulaire de signalement à l'intérieur, après connexion.",
+  "about.contactNone": "Le projet n'a pas encore d'adresse e-mail publique, et aucun numéro de téléphone n'est publié. La seule voie qui fonctionne depuis l'extérieur du site est le formulaire de signalement à l'intérieur, après connexion.",
   "about.contactEmail": "Vous pouvez nous écrire à {address}.",
   "about.contactReportLink": "Le formulaire de signalement est sur la page de confidentialité",
   "about.licensesLink": "Licences",
