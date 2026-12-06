@@ -28,6 +28,13 @@ export function AccountPanel() {
   const [noticeKey, setNoticeKey] = useState<MessageKey | null>(null);
   const [resent, setResent] = useState<"none" | "sent" | "failed">("none");
   const [awaitingConfirm, setAwaitingConfirm] = useState("");
+  const [displayName, setDisplayName] = useState("");
+
+  /** Where the person was headed before they were sent here, when it is a path on this site. */
+  function returnTo(): string {
+    const next = new URLSearchParams(window.location.search).get("next") ?? "";
+    return next.startsWith("/") && !next.startsWith("//") ? next : "";
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -36,15 +43,19 @@ export function AccountPanel() {
     setBusy(true);
     try {
       if (mode === "signUp") {
-        const result = await auth.signUp(email.trim(), password);
+        const result = await auth.signUp(email.trim(), password, displayName.trim());
         if (result.needsEmailConfirmation) {
           setNoticeKey("account.checkEmail");
           setAwaitingConfirm(email.trim());
-        } else setNoticeKey("account.created");
+        } else {
+          setNoticeKey("account.created");
+          if (returnTo()) { window.location.assign(returnTo()); return; }
+        }
         setPassword("");
       } else {
         await auth.signIn(email.trim(), password);
         setPassword("");
+        if (returnTo()) { window.location.assign(returnTo()); return; }
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -121,6 +132,20 @@ export function AccountPanel() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
+        {mode === "signUp" && (
+          <>
+            <label htmlFor="account-name">{t("account.name")}</label>
+            <input
+              id="account-name"
+              className="import-input"
+              type="text"
+              autoComplete="nickname"
+              maxLength={40}
+              value={displayName}
+              onChange={(event) => setDisplayName(event.target.value)}
+            />
+          </>
+        )}
         <label htmlFor="account-password">{t("account.password")}</label>
         <input
           id="account-password"

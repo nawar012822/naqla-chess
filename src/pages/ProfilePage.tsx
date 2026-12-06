@@ -7,6 +7,7 @@ import { BadgesBlock } from "../components/profile/BadgesBlock.tsx";
 import { loadLearningLevel, shownLevel } from "../features/profile/learningLevel.ts";
 import { lessonCountText } from "../features/profile/counts.ts";
 import { PrivacyPanel } from "../components/PrivacyPanel.tsx";
+import { EmptyState } from "../components/EmptyState.tsx";
 import { ProfileEditor } from "../components/ProfileEditor.tsx";
 import { RoleBadge } from "../components/RoleBadge.tsx";
 import { SavedReviews } from "../components/SavedReviews.tsx";
@@ -25,6 +26,7 @@ import {
   type ActivitySummary,
   type ReviewStats,
 } from "../features/account/profile.ts";
+import { SessionSkeleton } from "../components/SessionSkeleton.tsx";
 import {
   isConfigured,
   loadActivitySummary,
@@ -103,6 +105,15 @@ export function ProfilePage() {
     );
   }
 
+  if (auth.status === "loading") {
+    return (
+      <section className="content-page">
+        <PageHeading eyebrow={t("profile.eyebrow")} title={t("profile.title")} intro={t("profile.intro")} />
+        <SessionSkeleton />
+      </section>
+    );
+  }
+
   if (auth.status !== "signedIn") {
     return (
       <section className="content-page">
@@ -116,7 +127,7 @@ export function ProfilePage() {
   const levelNumber = learning.currentLevel ? learning.levelIndex + 1 : levels.length;
   // The Academy view counts levels completed; the pill shows the level the player is on.
   const shown = academyLevel ? shownLevel(academyLevel.completed, levels.length) : levelNumber;
-  const displayName = profile?.display_name?.trim() || auth.email?.split("@")[0] || "NAQLA";
+  const displayName = profile?.display_name?.trim() || t("dash.player");
 
   return (
     <section className="content-page profile-page">
@@ -220,7 +231,7 @@ export function ProfilePage() {
             </p>
           </>
         ) : (
-          <p className="panel-empty">{t("perf.empty")}</p>
+          <EmptyState body={t("perf.empty")} action={{ label: t("empty.profileAction"), to: "/coach" }} />
         )}
       </section>
 

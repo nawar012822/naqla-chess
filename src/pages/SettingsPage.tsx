@@ -7,6 +7,7 @@ import { ExperienceSettings } from "../components/ExperienceSettings.tsx";
 import { PageHeading } from "../components/PageHeading.tsx";
 import { SecurityPanel } from "../components/SecurityPanel.tsx";
 import { useAuth } from "../features/auth/useAuth.ts";
+import { SessionSkeleton } from "../components/SessionSkeleton.tsx";
 
 export function SettingsPage() {
   const { t, isRtl, locale, setLocale } = useI18n();
@@ -64,10 +65,12 @@ export function SettingsPage() {
         <span>⌑</span>
         <div>
           <strong>{t("settings.privacyTitle")}</strong>
-          <p>{auth.status === "signedIn" ? t("settings.privacyBodySignedIn") : t("settings.privacyBody")}</p>
+          <p>{auth.status === "signedOut" ? t("settings.privacyBody") : t("settings.privacyBodySignedIn")}</p>
         </div>
       </div>
-      {auth.status === "signedIn" ? (
+      {auth.status === "loading" ? (
+        <SessionSkeleton />
+      ) : auth.status === "signedIn" ? (
         <>
           <h2 className="security-section-title">{t("security.title")}</h2>
           <SecurityPanel email={auth.email} />

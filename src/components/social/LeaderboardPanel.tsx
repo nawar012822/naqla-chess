@@ -5,11 +5,13 @@ import { Avatar } from "../Avatar.tsx";
 import { FriendActionButton } from "./FriendActionButton.tsx";
 import { loadPublicAvatars } from "../../lib/supabase.ts";
 import { Link } from "../../lib/router.tsx";
+import { EmptyState } from "../EmptyState.tsx";
 import {
   formatDelta,
   formatRating,
   loadFriendRows,
   loadLeaderboard,
+  showsSinglePlayerNote,
   otherSide,
   type LeaderboardPeriod,
   type LeaderboardRow,
@@ -170,10 +172,15 @@ export function LeaderboardPanel({ signedIn, userId }: { signedIn: boolean; user
       ) : null}
 
       {empty ? (
-        <div className="social-empty" role="status">
-          <strong>{t("social.boardEmpty")}</strong>
-          <p>{t("social.boardEmptyBody")}</p>
-        </div>
+        <EmptyState
+          title={t("social.boardEmpty")}
+          body={t("social.boardEmptyBody")}
+          action={{ label: t("empty.leaderboardAction"), to: "/play/online" }}
+        />
+      ) : null}
+
+      {state === "ready" && showsSinglePlayerNote(rows.length, visible.length) ? (
+        <p className="social-muted small board-single-player">{t("social.boardOnePlayer")}</p>
       ) : null}
 
       {state === "ready" && rows.length > 0 ? (

@@ -4,6 +4,7 @@ import { useGame } from "../features/game/GameProvider.tsx";
 import { formatDate } from "../i18n/translate.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { useRouter } from "../lib/router.tsx";
+import { EmptyState } from "./EmptyState.tsx";
 import { listReviews, type SavedReviewRow } from "../lib/supabase.ts";
 import { shareReviewDraft } from "../features/community/review-share.ts";
 import { countLabel } from "../i18n/plural.ts";
@@ -71,7 +72,9 @@ export function SavedReviews() {
 
       {phase === "loading" && <p className="saved-note" role="status">{t("profile.reviewsLoading")}</p>}
       {phase === "error" && <p className="saved-note saved-note-error" role="alert">{t("profile.reviewsError")}</p>}
-      {phase === "ready" && rows.length === 0 && <p className="saved-note">{t("profile.reviewsEmpty")}</p>}
+      {phase === "ready" && rows.length === 0 && (
+        <EmptyState body={t("profile.reviewsEmpty")} action={{ label: t("empty.profileAction"), to: "/coach" }} />
+      )}
 
       {phase === "ready" && rows.length > 0 && (
         <ul className="saved-list">

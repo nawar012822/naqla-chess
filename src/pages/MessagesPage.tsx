@@ -6,9 +6,11 @@ import { Link } from "../lib/router.tsx";
 import { reportMessage } from "../features/social/api.ts";
 import {
   currentUserId, hideMessage, loadMessages, loadThreads, markThreadRead, openThread, sendMessage,
+  subscribeToThread, subscribeToThreads,
   type DmMessage, type DmThread,
 } from "../features/social/messages.ts";
 import type { MessageKey } from "../i18n/translate.ts";
+import { SessionSkeleton } from "../components/SessionSkeleton.tsx";
 
 const REASONS = ["abuse", "spam", "other"] as const;
 
@@ -77,6 +79,32 @@ export function MessagesPage() {
     return () => { cancelled = true; };
   }, [activeId]);
 
+  // The open thread: an incoming message is appended as it lands, so neither side has to reload.
+  useEffect(() => {
+    if (!activeId) return;
+    return subscribeToThread(activeId, (incoming) => {
+      setMessages((current) => {
+        if (!current) return current;
+        if (current.some((message) => message.id === incoming.id)) return current;
+        return [...current, incoming];
+      });
+      // Read first, then refresh the list: otherwise the list can show an unread badge for a message
+      // the person is looking at right now.
+      void markThreadRead(activeId)
+        .then(() => loadThreads())
+        .then(setThreads)
+        .catch(() => null);
+    });
+  }, [activeId]);
+
+  // The thread list: a new message anywhere moves the last line and the unread badge.
+  useEffect(() => {
+    if (!signedIn) return;
+    return subscribeToThreads(() => {
+      void loadThreads().then(setThreads).catch(() => null);
+    });
+  }, [signedIn]);
+
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [messages]);
@@ -121,6 +149,15 @@ export function MessagesPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  if (auth.status === "loading") {
+    return (
+      <section className="content-page">
+        <PageHeading eyebrow={t("social.eyebrow")} title={t("social.dmTitle")} intro={t("social.dmIntro")} />
+        <SessionSkeleton />
+      </section>
+    );
   }
 
   if (!signedIn) {

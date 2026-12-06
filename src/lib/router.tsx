@@ -13,6 +13,21 @@ type RouterValue = {
 
 const RouterContext = createContext<RouterValue | null>(null);
 
+/** Old links that should land on the real account page instead of a 404. */
+const LEGACY_ACCOUNT_PATHS = new Set(["/signup", "/register"]);
+
+function safeNext(search: string): string {
+  const next = new URLSearchParams(search).get("next") ?? "";
+  return next.startsWith("/") && !next.startsWith("//") ? next : "";
+}
+
+/** Move /signup and /register to /account once, before the first render, keeping ?next=. */
+function applyLegacyRedirect(): void {
+  if (!LEGACY_ACCOUNT_PATHS.has(normalizePath(window.location.pathname))) return;
+  const next = safeNext(window.location.search);
+  window.history.replaceState({}, "", "/account" + (next ? `?next=${encodeURIComponent(next)}` : ""));
+}
+
 function currentPath(): string {
   return normalizePath(window.location.pathname);
 }
@@ -22,7 +37,12 @@ function currentSearch(): string {
 }
 
 export function RouterProvider({ children }: { children: ReactNode }) {
-  const [path, setPath] = useState<string>(currentPath);
+  // /signup and /register are rewritten to /account before the first render, so the address and
+  // the route agree from the very first paint.
+  const [path, setPath] = useState<string>(() => {
+    applyLegacyRedirect();
+    return currentPath();
+  });
   const [search, setSearch] = useState<string>(currentSearch);
 
   useEffect(() => {

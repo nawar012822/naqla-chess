@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { startsInText } from "../src/features/tournaments/countdown.ts";
 import { registrationState, tournamentErrorCode } from "../src/features/tournaments/api.ts";
 
 function row(overrides = {}) {
@@ -61,4 +62,15 @@ test("database messages turn into the codes the page translates", () => {
   assert.equal(tournamentErrorCode("a knockout needs 2, 4, 8, 16, 32, 64 or 128 players"), "invalid");
   assert.equal(tournamentErrorCode("no such tournament"), "invalid");
   assert.equal(tournamentErrorCode("something unexpected"), "failed");
+});
+
+test("a cup that is still ahead reads as a countdown, and one that has started does not", () => {
+  const now = Date.UTC(2026, 11, 6, 12, 0, 0);
+  const day = 24 * 60 * 60 * 1000;
+  assert.match(startsInText("ar-EG", new Date(now + 3 * day).toISOString(), now), /٣ أيام/);
+  assert.match(startsInText("ar-EG", new Date(now + 5 * 60 * 60 * 1000).toISOString(), now), /٥ ساعات/);
+  assert.match(startsInText("ar-EG", new Date(now + 30 * 60 * 1000).toISOString(), now), /٣٠ دقيقة/);
+  assert.match(startsInText("en", new Date(now + 2 * day).toISOString(), now), /in 2 days/);
+  assert.equal(startsInText("ar-EG", new Date(now - 60_000).toISOString(), now), null, "a cup that has started has no countdown");
+  assert.equal(startsInText("ar-EG", "not a date", now), null);
 });

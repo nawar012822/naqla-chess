@@ -47,3 +47,10 @@ Flow: a row lands in `notifications` -> trigger `notifications_push` (pg_net) PO
 - The public key is also in `src/features/push/config.ts`. Changing the VAPID pair invalidates existing subscriptions.
 - The per-device switch is in notification settings. iPhone needs the site added to the Home Screen first.
 - Failure never loses a notification: the trigger swallows errors and the in-app center always has the row.
+
+## Files touched outside the notifications area (2026-12-06)
+
+Two files were changed by the notifications track, so whoever owns messages reviews them instead of editing blind:
+
+- `src/pages/MessagesPage.tsx` and `src/features/social/messages.ts`: the open thread and the thread list now keep a realtime subscription (`subscribeToThread`, `subscribeToThreads`), so an incoming message appears without a reload. Each subscription uses its own channel topic, because supabase-js caches channels by topic and refuses handlers on one that is already subscribed. The publication change is `docs/migration-dm-realtime.sql`.
+- `docs/migration-dm-notification-prefs.sql` redefines `dm_send` so a direct message follows the recipient's notification settings. `docs/social-dm-schema.sql` still carries the older body; if that file is re-applied, the fix is reverted. Adopt the newer body there.

@@ -729,6 +729,19 @@ export async function loadPublicProfile(handle: string): Promise<PublicProfile |
   return data as unknown as PublicProfile;
 }
 
+/**
+ * The same payload by id, for a player page opened from the leaderboard or a friend list.
+ * A public profile without a handle is still public: the privacy switches decide, not the handle.
+ * Null when the owner has not made the profile public.
+ */
+export async function loadPublicProfileById(userId: string): Promise<PublicProfile | null> {
+  const client = await supabaseClient();
+  if (!client) return null;
+  const { data, error } = await client.rpc("public_profile_of", { p_user: userId });
+  if (error || !data) return null;
+  return data as unknown as PublicProfile;
+}
+
 /** The staff badge for a profile reached by handle. Null when the owner has not made it public. */
 export async function loadPublicBadges(handle: string): Promise<{ handle: string; roles: string[] } | null> {
   const client = await supabaseClient();

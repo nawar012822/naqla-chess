@@ -1949,3 +1949,450 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .review-note { color: var(--muted); font-size: 10px; }
 .review-note-error { color: #a3231c; }
 .theme-dark .review-note-error { color: #ff9b90; }
+
+/* A finished game locks the board, but the last position is the thing a player wants to look at:
+   the lock is said in words, so the pieces stay at full strength. */
+.chessboard .square:disabled { opacity: 1; cursor: default; }
+/* A page-shaped placeholder while the session is read, so nobody is told to sign in mid-check. */
+.session-skeleton { display: grid; gap: 10px; margin: 18px 0; }
+.session-skeleton-bar, .session-skeleton-block {
+  display: block; border-radius: 10px; background: var(--paper-soft);
+  animation: session-skeleton-pulse 1.4s ease-in-out infinite;
+}
+.session-skeleton-bar { height: 12px; width: 60%; }
+.session-skeleton-short { width: 35%; }
+.session-skeleton-block { height: 120px; }
+@keyframes session-skeleton-pulse { 0%, 100% { opacity: .55; } 50% { opacity: .95; } }
+@media (prefers-reduced-motion: reduce) { .session-skeleton-bar, .session-skeleton-block { animation: none; } }
+.theme-dark .session-skeleton-bar, .theme-dark .session-skeleton-block { background: var(--paper-soft); }
+/* ============================================================================
+   Design pass, 2026-12-06.
+
+   One type scale, one spacing rhythm, and surfaces that read as surfaces.
+   Everything here is an override layer: it lands after the feature rules above,
+   so the whole pass can be reverted by deleting this block.
+   Palette is unchanged (green + cream + copper); only structure and scale move.
+   ========================================================================== */
+
+:root {
+  /* Type scale. Body copy sits at 15px, never below 12.5px, so Arabic stays legible. */
+  --fs-display: clamp(26px, 3.6vw, 46px);
+  --fs-h1: clamp(27px, 3.2vw, 38px);
+  --fs-h2: clamp(21px, 2.2vw, 28px);
+  --fs-h3: 18.5px;
+  --fs-lead: 16.5px;
+  --fs-body: 15px;
+  --fs-sm: 13.5px;
+  --fs-xs: 12.5px;
+  --fs-micro: 11.5px;
+
+  /* Arabic sits taller than Latin: leading is a touch looser everywhere. */
+  --lh-display: 1.32;
+  --lh-heading: 1.42;
+  --lh-body: 1.85;
+  --lh-tight: 1.55;
+
+  /* Spacing rhythm: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 72 */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 72px;
+
+  /* Corner and depth scales */
+  --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 26px;
+  --elev-1: 0 1px 2px rgba(32, 42, 36, .05), 0 4px 12px -6px rgba(32, 42, 36, .16);
+  --elev-2: 0 1px 2px rgba(32, 42, 36, .04), 0 12px 28px -14px rgba(32, 42, 36, .28);
+  --elev-3: 0 2px 4px rgba(32, 42, 36, .05), 0 24px 48px -24px rgba(32, 42, 36, .34);
+  --hairline: rgba(32, 42, 36, .085);
+  --field-bg: #f6f2e9;
+  --accent-ring: 0 0 0 3px rgba(49, 95, 75, .16);
+}
+.theme-dark {
+  --elev-1: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 12px -6px rgba(0, 0, 0, .5);
+  --elev-2: 0 2px 4px rgba(0, 0, 0, .3), 0 14px 30px -16px rgba(0, 0, 0, .6);
+  --elev-3: 0 2px 6px rgba(0, 0, 0, .34), 0 26px 52px -26px rgba(0, 0, 0, .7);
+  --hairline: rgba(255, 255, 255, .10);
+  --field-bg: #1b2420;
+  --accent-ring: 0 0 0 3px rgba(133, 174, 145, .26);
+}
+
+/* --- Base: one body size, one leading, Arabic never squeezed ---------------- */
+body { font-size: var(--fs-body); line-height: var(--lh-body); }
+.app-shell { font-size: var(--fs-body); }
+h1, h2, h3, h4 { line-height: var(--lh-heading); text-wrap: balance; }
+p { text-wrap: pretty; }
+/* Arabic is a joined script: negative or positive tracking breaks the joins. */
+[dir="rtl"] :is(h1, h2, h3, h4, .eyebrow, .brand-copy strong, .card-kicker, .quiz-step,
+  .lesson-index, .owner-badge, .puzzle-theme, .profile-handle, .achievement-category,
+  .license-tag, .pgn-card label, .side-hint, .settings-dir-note) {
+  letter-spacing: 0;
+}
+/* Figures line up in columns: ratings, clocks, counters, scores. */
+:is(.profile-stat strong, .puzzle-stat strong, .owner-stats strong, .rating-grid strong,
+  .board-value, .move-count, .pairing-score, .online-clock strong, .footer-version,
+  .coach-stat strong, .academy-progress strong, .tournament-facts dd) {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+::selection { background: var(--green); color: var(--paper); }
+
+/* --- Shared surfaces ------------------------------------------------------- */
+:is(.side-card, .board-panel, .pgn-card, .settings-card, .principle-card, .status-card,
+  .import-panel, .account-panel, .saved-row, .coach-stat, .coach-review-panel,
+  .tournament-card, .tournament-form, .puzzle-card, .lesson-card, .social-panel,
+  .social-board, .composer, .post-card, .chat-rooms, .notif-item, .profile-hero,
+  .profile-stat, .profile-editor, .learning-panel, .achievements-panel, .privacy-panel,
+  .public-games, .performance-panel, .online-lobby-panel, .home-tournament-card,
+  .coach-puzzle-panel, .puzzle-result) {
+  border-color: var(--hairline);
+  box-shadow: var(--elev-1);
+}
+:is(.side-card, .board-panel, .principle-card, .status-card, .lesson-card, .tournament-card,
+  .profile-hero, .profile-stat, .learning-panel, .achievements-panel, .privacy-panel,
+  .public-games, .performance-panel, .account-panel, .import-panel) { border-radius: var(--r-lg); }
+
+/* A card that is a link lifts on hover, so it reads as clickable. */
+:is(.home-tournament-card, .puzzle-card):hover { box-shadow: var(--elev-2); border-color: rgba(49, 95, 75, .28); }
+
+/* --- Buttons: one size, one shape, primary clearly outranks secondary ------ */
+.primary-button, .secondary-button, .ghost-button {
+  min-height: 44px; padding: 0 18px; border-radius: var(--r-sm);
+  font-size: var(--fs-sm); font-weight: 800; letter-spacing: 0;
+  transition: transform .14s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.primary-button {
+  background: var(--green); border: 1px solid var(--green); color: #fbf9f4;
+  box-shadow: 0 1px 2px rgba(24, 52, 40, .28), 0 8px 18px -12px rgba(24, 52, 40, .7);
+}
+.primary-button:hover:not(:disabled) { background: var(--green-dark); border-color: var(--green-dark); transform: translateY(-1px); }
+.primary-button:active:not(:disabled) { transform: translateY(0); }
+.secondary-button { background: var(--paper); border: 1px solid var(--hairline); color: var(--ink); box-shadow: none; }
+.secondary-button:hover:not(:disabled) { border-color: var(--green); color: var(--green-dark); background: var(--paper); }
+.ghost-button { border-color: var(--hairline); color: var(--ink); }
+.primary-button span { font-size: 15px; }
+:is(.primary-button, .secondary-button, .ghost-button, .text-button, .icon-button, .bell-button,
+  .menu-toggle, .settings-button, .tournament-tab, .puzzle-chip, .chip, .segmented-control button,
+  .game-mode-switch button, .notif-filters button, .social-tab, .admin-tab, .admin-chip) {
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+:is(.primary-button, .secondary-button, .ghost-button, .text-button, .icon-button, .bell-button,
+  .menu-toggle, .settings-button, .tournament-tab, .puzzle-chip, .chip, .social-tab, .admin-tab,
+  .admin-chip, .segmented-control button, .game-mode-switch button):focus-visible {
+  outline: 2px solid var(--green); outline-offset: 2px;
+}
+
+/* --- Kickers: the copper caps line, sized to be read, not squinted at ------ */
+.eyebrow, .card-kicker {
+  font-size: var(--fs-micro); font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+}
+[dir="rtl"] .eyebrow { letter-spacing: 0; font-size: var(--fs-xs); }
+.eyebrow-dot { width: 6px; height: 6px; }
+
+/* --- Header --------------------------------------------------------------- */
+.topbar {
+  min-height: 76px; height: 76px; gap: var(--sp-6);
+  padding: 0 max(4vw, 24px);
+  background: var(--paper);
+  border-bottom: 1px solid var(--hairline);
+  box-shadow: 0 1px 0 rgba(32, 42, 36, .02), 0 10px 30px -26px rgba(32, 42, 36, .5);
+}
+.brand { gap: var(--sp-3); min-width: 0; }
+.brand-mark {
+  width: 40px; height: 40px; border-radius: 13px 13px 13px 5px;
+  font-size: 22px; font-weight: 800;
+  background: linear-gradient(160deg, #3a6d56 0%, #2a5340 100%);
+  box-shadow: 0 1px 2px rgba(24, 52, 40, .3), 0 8px 16px -10px rgba(24, 52, 40, .7);
+}
+.brand-copy { gap: 2px; }
+.brand-copy strong { font-size: 19px; letter-spacing: 0; font-weight: 800; }
+.brand-copy small { font-size: 9.5px; letter-spacing: .18em; font-weight: 700; opacity: .8; }
+.main-nav { gap: 2px; }
+.nav-link {
+  padding: 0 14px; font-size: 13.5px; font-weight: 700; color: var(--muted);
+  border-bottom: 2px solid transparent; border-radius: 0;
+}
+.nav-link:hover { color: var(--green-dark); background: transparent; }
+.nav-link.active { color: var(--green-dark); border-bottom-color: var(--green); }
+.top-actions { gap: var(--sp-2); }
+.icon-button, .bell-button, .menu-toggle, .settings-button {
+  height: 40px; min-width: 40px; border-radius: var(--r-sm);
+  border: 1px solid var(--hairline); background: var(--paper); color: var(--ink);
+}
+.icon-button:hover, .bell-button:hover, .menu-toggle:hover, .settings-button:hover { border-color: rgba(49, 95, 75, .3); color: var(--green-dark); }
+.language-select {
+  min-height: 40px; border-radius: var(--r-sm); border-color: var(--hairline);
+  font-size: var(--fs-xs); font-weight: 700; padding-inline: 10px;
+}
+.settings-button { font-size: var(--fs-xs); gap: var(--sp-2); padding: 0 13px; }
+.settings-button.account-button { font-weight: 700; }
+
+@media (min-width: 1280px) {
+  .topbar { gap: var(--sp-6); }
+  .main-nav .nav-link { font-size: 13.5px; padding-inline: 14px; }
+}
+@media (max-width: 900px) {
+  .topbar { min-height: 64px; height: auto; padding: 10px 14px; gap: var(--sp-2); }
+  .menu-toggle, .icon-button, .bell-button, .settings-button { height: 38px; min-width: 38px; }
+  .brand-mark { width: 34px; height: 34px; border-radius: 11px 11px 11px 4px; font-size: 19px; }
+  .brand-copy strong { font-size: 17px; }
+  .brand-copy small { display: none; }
+}
+
+/* --- Page frame and headings ---------------------------------------------- */
+.page-wrap { width: min(1240px, calc(100% - 48px)); padding: var(--sp-7) 0 var(--sp-8); }
+@media (max-width: 720px) { .page-wrap { width: calc(100% - 32px); padding: var(--sp-5) 0 var(--sp-7); } }
+.content-heading { max-width: 720px; margin-bottom: var(--sp-6); }
+.content-heading h1, .intro-row h1 {
+  font-size: var(--fs-h1); font-weight: 800; letter-spacing: 0; margin: var(--sp-3) 0 var(--sp-2);
+}
+.content-heading p, .intro-row p {
+  font-size: var(--fs-lead); line-height: var(--lh-body); color: var(--muted); max-width: 60ch;
+}
+.section-head { margin-bottom: var(--sp-5); }
+.section-head h2 { font-size: var(--fs-h2); font-weight: 800; letter-spacing: 0; margin: 0 0 var(--sp-2); }
+.section-head p { font-size: var(--fs-sm); line-height: var(--lh-body); }
+
+/* --- Home hero: the product on the page, not just a sentence about it ------ */
+.page-hero {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5);
+  padding: clamp(18px, 4vw, 56px);
+  border: 1px solid var(--hairline); border-radius: var(--r-xl) var(--r-xl) var(--r-xl) 10px;
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(225, 233, 223, .85) 0%, rgba(225, 233, 223, 0) 58%),
+    linear-gradient(150deg, var(--paper) 0%, #f7f3ea 100%);
+  box-shadow: var(--elev-1);
+  margin-bottom: var(--sp-7);
+  overflow: hidden;
+}
+.theme-dark .page-hero {
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(44, 64, 51, .9) 0%, rgba(44, 64, 51, 0) 60%),
+    linear-gradient(150deg, var(--paper) 0%, #1d2721 100%);
+}
+.page-hero h1 {
+  font-size: var(--fs-display); font-weight: 800; letter-spacing: 0;
+  line-height: var(--lh-display); margin: var(--sp-4) 0 var(--sp-3); max-width: none;
+}
+.hero-lead { font-size: var(--fs-lead); line-height: var(--lh-body); color: var(--muted); max-width: 46ch; }
+.hero-actions { margin-top: var(--sp-5); gap: var(--sp-3); }
+.hero-actions a { text-decoration: none; }
+.hero-actions .primary-button { min-height: 48px; padding-inline: 22px; font-size: 14.5px; }
+.hero-actions .secondary-button { min-height: 48px; }
+
+/* The hero art is a real board from the product (public/hero-board.png), framed as a card. */
+.hero-art {
+  position: relative; inset: auto; display: block; width: 100%; max-width: 420px;
+  height: auto; aspect-ratio: 1 / 1; opacity: 1; margin: var(--sp-5) auto 0;
+  background-image: url("/hero-board.png");
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+  border-radius: var(--r-lg);
+  box-shadow: 0 2px 4px rgba(32, 42, 36, .10), 0 30px 60px -30px rgba(32, 42, 36, .55);
+  outline: 1px solid rgba(32, 42, 36, .10); outline-offset: -1px;
+}
+.hero-art span, .hero-art i { display: none; }
+/* Phone: the primary action takes the row; the two secondary ways in share the next one. */
+@media (max-width: 620px) {
+  .page-hero h1 { font-size: 25px; }
+  .hero-actions { gap: var(--sp-2); }
+  .hero-actions .primary-button { flex: 1 1 100%; }
+  .hero-actions .secondary-button { flex: 1 1 0; min-width: 0; padding-inline: 10px; font-size: var(--fs-xs); }
+  .page-hero { margin-bottom: var(--sp-6); }
+  .hero-art { max-width: 380px; }
+}
+/* Desktop: the board is painted into the hero's own background so the text block never
+   gets stretched by a tall sibling, and the composition keeps one optical centre. */
+@media (min-width: 900px) {
+  .page-hero {
+    display: flex; flex-direction: column; justify-content: center;
+    min-height: 460px;
+    padding-inline-end: calc(clamp(26px, 4vw, 56px) + 42%);
+    background-image:
+      url("/hero-board.png"),
+      radial-gradient(120% 120% at 100% 0%, rgba(225, 233, 223, .85) 0%, rgba(225, 233, 223, 0) 58%),
+      linear-gradient(150deg, var(--paper) 0%, #f7f3ea 100%);
+    background-repeat: no-repeat;
+    background-size: min(34%, 404px) auto, cover, cover;
+    background-position: right 34px center, center, center;
+  }
+  [dir="rtl"] .page-hero { background-position: left 34px center, center, center; }
+  .theme-dark .page-hero {
+    background-image:
+      url("/hero-board.png"),
+      radial-gradient(120% 120% at 100% 0%, rgba(44, 64, 51, .9) 0%, rgba(44, 64, 51, 0) 60%),
+      linear-gradient(150deg, var(--paper) 0%, #1d2721 100%);
+  }
+  .page-hero h1 { max-width: 26ch; }
+  .hero-art { display: none; }
+}
+
+/* --- Home sections -------------------------------------------------------- */
+.features-section, .status-section { margin-bottom: var(--sp-7); }
+.principle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+.principle-card {
+  min-height: 0; padding: var(--sp-5); display: grid; align-content: start; gap: var(--sp-3);
+  background: var(--paper); border-radius: var(--r-lg);
+  transition: box-shadow .18s ease, transform .18s ease;
+}
+.principle-card:hover { box-shadow: var(--elev-2); transform: translateY(-2px); }
+.principle-top { align-items: center; gap: var(--sp-3); }
+.principle-top > span { font-size: var(--fs-micro); letter-spacing: .14em; color: var(--copper); font-weight: 800; }
+[dir="rtl"] .principle-top > span { letter-spacing: 0; }
+.principle-top b {
+  order: -1; width: 46px; height: 46px; display: grid; place-items: center;
+  border-radius: 14px; background: var(--green-soft); color: var(--green-dark);
+  font-size: 24px; font-weight: 400; line-height: 1;
+}
+.principle-card h2 { margin: 0; font-size: var(--fs-h3); font-weight: 800; }
+.principle-card p { margin: 0; font-size: 14.5px; line-height: var(--lh-body); color: var(--muted); max-width: none; }
+@media (min-width: 1040px) { .principle-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .principle-grid { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+  .principle-card { padding: var(--sp-4); }
+}
+
+.home-tournaments { margin-top: var(--sp-7); }
+.home-tournaments .section-head { align-items: baseline; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.home-tournaments .section-head h2 { font-size: var(--fs-h2); }
+.home-tournament-card { padding: var(--sp-4) var(--sp-5); border-radius: var(--r-md); }
+.home-tournament-card strong { font-size: 16px; }
+.home-tournament-meta { font-size: var(--fs-xs); }
+.home-note {
+  margin: 0; padding: var(--sp-5); border: 1px dashed var(--hairline); border-radius: var(--r-md);
+  background: var(--paper); font-size: var(--fs-sm); line-height: var(--lh-body); color: var(--muted);
+}
+
+/* --- Footer --------------------------------------------------------------- */
+.site-footer {
+  border-top: 1px solid var(--hairline); background: var(--paper);
+  padding: var(--sp-6) max(4vw, 24px) var(--sp-6);
+  display: grid; gap: var(--sp-3) var(--sp-6);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "brand brand" "links version";
+  align-items: center;
+}
+.footer-brand { gap: var(--sp-1); }
+.footer-brand span { font-size: 15px; font-weight: 800; letter-spacing: 0; }
+.footer-brand p { font-size: var(--fs-sm); line-height: var(--lh-tight); color: var(--muted); max-width: 44ch; }
+.footer-links { gap: var(--sp-2) var(--sp-5); }
+.footer-links a { font-size: var(--fs-sm); font-weight: 700; color: var(--green-dark); min-height: 28px; }
+.footer-version {
+  grid-area: version; justify-self: end; align-self: center;
+  font: 700 11px "DM Sans", "Cairo", sans-serif; letter-spacing: .08em;
+  color: var(--muted); opacity: .68; white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .site-footer {
+    grid-template-columns: minmax(0, 1fr); grid-template-areas: "brand" "links" "version";
+    align-items: start; padding: var(--sp-5) 16px var(--sp-6); gap: var(--sp-3);
+  }
+  .footer-version { justify-self: start; opacity: .6; }
+  .footer-brand p { font-size: var(--fs-xs); }
+}
+
+/* --- Tournaments page ----------------------------------------------------- */
+.tournament-tabs { gap: var(--sp-2); margin-bottom: var(--sp-5); }
+.tournament-tab {
+  min-height: 40px; padding: 0 16px; font-size: var(--fs-sm); font-weight: 700;
+  border-color: var(--hairline); color: var(--muted); border-radius: 999px;
+}
+.tournament-tab.is-active { background: var(--green); border-color: var(--green); color: #fbf9f4; box-shadow: var(--elev-1); }
+.tournament-empty {
+  padding: var(--sp-6) var(--sp-5); font-size: var(--fs-sm); line-height: var(--lh-body);
+  border-radius: var(--r-md); background: var(--paper); border: 1px dashed var(--hairline);
+}
+.tournament-rules { padding: var(--sp-5); border-radius: var(--r-lg); background: var(--paper-soft); border: 1px dashed var(--hairline); }
+.tournament-rules h2 { font-size: var(--fs-h3); }
+.tournament-card { padding: var(--sp-5); gap: var(--sp-3); }
+.tournament-card-head h2 { font-size: var(--fs-h3); }
+.tournament-desc { font-size: var(--fs-sm); }
+.tournament-facts dt { font-size: var(--fs-xs); }
+.tournament-facts dd { font-size: var(--fs-sm); }
+.tournament-pill { font-size: var(--fs-micro); padding: 5px 10px; }
+
+/* --- Puzzles page --------------------------------------------------------- */
+.puzzle-stats { gap: var(--sp-3); margin: var(--sp-4) 0 var(--sp-5); }
+.puzzle-stat {
+  padding: var(--sp-4); border-radius: var(--r-md); background: var(--paper);
+  border-color: var(--hairline); box-shadow: var(--elev-1); text-align: start;
+}
+.puzzle-stat strong { font-size: 22px; font-weight: 800; color: var(--ink); line-height: 1.25; }
+.puzzle-stat span { font-size: var(--fs-xs); color: var(--muted); font-weight: 700; }
+.puzzle-note { font-size: var(--fs-sm); margin-bottom: var(--sp-5); }
+.puzzle-promise { font-size: var(--fs-xs); opacity: .85; }
+.puzzle-daily { padding: var(--sp-5); border-radius: var(--r-lg); background: var(--green-soft); border: 1px solid rgba(49, 95, 75, .22); }
+.puzzle-daily h2 { font-size: var(--fs-h3); }
+.puzzle-daily p { font-size: var(--fs-sm); }
+.puzzle-chip { min-height: 36px; padding: 0 14px; font-size: var(--fs-xs); border-color: var(--hairline); }
+.puzzle-card { padding: var(--sp-4); border-radius: var(--r-md); gap: var(--sp-2); }
+.puzzle-goal { font-size: var(--fs-sm); line-height: var(--lh-tight); }
+.puzzle-theme { font-size: var(--fs-micro); }
+.puzzle-rating { font-size: var(--fs-xs); }
+.puzzle-card-bottom { font-size: var(--fs-micro); }
+.puzzle-solve-goal { font-size: 16px; }
+.puzzle-hint-note { font-size: var(--fs-xs); }
+.puzzle-result { border-radius: var(--r-md); padding: var(--sp-4); }
+
+/* --- Academy -------------------------------------------------------------- */
+.academy-progress { font-size: var(--fs-sm); margin: var(--sp-3) 0 var(--sp-6); }
+.academy-progress strong { font-size: 24px; font-weight: 800; }
+.level-stack { gap: var(--sp-6); }
+.level-head { gap: var(--sp-3); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--hairline); }
+.level-icon { width: 44px; height: 44px; border-radius: 13px; font-size: 22px; }
+.level-copy h2 { font-size: var(--fs-h3); }
+.level-copy p { font-size: var(--fs-sm); }
+.level-count { font-size: var(--fs-sm); }
+.path-copy h3 { font-size: 15.5px; }
+.path-copy p { font-size: var(--fs-sm); }
+.path-count { font-size: var(--fs-xs); }
+.lesson-list { gap: var(--sp-4); }
+.lesson-card { padding: var(--sp-5); gap: var(--sp-3); }
+.lesson-card h2 { font-size: 17px; }
+.lesson-card p { font-size: var(--fs-sm); line-height: var(--lh-body); }
+.lesson-index { font-size: var(--fs-micro); }
+.lesson-badge { font-size: var(--fs-micro); }
+
+/* --- Profile and account -------------------------------------------------- */
+.profile-hero { padding: var(--sp-5); gap: var(--sp-4); }
+.profile-identity h2 { font-size: 24px; }
+.profile-handle { font-size: var(--fs-sm); }
+.profile-bio { font-size: var(--fs-sm); }
+.profile-meta { font-size: var(--fs-xs); }
+.profile-stats { gap: var(--sp-3); }
+.profile-stat { padding: var(--sp-4); border-radius: var(--r-md); }
+.profile-stat strong { font-size: 26px; }
+.profile-stat span { font-size: var(--fs-xs); }
+.panel-intro, .panel-empty { font-size: var(--fs-sm); line-height: var(--lh-body); }
+.learning-panel h2, .achievements-panel h2, .privacy-panel h2, .public-games h2, .performance-panel h2 { font-size: var(--fs-h3); }
+.account-panel h2 { font-size: var(--fs-h3); }
+.account-panel p { font-size: var(--fs-sm); }
+.account-form label, .import-form label, .profile-editor label, .field > span, .field legend { font-size: var(--fs-xs); }
+:is(.import-input, .account-form input, .field input, .field select, .field textarea, .profile-bio-input, .social-search input, .social-add-form input, .composer-text, .notif-select) {
+  min-height: 44px; font-size: 14.5px; border-radius: var(--r-sm);
+  border-color: var(--hairline); background: var(--field-bg); color: var(--ink);
+}
+:is(.import-input, .field input, .field select, .field textarea, .profile-bio-input, .social-search input):focus-visible {
+  outline: none; box-shadow: var(--accent-ring); border-color: var(--green);
+}
+.field-hint, .avatar-controls small { font-size: var(--fs-micro); }
+.text-button { font-size: var(--fs-sm); font-weight: 700; color: var(--green-dark); }
+
+/* --- Small type that was below the readable floor ------------------------- */
+:is(.coming-tag, .status-pill, .post-vis, .role-pill, .tag-count, .notif-text small,
+  .saved-meta, .saved-counts, .puzzle-card-bottom, .public-game-meta, .player-meta,
+  .board-games, .rating-grid small, .achievement-copy small, .coach-note, .coach-save,
+  .tournament-when, .tournament-note, .home-tournament-meta, .chat-hint, .chat-meta,
+  .composer-hint, .post-meta, .notif-prefs .notif-note) { font-size: var(--fs-micro); }
+:is(.saved-meta, .saved-counts, .public-game-meta, .player-meta, .board-games,
+  .tournament-note, .home-tournament-meta) { font-size: var(--fs-xs); }
+
+/* Dark theme: the light green needs dark ink on it, not cream. */
+.theme-dark .primary-button { background: var(--green); border-color: var(--green); color: #10201a; box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 18px -12px rgba(0,0,0,.8); }
+.theme-dark .primary-button:hover:not(:disabled) { background: var(--green-dark); border-color: var(--green-dark); color: #0c1a15; }
+.theme-dark .brand-mark { color: #f7f4ec; }
+
+/* A section head that carries an action is as wide as its section. */
+.home-tournaments .section-head { max-width: none; }
+
+/* Five short tabs wrap instead of sliding half a tab off the phone screen. */
+@media (max-width: 620px) {
+  .tournament-tabs { flex-wrap: wrap; overflow: visible; }
+  .tournament-tab { min-height: 38px; padding-inline: 14px; }
+}

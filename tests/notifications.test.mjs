@@ -6,6 +6,18 @@ import { parseExperience } from "../src/lib/experience.ts";
 import { catalogs } from "../src/i18n/translate.ts";
 import { readFileSync } from "node:fs";
 
+
+test("no notification title repeats the unread prefix", () => {
+  for (const [locale, catalog] of Object.entries(catalogs)) {
+    const prefix = catalog["notif.new"];
+    for (const base of allTextVariants) {
+      const title = catalog[`notif.${base}.title`];
+      assert.ok(title, `${locale} ${base} has a title`);
+      assert.ok(!title.startsWith(prefix + " "), `${locale} ${base} title repeats the unread prefix: ${title}`);
+    }
+  }
+});
+
 test("every notification kind has title and body text in both languages", () => {
   for (const base of allTextVariants) {
     for (const [locale, catalog] of Object.entries(catalogs)) {

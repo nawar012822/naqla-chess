@@ -3,10 +3,13 @@ import { useI18n } from "../i18n/index.tsx";
 import { Link, useRouter } from "../lib/router.tsx";
 import { PageHeading } from "../components/PageHeading.tsx";
 import { NotificationSettings } from "../components/NotificationSettings.tsx";
+import { EmptyState } from "../components/EmptyState.tsx";
 import { useNotifications } from "../features/notifications/useNotifications.ts";
 import { renderNotification, safeLink } from "../features/notifications/format.ts";
 import { categories, type AppNotification, type NotificationCategory } from "../features/notifications/types.ts";
 import { catalogs, type MessageKey } from "../i18n/translate.ts";
+import { useAuth } from "../features/auth/useAuth.ts";
+import { SessionSkeleton } from "../components/SessionSkeleton.tsx";
 
 const KIND_ICON: Partial<Record<string, string>> = { achievement: "★", reaction: "♥", challenge_accepted: "✓", challenge_declined: "✗" };
 const ICON: Record<NotificationCategory, string> = { social: "☺", tournament: "♜", learning: "✎", moderation: "⚑", system: "✦" };
@@ -28,6 +31,7 @@ function ago(locale: string, iso: string): string {
 export function NotificationsPage() {
   const { t, locale } = useI18n();
   const { navigate } = useRouter();
+  const auth = useAuth();
   const n = useNotifications();
   const [filter, setFilter] = useState<NotificationCategory | "all">("all");
   const [showPrefs, setShowPrefs] = useState(false);
@@ -43,7 +47,9 @@ export function NotificationsPage() {
   return (
     <section className="content-page notif-page">
       <PageHeading eyebrow={t("notif.eyebrow")} title={t("notif.title")} intro={t("notif.intro")} />
-      {!n.signedIn ? (
+      {auth.status === "loading" ? (
+        <SessionSkeleton />
+      ) : !n.signedIn ? (
         <div className="notif-empty">
           <p>{t("notif.needAccount")}</p>
           <Link className="primary-button" to="/account">{t("nav.account")}</Link>
@@ -70,7 +76,15 @@ export function NotificationsPage() {
           ) : n.failed ? (
             <div className="notif-empty"><p>{t("notif.loadFailed")}</p><button type="button" className="secondary-button" onClick={() => void n.reload()}>{t("notif.retry")}</button></div>
           ) : shown.length === 0 ? (
-            <div className="notif-empty"><p>{n.items.length === 0 ? t("notif.empty") : t("notif.emptyFilter")}</p></div>
+            n.items.length === 0 ? (
+              <EmptyState
+                title={t("notif.empty")}
+                body={t("empty.notifWhy")}
+                action={{ label: t("empty.playGame"), to: "/play/online" }}
+              />
+            ) : (
+              <div className="notif-empty"><p>{t("notif.emptyFilter")}</p></div>
+            )
           ) : (
             <ul className="notif-list" aria-label={t("notif.title")}>
               {shown.map((item) => {
