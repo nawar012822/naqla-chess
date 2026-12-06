@@ -4,6 +4,7 @@ import { Board } from "../components/Board.tsx";
 import { PageHeading } from "../components/PageHeading.tsx";
 import { puzzles as puzzleBank, themeLabels, themeOrder, type Puzzle, type PuzzleLevel } from "../content/puzzles.ts";
 import { useVisibleContent } from "../features/content/overrides.ts";
+import { useAuthoredPuzzles } from "../features/puzzles/authored.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { levelInfo, levelForRating, puzzleLevels, puzzlesForLevel } from "../features/puzzles/rating.ts";
 import { applyMove, hintFor, solverColor, solutionText, startSolve, type SolveState } from "../features/puzzles/solve.ts";
@@ -84,8 +85,15 @@ export function PuzzlesPage() {
     }
   }
   const today = dayKey(new Date());
-  // The admin can hide a puzzle; hidden ones leave the list and the daily pick.
-  const puzzles = useVisibleContent(puzzleBank, "puzzle");
+  // The admin can hide a puzzle; hidden ones leave the list and the daily pick. Puzzles written in
+  // the admin panel come from the database and sit in the same bank, so the filters, the cards, the
+  // board and the rating treat them exactly like the shipped ones.
+  const authored = useAuthoredPuzzles();
+  const bank = useMemo(() => {
+    const shipped = new Set(puzzleBank.map((puzzle) => puzzle.id));
+    return [...puzzleBank, ...authored.filter((puzzle) => !shipped.has(puzzle.id))];
+  }, [authored]);
+  const puzzles = useVisibleContent(bank, "puzzle");
   const daily = useMemo(() => dailyPuzzle(today, puzzles), [today, puzzles]);
   const streak = streakFrom(progress.dailyDays, today);
   const due = useMemo(() => duePuzzles(puzzles, review, today), [review, today]);

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "../../../i18n/index.tsx";
+import { PuzzleAuthor } from "./PuzzleAuthor.tsx";
 import {
   loadPuzzleRows,
   loadPuzzleSummary,
@@ -33,6 +34,7 @@ const WORDS = {
     status: "الحالة",
     all: "الكل",
     themes: { tactic: "تكتيك", mate: "كش مات", attack: "هجوم", defense: "دفاع", endgame: "نهايات" },
+    edit: "تعديل",
     publish: "شغّل",
     unpublish: "وقّف",
     empty: "مفيش ألغاز بالفلتر ده.",
@@ -58,6 +60,7 @@ const WORDS = {
     status: "Status",
     all: "All",
     themes: { tactic: "Tactic", mate: "Mate", attack: "Attack", defense: "Defence", endgame: "Endgame" },
+    edit: "Edit",
     publish: "Publish",
     unpublish: "Unpublish",
     empty: "No puzzles match this filter.",
@@ -87,6 +90,7 @@ export function PuzzleAdmin() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AdminFail | null>(null);
   const [ready, setReady] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const refresh = useCallback(async (nextQuery: string, nextTheme: string | null, nextStatus: PuzzleStatusFilter) => {
     setBusy(true);
@@ -197,9 +201,12 @@ export function PuzzleAdmin() {
             <button type="button" className="secondary-button" disabled={busy} onClick={() => void toggle(row)}>
               {row.active ? words.unpublish : words.publish}
             </button>
+            <button type="button" className="text-button" onClick={() => setEditingId(row.id)}>{words.edit}</button>
           </li>
         ))}
       </ul>
+
+      <PuzzleAuthor editingId={editingId} onEditingChange={setEditingId} onSaved={() => void refresh(query, theme, status)} />
     </section>
   );
 }

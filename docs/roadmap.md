@@ -37,7 +37,7 @@ publish history and what had to be reviewed.
 | 5.13 Tournaments | done | verified locally: open/upcoming/running/past lists, registration and withdrawal under published rules, organizer create and cancel, rounds and pairings for round robin, Swiss and knockout, result reporting with opponent confirmation, standings with Buchholz, home strip. Missing: automated start on the clock, invitations and prizes |
 | 5.14 Profile and achievements | done except email delivery | own profile with picture, name, username, bio, join date, learning level and progress, real stats, performance stats from saved reviews, achievements grid and privacy switches; one public page shown at both /players/:id and the shared link /player?u=<handle>, built from the same component so the two cannot drift, with ratings, tournament record, achievements and published games each behind its own switch. Verified locally at 390 px: the player page, the shared link, the private case and a signed-in visitor. |
 | 5.15 Achievements and motivation | done | thirty achievements granted only by the database from stored events: saved games, online wins and win streaks, rating gain and rating milestones, coach reviews, lessons, placement quiz, daily-lesson streaks, tournaments including podium and win, puzzles, puzzle streaks and puzzle rating, activity days. Locked ones show progress, a new one announces itself on the profile and writes one in-app notification (learning category, deduped), and the public profile shows the earned ones when its switch is on. Verified live on the test host with a real finished game. |
-| 5.16 Admin panel | partial | roles (owner/admin/moderator/coach), audit log, moderation, real counts done and verified; Academy/puzzle/tournament content management and service monitoring missing |
+| 5.16 Admin panel | partial | roles (owner/admin/moderator/coach), audit log, moderation, real counts done and verified; puzzle management complete (publish, unpublish, search, create, edit, delete, bulk import with a dry run); Academy and tournament content management still missing |
 
 ## 6. Language and translation - done
 Organised i18n, texts out of components, ar-EG and en, RTL/LTR, language saved locally, switch
@@ -256,6 +256,28 @@ small person-plus icon (`src/components/social/FriendActionButton.tsx`) that sen
 one tap and becomes a check once it is sent, with no text label. It never renders for your own rows, for
 a blocked player, or while signed out.
 Open: nothing on this track that the owner has asked for.
+
+## Puzzles: authoring in the admin panel (done)
+
+An administrator can now create, edit and delete a puzzle, and paste a set of them, from
+المحتوى → الألغاز. The rules it enforces, in the browser and again in the database:
+
+- the FEN must parse, hold eight ranks of eight squares and exactly one king a side;
+- every move of the solution line must be legal in the position it is played from, the line must
+  end on the solver's move, and a puzzle filed as mate must really end in checkmate;
+- the level is derived from the rating with the same bands the shipped bank uses, so a created
+  puzzle cannot be filed under a level its rating does not belong to;
+- the id may not collide with the shipped bank, and a bulk import checks every line before it
+  writes any of them and reports how many are valid.
+
+Nothing is written until the position is previewed as a player sees it (board, side, turn chip,
+goal). Created puzzles live in `public.puzzles` with their text, are read by the site through
+`puzzle_authored()`, and appear in the same list, filters and cards as the shipped ones. The daily
+rotation is untouched: its ids are curated, so a created puzzle can never move a date's puzzle.
+
+What the tool does not do: it does not run the depth-20 engine proof the shipped bank carries, and
+it says so in the editor for any theme other than mate. A created puzzle is structurally sound and
+previewed; it is not engine-proven.
 
 ## Puzzles: a bounded CC0 import (next week, not started)
 
