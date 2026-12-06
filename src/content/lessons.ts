@@ -1660,7 +1660,7 @@ const expertLessons: Lesson[] = [
     practice: {
       fen: "6k1/8/8/3q4/8/4N3/8/4K3 w - - 0 1",
       solutions: ["Nxd5"],
-      prompt: { "ar-EG": "دور الأبيض. الخصم سابه وزيره من غير حماية. خده.", en: "White to move. The opponent left his queen with no protection. Take it." },
+      prompt: { "ar-EG": "دور الأبيض. الخصم لسه بيتحرك. شوف إيه اللي سابه من غير حماية، وخده.", en: "White to move. The opponent just moved. Find what he left unprotected, then take it." },
       hint: { "ar-EG": "حصانك على e3 بيشوف d5.", en: "Your knight on e3 sees d5." },
       expect: "any",
       gain: { "ar-EG": "الوزير كان مكشوف: خدته بحصانك من غير ما تخسر حاجة.", en: "The queen was hanging: you took it with your knight and lost nothing." },
