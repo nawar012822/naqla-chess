@@ -69,7 +69,9 @@ export type RatingChange = { rating: number; delta: number };
 export function nextRating(input: { rating: number; attempts: number; puzzleRating: number; score: number }): RatingChange {
   const expected = expectedScore(input.rating, input.puzzleRating);
   const delta = kFactor(input.attempts) * (input.score - expected);
-  const rating = clampRating(input.rating + delta);
+  const moved = clampRating(input.rating + delta);
+  // Solving the puzzle never costs rating, even when a hint was needed; a failed try still does.
+  const rating = input.score > 0 && moved < Math.round(input.rating) ? clampRating(input.rating) : moved;
   return { rating, delta: rating - Math.round(input.rating) };
 }
 

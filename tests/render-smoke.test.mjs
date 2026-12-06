@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chromium } from "@playwright/test";
-import { createServer } from "vite";
+// The browser harness is a dev dependency and a downloaded browser binary: neither is guaranteed
+// in a checkout. When they are missing this test skips with one line saying why, instead of
+// failing and teaching everyone that a red can be ignored.
 
 // Every route must actually render. On 2026-12-06 01:16 every online game route went blank in
 // production and the whole suite passed, because nothing in it mounted a component: a hook had
@@ -45,7 +46,7 @@ const MOCK_SESSION = {
 };
 
 /** Serve the app from a dev server on a free port with a fake Supabase project attached. */
-async function startServer() {
+async function startServer(createServer) {
   process.env.VITE_SUPABASE_URL = "https://mock.supabase.co";
   process.env.VITE_SUPABASE_ANON_KEY = "render-smoke-anon-key";
   const server = await createServer({ configFile: "./vite.config.ts", logLevel: "error", server: { port: 0 } });
@@ -69,7 +70,22 @@ async function mockBackend(context) {
 }
 
 test("every main route renders without throwing, without a console error, and with content", { timeout: 240_000 }, async (t) => {
-  const { server, url } = await startServer();
+  let chromium;
+  let createServer;
+  try {
+    ({ chromium } = await import("@playwright/test"));
+    ({ createServer } = await import("vite"));
+  } catch (error) {
+    console.log(`render smoke test did not run: ${error.code === "ERR_MODULE_NOT_FOUND" ? "the browser harness is not installed (run npm install)" : error.message}`);
+    return t.skip("browser harness not installed");
+  }
+  try {
+    await chromium.launch().then((probe) => probe.close());
+  } catch (error) {
+    console.log(`render smoke test did not run: no Chromium binary (run npx playwright install chromium) - ${String(error.message).split("\n")[0]}`);
+    return t.skip("Chromium binary not installed");
+  }
+  const { server, url } = await startServer(createServer);
   const browser = await chromium.launch();
   t.after(async () => {
     await browser.close();
@@ -103,14 +119,8 @@ test("every main route renders without throwing, without a console error, and wi
 
     for (const [name, path] of ROUTES) {
       const errors = [];
-      // Development only: StrictMode mounts every effect twice, so the notifications store starts
-      // its realtime channel twice. supabase-js caches a channel by topic, so the second start
-      // adds a handler to an already-subscribed channel and throws. Production mounts the effect
-      // once, so this never reaches a user; the smoke test runs the dev server because the build
-      // bakes its Supabase config in, and the test needs to attach a mocked one at runtime.
-      const devOnly = /cannot add `postgres_changes` callbacks .* after `subscribe\(\)`/;
       const onPageError = (error) => {
-        if (devOnly.test(error.message)) return;
+        
         // React puts the component that threw in the stack; name it so the failure says which
         // component moved a hook, not only which route went blank.
         const components = [...String(error.stack ?? "").matchAll(/at ([A-Z]\w+)/g)].map((m) => m[1]);
@@ -119,7 +129,7 @@ test("every main route renders without throwing, without a console error, and wi
       };
       const onConsole = (message) => {
         if (message.type() !== "error") return;
-        if (devOnly.test(message.text())) return;
+        
         errors.push(`console: ${message.text().slice(0, 200)}`);
       };
       page.on("pageerror", onPageError);

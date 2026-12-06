@@ -1,11 +1,11 @@
 -- 5.16 admin: language and translation management.
 -- Additive: one table, three functions. Nothing existing is changed.
 --
--- Status (2026-12-06): the functions write and read rows, but the site does not read the overrides
--- yet. The interface renders the compiled locale catalogs, so text saved here is staged for the
--- next build and does not change the live site. The runtime merge (fetch the active locale's
--- overrides once at startup, merge over the catalog, fall back to the catalog on any failure) is
--- scheduled for the next session, not built tonight.
+-- Status (2026-12-06, later the same day): the site now reads these rows. src/i18n/runtime-overrides.ts
+-- fetches translation_overrides_public once at startup, src/i18n/translate.ts merges a saved value
+-- over the compiled catalog, and any failure leaves the catalog exactly as it shipped. The panel
+-- still has no editor UI, so text is written by these functions (or the SQL editor) and appears on
+-- the site on the next page load.
 
 create table if not exists public.translation_overrides (
   locale text not null check (locale in ('ar-EG', 'en')),

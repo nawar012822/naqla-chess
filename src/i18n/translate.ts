@@ -97,7 +97,25 @@ export function interpolate(template: string, vars?: TranslateVars): string {
   });
 }
 
+/**
+ * Text staff saved in the admin panel, merged over the compiled catalogs. Loaded once at startup;
+ * when the read fails the catalogs stay exactly as they shipped, so a network problem never
+ * empties the interface.
+ */
+let runtimeOverrides: Partial<Record<UiLocale, Record<string, string>>> = {};
+
+export function setRuntimeOverrides(next: Partial<Record<UiLocale, Record<string, string>>> | null): void {
+  runtimeOverrides = next ?? {};
+}
+
+/** How many keys the panel has replaced, per locale. Zero means the shipped catalog is in use. */
+export function runtimeOverrideCount(locale: UiLocale): number {
+  return Object.keys(runtimeOverrides[locale] ?? {}).length;
+}
+
 export function translate(locale: UiLocale, key: MessageKey, vars?: TranslateVars): string {
+  const override = runtimeOverrides[locale]?.[key];
+  if (typeof override === "string" && override.trim() !== "") return interpolate(override, vars);
   for (const code of fallbackChain(locale)) {
     const value = catalogs[code]?.[key];
     if (typeof value === "string" && value.trim() !== "") return interpolate(value, vars);
