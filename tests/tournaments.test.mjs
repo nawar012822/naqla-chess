@@ -74,3 +74,14 @@ test("a cup that is still ahead reads as a countdown, and one that has started d
   assert.equal(startsInText("ar-EG", new Date(now - 60_000).toISOString(), now), null, "a cup that has started has no countdown");
   assert.equal(startsInText("ar-EG", "not a date", now), null);
 });
+
+test("the countdown never shows zero days: it steps down to hours, then minutes", () => {
+  const now = Date.UTC(2026, 11, 11, 6, 0, 0); // an hour before a 21:00 Cairo start
+  const inHours = startsInText("ar-EG", new Date(now + 5 * 60 * 60 * 1000).toISOString(), now);
+  const inMinutes = startsInText("ar-EG", new Date(now + 20 * 60 * 1000).toISOString(), now);
+  const lateDay = startsInText("ar-EG", new Date(now + 23 * 60 * 60 * 1000).toISOString(), now);
+  assert.match(String(inHours), /ساعات/, "five hours out reads in hours");
+  assert.match(String(inMinutes), /دقيقة/, "twenty minutes out reads in minutes");
+  assert.match(String(lateDay), /ساعة/, "twenty-three hours out still reads in hours, not a day");
+  for (const text of [inHours, inMinutes, lateDay]) assert.ok(!String(text).includes("٠ أيام"));
+});

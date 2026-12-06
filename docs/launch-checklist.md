@@ -126,6 +126,7 @@ before opening sign-up, not after.
 | Rollback plan | partial | Cloudflare Pages rollback described in `docs/operations.md`. Never exercised. |
 | Setup documented | partial | `README.md`, `docs/operations.md`, `docs/accounts.md`, `docs/architecture.md`. Env variable list for Pages not consolidated. |
 | Developer and admin guide | partial | Process docs exist; no admin user guide. |
+| Weekly arena ownership | done | The weekly arena (ensure_weekly_arena, cron job "weekly-arena") is created under the owner's account, ahmadnawar012822@gmail.com (f05ace02-d4d6-4787-98c5-be54963e9de2), because tournaments.created_by is required and the round generator runs as the creator. If that account is deleted or loses its role, the daily job cannot insert the next arena and no arena will appear; existing arenas would also fail to generate rounds. Transfer the tournaments to another organizer account before removing it. The slot is two constants at the top of the function: v_weekday and v_hour, Cairo time. |
 | Arabic-Indic decimals in copy | done | The UI font has no glyph for U+066B ARABIC DECIMAL SEPARATOR: it renders as nothing, so "٠٫٥" reads as "٠٥", and a trailing period on an RTL line floats to the left end. Any Arabic-Indic decimal must use a plain point (U+002E) and must not leave a period at the end of the line. Fixed for the tournament scoring rule in 28aaf0c. |
 | Periodic performance and security review | open | Today's security pass is the first. |
 
