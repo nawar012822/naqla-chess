@@ -26,7 +26,7 @@ export function AchievementsPanel({ activity, earned, earnedOnly = false }: Prop
     <section className="achievements-panel" aria-labelledby="achievements-title">
       <div className="card-heading">
         <div>
-          <span className="card-kicker">NAQLA / ACHIEVEMENTS</span>
+          <span className="card-kicker">{t("kicker.achievements")}</span>
           <h2 id="achievements-title">{t("profile.achievementsTitle")}</h2>
         </div>
         <span className="move-count">{earnedCount}/{items.length}</span>

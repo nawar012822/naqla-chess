@@ -168,7 +168,7 @@ export function ProfilePage() {
       <section className="learning-panel" aria-labelledby="learning-title">
         <div className="card-heading">
           <div>
-            <span className="card-kicker">NAQLA / LEARNING</span>
+            <span className="card-kicker">{t("kicker.learning")}</span>
             <h2 id="learning-title">{t("profile.learningTitle")}</h2>
           </div>
           <span className="level-pill">{t("profile.learningLevel", { n: shown })}</span>
@@ -197,7 +197,7 @@ export function ProfilePage() {
       <section className="performance-panel" aria-labelledby="performance-title">
         <div className="card-heading">
           <div>
-            <span className="card-kicker">NAQLA / PERFORMANCE</span>
+            <span className="card-kicker">{t("kicker.performance")}</span>
             <h2 id="performance-title">{t("perf.title")}</h2>
           </div>
         </div>

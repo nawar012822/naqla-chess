@@ -32,7 +32,7 @@ export type OnlineGameRow = {
 
 export type OnlineMoveRow = { ply: number; color: Color; san: string; uci: string; fen_after: string; clock_ms: number };
 
-export type OpponentInfo = { id: string; name: string; avatarUrl: string | null; rating: number | null };
+export type OpponentInfo = { id: string; name: string; avatarUrl: string | null; rating: number | null; resolved: boolean };
 
 export type OnlineGameState = {
   loading: boolean;
@@ -130,6 +130,9 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
         }
         return;
       }
+      // Opening or refreshing the game finishes it when the side to move has run out: the settlement
+      // is a function of the stored row, so it does not depend on the browser that is watching (5.6).
+      await client.rpc("settle_online_game", { p_game_id: gameId }).then(() => null, () => null);
       const [gameResult, movesResult] = await Promise.all([
         client.from("online_games").select("*").eq("id", gameId).maybeSingle(),
         client.from("online_moves").select("ply, color, san, uci, fen_after, clock_ms").eq("game_id", gameId).order("ply"),
@@ -159,6 +162,9 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
     async function refresh() {
       const client = await supabaseClient();
       if (!client || cancelled) return;
+      // Opening or refreshing the game finishes it when the side to move has run out: the settlement
+      // is a function of the stored row, so it does not depend on the browser that is watching (5.6).
+      await client.rpc("settle_online_game", { p_game_id: gameId }).then(() => null, () => null);
       const [gameResult, movesResult] = await Promise.all([
         client.from("online_games").select("*").eq("id", gameId).maybeSingle(),
         client.from("online_moves").select("ply, color, san, uci, fen_after, clock_ms").eq("game_id", gameId).order("ply"),
@@ -188,6 +194,9 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
       setOpponent(null);
       return;
     }
+    // Mark the row as unresolved until the profile and rating are back, so the panel shows no name
+    // rather than the wrong one while the lookup is in flight.
+    setOpponent({ id: opponentId, name: "", avatarUrl: null, rating: null, resolved: false });
     let cancelled = false;
     void (async () => {
       const client = await supabaseClient();
@@ -204,6 +213,7 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
         name: profile?.display_name || profile?.handle || "",
         avatarUrl: profile?.avatar_url ?? null,
         rating: rating ? Math.round(Number(rating.rating)) : null,
+        resolved: true,
       });
     })();
     return () => {
@@ -213,6 +223,21 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
 
   const myColor: Color | null = !game || !userId ? null : game.white_id === userId ? "w" : game.black_id === userId ? "b" : null;
   const fen = moves.length === 0 ? (game?.fen ?? START_FEN) : rebuild(moves);
+
+  // The clock of the side to move reaching zero is a fact the server settles; the page only asks for
+  // it once, so a flag that falls while someone is watching ends the game without waiting for a reload.
+  const flagSettled = useRef(false);
+  const liveClock = game ? clocksFor(game, now) : { w: 0, b: 0 };
+  useEffect(() => {
+    if (!game || game.status !== "active" || flagSettled.current) return;
+    if (liveClock[game.turn] > 0) return;
+    flagSettled.current = true;
+    void (async () => {
+      const client = await supabaseClient();
+      await client?.rpc("settle_online_game", { p_game_id: gameId }).then(() => null, () => null);
+      setRefreshKey((value) => value + 1);
+    })();
+  }, [game, liveClock, gameId]);
 
   async function sendMove(uci: string) {
     const client = await supabaseClient();

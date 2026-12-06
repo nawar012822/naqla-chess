@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "../../i18n/index.tsx";
 import { formatDate } from "../../i18n/translate.ts";
+import { countLabel } from "../../i18n/plural.ts";
 import { ACHIEVEMENTS } from "../../features/account/profile.ts";
 import { achievementTitle } from "../AchievementsPanel.tsx";
 import {
@@ -96,7 +97,7 @@ export function AchievementsAdminPanel() {
     <section className="admin-panel" aria-labelledby="admin-ach-title">
       <div className="card-heading">
         <div>
-          <span className="card-kicker">NAQLA / ADMIN</span>
+          <span className="card-kicker">{t("kicker.admin")}</span>
           <h2 id="admin-ach-title">{t("adminAch.title")}</h2>
         </div>
         {selected && <span className="level-pill">{held.size}/{ACHIEVEMENTS.length}</span>}
@@ -137,7 +138,7 @@ export function AchievementsAdminPanel() {
                 aria-pressed={selected?.id === user.id}
               >
                 <strong>{user.display_name?.trim() || user.handle}</strong>
-                <small dir="ltr">@{user.handle} · {t("adminAch.userSummary", { count: String(user.earned_count) })}</small>
+                <small><bdi dir="ltr">@{user.handle}</bdi> · {countLabel(locale, Number(user.earned_count), { one: t("adminAch.earnedOne"), two: t("adminAch.earnedTwo"), many: t("adminAch.earnedMany") })}</small>
               </button>
             </li>
           ))}

@@ -183,14 +183,14 @@ export function LeaderboardPanel({ signedIn, userId }: { signedIn: boolean; user
               <span className="board-rank">{index + 1}</span>
               <Link className="board-name" to={`/players/${row.user_id}`}>
                 <Avatar url={avatars[row.user_id]} name={row.display_name} className="board-avatar" />
-                {row.display_name?.trim() || t("social.unnamed")}
+                <bdi className="board-name-text" dir="ltr">{row.display_name?.trim() || t("social.unnamed")}</bdi>
               </Link>
               <FriendActionButton authorId={row.user_id} />
               <span className="board-games">
                 {gamesCountText(t, locale, Number(row.games))}
               </span>
               <span className="board-value">
-                {isProgress(row) ? formatDelta(row.delta) : formatRating(row.rating)}
+                <bdi dir="ltr">{isProgress(row) ? formatDelta(row.delta) : formatRating(row.rating)}</bdi>
               </span>
             </li>
           ))}

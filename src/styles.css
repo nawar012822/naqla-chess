@@ -14,7 +14,7 @@
   --paper: #fbf9f4;
   --paper-soft: #f0ece2;
   --ink: #202a24;
-  --muted: #777c71;
+  --muted: #5c6357;
   --line: #e4dfd3;
   --green: #315f4b;
   --green-dark: #244a39;
@@ -37,7 +37,7 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   --paper: #202a24;
   --paper-soft: #29342d;
   --ink: #f0eee6;
-  --muted: #a7b0a7;
+  --muted: #c6cec5;
   --line: #39443c;
   --green: #85ae91;
   --green-dark: #a8c9ae;
@@ -59,7 +59,7 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .nav-link:hover, .nav-link.active { color: var(--green); }
 .nav-link.active { border-bottom-color: var(--green); }
 .top-actions { display: flex; align-items: center; gap: 9px; }
-.icon-button, .settings-button { height: 38px; min-width: 40px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); color: var(--ink); font-weight: 700; }
+.icon-button, .settings-button { height: 44px; min-width: 44px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); color: var(--ink); font-weight: 700; }
 .icon-button { font-size: 17px; }
 .language-button { min-width: 48px; font-size: 11px; }
 .settings-button { padding: 0 12px; display: flex; align-items: center; gap: 7px; font-size: 12px; text-decoration: none; }
@@ -211,7 +211,6 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
   overflow-wrap: anywhere;
 }
 .site-footer > * { min-width: 0; }
-.site-footer b { color: var(--copper); padding: 0 4px; }
 .footer-license { color: var(--green); font-size: 10px; font-weight: 800; text-decoration: none; white-space: nowrap; }
 .footer-license:hover { text-decoration: underline; }
 .footer-version { grid-area: version; font: 700 10px "DM Sans", sans-serif; letter-spacing: 1px; white-space: nowrap; justify-self: end; align-self: start; }
@@ -423,10 +422,10 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 
 .skip-link {
   position: absolute; inset-inline-start: -9999px; top: 8px; z-index: 60;
-  background: var(--green); color: #f7f4ec; padding: 10px 16px; border-radius: 10px;
+  background: var(--green); color: var(--paper); padding: 10px 16px; border-radius: 10px;
   font-size: 12px; font-weight: 800; text-decoration: none;
 }
-.skip-link:focus { inset-inline-start: 16px; }
+.skip-link:focus { inset-inline-start: 16px; outline: 3px solid var(--ink); outline-offset: 3px; }
 .main-nav .nav-link { text-decoration: none; display: flex; align-items: center; white-space: nowrap; }
 .nav-scroll { overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
 .nav-scroll::-webkit-scrollbar { display: none; }
@@ -479,7 +478,7 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .footer-brand span { color: var(--ink); font-weight: 800; font-size: 13px; }
 .footer-brand p { margin: 0; font-size: 11px; line-height: 1.8; color: var(--muted); }
 .footer-links { grid-area: links; display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.footer-links a { color: var(--green); font-size: 10px; font-weight: 800; text-decoration: none; }
+.footer-links a { color: var(--green); font-size: 10px; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; min-height: 24px; padding: 5px 2px; }
 .footer-links a:hover { text-decoration: underline; }
 
 @media (min-width: 760px) {
@@ -1127,6 +1126,11 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 }
 .public-game-list strong { font-size: 12px; overflow-wrap: anywhere; }
 .public-game-meta { color: var(--muted); font-size: 10px; }
+.public-game-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  flex: 1 1 auto; min-height: 44px; text-decoration: none; color: inherit;
+}
+.public-game-link:hover strong { text-decoration: underline; }
 .player-page .profile-hero { margin-bottom: 16px; }
 
 @media (max-width: 720px) {
@@ -1200,6 +1204,8 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .board-row.me { border-color: var(--green); background: var(--green-soft); }
 .board-rank { font-weight: 800; color: var(--muted); font-size: 12px; text-align: center; }
 .board-name { font-weight: 700; font-size: 12.5px; color: var(--ink); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A player's name keeps its own direction, so a long Latin name clips at its end, not its start. */
+.board-name-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .board-games { font-size: 10.5px; color: var(--muted); }
 .board-value { font-family: "DM Sans", sans-serif; font-weight: 800; font-size: 13px; color: var(--green); }
 .social-blocked { display: grid; gap: 8px; margin-top: 6px; padding-top: 12px; border-top: 1px dashed var(--line); }
@@ -1542,7 +1548,7 @@ a.post-author:hover { color: var(--green-dark); }
 .online-opponent-avatar { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--green-soft); color: var(--green); font-weight: 800; flex: 0 0 auto; }
 .online-opponent-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .online-opponent-text { display: grid; gap: 2px; min-width: 0; }
-.online-opponent-text strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.online-opponent-text strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 .online-opponent-text small { font-size: 10px; color: var(--muted); }
 /* Admin 5.16: alerts, tournaments, platform settings, puzzle bank */
 .maintenance-banner { display: grid; gap: 2px; margin: 10px auto 0; max-width: 960px; padding: 12px 16px; border: 1px solid #e0c9a4; border-radius: 14px; background: #fdf3e2; color: #6b4a24; font-size: 12px; }
@@ -1878,3 +1884,18 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 
 .online-game-over-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
 .online-game-over-actions > * { min-height: 44px; }
+
+/* Admin service health (5.16) */
+.svc-actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: .4rem 0 .8rem; }
+.svc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.svc-card { border: 1px solid var(--line, #e3e0d8); border-radius: 14px; padding: .7rem .8rem; background: var(--surface, #fff); }
+.svc-card.svc-down { border-color: #e0b4a8; }
+.svc-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.svc-detail { margin: .35rem 0 .5rem; font-size: .9rem; line-height: 1.5; }
+.svc-times { list-style: none; margin: 0; padding: 0; display: grid; gap: .2rem; font-size: .82rem; }
+.svc-times li { display: flex; justify-content: space-between; gap: .6rem; }
+.svc-pill-ok { background: #e3f0e2; color: #2f6b34; }
+.svc-pill-warn { background: #f7edd6; color: #8a5b12; }
+.svc-pill-down { background: #f6e2dd; color: #8a3b2a; }
+.svc-pill-unknown { background: #ececec; color: #555; }
+@media (max-width: 420px) { .svc-times li { flex-direction: column; gap: .1rem; } }

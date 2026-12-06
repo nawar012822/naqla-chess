@@ -51,7 +51,7 @@ export function PublicProfileBlocks({ profile }: { profile: PublicProfile }) {
         <section className="learning-panel">
           <div className="card-heading">
             <div>
-              <span className="card-kicker">NAQLA / LEARNING</span>
+              <span className="card-kicker">{t("kicker.learning")}</span>
               <h2>{t("player.learning")}</h2>
             </div>
             <span className="level-pill">{t("profile.learningLevel", { n: shownLevel(publicLevel.completed, levels.length) })}</span>
@@ -72,7 +72,7 @@ export function PublicProfileBlocks({ profile }: { profile: PublicProfile }) {
         <section className="ratings-panel">
           <div className="card-heading">
             <div>
-              <span className="card-kicker">NAQLA / RATINGS</span>
+              <span className="card-kicker">{t("kicker.ratings")}</span>
               <h2>{t("player.ratings")}</h2>
             </div>
           </div>
@@ -92,7 +92,7 @@ export function PublicProfileBlocks({ profile }: { profile: PublicProfile }) {
         <section className="public-games">
           <div className="card-heading">
             <div>
-              <span className="card-kicker">NAQLA / TOURNAMENTS</span>
+              <span className="card-kicker">{t("kicker.tournaments")}</span>
               <h2>{t("player.tournaments")}</h2>
             </div>
           </div>
@@ -129,7 +129,7 @@ export function PublicProfileBlocks({ profile }: { profile: PublicProfile }) {
       <section className="public-games">
         <div className="card-heading">
           <div>
-            <span className="card-kicker">NAQLA / GAMES</span>
+            <span className="card-kicker">{t("kicker.games")}</span>
             <h2>{t("player.gamesTitle")}</h2>
           </div>
         </div>

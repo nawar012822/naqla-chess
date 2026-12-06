@@ -1,4 +1,5 @@
 import type { Puzzle } from "../../content/puzzles.ts";
+import { DAILY_ROTATION } from "../../content/daily-rotation.ts";
 
 /**
  * The daily challenge.
@@ -52,13 +53,28 @@ export function dailyBank(bank: Puzzle[]): Puzzle[] {
   return approachable.length > 0 ? approachable : bank;
 }
 
-/** The same puzzle for everyone on the same day, and a different one the next day. */
+/**
+ * The same puzzle for everyone on the same day, and a different one the next day.
+ *
+ * The day's position is taken from the frozen rotation, never from the bank the page happens to
+ * be showing. Hiding or adding a puzzle therefore cannot move any date's puzzle: if the day's
+ * pinned puzzle is hidden, the walk moves to the next published one in the same frozen order,
+ * which still gives every player the same position for that date.
+ */
 export function dailyPuzzle(day: string, bank: Puzzle[]): Puzzle | null {
   if (bank.length === 0) return null;
-  const sorted = [...dailyBank(bank)].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  const step = dailyStep(sorted.length);
-  const index = ((dayNumber(day) * step) % sorted.length + sorted.length) % sorted.length;
-  return sorted[index];
+  const byId = new Map(bank.map((puzzle) => [puzzle.id, puzzle]));
+  const rotation = DAILY_ROTATION.length > 0 ? DAILY_ROTATION : dailyBank(bank).map((puzzle) => puzzle.id);
+  const step = dailyStep(rotation.length);
+  const start = ((dayNumber(day) * step) % rotation.length + rotation.length) % rotation.length;
+  for (let offset = 0; offset < rotation.length; offset += 1) {
+    const puzzle = byId.get(rotation[(start + offset) % rotation.length]);
+    if (puzzle) return puzzle;
+  }
+  // Nothing from the rotation is published right now: fall back to the visible bank, still in a
+  // fixed order so the same day keeps giving the same puzzle.
+  const sorted = [...bank].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return sorted[0] ?? null;
 }
 
 /** The calendar day before a YYYY-MM-DD day. */

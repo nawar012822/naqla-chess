@@ -77,7 +77,7 @@ function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   ]);
 }
 
-export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; autoStart?: boolean; origin?: GameForSync }) {
+export function GameReview({ pgn, autoStart = false, origin, onSaved }: { pgn: string; autoStart?: boolean; origin?: GameForSync; onSaved?: () => void }) {
   const { t, locale } = useI18n();
   const [phase, setPhase] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [saveState, setSaveState] = useState<SaveState>("off");
@@ -126,7 +126,12 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
   );
 
   // Saving to the account is the default for a finished review; signed-out visitors keep it on the device.
+  // The save is bounded to 20 seconds; when it fails the page offers the same save again rather
+  // than leaving a reader with an error and no way forward.
+  const lastSave = useRef<{ reviewed: ReviewedMove[]; truncated: boolean; headers: Record<string, string | null>; depth?: number } | null>(null);
+
   async function saveToAccount(reviewed: ReviewedMove[], wasTruncated: boolean, headers: Record<string, string | null>, depth?: number) {
+    lastSave.current = { reviewed, truncated: wasTruncated, headers, depth };
     if (!isConfigured()) {
       setSaveState("off");
       return;
@@ -162,6 +167,7 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
         })),
       ), 20000);
       setSaveState("saved");
+      onSaved?.();
     } catch {
       setSaveState("failed");
     }
@@ -446,7 +452,21 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
         {phase === "done" && saveState === "saving" && <p className="coach-save" role="status">{t("coach.saveSaving")}</p>}
         {phase === "done" && saveState === "saved" && <p className="coach-save coach-save-ok" role="status">{t("coach.saveSaved")}</p>}
         {phase === "done" && saveState === "signin" && <p className="coach-save">{t("coach.saveSignin")}</p>}
-        {phase === "done" && saveState === "failed" && <p className="coach-save coach-save-error" role="alert">{t("coach.saveFailed")}</p>}
+        {phase === "done" && saveState === "failed" && (
+          <p className="coach-save coach-save-error" role="alert">
+            {t("coach.saveFailed")}{" "}
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => {
+                const last = lastSave.current;
+                if (last) void saveToAccount(last.reviewed, last.truncated, last.headers, last.depth);
+              }}
+            >
+              {t("common.retry")}
+            </button>
+          </p>
+        )}
         {phase === "done" && <p className="coach-note">{t("coach.note")}</p>}
       </div>
 
@@ -470,7 +490,7 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
                   <span>{t("coach.mistakes")} {summary.mistakes}</span>
                   <span>{t("coach.inaccuracies")} {summary.inaccuracies}</span>
                   {summary.mateLosses > 0 && <span>{t("coach.lossMate")} {summary.mateLosses}</span>}
-                  <span className="coach-phase-avg">{t("coach.avgLoss")} {(summary.averageLossCp / 100).toFixed(2)}</span>
+                  <span className="coach-phase-avg">{t("coach.avgLoss")} <bdi dir="ltr">{(summary.averageLossCp / 100).toFixed(2)}</bdi></span>
                 </li>
               ))}
             </ul>
@@ -500,14 +520,14 @@ export function GameReview({ pgn, autoStart = false, origin }: { pgn: string; au
             </div>
             <div className="coach-replay-side">
               <div className="coach-replay-status" role="status" aria-live="polite">
-                <strong>{viewMove ? `${viewMove.moveNumber}${viewMove.color === "w" ? "." : "..."} ${viewMove.san}` : t("coach.startPosition")}</strong>
-                <span>{viewPly} / {moves.length} {t("coach.phaseMoves")}</span>
+                <strong>{viewMove ? <bdi dir="ltr">{`${viewMove.moveNumber}${viewMove.color === "w" ? "." : "..."} ${viewMove.san}`}</bdi> : t("coach.startPosition")}</strong>
+                <span><bdi dir="ltr">{viewPly} / {moves.length}</bdi> {t("coach.phaseMoves")}</span>
                 {viewMove && (
                   <span className={"coach-replay-tag"} data-category={viewMove.category}>
                     {categoryLabel(viewMove.category)} · {isMateLoss(viewMove.lossCp) ? t("coach.lossMate") : formatLossPawns(viewMove.lossCp)}
                   </span>
                 )}
-                {viewMove && viewMove.bestMove !== "—" && <span>{t("coach.best")}: {viewMove.bestMove}</span>}
+                {viewMove && viewMove.bestMove !== "—" && <span>{t("coach.best")}: <bdi dir="ltr">{viewMove.bestMove}</bdi></span>}
               </div>
               <div className="coach-replay-controls">
                 <button type="button" className="secondary-button" onClick={() => { setPlaying(false); setViewPly(0); }} aria-label={t("coach.first")}>⏮</button>

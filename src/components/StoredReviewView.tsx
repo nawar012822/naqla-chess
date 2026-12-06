@@ -133,7 +133,7 @@ export function StoredReviewView({ review, moves }: { review: SavedReviewRow; mo
                 <span className="review-move-number">{move.move_number}{move.colour === "w" ? "." : "…"}</span>
                 <span className="review-move-san">{move.san}</span>
                 {move.category !== "good" && (
-                  <span className="review-move-tag">{t(CATEGORY_KEY[move.category])} · {(move.loss_cp / 100).toFixed(2)}</span>
+                  <span className="review-move-tag"><bdi>{t(CATEGORY_KEY[move.category])}</bdi> · <bdi dir="ltr">{(move.loss_cp / 100).toFixed(2)}</bdi></span>
                 )}
               </button>
             </li>

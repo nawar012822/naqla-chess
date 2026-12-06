@@ -5,7 +5,7 @@ export function Footer({ version }: { version: string }) {
   const { t } = useI18n();
   return (
     <footer className="site-footer">
-      <div className="footer-brand"><span>{t("brand.name")} <b>✦</b> NAQLA</span><p>{t("footer.tagline")}</p></div>
+      <div className="footer-brand"><span>{t("brand.name")}</span><p>{t("footer.tagline")}</p></div>
       <nav className="footer-links" aria-label={t("nav.main")}>
         <Link to="/privacy">{t("legal.privacy")}</Link>
         <Link to="/terms">{t("legal.terms")}</Link>

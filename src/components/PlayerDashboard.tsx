@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "../lib/router.tsx";
+import { isolate } from "../lib/bidi.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { formatDate } from "../i18n/translate.ts";
 import { gamesCountText } from "../features/profile/counts.ts";
@@ -46,6 +47,9 @@ const CATEGORY_LABEL: Record<string, "online.bullet" | "online.blitz" | "online.
 async function loadDashboard(userId: string): Promise<DashboardData | null> {
   const client = await supabaseClient();
   if (!client) return null;
+  // Opening the dashboard finishes any of this player's games whose clock has run out, so a dead
+  // game is closed by looking at it and never lingers as an active row (spec 5.6).
+  await client.rpc("settle_my_expired_online_games").then(() => null, () => null);
   const [ratings, history, games, challenges, tournaments] = await Promise.all([
     client.from("user_ratings").select("category, rating, games").eq("user_id", userId),
     client.from("rating_history").select("category, rating_after").eq("user_id", userId).limit(1000),
@@ -122,7 +126,7 @@ export function PlayerDashboard({ userId }: { userId: string }) {
       <section className="public-games dashboard-panel" aria-labelledby="dash-title">
         <div className="card-heading">
           <div>
-            <span className="card-kicker">NAQLA / GAMES</span>
+            <span className="card-kicker">{t("kicker.games")}</span>
             <h2 id="dash-title">{t("dash.title")}</h2>
           </div>
         </div>
@@ -147,7 +151,7 @@ export function PlayerDashboard({ userId }: { userId: string }) {
       <section className="public-games dashboard-panel" aria-labelledby="dash-title">
         <div className="card-heading">
           <div>
-            <span className="card-kicker">NAQLA / GAMES</span>
+            <span className="card-kicker">{t("kicker.games")}</span>
             <h2 id="dash-title">{t("dash.title")}</h2>
           </div>
         </div>
@@ -180,7 +184,7 @@ export function PlayerDashboard({ userId }: { userId: string }) {
           <ul className="public-game-list">
             {running.map((game) => (
               <li key={game.id}>
-                <strong>{t("dash.vs", { name: nameOf(opponentId(userId, game)) })}</strong>
+                <strong>{t("dash.vs", { name: isolate(nameOf(opponentId(userId, game))) })}</strong>
                 <span className="public-game-meta">
                   {categoryName(game.time_category)} · <Link to={`/play/online/${game.id}`}>{t("dash.open")}</Link>
                 </span>
@@ -198,11 +202,15 @@ export function PlayerDashboard({ userId }: { userId: string }) {
               const outcome = outcomeFor(userId, game);
               return (
                 <li key={game.id}>
-                  <strong>{t("dash.vs", { name: nameOf(opponentId(userId, game)) })}</strong>
-                  <span className="public-game-meta">
-                    {outcome ? outcomeLabel[outcome] : ""} · {categoryName(game.time_category)}
-                    {game.ended_at ? " · " + formatDate(locale, new Date(game.ended_at)) : ""}
-                  </span>
+                  {/* The row opens the game itself, so a finished game is reachable from the player's
+                      own history and its review entry is one click away, not a URL they must know. */}
+                  <Link className="public-game-link" to={`/play/online/${game.id}`}>
+                    <strong>{t("dash.vs", { name: nameOf(opponentId(userId, game)) })}</strong>
+                    <span className="public-game-meta">
+                      {outcome ? outcomeLabel[outcome] : ""} · {categoryName(game.time_category)}
+                      {game.ended_at ? " · " + formatDate(locale, new Date(game.ended_at)) : ""}
+                    </span>
+                  </Link>
                 </li>
               );
             })}
@@ -213,7 +221,7 @@ export function PlayerDashboard({ userId }: { userId: string }) {
       <section className="public-games dashboard-panel" aria-labelledby="dash-challenges-title">
         <div className="card-heading">
           <div>
-            <span className="card-kicker">NAQLA / CHALLENGES</span>
+            <span className="card-kicker">{t("kicker.challenges")}</span>
             <h2 id="dash-challenges-title">{t("dash.challenges")}</h2>
           </div>
           <Link className="secondary-button" to="/friends">{t("dash.toFriends")}</Link>
@@ -241,7 +249,7 @@ export function PlayerDashboard({ userId }: { userId: string }) {
       <section className="public-games dashboard-panel" aria-labelledby="dash-tournaments-title">
         <div className="card-heading">
           <div>
-            <span className="card-kicker">NAQLA / TOURNAMENTS</span>
+            <span className="card-kicker">{t("kicker.tournaments")}</span>
             <h2 id="dash-tournaments-title">{t("dash.tournaments")}</h2>
           </div>
           <Link className="secondary-button" to="/tournaments">{t("dash.toTournaments")}</Link>

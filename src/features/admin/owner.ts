@@ -133,6 +133,35 @@ export async function loadHealth(): Promise<Health | null> {
   };
 }
 
+export type ServiceCheckStatus = "ok" | "warn" | "down" | "unknown";
+export type ServiceCheck = { key: "database" | "auth" | "storage" | "app"; status: ServiceCheckStatus; detail: Record<string, unknown> };
+export type ServiceHistory = { last_ok_at: string | null; last_error_at: string | null };
+export type ServiceStatus = {
+  generatedAt: string | null;
+  previousRunAt: string | null;
+  checks: ServiceCheck[];
+  history: Record<string, ServiceHistory>;
+  latencyMs: number | null;
+};
+
+/** The four services, measured when the owner opens the page. Nothing here is a stored claim. */
+export async function loadServiceStatus(): Promise<ServiceStatus | null> {
+  const started = typeof performance !== "undefined" ? performance.now() : Date.now();
+  const { data } = await call<Record<string, unknown>>("service_status", { p_record: true });
+  const latencyMs = Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - started);
+  if (!data) return null;
+  const checks = Array.isArray(data.checks)
+    ? (data.checks as ServiceCheck[]).filter((row) => row && typeof row.key === "string")
+    : [];
+  return {
+    generatedAt: typeof data.generated_at === "string" ? data.generated_at : null,
+    previousRunAt: typeof data.previous_run_at === "string" ? data.previous_run_at : null,
+    checks,
+    history: (data.history ?? {}) as Record<string, ServiceHistory>,
+    latencyMs,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // members and roles
 // ---------------------------------------------------------------------------

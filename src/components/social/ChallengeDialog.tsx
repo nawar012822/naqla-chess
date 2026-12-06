@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useI18n } from "../../i18n/index.tsx";
+import { isolate } from "../../lib/bidi.ts";
 import {
   TIME_PRESETS,
   createChallenge,
@@ -79,7 +80,7 @@ export function ChallengeDialog({
           <strong>{t("social.challengeTitle")}</strong>
           <button type="button" className="icon-button" onClick={onClose} aria-label={t("common.close")}>✕</button>
         </div>
-        <p className="social-muted">{t("social.challengeTo", { name })}</p>
+        <p className="social-muted">{t("social.challengeTo", { name: isolate(name) })}</p>
 
         <label className="field">
           <span>{t("social.timeControl")}</span>
