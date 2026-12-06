@@ -191,15 +191,29 @@ test("every level has a comprehensive quiz, so a locked lesson always has a way 
   }
 });
 
-test("beginner lessons mark a goal square and the marked square is where the answer lands", () => {
+test("a beginner lesson either marks the goal square or makes the learner choose", () => {
   const beginner = lessons.filter((lesson) => lesson.level === "beginner");
   assert.ok(beginner.length >= 8);
-  for (const lesson of [...beginner, ...quizzes.find((quiz) => quiz.level === "beginner").questions.map((q) => ({ id: "quiz", practice: q }))]) {
-    const probe = new Chess(lesson.practice.fen);
-    const played = probe.move(lesson.practice.solutions[0]);
-    assert.ok(lesson.practice.mark, lesson.id + ": needs a goal square");
-    assert.equal(played.to, lesson.practice.mark, lesson.id + ": the answer must land on the marked square");
+  for (const lesson of beginner) {
+    const practice = lesson.practice;
+    const probe = new Chess(practice.fen);
+    const played = probe.move(practice.solutions[0]);
     assert.ok(!probe.isGameOver(), lesson.id + ": a first lesson must not end the game");
+    if (practice.mark) {
+      // A marked square is the answer spelled out: it has to be where the right move lands.
+      assert.equal(played.to, practice.mark, lesson.id + ": the answer must land on the marked square");
+      continue;
+    }
+    // No marked square means the learner has to work the answer out, so the lesson owes them an
+    // answer to a wrong move: the position punishes it, or the sentence explains why it is wrong.
+    assert.ok(practice.trap || practice.why, lesson.id + ": without a marked square a wrong move needs a punishment or an explanation");
+    if (practice.trap) assert.notEqual(practice.trap.move, practice.solutions[0], lesson.id + ": the tempting move is the answer");
+  }
+  for (const question of quizzes.find((quiz) => quiz.level === "beginner").questions) {
+    const probe = new Chess(question.fen);
+    const played = probe.move(question.solutions[0]);
+    assert.ok(question.mark, "quiz: needs a goal square");
+    assert.equal(played.to, question.mark, "quiz: the answer must land on the marked square");
   }
 });
 
@@ -356,5 +370,31 @@ test("every wrong-move sentence and every gain line is written in both languages
   for (const lesson of lessons) {
     if (lesson.practice.why) assert.ok(lesson.practice.why["ar-EG"] && lesson.practice.why.en, lesson.id + ": why needs both languages");
     if (lesson.practice.gain) assert.ok(lesson.practice.gain["ar-EG"] && lesson.practice.gain.en, lesson.id + ": gain needs both languages");
+  }
+});
+
+test("a trap that claims a material loss really loses material", () => {
+  const V = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+  const material = (g) => {
+    let s = 0;
+    for (const row of g.board()) for (const sq of row) if (sq) s += (sq.color === "w" ? 1 : -1) * (V[sq.type] || 0);
+    return s;
+  };
+  for (const lesson of lessons) {
+    const trap = lesson.practice.trap;
+    // A soft trap teaches a position, not a material loss: the pawn that runs, the mate that is missed.
+    if (!trap || trap.soft || !trap.reply) continue;
+    const g = new Chess(lesson.practice.fen);
+    const before = material(g);
+    g.move(trap.move);
+    g.move(trap.reply);
+    let best = 0;
+    for (const w of g.moves({ verbose: true })) {
+      const g2 = new Chess(g.fen());
+      g2.move(w.san);
+      best = Math.max(best, material(g2) - material(g));
+    }
+    const net = material(g) - before + best;
+    assert.ok(net <= -2, lesson.id + ": the trap " + trap.move + " only costs " + net + " points, so the cost sentence overclaims");
   }
 });

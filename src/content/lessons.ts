@@ -83,7 +83,7 @@ export type LessonPractice = {
    * opponent's answer is played on the board and `cost` says in one sentence what it lost.
    * `reply` is omitted only when the punishment is that there is no reply at all (stalemate).
    */
-  trap?: { move: string; reply?: string; cost: Localized };
+  trap?: { move: string; reply?: string; cost: Localized; soft?: boolean };
 };
 
 export type Lesson = {
@@ -139,16 +139,18 @@ const beginnerLessons: Lesson[] = [
     },
     practice: {
       fen: "7k/7p/8/8/8/8/8/4K3 w - - 0 1",
-      solutions: ["Ke2"],
-      mark: "e2",
+      solutions: ["Kd2"],
       prompt: {
-        "ar-EG": "ده الملك الأبيض (القطعة اللي عليها صليب صغير). حرّكه خطوة لقدام للمربع الأخضر. " + TAP_AR,
-        en: "This is the white king (the piece with a small cross). Move it one step forward to the green square. " + TAP_EN,
+        "ar-EG": "الملك على e1. حرّكه لمربع d2. اسم المربع هو حرف العمود ورقم الصف، ومفيش مربع أخضر يساعدك.",
+        en: "The king is on e1. Move it to d2. A square's name is its file letter and its rank number, and no green square is there to help.",
       },
-      hint: { "ar-EG": "اضغط وريني.", en: "Press Show me." },
+      hint: {
+        "ar-EG": "عمود d هو رابع عمود من الشمال، وصف 2 هو الصف اللي جنبك. اضغط على الملك وبعدين على المربع.",
+        en: "The d file is the fourth from the left and rank 2 is the row nearest you. Tap the king, then the square.",
+      },
       expect: "any",
-      gain: { "ar-EG": "الملك اتحرك مربع واحد، والمربع اللي وقف عليه اسمه e2.", en: "The king moved one square, and the square it landed on is called e2." },
-      why: { "ar-EG": "الملك بيمشي مربع واحد بس، والدرس عايزه على المربع الأخضر.", en: "The king moves one square only, and this lesson wants it on the green square." },
+      gain: { "ar-EG": "الملك وقف على d2: عمود d مع صف 2. كده بقيت تقرا اسم أي مربع على الرقعة.", en: "The king stands on d2: the d file with rank 2. You can read the name of any square on the board now." },
+      why: { "ar-EG": "المطلوب d2: عمود d مع صف 2. أي مربع تاني ليه حرف أو رقم مختلف.", en: "The task names d2: the d file with rank 2. Any other square has a different letter or number." },
     },
   },
   {
