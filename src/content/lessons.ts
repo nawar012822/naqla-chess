@@ -796,8 +796,8 @@ const rulesLessons: Lesson[] = [
       fen: "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 4 5",
       solutions: ["O-O"],
       prompt: {
-        "ar-EG": "دور الأبيض. إيه أحسن نقلة تحمي بيها ملكك؟",
-        en: "White to move. What is the best way to make the king safe?",
+        "ar-EG": "دور الأبيض. قدامك طريقتين تطلّع بيهم قطعة: الفيل على f4، أو التبييت. إيه اللي بيعمله لاعب فاهم الفتحة؟",
+        en: "White to move. Two ways to get a piece working: the bishop out to f4, or castling. Which one does a player who understands the opening choose?",
       },
       hint: {
         "ar-EG": "الملك والفيل لسه في مكانهم الأصلي. فيه نقلة واحدة بتنقل الاتنين بأمان.",
@@ -809,7 +809,7 @@ const rulesLessons: Lesson[] = [
       trap: {
         move: "Bf4",
         reply: "exf4",
-        cost: { "ar-EG": "الفيل على f4 كان واقف قدام بيدق e5 من غير حماية: exf4 خده، وخسرت فيل.", en: "The bishop on f4 stood in front of the e5 pawn with nothing defending it: exf4 took it, and you lost a bishop." },
+        cost: { "ar-EG": "الفيل على f4 واقف قدام بيدق e5 ومحدش بيحميه: exf4 خده. الملك فضل في النص وانت خسرت فيل.", en: "The bishop on f4 stood in front of the e5 pawn with nothing defending it: exf4 took it. Your king stayed in the middle and you lost a bishop." },
       },
     },
   },
