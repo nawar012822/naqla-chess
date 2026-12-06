@@ -1948,3 +1948,7 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 .review-note { color: var(--muted); font-size: 10px; }
 .review-note-error { color: #a3231c; }
 .theme-dark .review-note-error { color: #ff9b90; }
+
+/* A finished game locks the board, but the last position is the thing a player wants to look at:
+   the lock is said in words, so the pieces stay at full strength. */
+.chessboard .square:disabled { opacity: 1; cursor: default; }

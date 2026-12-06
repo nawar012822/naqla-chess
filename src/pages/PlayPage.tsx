@@ -144,6 +144,7 @@ export function PlayPage() {
             selected={game.selected}
             legalTargets={game.legalTargets}
             lastMove={game.lastMove}
+            checkSquare={game.checkSquare}
             disabled={game.ended || Boolean(game.promotion) || game.engineThinking || (game.gameMode === "computer" && game.game.turn() !== game.playerColor)}
             onSelect={game.chooseSquare}
             label={t("play.boardLabel")}

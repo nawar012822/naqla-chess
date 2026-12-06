@@ -73,14 +73,23 @@ export function offlineGameForSave(input: OfflineSaveInput): GameForSync {
 /**
  * A file name that names the game: a second download of another game must not land as a duplicate
  * of "naqla-game.pgn".
+ *
+ * ASCII only. Chrome refuses a download name with Arabic letters in it and saves the file as
+ * "download", which is exactly the case an Arabic player hits, so a non-Latin name falls back to the
+ * colour it played and the time of day keeps two games of the same day apart.
  */
 export function offlineFileName(input: { playedAt: string; whiteName: string; blackName: string }): string {
-  const slug = (value: string) => {
-    const cleaned = value.trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
-    return cleaned.slice(0, 24) || "player";
+  const asciiSlug = (value: string, fallback: string) => {
+    const cleaned = value
+      .normalize("NFKD")
+      .replace(/[^A-Za-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    return (cleaned.slice(0, 24) || fallback).toLowerCase();
   };
-  const date = /^\d{4}-\d{2}-\d{2}/.test(input.playedAt) ? input.playedAt.slice(0, 10) : new Date().toISOString().slice(0, 10);
-  return `naqla-${date}-${slug(input.whiteName)}-vs-${slug(input.blackName)}.pgn`;
+  const iso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(input.playedAt) ? input.playedAt : new Date().toISOString();
+  const date = iso.slice(0, 10);
+  const time = iso.slice(11, 16).replace(":", "");
+  return `naqla-${date}-${time}-${asciiSlug(input.whiteName, "white")}-vs-${asciiSlug(input.blackName, "black")}.pgn`;
 }
 
 /** A fresh id per finished game, so saving twice cannot make a second row for the same game. */

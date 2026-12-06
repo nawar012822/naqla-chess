@@ -396,9 +396,13 @@ export function useChessGame() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
+    // In the document: a detached anchor drops the download name and the browser saves "download".
     anchor.download = offlineFileName({ playedAt: new Date().toISOString(), whiteName, blackName });
+    anchor.style.display = "none";
+    document.body.append(anchor);
     anchor.click();
-    URL.revokeObjectURL(url);
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
     showToast(t("play.exportReady"));
   }
 
