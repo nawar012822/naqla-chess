@@ -14,6 +14,15 @@ export type ExplanationResult =
   | { kind: "signed-out" }
   | { kind: "error" };
 
+/**
+ * How long the panel waits for a model before it stops waiting.
+ *
+ * The panel never blocks on this: the engine's own explanation is on screen from the first frame
+ * and a late answer only replaces it. The limit exists so a provider that accepts the connection
+ * and then says nothing cannot hold a request open for the life of the page.
+ */
+const REQUEST_TIMEOUT_MS = 12_000;
+
 type CoachResponse = { text?: string; label?: string; model?: string; error?: string };
 
 export async function requestExplanation(facts: CoachFacts): Promise<ExplanationResult> {
@@ -28,6 +37,7 @@ export async function requestExplanation(facts: CoachFacts): Promise<Explanation
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
       body: JSON.stringify({ facts }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch {
     return { kind: "error" };

@@ -1751,6 +1751,7 @@ export const tr = {
   "explain.sideWhite": "Beyaz",
   "explain.sideBlack": "Siyah",
   "explain.source": "Yukarıdaki her satır motor numaralarından veya karttaki bir olgudan gelmektedir. Burada tahmin edilen hiçbir şey yok.",
+  "explain.modelNote": "Bu ifade {model} tarafından yazıldı; arkasındaki hamleler ve sayılar motordan geliyor.",
   "coachBoard.kicker": "NAQLA / KOÇ KURULU",
   "coachBoard.title": "Koça herhangi bir pozisyon hakkında soru sorun",
   "coachBoard.intro": "Tahtada herhangi bir pozisyon belirleyin veya bir hamle yapın; motor size en güçlü hamleyi ve nedenini basit kelimelerle ve hiçbir hesaba gerek kalmadan söyler.",

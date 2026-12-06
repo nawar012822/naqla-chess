@@ -1751,6 +1751,7 @@ export const de = {
   "explain.sideWhite": "Weiß",
   "explain.sideBlack": "Schwarz",
   "explain.source": "Jede Zeile oben stammt aus den Zahlen des Motors oder einer Tatsache auf der Tafel. Hier wird nichts vermutet.",
+  "explain.modelNote": "Diese Formulierung stammt von {model}; die Züge und Zahlen dahinter kommen von der Engine.",
   "coachBoard.kicker": "NAQLA / COACH-VORSTAND",
   "coachBoard.title": "Fragen Sie den Trainer nach jeder Position",
   "coachBoard.intro": "Richten Sie eine beliebige Position auf dem Brett ein oder spielen Sie einen Zug, und die Engine sagt Ihnen den stärksten Zug und warum, in einfachen Worten und ohne dass ein Konto erforderlich ist.",

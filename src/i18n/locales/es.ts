@@ -1751,6 +1751,7 @@ export const es = {
   "explain.sideWhite": "Blanco",
   "explain.sideBlack": "Negro",
   "explain.source": "Cada línea de arriba proviene de los números del motor o de un dato en el tablero. Aquí no se adivina nada.",
+  "explain.modelNote": "Esta redacción viene de {model}; las jugadas y los números en que se basa vienen del motor.",
   "coachBoard.kicker": "NAQLA / JUNTA DE ENTRENADORES",
   "coachBoard.title": "Pregunta al entrenador sobre cualquier puesto.",
   "coachBoard.intro": "Configure cualquier posición en el tablero o realice un movimiento, y el motor le indicará cuál es el movimiento más fuerte y por qué, en palabras sencillas y sin necesidad de contarlo.",

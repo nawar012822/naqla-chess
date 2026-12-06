@@ -1751,6 +1751,7 @@ export const fr = {
   "explain.sideWhite": "Blanc",
   "explain.sideBlack": "Noir",
   "explain.source": "Chaque ligne ci-dessus provient des numéros du moteur ou d'un fait inscrit au tableau. Rien ici n'est deviné.",
+  "explain.modelNote": "Cette formulation vient de {model} ; les coups et les chiffres derrière viennent du moteur.",
   "coachBoard.kicker": "NAQLA / TABLEAU DES ENTRAÎNEURS",
   "coachBoard.title": "Interrogez l'entraîneur sur n'importe quel poste",
   "coachBoard.intro": "Définissez n'importe quelle position sur le plateau ou jouez un coup, et le moteur vous indique le coup le plus fort et pourquoi, en termes simples et sans qu'aucun compte ne soit nécessaire.",

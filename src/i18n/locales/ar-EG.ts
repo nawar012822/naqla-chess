@@ -1778,6 +1778,7 @@ export const arEG = {
   "explain.sideWhite": "الأبيض",
   "explain.sideBlack": "الأسود",
   "explain.source": "كل الكلام ده من أرقام المحرك وحقائق على الرقعة، من غير تخمين.",
+  "explain.modelNote": "الصياغة دي من {model}، والأرقام والنقلات اللي بنى عليها جاية من المحرك.",
   "coachBoard.kicker": "NAQLA / لوحة المدرب",
   "coachBoard.title": "اسأل المدرب عن أي موضع",
   "coachBoard.intro": "رتّب أي موضع على الرقعة، أو العب نقلة، والمحرك يقولك أقوى نقلة وليه، بالعربي ومن غير حساب.",
