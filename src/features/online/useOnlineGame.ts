@@ -32,7 +32,7 @@ export type OnlineGameRow = {
 
 export type OnlineMoveRow = { ply: number; color: Color; san: string; uci: string; fen_after: string; clock_ms: number };
 
-export type OpponentInfo = { id: string; name: string; avatarUrl: string | null; rating: number | null };
+export type OpponentInfo = { id: string; name: string; avatarUrl: string | null; rating: number | null; resolved: boolean };
 
 export type OnlineGameState = {
   loading: boolean;
@@ -194,6 +194,9 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
       setOpponent(null);
       return;
     }
+    // Mark the row as unresolved until the profile and rating are back, so the panel shows no name
+    // rather than the wrong one while the lookup is in flight.
+    setOpponent({ id: opponentId, name: "", avatarUrl: null, rating: null, resolved: false });
     let cancelled = false;
     void (async () => {
       const client = await supabaseClient();
@@ -210,6 +213,7 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
         name: profile?.display_name || profile?.handle || "",
         avatarUrl: profile?.avatar_url ?? null,
         rating: rating ? Math.round(Number(rating.rating)) : null,
+        resolved: true,
       });
     })();
     return () => {

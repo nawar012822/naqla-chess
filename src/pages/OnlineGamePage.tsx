@@ -158,8 +158,8 @@ export function OnlineGamePage({ gameId }: { gameId: string }) {
               {opponent?.avatarUrl ? <img src={opponent.avatarUrl} alt="" /> : <span>{(opponent?.name || "?").slice(0, 1)}</span>}
             </span>
             <span className="online-opponent-text">
-              <strong dir="ltr">{opponent?.name || t("online.opponentUnknown")}</strong>
-              <small>{opponent?.rating ? t("online.rating") + " " + opponent.rating : t("online.unrated")}</small>
+              <strong dir="ltr">{opponent?.name || (opponent?.resolved ? t("online.opponentUnknown") : "…")}</strong>
+              <small>{opponent?.rating ? t("online.rating") + " " + opponent.rating : opponent?.resolved ? t("online.unrated") : "…"}</small>
             </span>
           </div>
           <div className="online-clocks">

@@ -70,7 +70,7 @@ export type ReviewedMoveForSync = {
 };
 
 export type GameForSync = {
-  source: "local" | "chesscom" | "pgn";
+  source: "local" | "chesscom" | "pgn" | "online";
   externalId?: string;
   pgn: string;
   whiteName?: string;

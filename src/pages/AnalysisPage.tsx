@@ -19,7 +19,11 @@ import {
 type Phase = "idle" | "loading" | "missing" | "stored" | "run" | "error" | "signedout";
 
 function originFor(game: GameForReview): GameForSync {
-  const source = game.source === "chesscom" || game.source === "pgn" || game.source === "local" ? game.source : "local";
+  // An online game's saved review belongs to the row the bridge wrote for it. Recording it as
+  // "local" wrote a second row for the same game and split the player's history in two.
+  const source = game.source === "chesscom" || game.source === "pgn" || game.source === "local" || game.source === "online"
+    ? game.source
+    : "local";
   return {
     source,
     externalId: game.external_id ?? undefined,
