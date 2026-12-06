@@ -110,7 +110,7 @@ So a launch checklist may only claim browser coverage for a machine where `npx p
 
     npm run build
     npx vite preview --port 4173 &
-    node scripts/load-test.mjs --levels 10,25,50,100 --seconds 5
+    node scripts/load-pages.mjs --levels 10,25,50,100 --seconds 5
 
 No dependencies. It keeps N requests in flight against four real routes and reports requests, failures, p50 and p95 per level, then states the highest clean throughput, the worst clean p95, and the first level that produced a failure.
 
