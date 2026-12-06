@@ -4,11 +4,54 @@ import { Link } from "../lib/router.tsx";
 import { FeatureCard } from "../components/PlannedList.tsx";
 import { DestinationGrid } from "../components/DestinationGrid.tsx";
 import { listTournaments, type TournamentRow } from "../features/tournaments/api.ts";
+import { supabaseClient } from "../lib/supabase.ts";
+
+/** The counts the home page is allowed to show. Every one comes back from the database. */
+type PlatformStats = {
+  puzzles_active: number;
+  puzzle_themes: number;
+  lessons: number;
+  accounts: number;
+};
+
+/**
+ * The numbers block.
+ *
+ * Nothing here is typed in: the page asks the database for its own counts through
+ * `platform_stats()` (docs/migrations/2026-12-06-platform-stats.sql) and prints what comes back.
+ * If the function is missing, or the read fails, or accounts are off in this build, the block does
+ * not render at all - a page that cannot count says nothing rather than showing a zero or a guess.
+ *
+ * Games played and puzzles solved are deliberately not shown yet: they are real numbers the
+ * function returns, and they are small. Showing them is one line here when they are worth showing.
+ */
+function usePlatformStats(): PlatformStats | null {
+  const [stats, setStats] = useState<PlatformStats | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const client = await supabaseClient();
+      if (!client) return;
+      const { data, error } = await client.rpc("platform_stats");
+      if (cancelled || error || !data) return;
+      const row = data as Partial<PlatformStats>;
+      const nums = [row.puzzles_active, row.puzzle_themes, row.lessons, row.accounts];
+      if (nums.some((value) => typeof value !== "number" || !Number.isFinite(value))) return;
+      setStats(row as PlatformStats);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return stats;
+}
 
 export function HomePage() {
   const { t, locale } = useI18n();
   const [next, setNext] = useState<TournamentRow | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const stats = usePlatformStats();
+  const number = (value: number) => new Intl.NumberFormat(locale === "ar-EG" ? "ar-EG" : "en").format(value);
 
   // The strip shows a real tournament from the database, or says there is none. Never a placeholder card.
   useEffect(() => {
@@ -43,6 +86,34 @@ export function HomePage() {
       </section>
 
       <DestinationGrid />
+
+      {stats && (
+        <section className="home-stats" aria-labelledby="home-stats-heading">
+          <div className="section-head">
+            <span className="card-kicker">{t("home.statsKicker")}</span>
+            <h2 id="home-stats-heading">{t("home.statsTitle")}</h2>
+          </div>
+          <dl className="home-stats-grid">
+            <div className="home-stat">
+              <dt>{t("home.statPuzzles")}</dt>
+              <dd>{number(stats.puzzles_active)}</dd>
+            </div>
+            <div className="home-stat">
+              <dt>{t("home.statThemes")}</dt>
+              <dd>{number(stats.puzzle_themes)}</dd>
+            </div>
+            <div className="home-stat">
+              <dt>{t("home.statLessons")}</dt>
+              <dd>{number(stats.lessons)}</dd>
+            </div>
+            <div className="home-stat">
+              <dt>{t("home.statAccounts")}</dt>
+              <dd>{number(stats.accounts)}</dd>
+            </div>
+          </dl>
+          <p className="home-stats-note">{t("home.statsNote")}</p>
+        </section>
+      )}
 
       <section className="features-section" aria-labelledby="features-heading">
         <div className="section-head">

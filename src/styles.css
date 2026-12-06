@@ -2714,3 +2714,11 @@ p { text-wrap: pretty; }
 .route-loading {
   min-height: 60vh;
 }
+
+/* The numbers block: real counts from the database, set as a plain grid of figures. */
+.home-stats { margin: var(--sp-7) 0 var(--sp-6); }
+.home-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--sp-3); margin: var(--sp-3) 0 0; }
+.home-stat { border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-4); background: var(--surface); display: flex; flex-direction: column-reverse; gap: 2px; }
+.home-stat dd { margin: 0; font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.home-stat dt { margin: 0; color: var(--muted); font-size: .92rem; }
+.home-stats-note { margin: var(--sp-3) 0 0; color: var(--muted); font-size: .9rem; }
