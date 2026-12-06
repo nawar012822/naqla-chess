@@ -796,8 +796,8 @@ const rulesLessons: Lesson[] = [
       fen: "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 4 5",
       solutions: ["O-O"],
       prompt: {
-        "ar-EG": "دور الأبيض. إيه أحسن نقلة تحمي بيها ملكك؟",
-        en: "White to move. What is the best way to make the king safe?",
+        "ar-EG": "دور الأبيض. قدامك طريقتين تطلّع بيهم قطعة: الفيل على f4، أو التبييت. إيه اللي بيعمله لاعب فاهم الفتحة؟",
+        en: "White to move. Two ways to get a piece working: the bishop out to f4, or castling. Which one does a player who understands the opening choose?",
       },
       hint: {
         "ar-EG": "الملك والفيل لسه في مكانهم الأصلي. فيه نقلة واحدة بتنقل الاتنين بأمان.",
@@ -809,7 +809,7 @@ const rulesLessons: Lesson[] = [
       trap: {
         move: "Bf4",
         reply: "exf4",
-        cost: { "ar-EG": "الفيل على f4 كان واقف قدام بيدق e5 من غير حماية: exf4 خده، وخسرت فيل.", en: "The bishop on f4 stood in front of the e5 pawn with nothing defending it: exf4 took it, and you lost a bishop." },
+        cost: { "ar-EG": "الفيل على f4 واقف قدام بيدق e5 ومحدش بيحميه: exf4 خده. الملك فضل في النص وانت خسرت فيل.", en: "The bishop on f4 stood in front of the e5 pawn with nothing defending it: exf4 took it. Your king stayed in the middle and you lost a bishop." },
       },
     },
   },
@@ -841,23 +841,24 @@ const rulesLessons: Lesson[] = [
       ],
     },
     practice: {
-      fen: "4k3/8/4p3/3r4/8/2N5/8/4K3 w - - 0 1",
+      fen: "6k1/8/4p3/3r4/8/2N5/8/3RK3 w - - 0 1",
       solutions: ["Nxd5"],
       prompt: {
-        "ar-EG": "دور الأبيض. فيه قطعة سوداء مكشوفة، تقدر تاخدها بأمان؟",
-        en: "White to move. A black piece is loose. Can you take it safely?",
+        "ar-EG": "دور الأبيض. الرخ الأسود على d5 تقدر تاخده بحصانك أو برخك. مين القطعة اللي تاخد بيها؟",
+        en: "White to move. The black rook on d5 can be taken by your knight or by your rook. Which piece should make the capture?",
       },
       hint: {
-        "ar-EG": "الحصان في f3 بيشوف البيدق في e5، والفيل في c4 بيشوف f7.",
-        en: "The knight on f3 sees the pawn on e5, and the bishop on c4 sees f7.",
+        "ar-EG": "الرخ اللي على d5 محمي بالبيدق e6، فالقطعة اللي بتاخد بيه هي اللي بتخسّرها.",
+        en: "The rook on d5 is guarded by the e6 pawn, so the piece you capture with is the piece you lose.",
       },
       expect: "any",
-      gain: { "ar-EG": "خدت الرخ بحصانك: الرخ أغلى من الحصان، فده مكسب.", en: "You took the rook with your knight: a rook is worth more than a knight, so that is a gain." },
-      why: { "ar-EG": "النقلة دي مش بتاخد الرخ. الرخ على d5 مكشوف، وخده بحصانك مكسب واضح.", en: "That move does not take the rook. The rook on d5 is undefended, and taking it with your knight is a clear gain." },
+      gain: { "ar-EG": "خدت الرخ بحصانك: دفعت 3 وخدت 5. الحصان أرخص من الرخ، فده مكسب.", en: "You took the rook with your knight: you paid 3 and got 5. The knight is cheaper than the rook, so that is a gain." },
+      why: { "ar-EG": "الرخ اللي على d5 محمي بالبيدق e6، فلازم تاخده بأرخص قطعة عندك. الحصان بـ3 والرخ بـ5.", en: "The rook on d5 is guarded by the e6 pawn, so you take it with your cheapest piece. The knight is worth 3 and the rook 5." },
       trap: {
-        move: "Nb5",
-        reply: "Rxb5",
-        cost: { "ar-EG": "الحصان على b5 كان مكشوف للرخ: Rxb5 خده، وخسرت قطعة كاملة.", en: "The knight on b5 was hanging to the rook: Rxb5 took it, and you lost a whole piece." },
+        move: "Rxd5",
+        reply: "exd5",
+        soft: true,
+        cost: { "ar-EG": "خدت الرخ بالرخ: exd5، فبقى 5 مقابل 5 بدل ما الحصان ياخده ويبقى 3 مقابل 5. الأرخص هو اللي بياخد الأغلى.", en: "You took the rook with your rook: exd5, so it was 5 for 5 instead of the knight's 3 for 5. The cheaper piece takes the more valuable one." },
       },
     },
   },
@@ -1284,10 +1285,16 @@ const advancedLessons: Lesson[] = [
     practice: {
       fen: "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
       solutions: ["Nxe5"],
-      prompt: { "ar-EG": "دور الأبيض. الأسود لسه خد حصانك بالفيل. اضحّي بالملكة: خد البيدق بالحصان. لو الأسود خد الملكة، في كش مات في تلات نقلات.", en: "White to move. Black just pinned your knight with his bishop. Sacrifice the queen: take the pawn with the knight. If Black takes the queen, there is mate in three moves." },
-      hint: { "ar-EG": "الحصان على f3 بيروح للبيدق الأسود اللي في النص.", en: "The knight on f3 goes to the black pawn in the middle." },
+      prompt: {
+        "ar-EG": "دور الأبيض. فيل الأسود على g4 مثبّت حصانك، والوزير على d1 مربوط وراه. فيه نقلة واحدة بتضحي بالوزير، ولو أخده فيه كش مات في تلات نقلات. لاقيها.",
+        en: "White to move. Black's bishop on g4 has pinned your knight, and your queen on d1 is tied up behind it. One move offers the queen, and if Black takes it there is mate in three. Find it.",
+      },
+      hint: {
+        "ar-EG": "الحصان على f3 بيروح للبيدق الأسود اللي في النص. لو الوزير خد الحصان، شوف الفيل على c4 بيعمل إيه.",
+        en: "The knight on f3 goes to the black pawn in the middle. If the queen takes the knight, look at what the bishop on c4 does.",
+      },
       expect: "any",
-      gain: { "ar-EG": "ضحّيت بالملكة: خدت البيدق بالحصان، ولو الوزير خدها يبقى في كش مات في تل.", en: "You offered the queen: the knight took the pawn, and if the queen takes it there is mate in two." },
+      gain: { "ar-EG": "ضحّيت بالوزير: خدت البيدق بالحصان، ولو أخده يبقى في كش مات في تلات نقلات.", en: "You offered the queen: the knight took the pawn, and if it is taken there is mate in three." },
       why: { "ar-EG": "الوزير على d1 مربوط بالفيل اللي على g4. أي نقلة تحرك الحصان من غير ما تعمل حاجة بتخلي الفيل ياخد الوزير.", en: "The queen on d1 is tied to the bishop on g4. Any move that shifts the knight without doing damage lets the bishop take the queen." },
       trap: {
         move: "Nd4",
@@ -1367,11 +1374,23 @@ const advancedLessons: Lesson[] = [
     practice: {
       fen: "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
       solutions: ["Kd6", "Kf6"],
-      prompt: { "ar-EG": "دور الأبيض. الملك على e6 قدام البيدق. اتحرك خطوة بجنب ملك الخصم لحد ما البيدق يعدي.", en: "White to move. Your king is on e6 in front of the pawn. Step beside the enemy king to make room for the pawn." },
-      hint: { "ar-EG": "الملك يتحرك يمين أو شمال على نفس الصف.", en: "The king steps left or right along the same row." },
+      prompt: {
+        "ar-EG": "دور الأبيض. ملكك على e6 قدام البيدق، والبيدق مش قادر يتقدم لأن ملكك واقف قصاده. لاقي النقلة اللي تفتح له الطريق.",
+        en: "White to move. Your king is on e6 in front of the pawn, and the pawn cannot move because your own king stands on its square. Find the move that opens the way.",
+      },
+      hint: {
+        "ar-EG": "الملك بيتحرك خطوة واحدة على نفس الصف. لو رجعت لورا، ملك الخصم هو اللي هيمسك الموقف.",
+        en: "The king steps one square along the same row. Step back, and the enemy king takes the position instead.",
+      },
       expect: "any",
       gain: { "ar-EG": "ملكك بقى جنب ملك الخصم والبيدق حر وراك: الخصم مش قادر يعدّي.", en: "Your king is beside the enemy king and the pawn is free behind it: the enemy cannot get past." },
       why: { "ar-EG": "الملك لازم يزحزح ملك الخصم بمربع واحد بينهم، وإلا البيدق مش هيتحرك.", en: "The king has to push the enemy king back with one square between them, otherwise the pawn never moves." },
+      trap: {
+        move: "Kd5",
+        reply: "Kd7",
+        soft: true,
+        cost: { "ar-EG": "رجعت بالملك لورا، وKd7 وقف قدام بيدقك: لو قدمت البيدق، Kxe6 هياخده. الملك كان لازم يفضل قدام البيدق.", en: "You took the king backwards and Kd7 stepped in front of your pawn: push it now and Kxe6 takes it. The king belonged in front of the pawn." },
+      },
     },
   },
   {
@@ -1401,11 +1420,17 @@ const advancedLessons: Lesson[] = [
     practice: {
       fen: "7k/pp3pp1/7p/8/8/8/PP3PPP/3R2K1 w - - 0 1",
       solutions: ["Rd7"],
-      prompt: { "ar-EG": "دور الأبيض. اطلع بالرخ لصف بيادق الأسود وهاجم أكتر من بيدق.", en: "White to move. Take the rook up to the row of the black pawns and attack more than one." },
-      hint: { "ar-EG": "الرخ على عمود d. اطلع لحد الصف السابع.", en: "The rook is on the d-file. Go up to the seventh row." },
+      prompt: {
+        "ar-EG": "دور الأبيض. الرخ على d1 ومش بيهدد ولا بيدق. لاقي المربع اللي يخلي الرخ يهدد أكتر من بيدق في نقلة واحدة.",
+        en: "White to move. The rook on d1 threatens no pawn at all. Find the square where it hits more than one pawn in a single move.",
+      },
+      hint: {
+        "ar-EG": "شوف الصف اللي واقف عليه بيادق الخصم، وشوف الرخ يقدر يوصل له من العمود d.",
+        en: "Look at the row the enemy pawns stand on, and at what the rook can reach up the d-file.",
+      },
       expect: "any",
       gain: { "ar-EG": "الرخ على d7: بيهدد بيدقين في نفس الوقت، وواحد منهم هيتاخد.", en: "The rook on d7 threatens two pawns at once, and one of them is coming off." },
-      why: { "ar-EG": "الرخ في مكانه مش بيهدد حاجة. الصف السابع هو اللي فيه بيادق الخصم.", en: "The rook where it stands threatens nothing. The seventh rank is where the enemy pawns are." },
+      why: { "ar-EG": "الرخ في مكانه مش بيهدد حاجة، ولو طلع صف أقل مش هيوصل للبيادق. الصف السابع هو اللي فيه بيادق الخصم.", en: "Where it stands the rook threatens nothing, and a row lower does not reach the pawns. The seventh row is where the enemy pawns are." },
     },
   },
   {
@@ -1469,11 +1494,23 @@ const advancedLessons: Lesson[] = [
     practice: {
       fen: "8/6k1/1P6/8/7p/8/8/6K1 w - - 0 1",
       solutions: ["b7"],
-      prompt: { "ar-EG": "دور الأبيض. عندك بيدق حر على b6، وبيدق الخصم على h4 فاضله تلات نقلات. قدّم بيدقك دلوقتي.", en: "White to move. Your passed pawn is on b6 and the opponent's pawn on h4 is three moves away. Push yours now." },
-      hint: { "ar-EG": "البيدق في b6، والخطوة اللي بعدها b7، وبعدها b8 يترقى.", en: "The pawn is on b6. One step is b7, and after that b8 promotes." },
+      prompt: {
+        "ar-EG": "دور الأبيض. عندك بيدق حر على b6، وبيدق الخصم على h4 محتاج تلات نقلات عشان يترقى. إيه أسرع حاجة تعملها؟",
+        en: "White to move. Your passed pawn is on b6 and the enemy pawn on h4 is three moves from promoting. What gets you there first?",
+      },
+      hint: {
+        "ar-EG": "البيدق في b6، والخطوة اللي بعدها b7، وبعدها b8 يترقى. عُد النقلات للاتنين.",
+        en: "The pawn is on b6. One step is b7, and after that b8 promotes. Count the moves for both pawns.",
+      },
       expect: "any",
-      gain: { "ar-EG": "البيدق الحر مشي: بقاله خطوة ويترقّى، وبيدق الخصم لسه بعيد.", en: "The passed pawn moved: it is one step from promoting, and the enemy pawn is still far away." },
-      why: { "ar-EG": "كل نقلة بتقرّب البيدق الحر من الترقية. لو استنيت، ملك الخصم هيلحقه.", en: "Every move brings a passed pawn closer to promoting. Wait, and the enemy king catches it." },
+      gain: { "ar-EG": "البيدق الحر مشي: بقاله خطوة ويترقّى، وبيدق الخصم لسه محتاج تلاتة.", en: "The passed pawn moved: it is one step from promoting and the enemy pawn still needs three." },
+      why: { "ar-EG": "كل نقلة بتقرّب البيدق الحر من الترقية، وكل نقلة تضيعها بتقرّب بيدق الخصم. البيدق هو اللي بيمشي، مش الملك.", en: "Every move brings a passed pawn closer to promoting, and every move you waste brings the enemy pawn closer. The pawn moves, not the king." },
+      trap: {
+        move: "Kg2",
+        reply: "h3",
+        soft: true,
+        cost: { "ar-EG": "الملك مش محتاج يجري ورا البيدق دلوقتي: ضيّعت نقلة، وبعد h3 بقى بيدق الخصم هيترقى هو كمان. كان لازم تقدّم بيدقك الأول.", en: "The king is not needed behind the pawn yet: you lost a move, and after h3 the enemy pawn promotes too. Pushing your pawn first wins the race." },
+      },
     },
   },
   {
