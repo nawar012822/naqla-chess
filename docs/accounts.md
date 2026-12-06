@@ -43,7 +43,7 @@ the `auth.users` row, which cascades to:
 - every refresh token, so every device is signed out.
 
 Nothing of the account remains afterwards; there is no soft delete and no copy kept elsewhere.
-The only exception is what any web server keeps outside the database: request logs held by Vercel
+The only exception is what any web server keeps outside the database: request logs held by Cloudflare
 and Supabase under their own retention periods, which this project does not control and does not
 read. That is worth stating in the privacy page before launch.
 

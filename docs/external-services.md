@@ -4,8 +4,7 @@ Free plans only. "Limits" were not re-checked against each provider's current pa
 
 | Service | What it does here | Cost now | Single-provider risk | Swap difficulty |
 | --- | --- | --- | --- | --- |
-| Cloudflare Pages | Hosts the site and `/api/*` functions (test host `naqla-chess-test.pages.dev`) | Free plan | Site and API down together | Low: Vercel config is kept (`vercel.json`, `api/`) |
-| Vercel | Backup host config | Free plan, not the live host now | None while unused | n/a |
+| Cloudflare Pages | Hosts the site and `/api/*` functions (test host `naqla-chess-test.pages.dev`); the only host | Free plan | Site and API down together | Low: single host, no standby |
 | Supabase | Database, sign-in, realtime, storage | Free plan, no automatic backups | High: everything player-related lives here | High: SQL files in `docs/` rebuild the schema, auth users need an export |
 | GitHub | Source code, CI | Free | Code only | Low |
 | Gemini, Groq, OpenRouter, Cloudflare AI | Coach explanations (chain of providers, engine facts only) | Free tiers | Low: chain, any can fail | Low: `docs/coach-providers.md` |

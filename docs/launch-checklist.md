@@ -59,7 +59,7 @@ Status as of 2026-12-06 06:15, main at 8742eff. Strict reading: a line is **done
 | --- | --- | --- |
 | Titles and descriptions per page | done | Set per route (`src/lib/seo.ts`); not re-checked live for every route. |
 | Sitemap and robots.txt | partial | Now generated at build time from `src/lib/site.ts` (`scripts/site-url.mjs`), and the build fails if any other hostname appears in `dist`. Verified in `dist`: canonical link, `og:url`, `og:image`, `robots.txt` and all 15 sitemap entries name `https://naqla-chess-test.pages.dev`. Locally verified; the live copies update with the next deploy. A custom domain is one line in `src/lib/site.ts` plus DNS. |
-| Link previews | partial | Open Graph and Twitter tags exist, the image is the app icon, `og:url` is the vercel host. No real share card. |
+| Link previews | partial | Open Graph and Twitter tags exist, the image is the app icon, `og:url` is the Cloudflare Pages host. No real share card. |
 | Share public profiles and games within privacy settings | partial | Public profile pages respect privacy settings. Public game sharing was not verified. |
 | No private content for search engines | partial | Non-public routes get `noindex` set by script at runtime. Crawlers that do not run scripts see the default tags. `robots.txt` does not disallow private paths. |
 
@@ -79,7 +79,7 @@ Status as of 2026-12-06 06:15, main at 8742eff. Strict reading: a line is **done
 | List of services, role, cost, free limits | partial | `docs/external-services.md` lists them. Free-plan limits were not verified today and are marked so. |
 | Single-provider risk | partial | Listed per service. The coach already uses a provider chain. |
 | No paid plan without approval | done | Nothing paid was enabled by this track. Owner statement is the rule in force. |
-| Provider can be swapped | partial | Coach providers are pluggable (`docs/coach-providers.md`). Hosting runs on Cloudflare Pages with Vercel config kept as backup. Supabase is not swappable without work. |
+| Provider can be swapped | partial | Coach providers are pluggable (`docs/coach-providers.md`). Hosting runs on Cloudflare Pages, which is the only host. Supabase is not swappable without work. |
 
 ## 8. Licenses
 
@@ -177,3 +177,35 @@ Note on the generated catalogs: the six notification titles (`friend_request`, `
 6. A free uptime service account for availability alerts, or a runner we control.
 7. Where backups live and whether to pay for Supabase's daily backups.
 8. The rate limiter now counts people rather than addresses; if a per-person cap of 120 moves a minute is too tight for a tournament format, that is a decision, not a bug.
+
+### Post-handover: commit authorship
+
+Every commit made before 2026-12-06 carries an address that is not his. Counted over all 446
+commits on `main`:
+
+| Author address | Commits |
+| --- | --- |
+| `agent@instinct.com` | 178 |
+| `354584476+nawar012822@users.noreply.github.com` | 168 |
+| `ahmadnawar012822@gmail.com` | 72 |
+| `build@naqla.local` | 11 |
+| `bot@naqla.local` | 8 |
+| `agent@local` | 6 |
+| `agent@naqla.local` | 3 |
+
+28 commits carry a `naqla.local` address and 184 carry an agent address; an auditor opening the
+history sees commits by a machine, not by him. It was deliberately not rewritten on handover day:
+a force-push of `main` breaks every clone and open pull request and needs every track to stop
+pushing at once.
+
+The plan for after the handover:
+
+1. Announce a freeze: no track pushes to `main` for the window.
+2. `git filter-repo --mailmap mailmap.txt` where `mailmap.txt` maps `build@naqla.local`,
+   `bot@naqla.local`, `agent@naqla.local`, `agent@local` and `agent@instinct.com` to
+   `nawar012822 <ahmadnawar012822@gmail.com>`, leaving the noreply address alone.
+3. `git push --force-with-lease origin main`.
+4. Every track re-clones instead of pulling, and any open pull request is reopened from a fresh
+   branch.
+5. From then on every clone sets the author once: `git config user.name nawar012822` and
+   `git config user.email ahmadnawar012822@gmail.com`.

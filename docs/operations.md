@@ -8,11 +8,11 @@ Everything here uses free tools. Nothing in it needs a paid plan.
 | --- | --- | --- |
 | Site and `/api/*` functions | Cloudflare Pages, project `naqla-chess-test` | Deployed from `main` by the build track. |
 | Database, auth, realtime | Supabase free project `kitkcnprrplukogmyddk` | The free plan has **no automatic backups**. Use the scripts below. |
-| Backup host for the site | Vercel (`vercel.json` keeps the same headers) | |
+| Host | Cloudflare Pages, project `naqla-chess-test` (the only host) | |
 
 ## Security headers and limits
 
-- `public/_headers` sets the CSP, `X-Frame-Options`, HSTS, COOP, `Permissions-Policy`, `Referrer-Policy` and cache rules on Cloudflare Pages. `vercel.json` carries the same set for Vercel. Change both together. `tests/headers.test.mjs` guards the important parts.
+- `public/_headers` sets the CSP, `X-Frame-Options`, HSTS, COOP, `Permissions-Policy`, `Referrer-Policy` and cache rules. Cloudflare Pages is the only host, so this file is the only place they live; `tests/headers.test.mjs` guards the important parts.
 - If a new feature loads something from another origin (images, fonts, an API), add that origin to the matching CSP directive, or the browser blocks it. Check the console for `Content Security Policy` errors after every such change.
 - `functions/api/_middleware.ts` limits each client address per `/api` path (coach 20/min, move 120/min, push 60/min, others 60/min) and refuses bodies over 64 KB. Counters live in memory per Cloudflare isolate, so this is a brake on bursts, not an exact quota.
 - Sign-in, sign-up, OTP and token limits are enforced by Supabase Auth for every client (Authentication, Rate Limits). The email-sending limit is low (2 per hour) until custom SMTP is set up.

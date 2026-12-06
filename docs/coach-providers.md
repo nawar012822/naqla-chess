@@ -33,8 +33,7 @@ each one is waiting for its key. Nothing is enabled until a key exists in the ho
 
 The same module (`src/features/coach/server.ts`) runs on both hosts:
 
-- Cloudflare Pages: `functions/api/coach.ts` (the live site)
-- Vercel: `api/coach.ts` (the backup host)
+- Cloudflare Pages: `functions/api/coach.ts` (the only host, and the live site)
 
 Keys are read from the host environment only. They are never in the bundle the browser
 downloads, never in this repository, and never in a response body.
@@ -78,8 +77,7 @@ https://docs.mistral.ai/deployment/laplateforme/tier/
 
 Cloudflare Pages, project `naqla-chess-test`, Settings → Environment variables: add the variable
 as an encrypted secret for Production (and Preview if used), then redeploy from `main`. The value
-is never pasted into a message, a file in the repository, or the front end. Vercel, if it is ever
-used again, takes the same names.
+is never pasted into a message, a file in the repository, or the front end.
 
 The order is fixed in code (`PROVIDER_ORDER` in `src/features/coach/providers.ts`). Adding a
 fifth provider means adding one adapter with `build` and `parse`, and putting it in that list.
