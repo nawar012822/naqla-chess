@@ -1545,6 +1545,8 @@ export const pt = {
   "exp.contrastHint": "Cores mais claras e bordas mais grossas.",
   "exp.reduceMotion": "Reduzir o movimento",
   "exp.reduceMotionHint": "Interrompe transições e movimentos. Segue a configuração do seu dispositivo automaticamente.",
+  "exp.sound": "Sons das jogadas",
+  "exp.soundHint": "Um tom suave a cada jogada, mais forte numa captura, xeque ou fim de jogo.",
   "notif.settingsTitle": "Notificações",
   "notif.dismiss": "Liberar",
   "notif.moderation_mute.title": "Bate-papo silenciado por um tempo",
