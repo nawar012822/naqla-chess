@@ -23,12 +23,13 @@ function contrast(a, b) {
 
 test("the owner's themes are all there, each once, with a colour pair and a name", () => {
   const ids = BOARD_THEMES.map((theme) => theme.id);
-  assert.deepEqual(ids, ["green", "wood", "blue", "grey", "contrast", "mono"]);
+  assert.deepEqual(ids, ["green", "wood", "blue", "grey", "contrast", "mono", "tournament", "walnut", "midnight", "stone"]);
   assert.equal(new Set(ids).size, ids.length);
   for (const theme of BOARD_THEMES) {
     assert.match(theme.light, /^#[0-9a-f]{6}$/i, theme.id);
     assert.match(theme.dark, /^#[0-9a-f]{6}$/i, theme.id);
     assert.match(theme.coord, /^#[0-9a-f]{6}$/i, theme.id);
+    assert.match(theme.last, /^rgba\(/, theme.id);
     for (const catalog of Object.values(catalogs)) {
       assert.ok(catalog[theme.labelKey]?.trim(), `${theme.id} has no name in one language`);
     }
@@ -57,8 +58,18 @@ test("every theme's squares are far enough apart to play on", () => {
 
 test("the board reads its colours from the theme, never from a hardcoded pair", () => {
   const vars = boardThemeVars(boardThemeFor("blue"));
-  assert.deepEqual(vars, { "--sq-light": "#dfe7ef", "--sq-dark": "#5c7f9e", "--coord": "#3f5a70" });
+  assert.deepEqual(vars, { "--sq-light": "#dfe7ef", "--sq-dark": "#5c7f9e", "--coord": "#3f5a70", "--sq-last": "rgba(255,214,64,.45)" });
   // The Arabic names the owner sees.
   assert.equal(arEG["settings.themeMono"], "أبيض وأسود");
   assert.equal(arEG["settings.boardTheme"], "لون الرقعة");
+});
+
+test("the database accepts every colour the app can save, and nothing else", async () => {
+  // The column's CHECK list and BOARD_THEMES have to agree, or a choice saves fine on this device
+  // and is rejected the moment it reaches the account.
+  const { readFile } = await import("node:fs/promises");
+  const sql = await readFile(new URL("../docs/migrations/2026-12-06-user-settings-board-theme.sql", import.meta.url), "utf8");
+  const allowed = sql.match(/board_theme in \(([^)]*)\)/)?.[1].split(",").map((v) => v.trim().replace(/'/g, ""));
+  assert.ok(allowed, "the migration has no allowed-value list");
+  assert.deepEqual([...allowed].sort(), BOARD_THEMES.map((theme) => theme.id).sort());
 });

@@ -115,7 +115,7 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .dark-square { background: var(--sq-dark, #78927b); }
 .square:hover:not(:disabled) { filter: brightness(1.08); }
 .selected-square { background: #d7b85f !important; }
-.last-square { box-shadow: inset 0 0 0 999px rgba(220,190,94,.22); }
+.last-square { box-shadow: inset 0 0 0 999px var(--sq-last, rgba(220,190,94,.22)); }
 .chess-piece { position: relative; z-index: 2; display: block; line-height: 1; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", serif; font-size: clamp(22px, 4.4vw, 51px); user-select: none; transform: translateY(-1px); }
 .white-piece { color: #fffdf5; text-shadow: 0 2px 2px rgba(28,35,28,.72), 0 0 2px rgba(26,34,29,.85); -webkit-text-stroke: 1.1px #313b32; }
 .black-piece { color: #202922; text-shadow: 0 1px 1px rgba(255,255,255,.18); }
@@ -2656,6 +2656,32 @@ p { text-wrap: pretty; }
   /* .admin-user-email carries flex: 1 1 160px for the row layout; stacked, that basis becomes a 160px
      height and pushes the result far below the two names. */
   .admin-tour-boards > li > * { flex: 0 0 auto; }
+}
+
+/* Board colours, second set (2026-12-06). Revert: git revert the commit that adds this block.
+   Pieces keep a light edge on the themes whose dark squares swallow a black piece, and the move
+   hints get a pale halo there so they show on both square colours. */
+/* The light edge is what keeps a black piece visible on these dark squares. No text-shadow here:
+   depth mode gives every piece a lifted shadow, and a shadow declared on this line would win the
+   cascade and flatten these pieces onto the board in 3D. */
+[data-board-theme="contrast"] .black-piece,
+[data-board-theme="walnut"] .black-piece,
+[data-board-theme="midnight"] .black-piece { color: #0d1210; -webkit-text-stroke: 1.1px #efe9da; }
+[data-board-theme="walnut"] .white-piece,
+[data-board-theme="midnight"] .white-piece { -webkit-text-stroke: 1.3px #10160f; }
+[data-board-theme="contrast"] .target-dot, [data-board-theme="mono"] .target-dot,
+[data-board-theme="walnut"] .target-dot, [data-board-theme="midnight"] .target-dot { background: rgba(20, 30, 25, .7); box-shadow: 0 0 0 2px rgba(255, 255, 255, .75); }
+[data-board-theme="contrast"] .target-ring, [data-board-theme="mono"] .target-ring,
+[data-board-theme="walnut"] .target-ring, [data-board-theme="midnight"] .target-ring { border-color: rgba(255, 255, 255, .85); box-shadow: 0 0 0 2px rgba(20, 30, 25, .55); }
+
+/* Ten colours do not fit one row on a phone. A two-column grid keeps the swatches aligned instead
+   of the ragged wrap ten different label widths produce, and the two-word names stay on one line.
+   Above 720 the row is a single wrapped line, which is what it was before the colours were added. */
+@media (max-width: 720px) {
+  .theme-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .theme-options button { justify-content: center; }
+  .difficulty-row.theme-row { align-items: start; }
+  .difficulty-row.theme-row > .theme-options { flex: 1 1 100%; }
 }
 
 /* A route's chunk is being fetched: keep the page height steady so the footer does not jump. */
