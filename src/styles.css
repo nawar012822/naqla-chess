@@ -982,6 +982,27 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(49,95,75,
 .puzzle-done { color: var(--accent, #c9a227); font-weight: 800; }
 .puzzle-solve { display: grid; gap: 12px; max-width: 520px; }
 .puzzle-solve-head { display: flex; align-items: center; gap: 8px; }
+.puzzle-author { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; }
+.puzzle-author h3 { margin-bottom: 6px; }
+.puzzle-author-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.puzzle-author-field { display: grid; gap: 6px; margin-block: 8px; font-size: 13px; }
+.puzzle-author-field > span { opacity: 0.8; }
+.puzzle-author-field input, .puzzle-author-field textarea {
+  width: 100%; max-width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); font: inherit; background: var(--paper); color: inherit; resize: vertical;
+}
+.puzzle-author-level { margin: 0 0 6px; font-size: 12px; opacity: 0.75; }
+.puzzle-author-check { display: flex; align-items: center; gap: 8px; margin-block: 10px; font-size: 13px; }
+.puzzle-author-problems, .puzzle-author-warnings, .puzzle-author-report {
+  border-radius: 12px; padding: 10px 12px; margin-block: 10px; font-size: 12px; line-height: 1.8;
+}
+.puzzle-author-problems { background: #fdeceb; border: 1px solid #e6b4b0; color: #7d2320; }
+.puzzle-author-warnings { background: var(--paper-soft); border: 1px solid var(--line); color: var(--muted); }
+.puzzle-author-report { background: var(--green-soft); border: 1px solid var(--green); color: var(--green); }
+.puzzle-author-problems ul, .puzzle-author-warnings ul, .puzzle-author-report ul { margin: 6px 0 0; padding-inline-start: 18px; }
+.puzzle-author-report li { word-break: break-word; }
+.puzzle-author-preview { margin-block: 14px; display: grid; gap: 8px; }
+.puzzle-author-preview-title { margin: 0; font-size: 12px; font-weight: 800; opacity: 0.8; }
 .puzzle-about-toggle { justify-self: start; margin-top: 4px; font-size: 12px; }
 .puzzle-turn { margin: 0 0 10px; }
 .puzzle-daily-badge { font-size: 10px; font-weight: 800; border-radius: 99px; padding: 3px 9px; border: 1px solid var(--green); color: var(--green); }
