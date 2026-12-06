@@ -531,8 +531,35 @@ function LessonView({
       <button type="button" className="text-button lesson-back" onClick={onBack}>{t("academy.back")}</button>
       <h2>{lesson.title[locale]}</h2>
       <p className="lesson-goal">{lesson.goal[locale]}</p>
+      <div className="lesson-points">
+        <h3>{t("academy.points")}</h3>
+        <ul className="check-list">{lesson.points[locale].map((point) => <li key={point}>{point}</li>)}</ul>
+      </div>
+      <div className="lesson-practice">
+        <h3>{t("academy.practice")}</h3>
+        <p>{lesson.practice.prompt[locale]}</p>
+        <div className="lesson-board">
+          <Board board={game.board()} flipped={false} selected={demo.info ? demo.info.from : selected} legalTargets={demo.info ? demo.info.legal : legalTargets} lastMove={null} markSquare={(lesson.practice.mark as Square | undefined) ?? null} demo={demo.info} disabled={message === "correct" || punish !== null} onSelect={pick} label={t("academy.practice")} />
+        </div>
+        {message === "correct" && (
+          <p className="lesson-result lesson-ok" role="status">{lesson.practice.gain ? lesson.practice.gain[locale] : t("academy.correct")}</p>
+        )}
+        {message === "wrong" && (
+          <p className="lesson-result lesson-bad" role="alert">
+            {punish ? punish.cost[locale] : lesson.practice.why ? lesson.practice.why[locale] : t("academy.wrong")}
+          </p>
+        )}
+        {done && message !== "correct" && <p className="lesson-result lesson-ok">{t("academy.alreadyDone")}</p>}
+        {message !== "correct" && (
+          <div className="lesson-actions">
+            <button type="button" className="secondary-button show-me-button" onClick={() => resetBoard(true)}>{t("academy.showMe")}</button>
+            <button type="button" className="text-button" onClick={() => resetBoard(false)}>{t("academy.reset")}</button>
+          </div>
+        )}
+      </div>
       {done && step && (
         <section className="lesson-next" ref={panel} aria-labelledby="academy-next-label">
+          <p className="lesson-result lesson-ok" role="status">{t("academy.markComplete")}</p>
           <p className="lesson-next-label" id="academy-next-label">{kicker}</p>
           {target && target.kind !== "end" ? (
             <>
@@ -563,34 +590,9 @@ function LessonView({
               <button type="button" className="text-button" onClick={onOpenDaily}>{dailyDoneToday ? t("academy.dailyAgain") : t("academy.dailyStart")}</button>
             </>
           )}
+          <button type="button" className="text-button" onClick={onBack}>{t("academy.back")}</button>
         </section>
       )}
-      <div className="lesson-points">
-        <h3>{t("academy.points")}</h3>
-        <ul className="check-list">{lesson.points[locale].map((point) => <li key={point}>{point}</li>)}</ul>
-      </div>
-      <div className="lesson-practice">
-        <h3>{t("academy.practice")}</h3>
-        <p>{lesson.practice.prompt[locale]}</p>
-        <div className="lesson-board">
-          <Board board={game.board()} flipped={false} selected={demo.info ? demo.info.from : selected} legalTargets={demo.info ? demo.info.legal : legalTargets} lastMove={null} markSquare={(lesson.practice.mark as Square | undefined) ?? null} demo={demo.info} disabled={message === "correct" || punish !== null} onSelect={pick} label={t("academy.practice")} />
-        </div>
-        {message === "correct" && (
-          <p className="lesson-result lesson-ok" role="status">{lesson.practice.gain ? lesson.practice.gain[locale] : t("academy.correct")}</p>
-        )}
-        {message === "wrong" && (
-          <p className="lesson-result lesson-bad" role="alert">
-            {punish ? punish.cost[locale] : lesson.practice.why ? lesson.practice.why[locale] : t("academy.wrong")}
-          </p>
-        )}
-        {done && message !== "correct" && <p className="lesson-result lesson-ok">{t("academy.alreadyDone")}</p>}
-        {message !== "correct" && (
-          <div className="lesson-actions">
-            <button type="button" className="secondary-button show-me-button" onClick={() => resetBoard(true)}>{t("academy.showMe")}</button>
-            <button type="button" className="text-button" onClick={() => resetBoard(false)}>{t("academy.reset")}</button>
-          </div>
-        )}
-      </div>
       {lesson.cta === "coach" && (
         <div className="lesson-actions">
           <Link className="secondary-button" to={pathFor("coach")}>{t("academy.openCoach")}</Link>
