@@ -637,6 +637,7 @@ export const es = {
   "tournaments.factTime": "control de tiempo",
   "tournaments.factPlayers": "Jugadores",
   "tournaments.factStarts": "Comienza",
+  "tournaments.startsIn": "Empieza {when}",
   "tournaments.playersCount": "{n} de {max}",
   "tournaments.needsTwoPlayers": "El torneo necesita al menos dos jugadores. La inscripción sigue abierta y el organizador puede cancelarlo.",
   "tournaments.registrationOpensAt": "La inscripción se abre {date}.",

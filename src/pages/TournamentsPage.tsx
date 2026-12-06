@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { PageHeading } from "../components/PageHeading.tsx";
 import { EmptyState } from "../components/EmptyState.tsx";
+import { startsInText } from "../features/tournaments/countdown.ts";
 import { Link } from "../lib/router.tsx";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { loadMyRoles, type StaffRole } from "../features/admin/owner.ts";
@@ -386,6 +387,10 @@ export function TournamentsPage() {
                 <div><dt>{t("tournaments.factPlayers")}</dt><dd>{t("tournaments.playersCount", { n: row.players, max: row.max_players })}</dd></div>
                 <div><dt>{t("tournaments.factStarts")}</dt><dd>{formatDateTime(locale, row.starts_at)}</dd></div>
               </dl>
+
+              {row.status === "published" && startsInText(locale, row.starts_at) && (
+                <p className="tournament-when">{t("tournaments.startsIn", { when: startsInText(locale, row.starts_at) as string })}</p>
+              )}
 
               {row.visibility === "private" && row.invite_code && (
                 <div className="tournament-code-inline">

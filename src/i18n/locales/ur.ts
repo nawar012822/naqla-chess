@@ -637,6 +637,7 @@ export const ur = {
   "tournaments.factTime": "وقت کا کنٹرول",
   "tournaments.factPlayers": "کھلاڑی",
   "tournaments.factStarts": "شروع ہوتا ہے۔",
+  "tournaments.startsIn": "آغاز {when}",
   "tournaments.playersCount": "{max} میں سے {n}",
   "tournaments.needsTwoPlayers": "ٹورنامنٹ کے لیے کم از کم دو کھلاڑی چاہیے۔ رجسٹریشن کھلی ہے اور منتظم اسے منسوخ کر سکتا ہے۔",
   "tournaments.registrationOpensAt": "رجسٹریشن {date} کھلتی ہے۔",

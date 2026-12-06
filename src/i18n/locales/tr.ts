@@ -637,6 +637,7 @@ export const tr = {
   "tournaments.factTime": "Zaman kontrolü",
   "tournaments.factPlayers": "Oyuncular",
   "tournaments.factStarts": "Başlangıçlar",
+  "tournaments.startsIn": "Başlangıç {when}",
   "tournaments.playersCount": "{n} / {max}",
   "tournaments.needsTwoPlayers": "Turnuvanın başlaması için en az iki oyuncu gerekli. Kayıt açık ve düzenleyici turnuvayı iptal edebilir.",
   "tournaments.registrationOpensAt": "Kayıt açılıyor {date}.",

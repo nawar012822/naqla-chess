@@ -637,6 +637,7 @@ export const ru = {
   "tournaments.factTime": "Контроль времени",
   "tournaments.factPlayers": "Игроки",
   "tournaments.factStarts": "Начало",
+  "tournaments.startsIn": "Начало {when}",
   "tournaments.playersCount": "{n} из {max}",
   "tournaments.needsTwoPlayers": "Турниру нужно минимум два игрока. Запись ещё открыта, и организатор может его отменить.",
   "tournaments.registrationOpensAt": "Открывается регистрация {date}.",

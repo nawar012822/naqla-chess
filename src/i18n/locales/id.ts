@@ -637,6 +637,7 @@ export const id = {
   "tournaments.factTime": "Kontrol waktu",
   "tournaments.factPlayers": "Pemain",
   "tournaments.factStarts": "Dimulai",
+  "tournaments.startsIn": "Mulai {when}",
   "tournaments.playersCount": "{n} dari {max}",
   "tournaments.needsTwoPlayers": "Turnamen butuh minimal dua pemain. Pendaftaran masih terbuka, dan penyelenggara bisa membatalkannya.",
   "tournaments.registrationOpensAt": "Pendaftaran dibuka {date}.",
