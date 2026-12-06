@@ -6,6 +6,7 @@ import { Link } from "../lib/router.tsx";
 import { reportMessage } from "../features/social/api.ts";
 import {
   currentUserId, hideMessage, loadMessages, loadThreads, markThreadRead, openThread, sendMessage,
+  subscribeToThread, subscribeToThreads,
   type DmMessage, type DmThread,
 } from "../features/social/messages.ts";
 import type { MessageKey } from "../i18n/translate.ts";
@@ -76,6 +77,27 @@ export function MessagesPage() {
       .catch(() => { if (!cancelled) setErrorKey("social.dmNotFriends"); });
     return () => { cancelled = true; };
   }, [activeId]);
+
+  // The open thread: an incoming message is appended as it lands, so neither side has to reload.
+  useEffect(() => {
+    if (!activeId) return;
+    return subscribeToThread(activeId, (incoming) => {
+      setMessages((current) => {
+        if (!current) return current;
+        if (current.some((message) => message.id === incoming.id)) return current;
+        return [...current, incoming];
+      });
+      void markThreadRead(activeId).catch(() => null);
+    });
+  }, [activeId]);
+
+  // The thread list: a new message anywhere moves the last line and the unread badge.
+  useEffect(() => {
+    if (!signedIn) return;
+    return subscribeToThreads(() => {
+      void loadThreads().then(setThreads).catch(() => null);
+    });
+  }, [signedIn]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });

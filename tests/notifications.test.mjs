@@ -8,8 +8,7 @@ import { readFileSync } from "node:fs";
 
 
 test("no notification title repeats the unread prefix", () => {
-  // The two handwritten catalogs. The machine ones are generated from en by scripts/translate-catalog.mjs.
-  for (const [locale, catalog] of Object.entries(catalogs).filter(([code]) => code === "ar-EG" || code === "en")) {
+  for (const [locale, catalog] of Object.entries(catalogs)) {
     const prefix = catalog["notif.new"];
     for (const base of allTextVariants) {
       const title = catalog[`notif.${base}.title`];
