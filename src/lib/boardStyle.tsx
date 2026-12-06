@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { readBoardStyle, readBoardTheme, readPieceSet, writeBoardStyle, writeBoardTheme, writePieceSet, type BoardStyle, type PieceSet } from "./prefs.ts";
 import type { BoardThemeId } from "./boardThemes.ts";
+import { useAuth } from "../features/auth/useAuth.ts";
+import { loadBoardThemePreference, saveBoardThemePreference } from "../features/settings/board-theme-prefs.ts";
 import { loadBoardPreferences, saveBoardPreferences } from "./supabase.ts";
 
 type BoardStyleValue = {
@@ -21,7 +23,7 @@ const BoardStyleContext = createContext<BoardStyleValue | null>(null);
 export function BoardStyleProvider({ children }: { children: ReactNode }) {
   const [pieceSet, setPieceSetState] = useState<PieceSet>(readPieceSet);
   const [boardStyle, setBoardStyleState] = useState<BoardStyle>(readBoardStyle);
-  // The board colour is this device's choice; the account carries only pieces and 2D/3D today.
+  // Signed out it is this device's choice; signed in it is also saved to user_settings.
   const [boardTheme, setBoardThemeState] = useState<BoardThemeId>(readBoardTheme);
 
   // Signed in, the account wins: the choice follows the person to another device.
@@ -39,6 +41,21 @@ export function BoardStyleProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, []);
+
+  // The board colour follows the account too (signed in), and is copied to the device at once.
+  const auth = useAuth();
+  useEffect(() => {
+    if (auth.status !== "signedIn" || !auth.userId) return;
+    let alive = true;
+    void loadBoardThemePreference(auth.userId).then((saved) => {
+      if (!alive || !saved) return;
+      setBoardThemeState(saved);
+      writeBoardTheme(saved);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [auth.status, auth.userId]);
 
   useEffect(() => {
     document.documentElement.dataset.pieceSet = pieceSet;
@@ -70,8 +87,9 @@ export function BoardStyleProvider({ children }: { children: ReactNode }) {
     setBoardTheme: (next) => {
       setBoardThemeState(next);
       writeBoardTheme(next);
+      if (auth.status === "signedIn" && auth.userId) void saveBoardThemePreference(auth.userId, next).catch(() => null);
     },
-  }), [pieceSet, boardStyle, boardTheme]);
+  }), [pieceSet, boardStyle, boardTheme, auth.status, auth.userId]);
 
   return <BoardStyleContext.Provider value={value}>{children}</BoardStyleContext.Provider>;
 }
