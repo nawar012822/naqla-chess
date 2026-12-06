@@ -1952,3 +1952,15 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 /* A finished game locks the board, but the last position is the thing a player wants to look at:
    the lock is said in words, so the pieces stay at full strength. */
 .chessboard .square:disabled { opacity: 1; cursor: default; }
+/* A page-shaped placeholder while the session is read, so nobody is told to sign in mid-check. */
+.session-skeleton { display: grid; gap: 10px; margin: 18px 0; }
+.session-skeleton-bar, .session-skeleton-block {
+  display: block; border-radius: 10px; background: var(--paper-soft);
+  animation: session-skeleton-pulse 1.4s ease-in-out infinite;
+}
+.session-skeleton-bar { height: 12px; width: 60%; }
+.session-skeleton-short { width: 35%; }
+.session-skeleton-block { height: 120px; }
+@keyframes session-skeleton-pulse { 0%, 100% { opacity: .55; } 50% { opacity: .95; } }
+@media (prefers-reduced-motion: reduce) { .session-skeleton-bar, .session-skeleton-block { animation: none; } }
+.theme-dark .session-skeleton-bar, .theme-dark .session-skeleton-block { background: var(--paper-soft); }

@@ -885,6 +885,7 @@ export const tr = {
   "account.signUpTitle": "Bir hesap oluşturun",
   "account.intro": "Bir hesapla, oyunlarınız ve antrenör incelemeleriniz kaydedilir ve herhangi bir cihaza geri getirilebilir.",
   "account.email": "E-posta",
+  "account.name": "Adın (diğer oyuncular görür)",
   "account.password": "Şifre",
   "account.signIn": "Oturum aç",
   "account.signUp": "Hesap oluşturmak",

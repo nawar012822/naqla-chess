@@ -26,6 +26,7 @@ import {
   type ActivitySummary,
   type ReviewStats,
 } from "../features/account/profile.ts";
+import { SessionSkeleton } from "../components/SessionSkeleton.tsx";
 import {
   isConfigured,
   loadActivitySummary,
@@ -104,6 +105,15 @@ export function ProfilePage() {
     );
   }
 
+  if (auth.status === "loading") {
+    return (
+      <section className="content-page">
+        <PageHeading eyebrow={t("profile.eyebrow")} title={t("profile.title")} intro={t("profile.intro")} />
+        <SessionSkeleton />
+      </section>
+    );
+  }
+
   if (auth.status !== "signedIn") {
     return (
       <section className="content-page">
@@ -117,7 +127,7 @@ export function ProfilePage() {
   const levelNumber = learning.currentLevel ? learning.levelIndex + 1 : levels.length;
   // The Academy view counts levels completed; the pill shows the level the player is on.
   const shown = academyLevel ? shownLevel(academyLevel.completed, levels.length) : levelNumber;
-  const displayName = profile?.display_name?.trim() || auth.email?.split("@")[0] || "NAQLA";
+  const displayName = profile?.display_name?.trim() || t("dash.player");
 
   return (
     <section className="content-page profile-page">

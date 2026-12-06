@@ -885,6 +885,7 @@ export const id = {
   "account.signUpTitle": "Buat akun",
   "account.intro": "Dengan akun, ulasan permainan dan pelatih Anda disimpan dan ditampilkan kembali di perangkat apa pun.",
   "account.email": "E-mail",
+  "account.name": "Namamu (terlihat oleh pemain lain)",
   "account.password": "Kata sandi",
   "account.signIn": "Masuk",
   "account.signUp": "Buat akun",

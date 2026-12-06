@@ -10,6 +10,7 @@ import {
   type DmMessage, type DmThread,
 } from "../features/social/messages.ts";
 import type { MessageKey } from "../i18n/translate.ts";
+import { SessionSkeleton } from "../components/SessionSkeleton.tsx";
 
 const REASONS = ["abuse", "spam", "other"] as const;
 
@@ -143,6 +144,15 @@ export function MessagesPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  if (auth.status === "loading") {
+    return (
+      <section className="content-page">
+        <PageHeading eyebrow={t("social.eyebrow")} title={t("social.dmTitle")} intro={t("social.dmIntro")} />
+        <SessionSkeleton />
+      </section>
+    );
   }
 
   if (!signedIn) {
