@@ -197,7 +197,7 @@ export function ProfilePage() {
       <section className="performance-panel" aria-labelledby="performance-title">
         <div className="card-heading">
           <div>
-            <span className="card-kicker">NAQLA / PERFORMANCE</span>
+            <span className="card-kicker">{t("kicker.performance")}</span>
             <h2 id="performance-title">{t("perf.title")}</h2>
           </div>
         </div>

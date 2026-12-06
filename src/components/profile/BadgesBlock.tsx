@@ -29,7 +29,7 @@ export function BadgesBlock({ userId }: { userId: string }) {
     <section className="badges-block" aria-labelledby="badges-title">
       <div className="card-heading">
         <div>
-          <span className="card-kicker">NAQLA / BADGES</span>
+          <span className="card-kicker">{t("kicker.badges")}</span>
           <h2 id="badges-title">{t("profile.badgesTitle")}</h2>
         </div>
       </div>

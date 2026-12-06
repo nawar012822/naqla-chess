@@ -61,7 +61,7 @@ export function PrivacyPanel({ profile, onSaved }: { profile: ProfileRow; onSave
     <section className="privacy-panel" aria-labelledby="privacy-title">
       <div className="card-heading">
         <div>
-          <span className="card-kicker">NAQLA / PRIVACY</span>
+          <span className="card-kicker">{t("kicker.privacy")}</span>
           <h2 id="privacy-title">{t("profile.privacyTitle")}</h2>
         </div>
       </div>

@@ -126,7 +126,7 @@ export function PlayerDashboard({ userId }: { userId: string }) {
       <section className="public-games dashboard-panel" aria-labelledby="dash-title">
         <div className="card-heading">
           <div>
-            <span className="card-kicker">NAQLA / GAMES</span>
+            <span className="card-kicker">{t("kicker.games")}</span>
             <h2 id="dash-title">{t("dash.title")}</h2>
           </div>
         </div>
@@ -151,7 +151,7 @@ export function PlayerDashboard({ userId }: { userId: string }) {
       <section className="public-games dashboard-panel" aria-labelledby="dash-title">
         <div className="card-heading">
           <div>
-            <span className="card-kicker">NAQLA / GAMES</span>
+            <span className="card-kicker">{t("kicker.games")}</span>
             <h2 id="dash-title">{t("dash.title")}</h2>
           </div>
         </div>
@@ -221,7 +221,7 @@ export function PlayerDashboard({ userId }: { userId: string }) {
       <section className="public-games dashboard-panel" aria-labelledby="dash-challenges-title">
         <div className="card-heading">
           <div>
-            <span className="card-kicker">NAQLA / CHALLENGES</span>
+            <span className="card-kicker">{t("kicker.challenges")}</span>
             <h2 id="dash-challenges-title">{t("dash.challenges")}</h2>
           </div>
           <Link className="secondary-button" to="/friends">{t("dash.toFriends")}</Link>

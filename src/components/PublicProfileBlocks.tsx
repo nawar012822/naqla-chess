@@ -129,7 +129,7 @@ export function PublicProfileBlocks({ profile }: { profile: PublicProfile }) {
       <section className="public-games">
         <div className="card-heading">
           <div>
-            <span className="card-kicker">NAQLA / GAMES</span>
+            <span className="card-kicker">{t("kicker.games")}</span>
             <h2>{t("player.gamesTitle")}</h2>
           </div>
         </div>

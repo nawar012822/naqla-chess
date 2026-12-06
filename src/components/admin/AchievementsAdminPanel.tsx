@@ -97,7 +97,7 @@ export function AchievementsAdminPanel() {
     <section className="admin-panel" aria-labelledby="admin-ach-title">
       <div className="card-heading">
         <div>
-          <span className="card-kicker">NAQLA / ADMIN</span>
+          <span className="card-kicker">{t("kicker.admin")}</span>
           <h2 id="admin-ach-title">{t("adminAch.title")}</h2>
         </div>
         {selected && <span className="level-pill">{held.size}/{ACHIEVEMENTS.length}</span>}
