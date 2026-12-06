@@ -874,6 +874,8 @@ export const id = {
   "meta.licenses": "Perpustakaan sumber terbuka yang digunakan oleh NAQLA dan lisensinya.",
   "notFound.title": "Halaman tidak ditemukan",
   "notFound.body": "Tautan itu tidak ada di NAQLA. Mungkin telah dipindahkan atau dihapus.",
+  "notFound.play": "Main satu permainan",
+  "notFound.suggest": "Coba salah satu ini:",
   "account.offTitle": "Akun belum diaktifkan",
   "account.offBody": "Akun dan permainan yang disimpan memerlukan database, dan build ini belum terhubung ke database tersebut. Segala sesuatu yang lain berfungsi normal.",
   "account.localNote": "Tanpa akun, game dan ulasan Anda tetap ada di perangkat ini.",

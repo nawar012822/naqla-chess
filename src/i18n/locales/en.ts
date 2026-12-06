@@ -930,6 +930,8 @@ export const en: Catalog = {
 
   "notFound.title": "Page not found",
   "notFound.body": "That link does not exist in NAQLA. It may have moved or been removed.",
+  "notFound.play": "Play a game",
+  "notFound.suggest": "Try one of these instead:",
 
   "account.offTitle": "Accounts are not enabled yet",
   "account.offBody": "Accounts and saved games need a database, and this build is not connected to one yet. Everything else works normally.",

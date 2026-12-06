@@ -874,6 +874,8 @@ export const tr = {
   "meta.licenses": "NAQLA tarafından kullanılan açık kaynak kütüphaneler ve lisansları.",
   "notFound.title": "Sayfa bulunamadı",
   "notFound.body": "Bu bağlantı NAQLA'da mevcut değil. Taşınmış veya kaldırılmış olabilir.",
+  "notFound.play": "Bir oyun oyna",
+  "notFound.suggest": "Bunlardan birini deneyin:",
   "account.offTitle": "Hesaplar henüz etkinleştirilmedi",
   "account.offBody": "Hesaplar ve kaydedilen oyunlar bir veritabanına ihtiyaç duyar ve bu yapı henüz bir veritabanına bağlı değildir. Geriye kalan her şey normal çalışıyor.",
   "account.localNote": "Hesap olmadan oyunlarınız ve incelemeleriniz bu cihazda kalır.",

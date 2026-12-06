@@ -874,6 +874,8 @@ export const es = {
   "meta.licenses": "Las bibliotecas de código abierto utilizadas por NAQLA y sus licencias.",
   "notFound.title": "Página no encontrada",
   "notFound.body": "Ese vínculo no existe en NAQLA. Es posible que se haya movido o haya sido eliminado.",
+  "notFound.play": "Juega una partida",
+  "notFound.suggest": "Prueba una de estas:",
   "account.offTitle": "Las cuentas aún no están habilitadas",
   "account.offBody": "Las cuentas y los juegos guardados necesitan una base de datos y esta compilación aún no está conectada a ninguna. Todo lo demás funciona normalmente.",
   "account.localNote": "Sin una cuenta, tus juegos y reseñas permanecen en este dispositivo.",
