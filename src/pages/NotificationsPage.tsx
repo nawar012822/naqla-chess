@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n/index.tsx";
 import { Link, useRouter } from "../lib/router.tsx";
 import { PageHeading } from "../components/PageHeading.tsx";
@@ -35,6 +35,16 @@ export function NotificationsPage() {
   const n = useNotifications();
   const [filter, setFilter] = useState<NotificationCategory | "all">("all");
   const [showPrefs, setShowPrefs] = useState(false);
+
+  // Opening the page is what "seeing" them means: the bell and its number go away immediately,
+  // without a reload and without tapping each row. A notification that arrives while the page is
+  // already open still badges the bell, and coming back to the page clears it again.
+  const cleared = useRef(false);
+  useEffect(() => {
+    if (cleared.current || !n.signedIn || n.loading || n.unread === 0) return;
+    cleared.current = true;
+    void n.readAll();
+  }, [n.signedIn, n.loading, n.unread, n.readAll]);
 
   const shown = n.items.filter((item) => filter === "all" || item.category === filter);
 
