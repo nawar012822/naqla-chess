@@ -56,6 +56,7 @@ const WORDS = {
     problems: "لسه فيه مشاكل:",
     warnings: "ملاحظة:",
     saved: "اتحفظ اللغز.",
+    shippedNote: "اللغز ده من بنك الألغاز الأصلي: نصه في الكود مش في قاعدة البيانات، فمش بيتعدل من هنا. تقدر توقفه أو تشغله من القائمة.",
     deleted: "اتمسح اللغز.",
     confirmDelete: "متأكد إنك عايز تمسح اللغز ده؟ المحاولات المسجلة بتمنع المسح.",
     importHeading: "استيراد مجموعة",
@@ -119,6 +120,7 @@ const WORDS = {
     problems: "Still broken:",
     warnings: "Note:",
     saved: "Puzzle saved.",
+    shippedNote: "This puzzle comes from the shipped bank: its text lives in the code, not in the database, so it cannot be edited here. Publish or unpublish it from the list.",
     deleted: "Puzzle deleted.",
     confirmDelete: "Delete this puzzle? Recorded attempts block a delete.",
     importHeading: "Import a set",
@@ -182,6 +184,8 @@ export function PuzzleAuthor({ editingId, onEditingChange, onSaved }: { editingI
   const [written, setWritten] = useState<number | null>(null);
 
   const check: DraftCheck = useMemo(() => checkDraft(draft, { creating, shippedIds }), [draft, creating]);
+  /** A shipped puzzle is edited in the code, not here: its text is not in the database at all. */
+  const shipped = !creating && shippedIds.includes(draft.id.trim());
   const preview = useMemo(() => previewPosition(draft.fen.trim()), [draft.fen]);
 
   const loadIntoEditor = useCallback(async (id: string) => {
@@ -377,6 +381,8 @@ export function PuzzleAuthor({ editingId, onEditingChange, onSaved }: { editingI
             <span>{words.active}</span>
           </label>
 
+          {shipped && <p className="puzzle-author-warnings" role="status">{words.shippedNote}</p>}
+
           {check.problems.length > 0 && (
             <div className="puzzle-author-problems" role="status">
               <strong>{words.problems}</strong>
@@ -415,7 +421,7 @@ export function PuzzleAuthor({ editingId, onEditingChange, onSaved }: { editingI
           )}
 
           <div className="puzzle-actions">
-            <button type="button" className="primary-button" disabled={busy || !check.ok} onClick={() => void submit()}>
+            <button type="button" className="primary-button" disabled={busy || !check.ok || shipped} onClick={() => void submit()}>
               {busy ? words.saving : words.save}
             </button>
             {!creating && (
