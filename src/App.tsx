@@ -8,6 +8,7 @@ import { AnnouncementBanner } from "./components/AnnouncementBanner.tsx";
 import { MaintenanceBanner } from "./components/MaintenanceBanner.tsx";
 import { usePublicSettings, isOn } from "./features/settings/public.ts";
 import { useAuth } from "./features/auth/useAuth.ts";
+import { startDueTournaments } from "./features/tournaments/api.ts";
 import { startPresenceHeartbeat } from "./features/social/presence.ts";
 import { Footer } from "./components/Footer.tsx";
 import { Toast } from "./components/Toast.tsx";
@@ -96,6 +97,12 @@ export default function App() {
   const auth = useAuth();
 
   usePageMeta(route, locale);
+
+  // A tournament starts when its time arrives. The database job does that every minute; this also
+  // asks on every visit, so a site that has no cron job running still starts what is due.
+  useEffect(() => {
+    void startDueTournaments();
+  }, []);
 
   // Keep this player's "last seen" fresh while they are on the site.
   useEffect(() => {

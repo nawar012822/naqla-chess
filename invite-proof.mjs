@@ -1,0 +1,17 @@
+import { createClient } from '@supabase/supabase-js';
+import fs from 'node:fs';
+const env = Object.fromEntries(fs.readFileSync('/home/sandbox/work/repo/.env.local','utf8').split('\n').filter(Boolean).map(l=>{const i=l.indexOf('=');return [l.slice(0,i).trim(), l.slice(i+1).trim().replace(/^"|"$/g,'')];}));
+const mk = () => createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+const a = mk(), b = mk();
+await a.auth.signInWithPassword({ email: 'naqla.auto1@example.com', password: 'Naqla-Test-2026!' });
+await b.auth.signInWithPassword({ email: 'naqla.auto2@example.com', password: 'Naqla-Test-2026!' });
+const starts = new Date(Date.now() + 11*60_000).toISOString();
+const created = await a.rpc('create_tournament', { p_name: 'invite proof cup', p_format: 'swiss', p_time_control: '5+0', p_max_players: 8, p_starts_at: starts, p_rounds: 3, p_description: null, p_registration_opens_at: null, p_visibility: 'public' });
+console.log('create', JSON.stringify(created.data), created.error?.message ?? '');
+const inv = await a.rpc('invite_friends_to_tournament', { p_tournament_id: created.data.id });
+console.log('invite', JSON.stringify(inv.data), inv.error?.message ?? '');
+const mine = await b.from('notifications').select('kind, payload, link').eq('kind','tournament_invite');
+console.log('friend notifications', JSON.stringify(mine.data), mine.error?.message ?? '');
+const again = await a.rpc('invite_friends_to_tournament', { p_tournament_id: created.data.id });
+console.log('invite again', JSON.stringify(again.data));
+fs.writeFileSync('/tmp/qa/invite.json', JSON.stringify({ id: created.data.id }));

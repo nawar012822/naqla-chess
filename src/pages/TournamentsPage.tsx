@@ -9,6 +9,7 @@ import {
   cancelTournament,
   confirmResult,
   createTournament,
+  startDueTournaments,
   finishTournament,
   generateRound,
   getTournamentDetail,
@@ -112,6 +113,9 @@ export function TournamentsPage() {
     let cancelled = false;
     setLoadCode(null);
     void (async () => {
+      // A tournament starts when its time arrives, not when someone presses a button: opening this
+      // page asks the database to start whatever is due before the list is read.
+      await startDueTournaments();
       const result = await listTournaments(scope);
       if (cancelled) return;
       if (result.ok) {
@@ -431,6 +435,7 @@ export function TournamentsPage() {
           <li>{t("tournaments.ruleWithdraw")}</li>
           <li>{t("tournaments.rulePoints")}</li>
           <li>{t("tournaments.ruleOrder")}</li>
+          <li>{t("tournaments.rulePrize")}</li>
         </ul>
       </section>
     </section>
