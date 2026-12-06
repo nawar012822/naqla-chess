@@ -1967,6 +1967,14 @@ html[data-contrast="high"] :is(.bell-button, .notif-main, .notif-delete, .notif-
 @media (prefers-reduced-motion: reduce) { .session-skeleton-bar, .session-skeleton-block { animation: none; } }
 .theme-dark .session-skeleton-bar, .theme-dark .session-skeleton-block { background: var(--paper-soft); }
 
+/* On a desktop the /play subtitle only repeats the heading, and every line above the board is
+   a line between the visitor and the board: it steps aside there too, not only on a phone. */
+@media (min-width: 641px) {
+  .play-page .content-heading { margin-bottom: 14px; }
+  .play-page .content-heading p { display: none; }
+  .play-page .content-heading h1 { margin-bottom: 0; }
+}
+
 /* Board colours (owner request): the picker shows the pair it will give you. */
 .theme-options { flex-wrap: wrap; }
 .theme-options button { display: inline-flex; align-items: center; gap: 6px; }
