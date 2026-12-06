@@ -50,3 +50,31 @@ export function hasPendingChallengeTo(
     (row) => row.status === "pending" && row.challenger_id === challengerId && row.opponent_id === opponentId,
   );
 }
+
+/** What the site knows about the other player before a rematch is offered. */
+export type RematchFriendState = {
+  friends: boolean;
+  incomingRequestId: string | null;
+  outgoingRequestId: string | null;
+  blocked: boolean;
+};
+
+/**
+ * A challenge is refused for a stranger (the default privacy is friends only), so a rematch
+ * against an invite-link opponent has to open the friendship in the same tap. The plan says
+ * exactly what has to happen first, and each step reports its own failure.
+ */
+export type RematchStep =
+  | { kind: "challenge" }
+  | { kind: "acceptThenChallenge"; requestId: string }
+  | { kind: "requestThenChallenge" }
+  | { kind: "waitingOnRequest" }
+  | { kind: "blocked" };
+
+export function planRematch(state: RematchFriendState): RematchStep {
+  if (state.blocked) return { kind: "blocked" };
+  if (state.friends) return { kind: "challenge" };
+  if (state.incomingRequestId) return { kind: "acceptThenChallenge", requestId: state.incomingRequestId };
+  if (state.outgoingRequestId) return { kind: "waitingOnRequest" };
+  return { kind: "requestThenChallenge" };
+}

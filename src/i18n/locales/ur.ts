@@ -981,6 +981,8 @@ export const ur = {
   "puzzles.reset": "پوزیشن کو دوبارہ ترتیب دیں۔",
   "puzzles.correct": "ٹھیک ہے، یہ حل ہے.",
   "puzzles.wrong": "یہ حل نہیں ہے۔",
+  "puzzles.youAreSide": "آپ {side} ہیں",
+  "puzzles.ratingFlatHint": "آپ نے اشارہ استعمال کیا، اس لیے ریٹنگ نہیں بدلی۔ اشارے کے بغیر حل کرنے سے ریٹنگ بڑھتی ہے۔",
   "puzzles.ratingNow": "آپ کی درجہ بندی",
   "puzzles.solution": "حل",
   "puzzles.showSolution": "حل دکھائیں۔",
@@ -1664,5 +1666,13 @@ export const ur = {
   "online.rematch": "دوبارہ میچ",
   "online.rematchSent": "دوبارہ میچ کی درخواست بھیج دی گئی، حریف کا انتظار ہے۔",
   "online.rematchFailed": "دوبارہ میچ کی درخواست نہیں بھیجی جا سکی۔",
+  "online.rematchRequestAndChallenge": "دوستی کی درخواست اور چیلنج ایک ساتھ بھیج دیے گئے۔",
+  "online.rematchRequestSent": "دوستی کی درخواست بھیج دی گئی۔ قبول کرنے پر چیلنج پہنچے گا۔",
+  "online.rematchWaitingRequest": "آپ کی دوستی کی درخواست ابھی زیرِ التوا ہے۔ چیلنج قبولیت کے بعد جائے گا۔",
+  "online.rematchRequestFailed": "دوستی کی درخواست نہیں بھیجی جا سکی۔ دوبارہ کوشش کریں۔",
+  "online.rematchChallengeFailed": "چیلنج نہیں بھیجا جا سکا۔ دوبارہ کوشش کریں۔",
+  "online.rematchBlocked": "آپ اس کھلاڑی کو چیلنج نہیں بھیج سکتے۔",
+  "online.inviteSignedOut": "ایک میچ کی دعوت آپ کا انتظار کر رہی ہے۔ سائن اِن کریں یا اکاؤنٹ بنائیں، ہم آپ کو واپس لے آئیں گے۔",
+  "online.inviteSignInCta": "سائن اِن ہو کر دعوت قبول کریں",
 } as const;
 

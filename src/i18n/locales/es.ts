@@ -981,6 +981,8 @@ export const es = {
   "puzzles.reset": "Restablecer posición",
   "puzzles.correct": "Bien, esa es la solución.",
   "puzzles.wrong": "Esa no es la solución.",
+  "puzzles.youAreSide": "Juegas con {side}",
+  "puzzles.ratingFlatHint": "Usaste una pista, así que tu puntuación no cambió. Resolverlo sin pista la sube.",
   "puzzles.ratingNow": "Tu calificación",
   "puzzles.solution": "Solución",
   "puzzles.showSolution": "Mostrar la solución",
@@ -1664,5 +1666,13 @@ export const es = {
   "online.rematch": "Revancha",
   "online.rematchSent": "Solicitud de revancha enviada, esperando al rival.",
   "online.rematchFailed": "No se pudo enviar la solicitud de revancha.",
+  "online.rematchRequestAndChallenge": "Solicitud de amistad y reto enviados juntos.",
+  "online.rematchRequestSent": "Solicitud de amistad enviada. El reto llegará cuando la acepte.",
+  "online.rematchWaitingRequest": "Tu solicitud de amistad sigue pendiente. El reto saldrá cuando la acepte.",
+  "online.rematchRequestFailed": "La solicitud de amistad no se envió. Inténtalo otra vez.",
+  "online.rematchChallengeFailed": "El reto no se envió. Inténtalo otra vez.",
+  "online.rematchBlocked": "No puedes enviar retos a este jugador.",
+  "online.inviteSignedOut": "Tienes una invitación a una partida esperando. Inicia sesión o crea una cuenta y te llevamos de vuelta.",
+  "online.inviteSignInCta": "Inicia sesión y acepta la invitación",
 } as const;
 

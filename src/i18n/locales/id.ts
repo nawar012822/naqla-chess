@@ -981,6 +981,8 @@ export const id = {
   "puzzles.reset": "Atur ulang posisi",
   "puzzles.correct": "Betul, itu solusinya.",
   "puzzles.wrong": "Itu bukanlah solusinya.",
+  "puzzles.youAreSide": "Kamu {side}",
+  "puzzles.ratingFlatHint": "Kamu memakai petunjuk, jadi peringkatmu tidak berubah. Menyelesaikan tanpa petunjuk menaikkannya.",
   "puzzles.ratingNow": "Peringkat Anda",
   "puzzles.solution": "Larutan",
   "puzzles.showSolution": "Tunjukkan solusinya",
@@ -1664,5 +1666,13 @@ export const id = {
   "online.rematch": "Tanding ulang",
   "online.rematchSent": "Permintaan tanding ulang terkirim, menunggu lawan.",
   "online.rematchFailed": "Permintaan tanding ulang gagal dikirim.",
+  "online.rematchRequestAndChallenge": "Permintaan teman dan tantangan terkirim bersamaan.",
+  "online.rematchRequestSent": "Permintaan teman terkirim. Tantangan datang setelah dia menerima.",
+  "online.rematchWaitingRequest": "Permintaan temanmu masih menunggu. Tantangan baru terkirim setelah dia menerima.",
+  "online.rematchRequestFailed": "Permintaan teman gagal dikirim. Coba lagi.",
+  "online.rematchChallengeFailed": "Tantangan gagal dikirim. Coba lagi.",
+  "online.rematchBlocked": "Kamu tidak bisa mengirim tantangan ke pemain ini.",
+  "online.inviteSignedOut": "Ada undangan pertandingan menunggumu. Masuk atau buat akun, kami antar kembali ke sana.",
+  "online.inviteSignInCta": "Masuk dan terima undangan",
 } as const;
 

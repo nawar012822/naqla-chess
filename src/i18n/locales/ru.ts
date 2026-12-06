@@ -981,6 +981,8 @@ export const ru = {
   "puzzles.reset": "Сбросить положение",
   "puzzles.correct": "Верно, это решение.",
   "puzzles.wrong": "Это не решение.",
+  "puzzles.youAreSide": "Вы играете за {side}",
+  "puzzles.ratingFlatHint": "Вы использовали подсказку, поэтому рейтинг не изменился. Решение без подсказки его повышает.",
   "puzzles.ratingNow": "Ваш рейтинг",
   "puzzles.solution": "Решение",
   "puzzles.showSolution": "Показать решение",
@@ -1664,5 +1666,13 @@ export const ru = {
   "online.rematch": "Реванш",
   "online.rematchSent": "Запрос на реванш отправлен, ждём соперника.",
   "online.rematchFailed": "Не удалось отправить запрос на реванш.",
+  "online.rematchRequestAndChallenge": "Запрос в друзья и вызов отправлены вместе.",
+  "online.rematchRequestSent": "Запрос в друзья отправлен. Вызов придёт, когда его примут.",
+  "online.rematchWaitingRequest": "Запрос в друзья ещё ждёт ответа. Вызов уйдёт только после согласия.",
+  "online.rematchRequestFailed": "Запрос в друзья не отправлен. Попробуй ещё раз.",
+  "online.rematchChallengeFailed": "Вызов не отправлен. Попробуй ещё раз.",
+  "online.rematchBlocked": "Этому игроку нельзя отправлять вызовы.",
+  "online.inviteSignedOut": "Тебя ждёт приглашение на партию. Войди или создай аккаунт, и мы вернём тебя к нему.",
+  "online.inviteSignInCta": "Войти и принять приглашение",
 } as const;
 

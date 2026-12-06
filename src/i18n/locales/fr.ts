@@ -981,6 +981,8 @@ export const fr = {
   "puzzles.reset": "Réinitialiser la position",
   "puzzles.correct": "C'est vrai, c'est la solution.",
   "puzzles.wrong": "Ce n'est pas la solution.",
+  "puzzles.youAreSide": "Vous jouez {side}",
+  "puzzles.ratingFlatHint": "Vous avez utilisé un indice, donc votre classement n'a pas changé. Une solution sans indice le fait monter.",
   "puzzles.ratingNow": "Votre note",
   "puzzles.solution": "Solution",
   "puzzles.showSolution": "Montrer la solution",
@@ -1664,5 +1666,13 @@ export const fr = {
   "online.rematch": "Revanche",
   "online.rematchSent": "Demande de revanche envoyée, en attente de l'adversaire.",
   "online.rematchFailed": "Impossible d'envoyer la demande de revanche.",
+  "online.rematchRequestAndChallenge": "Demande d'ami et défi envoyés ensemble.",
+  "online.rematchRequestSent": "Demande d'ami envoyée. Le défi arrivera dès qu'elle sera acceptée.",
+  "online.rematchWaitingRequest": "Ta demande d'ami est encore en attente. Le défi partira dès qu'elle sera acceptée.",
+  "online.rematchRequestFailed": "La demande d'ami n'a pas été envoyée. Réessaie.",
+  "online.rematchChallengeFailed": "Le défi n'a pas été envoyé. Réessaie.",
+  "online.rematchBlocked": "Tu ne peux pas envoyer de défi à ce joueur.",
+  "online.inviteSignedOut": "Une invitation à une partie t'attend. Connecte-toi ou crée un compte et on t'y ramène.",
+  "online.inviteSignInCta": "Connecte-toi et accepte l'invitation",
 } as const;
 

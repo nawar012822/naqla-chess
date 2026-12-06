@@ -1040,6 +1040,8 @@ export const arEG = {
   "puzzles.reset": "رجّع الموقف",
   "puzzles.correct": "صح، ده الحل.",
   "puzzles.wrong": "مش الحل الصح.",
+  "puzzles.youAreSide": "أنت {side}",
+  "puzzles.ratingFlatHint": "استخدمت تلميح، فالتقييم ما اتغيّرش. الحل من غير تلميح بيرفع تقييمك.",
   "puzzles.ratingNow": "تقييمك",
   "puzzles.solution": "الحل",
   "puzzles.showSolution": "شوف الحل واتعلم منه",
@@ -1691,6 +1693,14 @@ export const arEG = {
   "online.rematch": "ماتش تاني",
   "online.rematchSent": "طلب الماتش التاني اتبعت، مستني الخصم.",
   "online.rematchFailed": "مقدرناش نبعت طلب الماتش التاني.",
+  "online.rematchRequestAndChallenge": "بعتناله طلب صداقة وتحدي مع بعض.",
+  "online.rematchRequestSent": "بعتناله طلب صداقة. التحدي هيوصله أول ما يقبل.",
+  "online.rematchWaitingRequest": "طلب الصداقة لسه مستني قبول. التحدي مش هيوصل غير بعدها.",
+  "online.rematchRequestFailed": "طلب الصداقة مش اتبعت. جرّب تاني.",
+  "online.rematchChallengeFailed": "التحدي مش اتبعت. جرّب تاني.",
+  "online.rematchBlocked": "مش هينفع تبعت تحديات للاعب ده.",
+  "online.inviteSignedOut": "في دعوة مباراة مستنياك. سجّل دخولك أو اعمل حساب، وهنرجعك للدعوة على طول.",
+  "online.inviteSignInCta": "سجّل دخولك واقبل الدعوة",
 } as const;
 
 export type MessageKey = keyof typeof arEG;

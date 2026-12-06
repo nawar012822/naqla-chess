@@ -419,7 +419,7 @@ function SolveView({
   const [hintLevel, setHintLevel] = useState<0 | 1 | 2>(0);
   const [recorded, setRecorded] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
-  const [outcome, setOutcome] = useState<{ before: number; after: number; delta: number; rated: boolean } | null>(null);
+  const [outcome, setOutcome] = useState<{ before: number; after: number; delta: number; rated: boolean; hints: number } | null>(null);
   const game = useMemo(() => new Chess(state.fen), [state.fen]);
   const hint = hintLevel === 0 || state.status !== "solving" ? null : hintFor(puzzle, hintLevel === 1 ? 1 : 2);
 
@@ -434,7 +434,7 @@ function SolveView({
     setRecorded(true);
     const before = rating;
     const result = onAttempt(solved, hintsUsed);
-    setOutcome({ before, after: result.rating, delta: result.delta, rated: result.rated });
+    setOutcome({ before, after: result.rating, delta: result.delta, rated: result.rated, hints: hintsUsed });
   }
 
   useEffect(() => {
@@ -482,6 +482,13 @@ function SolveView({
       </div>
       <p className="puzzle-solve-goal">{puzzle.goal[locale]}</p>
 
+      {/* The same turn chip the online board shows, in the same place: above the board. A newcomer
+          has to know which side they are solving and that it is their move. */}
+      <p className="online-status online-status-mine puzzle-turn" role="status" aria-live="polite">
+        {t("puzzles.youAreSide", { side: solverColor(puzzle) === "w" ? t("play.white") : t("play.black") })}
+        {state.status === "solving" ? ` · ${t("online.yourMove")}` : ""}
+      </p>
+
       <div className="puzzle-board">
         <Board
           board={game.board()}
@@ -520,6 +527,9 @@ function SolveView({
             {t("puzzles.ratingNow")}: {outcome ? outcome.before : rating}
             {outcome && outcome.rated ? ` → ${outcome.after} (${outcome.delta > 0 ? "+" : ""}${outcome.delta})` : ""}
           </p>
+          {outcome && outcome.rated && outcome.delta === 0 && outcome.hints > 0 && (
+            <p className="puzzle-note">{t("puzzles.ratingFlatHint")}</p>
+          )}
           <p className="puzzle-explain">{puzzle.explain[locale]}</p>
           <div className="puzzle-actions">
             {next && <button type="button" className="primary-button" onClick={() => onNext(next)}>{t("puzzles.next")}</button>}

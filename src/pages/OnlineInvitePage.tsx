@@ -100,8 +100,12 @@ export function OnlineInvitePage({ code }: { code: string }) {
 
       {ready && !userId && (
         <div className="online-lobby-panel">
-          <p className="online-lobby-note">{t("online.signInFirst")}</p>
-          <p><Link className="primary-button" to="/account">{t("online.signIn")}</Link></p>
+          <p className="online-lobby-note">{t("online.inviteSignedOut")}</p>
+          <p>
+            <Link className="primary-button" to={"/account?next=" + encodeURIComponent("/play/online/invite/" + code)}>
+              {t("online.inviteSignInCta")}
+            </Link>
+          </p>
         </div>
       )}
 
