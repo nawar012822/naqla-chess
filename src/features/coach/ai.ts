@@ -25,6 +25,18 @@ const REQUEST_TIMEOUT_MS = 12_000;
 
 type CoachResponse = { text?: string; label?: string; model?: string; error?: string };
 
+/**
+ * The model writes markdown out of habit, and this panel shows plain text: without this the
+ * backticks around a move name land on the page as characters. Only the markers are dropped; the
+ * model's words are not touched.
+ */
+function plainText(text: string): string {
+  return text
+    .replace(/[`*]/g, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
 export async function requestExplanation(facts: CoachFacts): Promise<ExplanationResult> {
   const client = await supabaseClient();
   if (!client) return { kind: "signed-out" };
@@ -51,7 +63,7 @@ export async function requestExplanation(facts: CoachFacts): Promise<Explanation
   }
 
   if (response.ok && typeof body.text === "string" && body.text.trim().length > 0) {
-    return { kind: "ok", text: body.text.trim(), label: body.label ?? "AI", model: body.model ?? "" };
+    return { kind: "ok", text: plainText(body.text), label: body.label ?? "AI", model: body.model ?? "" };
   }
   if (response.status === 401) return { kind: "signed-out" };
   if (response.status === 503 && body.error === "no-provider") return { kind: "no-provider" };
