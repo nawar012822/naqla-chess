@@ -7,6 +7,7 @@ import { BadgesBlock } from "../components/profile/BadgesBlock.tsx";
 import { loadLearningLevel, shownLevel } from "../features/profile/learningLevel.ts";
 import { lessonCountText } from "../features/profile/counts.ts";
 import { PrivacyPanel } from "../components/PrivacyPanel.tsx";
+import { EmptyState } from "../components/EmptyState.tsx";
 import { ProfileEditor } from "../components/ProfileEditor.tsx";
 import { RoleBadge } from "../components/RoleBadge.tsx";
 import { SavedReviews } from "../components/SavedReviews.tsx";
@@ -220,7 +221,7 @@ export function ProfilePage() {
             </p>
           </>
         ) : (
-          <p className="panel-empty">{t("perf.empty")}</p>
+          <EmptyState body={t("perf.empty")} action={{ label: t("empty.profileAction"), to: "/coach" }} />
         )}
       </section>
 

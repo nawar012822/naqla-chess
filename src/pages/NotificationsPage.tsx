@@ -3,6 +3,7 @@ import { useI18n } from "../i18n/index.tsx";
 import { Link, useRouter } from "../lib/router.tsx";
 import { PageHeading } from "../components/PageHeading.tsx";
 import { NotificationSettings } from "../components/NotificationSettings.tsx";
+import { EmptyState } from "../components/EmptyState.tsx";
 import { useNotifications } from "../features/notifications/useNotifications.ts";
 import { renderNotification, safeLink } from "../features/notifications/format.ts";
 import { categories, type AppNotification, type NotificationCategory } from "../features/notifications/types.ts";
@@ -70,7 +71,15 @@ export function NotificationsPage() {
           ) : n.failed ? (
             <div className="notif-empty"><p>{t("notif.loadFailed")}</p><button type="button" className="secondary-button" onClick={() => void n.reload()}>{t("notif.retry")}</button></div>
           ) : shown.length === 0 ? (
-            <div className="notif-empty"><p>{n.items.length === 0 ? t("notif.empty") : t("notif.emptyFilter")}</p></div>
+            n.items.length === 0 ? (
+              <EmptyState
+                title={t("notif.empty")}
+                body={t("empty.notifWhy")}
+                action={{ label: t("empty.playGame"), to: "/play/online" }}
+              />
+            ) : (
+              <div className="notif-empty"><p>{t("notif.emptyFilter")}</p></div>
+            )
           ) : (
             <ul className="notif-list" aria-label={t("notif.title")}>
               {shown.map((item) => {

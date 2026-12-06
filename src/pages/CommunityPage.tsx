@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { PageHeading } from "../components/PageHeading.tsx";
+import { EmptyState } from "../components/EmptyState.tsx";
 import { Link } from "../lib/router.tsx";
 import { pathForPlayer } from "../lib/routes.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
@@ -279,6 +280,7 @@ export function CommunityPage() {
       {signedIn ? (
         <form className="composer" onSubmit={(event) => void publish(event)}>
           <textarea
+            id="community-composer"
             className="import-input composer-text"
             value={body}
             onChange={(event) => setBody(event.target.value)}
@@ -346,7 +348,16 @@ export function CommunityPage() {
       {notice && <p className="account-notice" role="status">{notice}</p>}
       {error && <p className="import-error" role="alert">{t(errorKey[error])}</p>}
       {posts === null && <p className="account-note">{t("community.loading")}</p>}
-      {posts !== null && posts.length === 0 && !error && <p className="tournament-empty">{t("community.empty")}</p>}
+      {posts !== null && posts.length === 0 && !error && (
+        <EmptyState
+          title={t("community.empty")}
+          body={t("empty.communityWhy")}
+          action={{
+            label: t("empty.communityAction"),
+            onClick: () => document.getElementById("community-composer")?.focus(),
+          }}
+        />
+      )}
 
       <ul className="post-list">
         {(posts ?? []).map((post) => (

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { PageHeading } from "../components/PageHeading.tsx";
+import { EmptyState } from "../components/EmptyState.tsx";
 import { Link } from "../lib/router.tsx";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { loadMyRoles, type StaffRole } from "../features/admin/owner.ts";
@@ -101,6 +102,16 @@ export function TournamentsPage() {
   const [showForm, setShowForm] = useState(false);
   const [reload, setReload] = useState(0);
   const [myRunning, setMyRunning] = useState<TournamentRow[]>([]);
+
+  // Each empty tab offers the one action that fills it: another tab that has cups, or a game that
+  // earns a cup. Nothing here invents a tournament.
+  const emptyAction: Record<TournamentScope, { label: string; to?: string; onClick?: () => void }> = {
+    open: { label: t("empty.tournamentsSeeUpcoming"), onClick: () => setScope("upcoming") },
+    upcoming: { label: t("empty.tournamentsSeeOpen"), onClick: () => setScope("open") },
+    running: { label: t("empty.tournamentsSeeOpen"), onClick: () => setScope("open") },
+    past: { label: t("empty.playGame"), to: "/play/online" },
+    mine: { label: t("empty.tournamentsSeeOpen"), onClick: () => setScope("open") },
+  };
 
   const signedIn = auth.status === "signedIn";
 
@@ -355,7 +366,7 @@ export function TournamentsPage() {
       {rows === null && <p className="account-note">{t("tournaments.loading")}</p>}
 
       {rows !== null && rows.length === 0 && !loadCode && (
-        <p className="tournament-empty">{t(emptyKey[scope])}</p>
+        <EmptyState title={t(emptyKey[scope])} action={emptyAction[scope]} />
       )}
 
       <ul className="tournament-list">
