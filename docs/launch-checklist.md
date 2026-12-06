@@ -159,6 +159,17 @@ All of these are additive and safe to re-run; each is applied to the live projec
 1. GitHub token with the `workflow` scope (and Actions read) for the CI jobs in `docs/ci/ci.yml.proposed`, and for the one-line Chromium install step in `.github/workflows/ci.yml`.
 2. Cloudflare Turnstile widget (optional but recommended before opening sign-up).
 3. Turn email confirmation back on, with free SMTP (Brevo or similar).
+   Until then every auth email goes out through Supabase's built-in mailer, which is capped at
+   2 messages an hour for the whole project (`rate_limit_email_sent` = 2) and cannot be raised:
+   the Management API refuses with "Custom SMTP required to configure SMTP_SENDER_NAME or
+   RATE_LIMIT_EMAIL_SENT. Missing SMTP_ADMIN_EMAIL, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS
+   fields." That cap is invisible while `mailer_autoconfirm` is on, because signup then sends
+   nothing; it bites the moment confirmation is on or more than two people ask for a password
+   reset in the same hour. Upgrade path, in order: a verified sending domain on a free SMTP
+   provider (Resend 3k/month, Brevo 300/day, Mailgun free trial) entered in Supabase Auth ->
+   Emails -> SMTP settings with the provider's own credentials, then raise
+   `rate_limit_email_sent` to something like 30. Nothing in the app code changes: signup,
+   confirmation resend and password reset already go through Supabase Auth.
 4. Final domain (SEO, redirects, share previews all depend on it).
 5. Confirm the proposed retention and response-time targets, and a real contact address.
 6. A free uptime service account for availability alerts, or a runner we control.
