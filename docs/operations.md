@@ -18,19 +18,37 @@ Everything here uses free tools. Nothing in it needs a paid plan.
 - Sign-in, sign-up, OTP and token limits are enforced by Supabase Auth for every client (Authentication, Rate Limits). The email-sending limit is low (2 per hour) until custom SMTP is set up.
 - Password minimum is 8 characters (Supabase Auth setting and the forms).
 
+## Monitoring: is the site up, and is it erroring?
+
+    node scripts/health-check.mjs
+
+Six checks, no dependencies, exit 0 when everything passes and 1 when anything fails. It checks that the site answers, that a deep route answers (the app shell is served for it), that the hashed asset files the page references actually load, that the security policy header is served, that the database answers the same query the app makes (when `SUPABASE_URL` and `SUPABASE_ANON_KEY` are set), and how many client errors the last hour has seen (when `SUPABASE_ACCESS_TOKEN` and `SUPABASE_PROJECT_REF` are set, budget 25 by default). Each failing line names what broke.
+
+Proven on 2026-12-06: it passes against the live site and fails with three named lines against a deliberately broken copy (a 500 deep route, a 404 asset, no security policy). `tests/health-check.test.mjs` keeps both directions honest.
+
+What runs it today: nothing automatic. A free external uptime monitor pointed at `https://naqla-chess-test.pages.dev/` is the cheapest real alert and needs an account the owner would have to create; a scheduled runner inside our own infrastructure needs either a Cloudflare cron credential or a GitHub token with `workflow` scope, and we have neither. Until one of those exists, the honest position is that a person has to run the command above, so a site that is down is noticed only when someone looks.
+
 ## Backups
+
+### What this backup does not cover, in plain words
+
+`auth.users` and storage objects are not in it. A database loss therefore means every login is gone and every avatar and community image with it, and people have to register again: the profile rows survive but point at user ids that no longer exist. Neither is `push_config`, a secret, which is skipped on purpose.
+
+A backup that sits only on the machine that took it is not a disaster-recovery backup, which is what this one is today. Nothing takes it on a schedule: there is no cron, so the newest backup is only as new as the last time a person ran it. Where backups live, and whether to pay for Supabase's own daily backups, is the owner's decision, not something this repo can settle.
+
+### The one command that takes and verifies a backup
 
 Run from a trusted machine, not from CI logs:
 
-    SUPABASE_ACCESS_TOKEN=<token with database read> SUPABASE_PROJECT_REF=kitkcnprrplukogmyddk npm run backup
+    SUPABASE_ACCESS_TOKEN=<token with database read> SUPABASE_PROJECT_REF=kitkcnprrplukogmyddk npm run backup && npm run restore-check -- "backups/$(ls -t backups | head -1)"
+
+That takes the backup and immediately restores it into a scratch database, so it prints either the row counts that matched or the mismatch. If it does not say the counts matched, there is no backup.
 
 It reads every public table and writes `backups/<timestamp>/` with `schema.json`, `policies.json`, `functions.json`, `data/<table>.json` and `manifest.json` (row counts and sha256 per file). `push_config` (a secret) is never written. The folder is git-ignored. It holds personal data: keep it private, never commit it, never put it on a public link.
 
-Not included: `auth.users` (emails, password hashes) and storage files (profile pictures). For a complete dump, use the Supabase connection string (Project Settings, Database) with `pg_dump`:
+Not included, as above: `auth.users` (emails, password hashes) and storage files (profile pictures).
 
-    pg_dump "$DATABASE_URL" --schema=public --schema=auth --no-owner -Fc -f naqla-full.dump
-
-Keep the connection string out of chat, the repo and shell history.
+A complete dump needs `pg_dump` with the database connection string, which means the owner handing over the database password. That has not been asked for and is not the plan today; the honest position is that this JSON backup is what we have, and the two gaps above are what it costs.
 
 Suggested rhythm: one backup before every database migration, and a weekly one while the site is in use. Keep the last 4.
 
@@ -40,16 +58,16 @@ Suggested rhythm: one backup before every database migration, and a weekly one w
 
 It builds an empty in-memory Postgres (PGlite, runs locally), recreates every table, loads every file, then compares each table's row count and each file's checksum with the manifest. It exits non-zero on any mismatch. Run it right after each backup: a backup that was never restored is not a backup.
 
-Last verified: 2026-12-05, 46 tables, 360 rows, all counts and checksums matched.
+Last verified: 2026-12-06 03:19 UTC against production: 52 tables, 1032 rows, all counts and checksums matched, and a spot check of four profiles, three tournaments and the puzzle count agreed with live. That backup was also checked row by row against live data, not only against its own manifest.
 
 ### Restoring for real
 
 Only with the owner's approval, and only into a new or emptied project, never over live data without a fresh backup of the live data first.
 
-1. Make a fresh backup of the current state.
+1. Make a fresh backup of the current state with the one command above.
 2. Create the schema from the SQL files in `docs/` (and `docs/sql`, `docs/migrations`) in order, or from a `pg_dump` custom dump with `pg_restore`.
 3. Load the rows: for each `data/<table>.json`, `insert into public.<table> select * from jsonb_populate_recordset(null::public.<table>, '<file contents>'::jsonb)`.
-4. Re-create auth users from the full dump (the JSON backup has no auth data), then compare counts with `manifest.json`.
+4. Re-create auth users by hand: the JSON backup has no auth data, so every account has to be invited again and its new user id matched to the surviving profile row.
 5. Run the RLS suite (below) and the smoke test before pointing the site at it.
 
 ## Row level security
