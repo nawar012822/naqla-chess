@@ -106,6 +106,27 @@ Limits: 30 reports a minute for the whole site, the same error on the same page 
 
 So a launch checklist may only claim browser coverage for a machine where `npx playwright install chromium` has actually run.
 
+## Load: what breaks first, and at what number
+
+    npm run build
+    npx vite preview --port 4173 &
+    node scripts/load-test.mjs --levels 10,25,50,100 --seconds 5
+
+No dependencies. It keeps N requests in flight against four real routes and reports requests, failures, p50 and p95 per level, then states the highest clean throughput, the worst clean p95, and the first level that produced a failure.
+
+Measured 2026-12-06 on this build, on one development machine against `vite preview` (so: this machine serving the built files, not Cloudflare, not a phone on 4G):
+
+| concurrent | requests | failed | p50 | p95 | throughput |
+| --- | --- | --- | --- | --- | --- |
+| 10 | 3820 | 0 | 10 ms | 29 ms | 764/s |
+| 25 | 6570 | 0 | 16 ms | 41 ms | 1314/s |
+| 50 | 6547 | 0 | 34 ms | 72 ms | 1309/s |
+| 100 | 6694 | 0 | 74 ms | 113 ms | 1339/s |
+
+Nothing broke at 100 concurrent. That is a statement about static file serving on one machine, and the honest reading is that page loads will not be the ceiling: Cloudflare serves static assets with no request charge and no meaningful limit on the free plan, and Pages Functions bill against the Workers free quota of 100,000 requests a day (developers.cloudflare.com/workers/platform/pricing).
+
+**What breaks first is the database write path, one request per move.** Every online move is a Postgres call, so concurrent games are concurrent writes on a free-tier project, and that is the number that matters for a hundred reviewers playing at once. It is not measured yet: the anonymous key cannot read `puzzles` at all (`PostgREST; error=42501`, which is the RLS doing its job), so the measurement needs a signed-in test account and a script that plays the move RPC under load. Until that runs, no one should claim a concurrent-game number.
+
 ## Incident steps
 
 1. Site broken after a deploy: Cloudflare Pages, Deployments, roll back to the last good one.
