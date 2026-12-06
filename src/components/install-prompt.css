@@ -1,0 +1,28 @@
+/* The install offer: one compact strip in the page flow, under the header. It never floats over
+   the board, a game, or a form, and at phone width it stays a single row. */
+.install-prompt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px max(4vw, 18px);
+  border-bottom: 1px solid var(--line);
+  background: var(--green-soft);
+  color: var(--ink);
+}
+.install-prompt-body { flex: 1 1 auto; min-width: 0; }
+.install-prompt-body b { display: block; font-size: 12px; line-height: 1.5; }
+.install-prompt-body p { margin: 1px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+.install-prompt-accept { flex: 0 0 auto; min-height: 40px; padding-inline: 16px; font-size: 11px; }
+.install-prompt-close {
+  flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--paper); color: var(--muted);
+  font-size: 17px; line-height: 1;
+}
+
+@media (max-width: 420px) {
+  /* Phone: the same row, tighter, and the explanation drops to one short line. */
+  .install-prompt { gap: 8px; padding: 8px max(4vw, 14px); }
+  .install-prompt-body p { font-size: 10px; }
+  .install-prompt-accept { min-height: 38px; padding-inline: 12px; }
+  .install-prompt-close { width: 38px; height: 38px; }
+}
