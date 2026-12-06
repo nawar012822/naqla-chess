@@ -5,6 +5,8 @@ seen the project: what the product is, how it is built and deployed, what actual
 does not, and how to check any claim in it yourself. Every fact below names the file it came from.
 Where a fact could not be established, the line says so instead of guessing.
 
+Arabic edition, written against the same live system for the receiving company: `docs/handover-ar.md`.
+
 ---
 
 ## 1. What it is
@@ -157,7 +159,7 @@ observed on `naqla-chess-test.pages.dev` on 2026-12-06.
 
 ```
 npm install
-npm test          # the unit and integration suite, 65 test files
+npm test          # the unit and integration suite, 69 test files
 npm run typecheck # tsc --noEmit
 npm run build     # the production bundle, exactly what Cloudflare builds
 ```
@@ -165,10 +167,10 @@ npm run build     # the production bundle, exactly what Cloudflare builds
 Those four commands are the whole of `.github/workflows/ci.yml`, in that order, so running them on a
 commit reproduces the workflow. Because the Actions API is unreadable with the available token (see
 section 4), a local run of exactly these steps is the evidence that a commit is green. On 2026-12-06
-at commit `a3a36f9` and again at `239e9f5`: `npm install` exit 0, `npm run typecheck` exit 0,
-`npm run build` exit 0, `npm test` exit 0 with 328 tests passing and none failing. The suite is
-larger than one sandbox command may run, so it was run in three batches of test files — 164, 95 and
-69 tests — each exit 0. `tests/render-smoke.test.mjs` needs Playwright's browsers and skips cleanly
+at commit `7d25ca7`: `npm install` exit 0, `npm run typecheck` exit 0, `npm run build` exit 0,
+`npm run test:ci` exit 0 with 440 tests passing and none failing across 69 test files. The suite is
+larger than one sandbox command may run, so `npm run test:ci` (`scripts/run-test-chunks.mjs`) runs
+the same files in seven chunks, each exit 0. `tests/render-smoke.test.mjs` needs Playwright's browsers and skips cleanly
 where they are not installed, which is the case in the agent sandbox.
 
 Other checks worth knowing:
