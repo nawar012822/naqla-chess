@@ -84,10 +84,10 @@ function FreshToast() {
 
 export function NotificationBell() {
   const { t, locale } = useI18n();
-  const { signedIn, userId, unread } = useNotifications();
+  const { userId, unread } = useNotifications();
   useLearningReminder(userId);
   useTournamentReminders(userId);
-  if (!signedIn) return null;
+  // The bell stays visible in every state; only the number on it depends on unread notifications.
   const label = unread > 0 ? t("notif.bellUnread", { count: formatNumber(locale, unread) }) : t("notif.bell");
   return (
     <>
