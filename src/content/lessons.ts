@@ -1413,11 +1413,17 @@ const advancedLessons: Lesson[] = [
     practice: {
       fen: "7k/pp3pp1/7p/8/8/8/PP3PPP/3R2K1 w - - 0 1",
       solutions: ["Rd7"],
-      prompt: { "ar-EG": "دور الأبيض. اطلع بالرخ لصف بيادق الأسود وهاجم أكتر من بيدق.", en: "White to move. Take the rook up to the row of the black pawns and attack more than one." },
-      hint: { "ar-EG": "الرخ على عمود d. اطلع لحد الصف السابع.", en: "The rook is on the d-file. Go up to the seventh row." },
+      prompt: {
+        "ar-EG": "دور الأبيض. الرخ على d1 ومش بيهدد ولا بيدق. لاقي المربع اللي يخلي الرخ يهدد أكتر من بيدق في نقلة واحدة.",
+        en: "White to move. The rook on d1 threatens no pawn at all. Find the square where it hits more than one pawn in a single move.",
+      },
+      hint: {
+        "ar-EG": "شوف الصف اللي واقف عليه بيادق الخصم، وشوف الرخ يقدر يوصل له من العمود d.",
+        en: "Look at the row the enemy pawns stand on, and at what the rook can reach up the d-file.",
+      },
       expect: "any",
       gain: { "ar-EG": "الرخ على d7: بيهدد بيدقين في نفس الوقت، وواحد منهم هيتاخد.", en: "The rook on d7 threatens two pawns at once, and one of them is coming off." },
-      why: { "ar-EG": "الرخ في مكانه مش بيهدد حاجة. الصف السابع هو اللي فيه بيادق الخصم.", en: "The rook where it stands threatens nothing. The seventh rank is where the enemy pawns are." },
+      why: { "ar-EG": "الرخ في مكانه مش بيهدد حاجة، ولو طلع صف أقل مش هيوصل للبيادق. الصف السابع هو اللي فيه بيادق الخصم.", en: "Where it stands the rook threatens nothing, and a row lower does not reach the pawns. The seventh row is where the enemy pawns are." },
     },
   },
   {
