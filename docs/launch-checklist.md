@@ -126,6 +126,7 @@ before opening sign-up, not after.
 | Rollback plan | partial | Cloudflare Pages rollback described in `docs/operations.md`. Never exercised. |
 | Setup documented | partial | `README.md`, `docs/operations.md`, `docs/accounts.md`, `docs/architecture.md`. Env variable list for Pages not consolidated. |
 | Developer and admin guide | partial | Process docs exist; no admin user guide. |
+| Arabic-Indic decimals in copy | done | The UI font has no glyph for U+066B ARABIC DECIMAL SEPARATOR: it renders as nothing, so "٠٫٥" reads as "٠٥", and a trailing period on an RTL line floats to the left end. Any Arabic-Indic decimal must use a plain point (U+002E) and must not leave a period at the end of the line. Fixed for the tournament scoring rule in 28aaf0c. |
 | Periodic performance and security review | open | Today's security pass is the first. |
 
 ## 11. Launch decision
