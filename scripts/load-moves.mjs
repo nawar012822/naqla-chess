@@ -90,9 +90,19 @@ async function api(body, token) {
 async function openGames(host, guest, count) {
   const games = [];
   for (let index = 0; index < count; index += 1) {
-    const invite = await api({ action: "invite-create", category: "blitz", initialMs: INITIAL_MS, incrementMs: 0, rated: false }, host.token);
+    // Opening a game is setup, not the thing being measured: wait out a refusal rather than
+    // reporting it as a failure of the move path.
+    const retry = async (payload, token) => {
+      for (let attempt = 0; attempt < 4; attempt += 1) {
+        const result = await api(payload, token);
+        if (result.status !== 429) return result;
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+      }
+      return api(payload, token);
+    };
+    const invite = await retry({ action: "invite-create", category: "blitz", initialMs: INITIAL_MS, incrementMs: 0, rated: false }, host.token);
     if (!invite.ok) throw new Error(`invite-create failed: ${invite.status} ${JSON.stringify(invite.body).slice(0, 200)}`);
-    const accepted = await api({ action: "invite-accept", code: invite.body.code }, guest.token);
+    const accepted = await retry({ action: "invite-accept", code: invite.body.code }, guest.token);
     if (!accepted.ok) throw new Error(`invite-accept failed: ${accepted.status} ${JSON.stringify(accepted.body).slice(0, 200)}`);
     games.push({ id: accepted.body.gameId, host, guest, chess: new Chess() });
   }

@@ -144,6 +144,21 @@ Measured 2026-12-06 against the live site, from one client address:
 
 That matters for a room full of people: if a company's reviewers sit behind one office address, they share a single bucket of 120 moves a minute for everybody in the building, so the third or fourth simultaneous game starts getting refusals. The fix is to key the limiter on the signed-in user when there is one and fall back to the address, which is a change to a security control and needs the owner's agreement.
 
+### After the fix: the same tests again
+
+The limiter now counts a request against the signed-in person (`limiterKey` in `src/lib/ratelimit.ts`, used by `functions/api/_middleware.ts`); the numeric limits are unchanged, and a missing, expired or junk token still counts against the address. Verified live on 2026-12-06 after the deploy:
+
+| what | before | after |
+| --- | --- | --- |
+| 15 concurrent games from one address | 8 of 90 moves refused (429) | 0 of 90 |
+| 20 concurrent games from one address | 156 of 160 refused (429) | 0 of 120 |
+| one signed-in user, 130 requests in a burst | refused past 120 | refused past 118 (12 of 130) |
+| two signed-in users, 80 requests each, one address | the address bucket filled and refused | 160 of 160 served |
+
+The last two rows are the point: many people behind one address no longer share a bucket, and the cap still bites for a single person, so nothing was loosened.
+
+At 40 concurrent games driven by only two accounts (20 games each, about 720 moves a minute per account) 43 of 240 moves were still refused - all of them the per-user cap, which is 2 moves a second, far past anything a person does while playing one game. **Open:** a hundred *distinct* people behind one office address was not tested, because it needs about a hundred accounts; the per-person keying is what makes that case different from the measured one.
+
 Two honest limits of these numbers: they come from one client address on one machine, so the absolute latencies include this network's distance to Cloudflare (roughly 0.9 s per move even at 5 games), and they do not measure many *different* addresses. The database ceiling itself is still unknown; the limiter refuses long before the database is stressed.
 
 ## Incident steps
