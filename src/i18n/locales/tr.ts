@@ -419,7 +419,7 @@ export const tr = {
   "home.lessonKicker": "Akademiden",
   "home.lessonTitle": "İlk dersle başla",
   "home.lessonMinutes": "{n} dk",
-  "home.lessonCount": "5 seviyede {n} ders",
+  "home.lessonCount": "akademide {n} ders",
   "home.lessonCta": "Dersi aç",
   "home.coachKicker": "Koç ve analiz",
   "home.coachTitle": "Sadece oynama: her hamleyi anla.",

@@ -419,7 +419,7 @@ export const fr = {
   "home.lessonKicker": "De l'académie",
   "home.lessonTitle": "Commencez par la première leçon",
   "home.lessonMinutes": "{n} min",
-  "home.lessonCount": "{n} leçons sur 5 niveaux",
+  "home.lessonCount": "{n} leçons dans l'académie",
   "home.lessonCta": "Ouvrir la leçon",
   "home.coachKicker": "Entraîneur et analyse",
   "home.coachTitle": "Ne jouez pas seulement : comprenez chaque coup.",

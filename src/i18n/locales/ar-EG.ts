@@ -464,7 +464,7 @@ export const arEG = {
   "home.lessonKicker": "من الأكاديمية",
   "home.lessonTitle": "ابدأ من أول درس",
   "home.lessonMinutes": "{n} دقايق",
-  "home.lessonCount": "{n} درس على 5 مستويات",
+  "home.lessonCount": "{n} درس في الأكاديمية",
   "home.lessonCta": "افتح الدرس",
   "home.coachKicker": "المدرب والتحليل",
   "home.coachTitle": "مش بس تلعب، افهم كل نقلة.",
