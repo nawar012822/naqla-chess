@@ -1,0 +1,36 @@
+/* The about page. Short lines, one honest note, and no surface that pretends to be a dashboard.
+   Only existing tokens are used, so the page follows the site's palette and the dark theme. */
+.about-page { max-width: 900px; }
+.about-body { display: grid; gap: 26px; max-width: 720px; }
+.about-body h2 { margin: 0 0 8px; font-size: 16px; }
+.about-body p { margin: 0 0 9px; font-size: 13px; line-height: 2.05; color: var(--muted); }
+.about-body p:last-child { margin-bottom: 0; }
+.about-body a { color: var(--green); font-weight: 800; text-decoration: none; }
+.about-body a:hover { text-decoration: underline; }
+
+/* The one thing the site is not: set apart so it reads as a statement, not a footnote. */
+.about-note {
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--green);
+  border-radius: 16px;
+  background: var(--paper);
+  padding: 15px 17px;
+}
+.about-note p { color: var(--ink); }
+
+.about-limits { margin: 0; padding-inline-start: 18px; display: grid; gap: 9px; }
+.about-limits li { font-size: 13px; line-height: 2.05; color: var(--muted); }
+
+.about-contact { display: grid; gap: 4px; }
+
+.about-links {
+  display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 30px;
+  padding-top: 18px; border-top: 1px solid var(--line);
+}
+.about-links a { color: var(--green); font-size: 11px; font-weight: 800; text-decoration: none; }
+.about-links a:hover { text-decoration: underline; }
+
+@media (max-width: 420px) {
+  .about-body { gap: 22px; }
+  .about-note { padding: 13px 14px; }
+}

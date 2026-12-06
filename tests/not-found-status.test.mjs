@@ -7,7 +7,7 @@ const html = () => new Response("<html><body>not found</body></html>", { status:
 const call = (path, response = html(), method = "GET") => onRequest({ request: new Request("https://naqla-chess-test.pages.dev" + path, { method }), next: async () => response });
 
 test("addresses the app does not know are not routes", () => {
-  for (const path of ["/no-such-page", "/about", "/u/ahmad", "/play/online/not-a-game/extra"]) {
+  for (const path of ["/no-such-page", "/about-us", "/u/ahmad", "/play/online/not-a-game/extra"]) {
     assert.equal(matchRoute(path).route.id, "notFound", path + " must not match a route");
   }
 });
@@ -28,7 +28,7 @@ test("an unmatched page answers 404 while a known page answers 200", async () =>
 });
 
 test("a HEAD request gets the 404 status and no body", async () => {
-  const head = await call("/about", html(), "HEAD");
+  const head = await call("/no-such-page", html(), "HEAD");
   assert.equal(head.status, 404);
   assert.equal(await head.text(), "");
 });

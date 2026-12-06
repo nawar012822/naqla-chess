@@ -7,6 +7,7 @@ export function Footer({ version }: { version: string }) {
     <footer className="site-footer">
       <div className="footer-brand"><span>{t("brand.name")}</span><p>{t("footer.tagline")}</p></div>
       <nav className="footer-links" aria-label={t("nav.main")}>
+        <Link to="/about">{t("about.nav")}</Link>
         <Link to="/privacy">{t("legal.privacy")}</Link>
         <Link to="/terms">{t("legal.terms")}</Link>
         <Link to="/licenses">{t("legal.licenses")}</Link>

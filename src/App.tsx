@@ -5,6 +5,7 @@ import { usePageMeta } from "./lib/seo.ts";
 import { Header } from "./components/Header.tsx";
 import { EmailVerifyBanner } from "./components/EmailVerifyBanner.tsx";
 import { AnnouncementBanner } from "./components/AnnouncementBanner.tsx";
+import { InstallPrompt } from "./components/InstallPrompt.tsx";
 import { MaintenanceBanner } from "./components/MaintenanceBanner.tsx";
 import { usePublicSettings, isOn } from "./features/settings/public.ts";
 import { useAuth } from "./features/auth/useAuth.ts";
@@ -37,6 +38,7 @@ import { SettingsPage } from "./pages/SettingsPage.tsx";
 import { NotificationsPage } from "./pages/NotificationsPage.tsx";
 import { AdminPage } from "./pages/AdminPage.tsx";
 import { LegalPage } from "./pages/LegalPage.tsx";
+import { AboutPage } from "./pages/AboutPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
 import type { RouteId } from "./lib/routes.ts";
 import { useEffect } from "react";
@@ -82,6 +84,7 @@ function RouteView({ id, params }: { id: RouteId; params: Record<string, string>
     case "settings": return <SettingsPage />;
     case "notifications": return <NotificationsPage />;
     case "admin": return <AdminPage />;
+    case "about": return <AboutPage />;
     case "privacy": return <LegalPage kind="privacy" />;
     case "terms": return <LegalPage kind="terms" />;
     case "licenses": return <LegalPage kind="licenses" />;
@@ -118,6 +121,7 @@ export default function App() {
       <EmailVerifyBanner />
       <MaintenanceBanner />
       <AnnouncementBanner />
+      <InstallPrompt />
       <main className="page-wrap" id="main-content" tabIndex={-1}>
         <RouteView id={route.id} params={params} />
       </main>
