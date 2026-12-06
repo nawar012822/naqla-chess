@@ -1416,7 +1416,7 @@ export const es = {
   "notif.message.body": "{name} te envió un mensaje.",
   "notif.tournament_started.title": "Torneo iniciado",
   "notif.tournament_invite.title": "Invitación a un torneo",
-  "notif.tournament_invite.body": "{from} te invitó a {tournament}.",
+  "notif.tournament_invite.body": "{name} te invitó a {tournament}.",
   "notif.tournament_started.body": "{tournament} ha comenzado. Ve a jugar.",
   "notif.tournament_reminder.title": "Torneo pronto",
   "notif.tournament_reminder.body": "{tournament} comienza pronto.",

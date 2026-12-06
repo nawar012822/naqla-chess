@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import { supabaseClient } from "../../lib/supabase.ts";
 import type { Color, GameResult, GameStatus, ResultReason } from "./rules.ts";
+import { createGameChannel, removeGameChannel, type RealtimeClientLike } from "./realtime.ts";
 
 /**
  * One live game as the browser sees it. Everything shown here comes from the database rows the
@@ -84,6 +85,8 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [now, setNow] = useState(() => Date.now());
+  // The removal of the previous realtime channel, awaited before the next one is created.
+  const removal = useRef<Promise<unknown>>(Promise.resolve());
   const [offline, setOffline] = useState(() => typeof navigator !== "undefined" && navigator.onLine === false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [opponent, setOpponent] = useState<OpponentInfo | null>(null);
@@ -149,13 +152,10 @@ export function useOnlineGame(gameId: string, userId: string | null): OnlineGame
 
       // Realtime is only a notification: on every event the rows are read again, so a missed
       // event cannot leave the page showing a position the database does not agree with.
-      const channel = client
-        .channel("online-game-" + gameId)
-        .on("postgres_changes", { event: "*", schema: "public", table: "online_moves", filter: "game_id=eq." + gameId }, () => void refresh())
-        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "online_games", filter: "id=eq." + gameId }, () => void refresh())
-        .subscribe();
+      await removal.current;
+      const { channel } = createGameChannel(client as unknown as RealtimeClientLike, gameId, () => void refresh());
       cleanup = () => {
-        void client.removeChannel(channel);
+        removal.current = removeGameChannel(client as unknown as RealtimeClientLike, channel);
       };
     }
 

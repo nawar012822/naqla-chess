@@ -1416,7 +1416,7 @@ export const id = {
   "notif.message.body": "{name} mengirimimu pesan.",
   "notif.tournament_started.title": "Turnamen dimulai",
   "notif.tournament_invite.title": "Undangan turnamen",
-  "notif.tournament_invite.body": "{from} mengundangmu ke {tournament}.",
+  "notif.tournament_invite.body": "{name} mengundangmu ke {tournament}.",
   "notif.tournament_started.body": "{tournament} telah dimulai. Pergi bermain.",
   "notif.tournament_reminder.title": "Turnamen segera",
   "notif.tournament_reminder.body": "{tournament} akan segera dimulai.",

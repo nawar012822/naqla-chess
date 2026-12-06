@@ -1416,7 +1416,7 @@ export const ur = {
   "notif.message.body": "{name} نے آپ کو ایک پیغام بھیجا ہے۔",
   "notif.tournament_started.title": "ٹورنامنٹ شروع ہوا۔",
   "notif.tournament_invite.title": "ٹورنامنٹ کی دعوت",
-  "notif.tournament_invite.body": "{from} نے آپ کو {tournament} میں مدعو کیا۔",
+  "notif.tournament_invite.body": "{name} نے آپ کو {tournament} میں مدعو کیا۔",
   "notif.tournament_started.body": "{tournament} شروع ہو گیا ہے۔ جاؤ کھیلو۔",
   "notif.tournament_reminder.title": "جلد ہی ٹورنامنٹ",
   "notif.tournament_reminder.body": "{tournament} جلد شروع ہوگا۔",
