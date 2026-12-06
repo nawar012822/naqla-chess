@@ -9,7 +9,8 @@
  * it. Each failing line says what broke, not just that something did.
  *
  * Optional environment, each check skipped (not failed) when it is missing:
- *   SUPABASE_URL, SUPABASE_ANON_KEY   proves the database answers the same query the app makes
+ *   SUPABASE_URL, SUPABASE_ANON_KEY   proves the database answers the same signed-out query the app makes
+ *                                     (the leaderboard view, which is what a visitor's first page reads)
  *   SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF   counts client_errors in the last hour
  *   SUPABASE_ERROR_BUDGET             failures above this many client errors (default 25)
  */
@@ -90,13 +91,13 @@ async function checkDatabase() {
     return;
   }
   try {
-    const response = await fetch(`${url.replace(/\/+$/, "")}/rest/v1/puzzles?select=id&limit=1`, {
+    const response = await fetch(`${url.replace(/\/+$/, "")}/rest/v1/leaderboard?select=*&limit=1`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     const body = await response.text();
     const isArray = body.trim().startsWith("[");
-    record("the database answers", response.status === 200 && isArray, response.status === 200 ? (isArray ? "puzzles query returned rows" : `200 but not a row set: ${body.slice(0, 80)}`) : `status ${response.status}`);
+    record("the database answers", response.status === 200 && isArray, response.status === 200 ? (isArray ? "leaderboard view answered with a row set" : `200 but not a row set: ${body.slice(0, 80)}`) : `status ${response.status}`);
   } catch (error) {
     record("the database answers", false, `request failed: ${error.message}`);
   }

@@ -22,9 +22,9 @@ Everything here uses free tools. Nothing in it needs a paid plan.
 
     node scripts/health-check.mjs
 
-Six checks, no dependencies, exit 0 when everything passes and 1 when anything fails. It checks that the site answers, that a deep route answers (the app shell is served for it), that the hashed asset files the page references actually load, that the security policy header is served, that the database answers the same query the app makes (when `SUPABASE_URL` and `SUPABASE_ANON_KEY` are set), and how many client errors the last hour has seen (when `SUPABASE_ACCESS_TOKEN` and `SUPABASE_PROJECT_REF` are set, budget 25 by default). Each failing line names what broke.
+Six checks, no dependencies, exit 0 when everything passes and 1 when anything fails. It checks that the site answers, that a deep route answers (the app shell is served for it), that the hashed asset files the page references actually load, that the security policy header is served, that the database answers the same signed-out query the app makes, the `leaderboard` view a visitor's first page reads (when `SUPABASE_URL` and `SUPABASE_ANON_KEY` are set), and how many client errors the last hour has seen (when `SUPABASE_ACCESS_TOKEN` and `SUPABASE_PROJECT_REF` are set, budget 25 by default). Each failing line names what broke.
 
-Proven on 2026-12-06: it passes against the live site and fails with three named lines against a deliberately broken copy (a 500 deep route, a 404 asset, no security policy). `tests/health-check.test.mjs` keeps both directions honest.
+Proven on 2026-12-06: it passes against the live site and fails with three named lines against a deliberately broken copy (a 500 deep route, a 404 asset, no security policy). `tests/health-check.test.mjs` keeps both directions honest, including the database line: it must pass when the view anon is granted answers and fail when the database refuses. That database probe once pointed at `puzzles`, a table anon may not read by design, so it could never pass on a healthy project; the test now pins the probe to a view anon is actually granted.
 
 What runs it today: nothing automatic. A free external uptime monitor pointed at `https://naqla-chess-test.pages.dev/` is the cheapest real alert and needs an account the owner would have to create; a scheduled runner inside our own infrastructure needs either a Cloudflare cron credential or a GitHub token with `workflow` scope, and we have neither. Until one of those exists, the honest position is that a person has to run the command above, so a site that is down is noticed only when someone looks.
 
@@ -179,7 +179,9 @@ Never write "CI green" on the strength of the steps alone. A green run sends no 
 
 ## Test data: what the sweep removes, and what it cannot
 
-`scripts/cleanup-test-data.mjs` deletes every test identity and the rows it produced, and prints the counts before and after. `--dry-run` executes the whole file and rolls it back, so a wrong column fails before anything is deleted. The owner's two real accounts (`ahmadnawar012822@gmail.com`, `ahmadnawar012822+mostafa@gmail.com`) are excluded by id, and the run fails loudly if either is missing afterwards.
+`scripts/cleanup-test-data.mjs` deletes every test identity and the rows it produced, and prints the counts before and after. `--dry-run` executes the whole file and rolls it back, so a wrong column fails before anything is deleted.
+
+The rule is a keep-list, not an email pattern. Exactly two accounts survive (`ahmadnawar012822@gmail.com`, `ahmadnawar012822+mostafa@gmail.com`, excluded by id) and every other account is deleted whatever its domain. Test accounts here were created on more than one domain (`naqla.c2@example.com`, `twodevice@naqla.test`), and an earlier version matched on one domain and silently missed the other group. One guard runs the other way: an account that is neither kept nor on a throwaway domain is left in place, named, and the run exits non-zero, because a person's real address must never be deleted by a sweep that cannot tell it apart from test data. The run also fails loudly if either kept account is missing afterwards, and it prints the email and id of every account it deleted.
 
 One thing the sweep cannot touch: **storage objects**. Deleting them needs the service_role key or the database password, neither of which is handed out for this project. Measured 2026-12-06:
 
@@ -187,6 +189,16 @@ One thing the sweep cannot touch: **storage objects**. Deleting them needs the s
 - `community`: 3 objects, 2,046,287 bytes, all under user ids that no longer exist.
 
 So 23 orphaned objects holding 2,227,034 bytes (about 2.1 MB), and the owner's own avatar at 25,302 bytes: 2,252,336 bytes in the buckets altogether. They are bounded and harmless, and they are listed here on purpose - a reviewer who opens the buckets will see them, and this paragraph is why they are still there.
+
+## The audit trail
+
+`public.audit_log` is append-only in the database, not just by convention:
+
+- `audit_log_no_delete` (BEFORE DELETE, row level) and `audit_log_no_truncate` (BEFORE TRUNCATE, statement level) raise on any attempt, for every role. Migration `docs/migrations/2026-12-06-audit-log-append-only.sql`, applied 2026-12-06; `tests/audit-log-append-only.test.mjs` proves a delete is refused, a truncate is refused, an insert still works, and that the documented escape hatch works.
+- No function, trigger or policy deletes from it, and `authenticated` holds SELECT only. The only way in was the owner role, and on 2026-12-06 a cleanup script of ours used it to delete six rows (ids 278-281, 283, 284, tournament events from 07:36-07:58) before the statement was removed. Those rows are gone; the trigger is what stops the next one.
+- Deleting a user does **not** delete its audit history: `audit_log_actor_id_fkey` is `ON DELETE SET NULL`, and the `audit_keep_actor` trigger copies the actor's email into `detail->>'actor_email'` when the row is written. That is why rows whose actor account is gone still name the account.
+- Gaps in the `id` column are not deletions. A sequence is not rolled back with its transaction, so every aborted insert burns a number. Measured 2026-12-06: 303 inserts, 32 deletes, 219 rows, 84 missing ids - 32 + 52 aborted = 84. Read `n_tup_del` in `pg_stat_user_tables`, not the gaps.
+- The one thing the trigger cannot stop is the owner disabling it. That is deliberate: a restore-from-backup needs one visible statement (`alter table public.audit_log disable trigger audit_log_no_delete`) rather than an ordinary DELETE that looks like any other write.
 
 ## Incident steps
 

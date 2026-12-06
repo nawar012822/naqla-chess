@@ -4,13 +4,20 @@
 -- Run with scripts/cleanup-test-data.mjs, which prints before and after counts (--dry-run runs this
 -- file and rolls it back, so the statements are proven to work without deleting anything).
 --
--- Safe to run twice: every statement only matches test patterns, and a row that is already gone
--- simply matches nothing.
---
--- Never touched: the owner's two real accounts. They are excluded by id, not by pattern, so no
--- pattern change can ever reach them:
+-- The rule is a keep-list, not a pattern. Exactly two accounts are kept:
 --   f05ace02-d4d6-4787-98c5-be54963e9de2  ahmadnawar012822@gmail.com
 --   62a6bd8a-30d3-4b09-87e0-d4536fe54936  ahmadnawar012822+mostafa@gmail.com
+-- Every other account is deleted, whatever its local part, because test accounts were created on
+-- more than one domain (naqla.c2@example.com, twodevice@naqla.test, ...) and a pattern on one
+-- domain silently missed the other.
+--
+-- One guard remains, and it works the other way round: an account that is neither kept nor on a
+-- throwaway test domain is left alone and named, because a person's real address must never be
+-- deleted by a sweep that cannot tell it apart from test data. Those rows are listed as
+-- "unclassified" and the run exits non-zero naming them; they are deleted only after a person
+-- looks at the name.
+--
+-- Safe to run twice: a row that is already gone simply matches nothing.
 --
 -- What this file cannot do: delete storage objects (avatars, community) that the test accounts
 -- uploaded. That needs the service_role key or the database password, which this project does not
@@ -23,19 +30,17 @@ insert into protected_ids (id) values
   ('f05ace02-d4d6-4787-98c5-be54963e9de2'),
   ('62a6bd8a-30d3-4b09-87e0-d4536fe54936');
 
+-- Accounts this run will not touch: the two kept ones, plus anything that is not obviously a
+-- throwaway test address. The second group is reported by name and left in place.
+create temporary table unclassified on commit drop as
+select u.id, u.email from auth.users u
+where u.id not in (select id from protected_ids)
+  and u.email !~* '@(example\.(com|net|org)|naqla\.test|test|invalid|localhost|mailinator\.com|yopmail\.com)$';
+
 create temporary table targets on commit drop as
 select u.id, u.email from auth.users u
-where (u.email like 'naqla.%@example.com'
-    or u.email like 'probe-%@naqla.test'
-    or u.email like 'twodevice@naqla.test'
-    or u.email like 'notif.test%@example.com'
-    or u.email like 'qa.game%@example.com'
-    or u.email like 'loadtest.%'
-    or u.email like 'keyprobe.%'
-    or u.email like 'loadprobe.%'
-    or u.email like 'oneuser.%'
-    or u.email like 'coach.check.%@example.com')
-  and u.id not in (select id from protected_ids);
+where u.id not in (select id from protected_ids)
+  and u.id not in (select id from unclassified);
 
 -- Games and everything hanging off them.
 delete from public.online_moves
@@ -111,9 +116,16 @@ where tournament_id in (select id from public.tournaments
 delete from public.tournaments
 where name ilike '%proof%' or name ilike 'e2e %' or name like '%اختبار%';
 
--- Audit rows that only exist because of a test account, then the profiles, then the logins.
-delete from public.audit_log
-where actor_id in (select id from targets) or target_user in (select id from targets);
+-- public.audit_log is deliberately NOT touched here.
+--
+-- It is the record of what happened in the project, and deleting a test account does not remove
+-- its rows: audit_log.actor_id is a foreign key to auth.users with ON DELETE SET NULL, so the row
+-- survives with actor_id null, and the audit_keep_actor trigger has already copied the actor's
+-- email into detail->>'actor_email'. The history of a test account is therefore still readable
+-- after the account is gone, and this sweep leaves it that way.
+--
+-- This is also why an earlier version of this file was wrong to delete those rows: it destroyed
+-- evidence that no cascade would have destroyed.
 delete from public.profiles where id in (select id from targets);
 delete from auth.users where id in (select id from targets);
 
