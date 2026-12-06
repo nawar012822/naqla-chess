@@ -5,6 +5,9 @@ import { PageHeading } from "../components/PageHeading.tsx";
 import {
   createTournament,
   deleteAnnouncement,
+  deleteTournament,
+  loadTournamentDetail,
+  updateTournament,
   loadAlerts,
   loadSettings,
   loadTournaments,
@@ -51,6 +54,7 @@ import {
   type OwnerStats,
   type PlatformSetting,
   type SettingKey,
+  type TournamentDetail,
   type TournamentRow,
   type Report,
   type ReportedAccount,
@@ -58,6 +62,7 @@ import {
   type StaffRole,
 } from "../features/admin/owner.ts";
 import type { ServiceCheck, ServiceStatus } from "../features/admin/owner.ts";
+import { tournamentDraftProblem } from "../features/admin/tournamentDraft.ts";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { lessons } from "../content/lessons.ts";
 import { puzzles } from "../content/puzzles.ts";
@@ -76,6 +81,17 @@ function stamp(locale: Locale, value: string | null): string {
   if (Number.isNaN(date.getTime())) return "-";
   return formatDateTime(locale, date);
 }
+
+/** An ISO timestamp as the value a datetime-local input takes, in the reader's own time zone. */
+function toLocalInput(iso: string | null): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+const EMPTY_TOURNAMENT_DRAFT = { name: "", startsAt: "", maxPlayers: 16, rounds: 5, format: "swiss", timeControl: "10+0", description: "" };
 
 function reasonMessageKey(reason: FailReason) {
   switch (reason) {
@@ -116,7 +132,10 @@ export function AdminPage() {
   const [settings, setSettings] = useState<PlatformSetting[]>([]);
   const [clientErrors, setClientErrors] = useState<ClientErrorRow[]>([]);
   const [settingDraft, setSettingDraft] = useState<{ key: SettingKey; value: string; note: string }>({ key: "maintenance_message", value: "", note: "" });
-  const [tournamentDraft, setTournamentDraft] = useState({ name: "", startsAt: "", maxPlayers: 16, rounds: 5, format: "swiss", timeControl: "10+0", description: "" });
+  const [tournamentDraft, setTournamentDraft] = useState(EMPTY_TOURNAMENT_DRAFT);
+  const [tournamentEditId, setTournamentEditId] = useState<string | null>(null);
+  const [tournamentDetail, setTournamentDetail] = useState<TournamentDetail | null>(null);
+  const [tournamentDetailId, setTournamentDetailId] = useState<string | null>(null);
   const [puzzleLevel, setPuzzleLevel] = useState<number | "all">("all");
   const [puzzleOverrides, setPuzzleOverrides] = useState<ContentOverride[]>([]);
   const [busy, setBusy] = useState(false);
@@ -271,30 +290,72 @@ export function AdminPage() {
 
   async function submitTournament(event: React.FormEvent) {
     event.preventDefault();
-    const name = tournamentDraft.name.trim();
-    const startsAt = tournamentDraft.startsAt ? new Date(tournamentDraft.startsAt) : null;
-    if (name.length < 3 || !startsAt || Number.isNaN(startsAt.getTime())) {
-      say("admin.tourInvalid");
+    const problem = tournamentDraftProblem(tournamentDraft);
+    if (problem) {
+      say(problem);
       return;
     }
-    setBusy(true);
-    const result = await createTournament({
+    const name = tournamentDraft.name.trim();
+    const startsAt = new Date(tournamentDraft.startsAt).toISOString();
+    const payload = {
       name,
       format: tournamentDraft.format,
-      timeControl: tournamentDraft.timeControl,
-      maxPlayers: Math.max(2, Math.min(256, Number(tournamentDraft.maxPlayers) || 16)),
-      startsAt: startsAt.toISOString(),
-      rounds: Math.max(1, Math.min(15, Number(tournamentDraft.rounds) || 5)),
+      timeControl: tournamentDraft.timeControl.trim(),
+      maxPlayers: Math.max(2, Math.min(128, Number(tournamentDraft.maxPlayers) || 16)),
+      startsAt,
+      rounds: Math.max(1, Math.min(30, Number(tournamentDraft.rounds) || 5)),
       description: tournamentDraft.description.trim(),
-    });
+    };
+    setBusy(true);
+    const result = tournamentEditId ? await updateTournament(tournamentEditId, payload) : await createTournament(payload);
     setBusy(false);
     if (result.ok) {
-      say("admin.tourCreated", { name });
-      setTournamentDraft({ name: "", startsAt: "", maxPlayers: 16, rounds: 5, format: "swiss", timeControl: "10+0", description: "" });
+      say(tournamentEditId ? "admin.tourSaved" : "admin.tourCreated", { name });
+      setTournamentDraft(EMPTY_TOURNAMENT_DRAFT);
+      setTournamentEditId(null);
       await refreshTournaments();
     } else {
       sayFailure(result.reason);
     }
+  }
+
+  function startTournamentEdit(row: TournamentRow) {
+    setTournamentEditId(row.id);
+    setTournamentDraft({
+      name: row.name,
+      startsAt: toLocalInput(row.starts_at),
+      maxPlayers: row.max_players,
+      rounds: row.rounds_planned,
+      format: row.format,
+      timeControl: row.time_control,
+      description: "",
+    });
+    setMessage(null);
+  }
+
+  async function removeTournament(row: TournamentRow) {
+    if (!window.confirm(t("admin.tourDeleteConfirm", { name: row.name }))) return;
+    setBusy(true);
+    const result = await deleteTournament(row.id);
+    setBusy(false);
+    if (result.ok) {
+      say("admin.tourDeleted", { name: row.name });
+      if (tournamentEditId === row.id) {
+        setTournamentEditId(null);
+        setTournamentDraft(EMPTY_TOURNAMENT_DRAFT);
+      }
+      await refreshTournaments();
+    } else if (result.reason === "invalid") {
+      say("admin.tourDeleteUsed");
+    } else {
+      sayFailure(result.reason);
+    }
+  }
+
+  async function openTournamentDetail(row: TournamentRow) {
+    setTournamentDetailId(row.id);
+    setTournamentDetail(null);
+    setTournamentDetail(await loadTournamentDetail(row.id));
   }
 
   async function tournamentAction(row: TournamentRow, action: "start" | "finish" | "cancel") {
@@ -632,6 +693,14 @@ export function AdminPage() {
       {tab === "tournaments" && canSee.tournaments && (
         <>
           <p className="account-note">{t("admin.tourNote")}</p>
+          {tournamentEditId ? (
+            <p className="account-note" role="status">
+              {t("admin.tourEditing")}{" "}
+              <button type="button" className="text-button" onClick={() => { setTournamentEditId(null); setTournamentDraft(EMPTY_TOURNAMENT_DRAFT); }}>
+                {t("admin.tourEditCancel")}
+              </button>
+            </p>
+          ) : null}
           <form className="admin-form" onSubmit={(event) => void submitTournament(event)}>
             <label className="admin-field"><span>{t("admin.tourName")}</span>
               <input className="import-input" value={tournamentDraft.name} onChange={(event) => setTournamentDraft({ ...tournamentDraft, name: event.target.value })} required minLength={3} maxLength={80} />
@@ -660,7 +729,9 @@ export function AdminPage() {
             <label className="admin-field"><span>{t("admin.tourDescription")}</span>
               <textarea className="import-input" rows={2} value={tournamentDraft.description} onChange={(event) => setTournamentDraft({ ...tournamentDraft, description: event.target.value })} />
             </label>
-            <button type="submit" className="primary-button" disabled={busy}>{t("admin.tourCreate")}</button>
+            <button type="submit" className="primary-button" disabled={busy}>
+              {tournamentEditId ? t("admin.tourSave") : t("admin.tourCreate")}
+            </button>
           </form>
           {tournaments.length === 0 ? <p className="account-note">{t("admin.tourEmpty")}</p> : (
             <ul className="admin-mod-list">
@@ -679,11 +750,81 @@ export function AdminPage() {
                     {row.can_manage && (row.status === "published" || row.status === "running") && (
                       <button type="button" className="secondary-button" disabled={busy} onClick={() => void tournamentAction(row, "cancel")}>{t("admin.tourCancel")}</button>
                     )}
+                    {row.can_manage && row.status === "published" && (
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => startTournamentEdit(row)}>{t("admin.tourEdit")}</button>
+                    )}
+                    {row.can_manage && row.players === 0 && row.status !== "running" && (
+                      <button type="button" className="secondary-button" disabled={busy} onClick={() => void removeTournament(row)}>{t("admin.tourDelete")}</button>
+                    )}
+                    <button type="button" className="secondary-button" disabled={busy} onClick={() => void openTournamentDetail(row)}>{t("admin.tourDetail")}</button>
                   </span>
                 </li>
               ))}
             </ul>
           )}
+          {tournamentDetailId ? (
+            <section className="admin-tour-detail" aria-live="polite">
+              <div className="admin-inline-fields">
+                <h2 className="admin-heading">{t("admin.tourDetailTitle")}</h2>
+                <button type="button" className="text-button" onClick={() => { setTournamentDetailId(null); setTournamentDetail(null); }}>
+                  {t("admin.tourDetailClose")}
+                </button>
+              </div>
+              {tournamentDetail === null ? (
+                <p className="account-note">{t("admin.loading")}</p>
+              ) : (
+                <>
+                  <p className="account-note">
+                    {tournamentDetail.tournament.name} · {t(("admin.tourStatus." + tournamentDetail.tournament.status) as never)} · {tournamentDetail.rounds.length} {t("admin.tourRoundsShort")}
+                  </p>
+                  {tournamentDetail.rounds.length === 0 ? (
+                    <p className="account-note">{t("admin.tourNoRounds")}</p>
+                  ) : (
+                    <ol className="admin-tour-rounds">
+                      {tournamentDetail.rounds.map((round) => (
+                        <li key={round.id}>
+                          <b>{t("admin.tourRoundNo", { no: round.round_no })}</b>
+                          {round.pairings.length === 0 ? (
+                            <p className="account-note">{t("admin.tourNoBoards")}</p>
+                          ) : (
+                            <ul className="admin-tour-boards">
+                              {round.pairings.map((pairing) => (
+                                <li key={pairing.id}>
+                                  <span className="admin-user-meta">{t("admin.tourBoardNo", { no: pairing.board_no ?? 0 })}</span>
+                                  <span className="admin-user-email">
+                                    <bdi dir="ltr">{pairing.white_name ?? t("admin.tourBye")}</bdi>
+                                    {" — "}
+                                    <bdi dir="ltr">{pairing.black_name ?? t("admin.tourBye")}</bdi>
+                                  </span>
+                                  <span className="admin-user-meta" dir="ltr">{pairing.result ?? pairing.result_status ?? "-"}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                  <h3 className="admin-heading">{t("admin.tourStandings")}</h3>
+                  {tournamentDetail.standings.length === 0 ? (
+                    <p className="account-note">{t("admin.tourNoStandings")}</p>
+                  ) : (
+                    <ul className="admin-mod-list">
+                      {tournamentDetail.standings.map((row) => (
+                        <li key={row.user_id}>
+                          <span className="role-pill">{row.rank}</span>
+                          <span className="admin-user-email">{row.display_name}</span>
+                          <span className="admin-user-meta">
+                            {t("admin.tourPoints", { points: String(row.points) })} · {row.wins}/{row.draws}/{row.losses} · {t("admin.tourPlayed", { played: row.played })}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              )}
+            </section>
+          ) : null}
         </>
       )}
 

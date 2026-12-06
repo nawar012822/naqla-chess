@@ -473,6 +473,73 @@ export async function createTournament(draft: TournamentDraft): Promise<Result> 
   return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
 }
 
+/** Edits a tournament that has not started. The database refuses a cap below the players already in. */
+export async function updateTournament(id: string, draft: TournamentDraft): Promise<Result> {
+  const { error } = await call("update_tournament", {
+    p_tournament_id: id,
+    p_name: draft.name,
+    p_format: draft.format,
+    p_time_control: draft.timeControl,
+    p_max_players: draft.maxPlayers,
+    p_starts_at: draft.startsAt,
+    p_rounds: draft.rounds,
+    p_description: draft.description,
+  });
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+/** Deletes a tournament nobody joined and no round was drawn for. Anything used must be canceled. */
+export async function deleteTournament(id: string): Promise<Result> {
+  const { error } = await call("delete_tournament", { p_tournament_id: id });
+  return error ? { ok: false, reason: reasonFor(error) } : { ok: true, value: null };
+}
+
+export type TournamentPairing = {
+  id: string;
+  board_no: number | null;
+  white_id: string | null;
+  black_id: string | null;
+  white_name: string | null;
+  black_name: string | null;
+  result: string | null;
+  result_status: string | null;
+  game_id: string | null;
+  game_status: string | null;
+};
+
+export type TournamentRound = { id: string; round_no: number; status: string; pairings: TournamentPairing[] };
+
+export type TournamentStanding = {
+  user_id: string;
+  display_name: string;
+  played: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  points: number | string;
+  buchholz: number | string;
+  rank: number;
+  is_champion: boolean;
+  is_qualified: boolean;
+};
+
+export type TournamentDetail = {
+  tournament: TournamentRow & { description?: string | null; visibility?: string | null };
+  rounds: TournamentRound[];
+  standings: TournamentStanding[];
+};
+
+/** Rounds, boards and standings for one tournament: the read-only view the panel shows staff. */
+export async function loadTournamentDetail(id: string): Promise<TournamentDetail | null> {
+  const { data } = await call<TournamentDetail>("tournament_detail", { p_tournament_id: id });
+  if (!data) return null;
+  return {
+    ...data,
+    rounds: Array.isArray(data.rounds) ? data.rounds : [],
+    standings: Array.isArray(data.standings) ? data.standings : [],
+  };
+}
+
 export async function setTournamentState(id: string, action: "start" | "finish" | "cancel", reason?: string): Promise<Result> {
   const name = action === "start" ? "start_tournament" : action === "finish" ? "finish_tournament" : "cancel_tournament";
   const args = action === "cancel" ? { p_tournament_id: id, p_reason: reason ?? null } : { p_tournament_id: id };
