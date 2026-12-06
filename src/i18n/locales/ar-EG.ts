@@ -1613,6 +1613,8 @@ export const arEG = {
   "exp.contrastHint": "ألوان أوضح وحدود أسمك.",
   "exp.reduceMotion": "تقليل الحركة",
   "exp.reduceMotionHint": "يوقف الانتقالات والحركة. بيتبع إعداد جهازك لوحده.",
+  "exp.sound": "أصوات النقلات",
+  "exp.soundHint": "صوت خفيف مع كل نقلة، وأعلى شوية عند الأسر أو الكش أو نهاية المباراة.",
   "notif.settingsTitle": "الإشعارات",
   "notif.dismiss": "إخفاء",
   "notif.moderation_mute.title": "اتكتم الشات عندك مؤقتًا",

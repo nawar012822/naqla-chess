@@ -1545,6 +1545,8 @@ export const tr = {
   "exp.contrastHint": "Daha net renkler ve daha kalın kenarlıklar.",
   "exp.reduceMotion": "Hareketi azalt",
   "exp.reduceMotionHint": "Geçişleri ve hareketi durdurur. Cihazınızın ayarını otomatik olarak takip eder.",
+  "exp.sound": "Hamle sesleri",
+  "exp.soundHint": "Her hamlede yumuşak bir ton, taş alırken, şahta veya oyun sonunda daha belirgin.",
   "notif.settingsTitle": "Bildirimler",
   "notif.dismiss": "Azletmek",
   "notif.moderation_mute.title": "Sohbet bir süreliğine sessize alındı",

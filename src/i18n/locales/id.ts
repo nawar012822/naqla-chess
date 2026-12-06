@@ -1545,6 +1545,8 @@ export const id = {
   "exp.contrastHint": "Warna lebih jelas dan batas lebih tebal.",
   "exp.reduceMotion": "Kurangi gerakan",
   "exp.reduceMotionHint": "Menghentikan transisi dan pergerakan. Mengikuti pengaturan perangkat Anda secara otomatis.",
+  "exp.sound": "Suara langkah",
+  "exp.soundHint": "Nada lembut di setiap langkah, lebih jelas saat menangkap, skak, atau akhir permainan.",
   "notif.settingsTitle": "Pemberitahuan",
   "notif.dismiss": "Membubarkan",
   "notif.moderation_mute.title": "Obrolan dibungkam untuk sementara waktu",

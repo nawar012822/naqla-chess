@@ -13,6 +13,7 @@ import {
 } from "./clock.ts";
 import { otherSide, resolveSide, type ColorChoice, type Side } from "./side.ts";
 import { checkedKingSquare } from "./check.ts";
+import { playSound, soundForMove } from "../../lib/sound.ts";
 import { boardStateView, pgnResultOf } from "./board-state.ts";
 import { clearPendingOfflineGame, offlineExternalId, offlineFileName, offlineGameForSave, offlinePgnOf, readPendingOfflineGame, stashPendingOfflineGame } from "./offline-save.ts";
 import { useAuth } from "../auth/useAuth.ts";
@@ -270,11 +271,12 @@ export function useChessGame() {
       const best = await engineRef.current.bestMove(position, skillLevel, moveTimeFor(skillLevel));
       if (session !== gameSessionRef.current || game.fen() !== position) return;
       if (!best) throw new Error("Stockfish returned no legal move.");
-      game.move({
+      const played = game.move({
         from: best.slice(0, 2) as Square,
         to: best.slice(2, 4) as Square,
         ...(best[4] ? { promotion: best[4] as PromotionChoice } : {}),
       });
+      playSound(soundForMove({ captured: Boolean(played.captured), check: game.isCheck(), over: game.isGameOver() }));
     } catch {
       if (session === gameSessionRef.current) setEngineError(t("play.engineError"));
     } finally {
@@ -347,7 +349,8 @@ export function useChessGame() {
   function makeMove(from: Square, to: Square, choice?: PromotionChoice) {
     try {
       if (ended || (gameMode === "computer" && game.turn() !== playerColor)) return;
-      game.move({ from, to, ...(choice ? { promotion: choice } : {}) });
+      const played = game.move({ from, to, ...(choice ? { promotion: choice } : {}) });
+      playSound(soundForMove({ captured: Boolean(played.captured), check: game.isCheck(), over: game.isGameOver() }));
       setSelected(null);
       setPromotion(null);
       refresh();
