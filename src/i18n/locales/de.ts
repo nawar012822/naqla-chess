@@ -979,6 +979,8 @@ export const de = {
   "puzzles.reset": "Position zurücksetzen",
   "puzzles.correct": "Richtig, das ist die Lösung.",
   "puzzles.wrong": "Das ist nicht die Lösung.",
+  "puzzles.youAreSide": "Du spielst {side}",
+  "puzzles.ratingFlatHint": "Du hast einen Hinweis benutzt, deshalb hat sich deine Wertung nicht geändert. Lösen ohne Hinweis erhöht sie.",
   "puzzles.ratingNow": "Ihre Bewertung",
   "puzzles.solution": "Lösung",
   "puzzles.showSolution": "Zeigen Sie die Lösung",

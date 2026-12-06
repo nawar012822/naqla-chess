@@ -1038,6 +1038,8 @@ export const arEG = {
   "puzzles.reset": "رجّع الموقف",
   "puzzles.correct": "صح، ده الحل.",
   "puzzles.wrong": "مش الحل الصح.",
+  "puzzles.youAreSide": "أنت {side}",
+  "puzzles.ratingFlatHint": "استخدمت تلميح، فالتقييم ما اتغيّرش. الحل من غير تلميح بيرفع تقييمك.",
   "puzzles.ratingNow": "تقييمك",
   "puzzles.solution": "الحل",
   "puzzles.showSolution": "شوف الحل واتعلم منه",

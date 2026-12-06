@@ -979,6 +979,8 @@ export const pt = {
   "puzzles.reset": "Redefinir posição",
   "puzzles.correct": "Certo, essa é a solução.",
   "puzzles.wrong": "Essa não é a solução.",
+  "puzzles.youAreSide": "Você joga de {side}",
+  "puzzles.ratingFlatHint": "Você usou uma dica, então sua pontuação não mudou. Resolver sem dica aumenta.",
   "puzzles.ratingNow": "Sua classificação",
   "puzzles.solution": "Solução",
   "puzzles.showSolution": "Mostre a solução",

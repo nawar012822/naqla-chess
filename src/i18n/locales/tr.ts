@@ -979,6 +979,8 @@ export const tr = {
   "puzzles.reset": "Konumu sıfırla",
   "puzzles.correct": "Doğru, çözüm bu.",
   "puzzles.wrong": "Çözüm bu değil.",
+  "puzzles.youAreSide": "{side} oynuyorsun",
+  "puzzles.ratingFlatHint": "İpucu kullandın, bu yüzden puanın değişmedi. İpucusuz çözmek puanını yükseltir.",
   "puzzles.ratingNow": "Derecelendirmeniz",
   "puzzles.solution": "Çözüm",
   "puzzles.showSolution": "Çözümü göster",

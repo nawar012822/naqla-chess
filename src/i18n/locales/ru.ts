@@ -979,6 +979,8 @@ export const ru = {
   "puzzles.reset": "Сбросить положение",
   "puzzles.correct": "Верно, это решение.",
   "puzzles.wrong": "Это не решение.",
+  "puzzles.youAreSide": "Вы играете за {side}",
+  "puzzles.ratingFlatHint": "Вы использовали подсказку, поэтому рейтинг не изменился. Решение без подсказки его повышает.",
   "puzzles.ratingNow": "Ваш рейтинг",
   "puzzles.solution": "Решение",
   "puzzles.showSolution": "Показать решение",
