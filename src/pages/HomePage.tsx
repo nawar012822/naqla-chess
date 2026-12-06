@@ -5,6 +5,10 @@ import { FeatureCard } from "../components/PlannedList.tsx";
 import { DestinationGrid } from "../components/DestinationGrid.tsx";
 import { listTournaments, type TournamentRow } from "../features/tournaments/api.ts";
 import { supabaseClient } from "../lib/supabase.ts";
+import { HomeLesson } from "../components/HomeLesson.tsx";
+import { HomeCoach } from "../components/HomeCoach.tsx";
+import { HomeCommunity } from "../components/HomeCommunity.tsx";
+import { loadHomeCommunity, type HomeCommunity as HomeCommunityData } from "../features/home/community.ts";
 
 /** The counts the home page is allowed to show. Every one comes back from the database. */
 type PlatformStats = {
@@ -52,6 +56,8 @@ export function HomePage() {
   const [loaded, setLoaded] = useState(false);
   const stats = usePlatformStats();
   const number = (value: number) => new Intl.NumberFormat(locale === "ar-EG" ? "ar-EG" : "en").format(value);
+  const [community, setCommunity] = useState<HomeCommunityData | null>(null);
+  const [communityFailed, setCommunityFailed] = useState(false);
 
   // The strip shows a real tournament from the database, or says there is none. Never a placeholder card.
   useEffect(() => {
@@ -61,6 +67,22 @@ export function HomePage() {
       if (cancelled) return;
       setNext(result.ok ? result.rows[0] ?? null : null);
       setLoaded(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // The community section reads the same feed and the same topic counts as the community page, so
+  // it can never show a discussion that page would hide. A failed read says so instead of showing
+  // an empty community that looks like a quiet one.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const summary = await loadHomeCommunity(3);
+      if (cancelled) return;
+      if (summary) setCommunity(summary);
+      else setCommunityFailed(true);
     })();
     return () => {
       cancelled = true;
@@ -121,10 +143,15 @@ export function HomePage() {
         </div>
         <div className="principle-grid">
           <FeatureCard index="01" icon="♟" title={t("home.featurePlayTitle")} body={t("home.featurePlayBody")} />
-          <FeatureCard index="02" icon="♞" title={t("home.featureCoachTitle")} body={t("home.featureCoachBody")} />
           <FeatureCard index="03" icon="✣" title={t("home.featureLearnTitle")} body={t("home.featureLearnBody")} />
         </div>
       </section>
+
+      <HomeLesson lessonCount={stats ? stats.lessons : null} />
+
+      <HomeCoach />
+
+      <HomeCommunity data={community} failed={communityFailed} />
 
       <section className="home-tournaments" aria-labelledby="home-tournaments-heading">
         <div className="section-head">
